@@ -86,6 +86,10 @@ open class MainActivity: AppCompatActivity {
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         super.onCreate(savedInstanceState)
         logger.info("starting activity")
+        // Aria: local profiling builds only (-PariaComposeTrace, src/composeTrace).
+        if (BuildConfig.ARIA_COMPOSE_TRACE) {
+            Class.forName("aria.skip.AriaComposeTrace").getMethod("install").invoke(null)
+        }
         // Aria: a score opened from another app; Skip's onOpenURL reads this intent.
         if (savedInstanceState == null) intent = AriaOpenWith.prepare(this, intent)
         UIApplication.launch(this)
