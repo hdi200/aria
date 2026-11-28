@@ -172,3 +172,13 @@ skip-ui identity.
   `anchoredAction` (placed before `action`, so trailing-closure call sites in the other
   containers are unchanged); containers without one still scroll to the item's start.
   Aria's reader uses it to place the selected bar above the edit panel, as on iOS.
+
+## Opacity (`Sources/SkipUI/SkipUI/Compose/ComposeModifiers.swift`, `OpacityModifier`)
+
+- `ARIA PATCH`: `.opacity(1)` draws its content directly, and `.opacity(0)` draws nothing,
+  instead of opening a `saveLayer` the size of the current clip every frame. Skip made a layer
+  for every opacity value, so each `.opacity(isBusy ? 0.45 : 1)` editing control cost one GPU
+  render pass per frame even at full opacity; on Mali each pass allocates and clears a buffer
+  (a Galaxy A35 profile put about 80% of RenderThread time into starting render passes).
+  Values between 0 and 1 keep the layer, so the pixels are unchanged. Hit testing never
+  depended on drawing.

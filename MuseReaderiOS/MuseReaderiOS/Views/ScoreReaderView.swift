@@ -584,11 +584,11 @@ struct ScoreReaderView: View {
                                 if readerState.saveNeedsChordSymbolRemovalApproval {
                                     Button("Save Without Chords", action: saveWithoutChordSymbols)
                                         .font(.system(size: 13, weight: .bold))
-                                        .disabled(readerState.isEditingActionInFlight)
+                                        .disabled(readerState.showsEditingBusyLook)
                                 } else {
                                     Button("Retry Save", action: retryVisibleSaveFailure)
                                         .font(.system(size: 13, weight: .bold))
-                                        .disabled(readerState.isEditingActionInFlight)
+                                        .disabled(readerState.showsEditingBusyLook)
                                 }
                             }
                             .foregroundStyle(Color.black.opacity(0.84))
@@ -604,7 +604,7 @@ struct ScoreReaderView: View {
                         if readerState.isRepairingCorruption {
                             ScoreReaderCorruptionMenu(
                                 report: readerState.corruptionReport,
-                                isBusy: readerState.isEditingActionInFlight,
+                                isBusy: readerState.showsEditingBusyLook,
                                 selectIssueAction: readerState.selectCorruptionIssue,
                                 repairIssueAction: readerState.repairCorruptionIssue,
                                 dismissAction: { readerState.isCorruptionNoticeDismissed = true }
@@ -722,7 +722,7 @@ struct ScoreReaderView: View {
                 stackedChordInputEnabled: readerState.stackedChordInputEnabled,
                 showsCompactModeToolbar: !isPhoneInterface,
                 placesModeToolbarAbove: placesPhoneModeBarAboveEntry,
-                isBusy: readerState.isEditingActionInFlight,
+                isBusy: readerState.showsEditingBusyLook,
                 errorText: nil,
                 selectModeAction: selectModeFromToolbar,
                 noteInputModeAction: noteInputModeFromToolbar,
@@ -874,7 +874,7 @@ struct ScoreReaderView: View {
                 editingState: readerState.editingState,
                 pendingPitchClass: readerState.pendingPitchClass,
                 pendingAccidentalKind: readerState.pendingAccidentalKind,
-                isBusy: readerState.isEditingActionInFlight,
+                isBusy: readerState.showsEditingBusyLook,
                 showsDockSideToggle: !isIPadLandscapeLayout,
                 applyDurationAction: readerState.applyDuration,
                 toggleDotAction: readerState.toggleDot,
@@ -921,7 +921,7 @@ struct ScoreReaderView: View {
             metronomeEnabled: readerState.metronomeEnabled,
             countInEnabled: readerState.countInEnabled,
             isCountingIn: readerState.isCountingIn,
-            isEditingBusy: readerState.isEditingActionInFlight || isClosingScore || isTransitioningScore || isPreparingExport,
+            isEditingBusy: readerState.showsEditingBusyLook || isClosingScore || isTransitioningScore || isPreparingExport,
             isPlaybackBusy: readerState.isPlaybackActionInFlight || readerState.playbackPreparationMessage != nil,
             isExportBusy: isPreparingExport,
             supportsAnnotations: !isPhoneDevice && readerState.interactionMode == .view && annotationController.isEditable,
@@ -1225,7 +1225,7 @@ struct ScoreReaderView: View {
         .scoreReaderSheet(item: $textEditorDraft) { draft in
             ScoreReaderTextEditSheet(
                 draft: draft,
-                isBusy: readerState.isEditingActionInFlight,
+                isBusy: readerState.showsEditingBusyLook,
                 commitAction: { text, advanceToNextChord in
                     if draft.isLyrics {
                         readerState.addLyricsText(text, advanceToNextChord: advanceToNextChord)
@@ -1289,28 +1289,28 @@ struct ScoreReaderView: View {
         .scoreReaderSheet(isPresented: $isTempoEditorPresented) {
             ScoreReaderTempoEditorSheet(
                 initialValue: readerState.editingState.selection?.tempoValue ?? TempoValue(beatUnit: .quarter, bpm: 112),
-                isBusy: readerState.isEditingActionInFlight,
+                isBusy: readerState.showsEditingBusyLook,
                 commitAction: readerState.addTempo
             )
         }
         .scoreReaderSheet(isPresented: $isTimeSignaturePresented) {
             ScoreReaderTimeSignatureSheet(
                 currentValue: readerState.editingState.selection?.currentTimeSignatureValue ?? ScoreTimeSignatureValue(numerator: 4, denominator: 4),
-                isBusy: readerState.isEditingActionInFlight,
+                isBusy: readerState.showsEditingBusyLook,
                 commitAction: readerState.updateTimeSignature
             )
         }
         .scoreReaderSheet(isPresented: $isKeySignaturePresented) {
             ScoreReaderKeySignatureSheet(
                 currentKeyValue: readerState.editingState.selection?.currentKey ?? 0,
-                isBusy: readerState.isEditingActionInFlight,
+                isBusy: readerState.showsEditingBusyLook,
                 commitAction: readerState.updateKeySignature
             )
         }
         .scoreReaderSheet(item: $readerState.pickupEditorContext) { context in
             ScoreReaderPickupEditorSheet(
                 context: context,
-                isBusy: readerState.isEditingActionInFlight,
+                isBusy: readerState.showsEditingBusyLook,
                 applyAction: { numerator, denominator in
                     readerState.applyPickupMeasure(numerator: numerator, denominator: denominator)
                 },
@@ -1320,7 +1320,7 @@ struct ScoreReaderView: View {
         .scoreReaderSheet(isPresented: $isScoreSetupPresented) {
             ScoreReaderSetupSheet(
                 metadata: readerState.scoreMetadata,
-                isBusy: readerState.isEditingActionInFlight,
+                isBusy: readerState.showsEditingBusyLook,
                 loadAction: { await readerState.loadScoreMetadata() },
                 commitAction: { try await readerState.updateScoreSetupMetadata($0) }
             )
@@ -1328,14 +1328,14 @@ struct ScoreReaderView: View {
         .scoreReaderSheet(isPresented: $isPageSettingsPresented) {
             ScoreReaderPageSettingsSheet(
                 initialValue: readerState.editingState.pageSettings,
-                isBusy: readerState.isEditingActionInFlight,
+                isBusy: readerState.showsEditingBusyLook,
                 commitAction: readerState.updatePageLayout
             )
         }
         .scoreReaderSheet(isPresented: $isInstrumentLayoutPresented) {
             ScoreReaderInstrumentLayoutSheet(
                 parts: $instrumentLayoutParts,
-                isBusy: readerState.isEditingActionInFlight,
+                isBusy: readerState.showsEditingBusyLook,
                 setVisibilityAction: { partIndex, visible in
                     readerState.setInstrumentVisible(at: partIndex, visible: visible)
                 },
@@ -1345,7 +1345,7 @@ struct ScoreReaderView: View {
         .scoreReaderSheet(item: $instrumentReplacementContext) { context in
             ScoreReaderInstrumentReplacementSheet(
                 context: context,
-                isBusy: readerState.isEditingActionInFlight,
+                isBusy: readerState.showsEditingBusyLook,
                 replaceAction: { instrument, scope in
                     readerState.replaceInstrument(with: instrument, context: context, scope: scope)
                 }
@@ -1373,13 +1373,13 @@ struct ScoreReaderView: View {
         }
         .scoreReaderSheet(isPresented: $isAutoBreaksPresented) {
             ScoreReaderAutoSystemBreaksSheet(
-                isBusy: readerState.isEditingActionInFlight,
+                isBusy: readerState.showsEditingBusyLook,
                 commitAction: readerState.applyAutoSystemBreaks
             )
         }
         .scoreReaderSheet(isPresented: $isAddMeasuresPresented) {
             ScoreReaderAddMeasuresSheet(
-                isBusy: readerState.isEditingActionInFlight,
+                isBusy: readerState.showsEditingBusyLook,
                 commitAction: { count in
                     readerState.addMeasures(count)
                     isAddMeasuresPresented = false
@@ -1800,7 +1800,7 @@ struct ScoreReaderView: View {
 
     private var compactPhoneModeBar: some View {
         ScoreReaderModeToolbar(
-            isBusy: readerState.isEditingActionInFlight,
+            isBusy: readerState.showsEditingBusyLook,
             isCompact: true,
             selectedToolCategory: $selectedToolCategory,
             selectModeAction: {

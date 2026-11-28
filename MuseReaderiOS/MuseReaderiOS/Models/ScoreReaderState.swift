@@ -194,7 +194,25 @@ final class ScoreReaderState {
     /// The last save paused because every chord symbol was removed from the full score.
     var saveNeedsChordSymbolRemovalApproval = false
     var hasUnsavedAutosaveChanges = false
+    #if os(Android)
+    /// Views don't watch this on Android: a note edit takes ~15 ms, but Android draws the next
+    /// ~100 ms frame before it clears, so every note flashed the controls disabled and dimmed.
+    @ObservationIgnored var isEditingActionInFlight = false {
+        didSet {
+            if isEditingActionInFlight != oldValue {
+                updateAndroidEditingBusyLook()
+            }
+        }
+    }
+    /// Turns on only once an edit has run longer than `androidEditingBusyLookDelay`, like iOS.
+    private(set) var showsEditingBusyLook = false
+    @ObservationIgnored private var androidEditingBusyLookTask: Task<Void, Never>?
+    private static let androidEditingBusyLookDelay: UInt64 = 200_000_000
+    #else
     var isEditingActionInFlight = false
+    /// What views use to disable and dim editing controls.
+    var showsEditingBusyLook: Bool { isEditingActionInFlight }
+    #endif
     @ObservationIgnored var editingCommandQueue: [ScoreQueuedEditingCommand] = []
     @ObservationIgnored var editingCommandTask: Task<Void, Never>?
     @ObservationIgnored var queuedNoteInputIntent: ScoreNoteInputIntent?
@@ -584,8 +602,30 @@ final class ScoreReaderState {
         noteEntryPreviewTask?.cancel()
         measureRangePreviewTask?.cancel()
         midiChordCaptureTask?.cancel()
+        #if os(Android)
+        androidEditingBusyLookTask?.cancel()
+        #endif
     }
 
+    #if os(Android)
+    private func updateAndroidEditingBusyLook() {
+        androidEditingBusyLookTask?.cancel()
+        androidEditingBusyLookTask = nil
+        guard isEditingActionInFlight else {
+            if showsEditingBusyLook {
+                showsEditingBusyLook = false
+            }
+            return
+        }
+        androidEditingBusyLookTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: Self.androidEditingBusyLookDelay)
+            guard !Task.isCancelled, let self, self.isEditingActionInFlight else {
+                return
+            }
+            self.showsEditingBusyLook = true
+        }
+    }
+    #endif
 
     func page(at index: Int) -> ScorePage? {
         cachedPagesByIndex[index]

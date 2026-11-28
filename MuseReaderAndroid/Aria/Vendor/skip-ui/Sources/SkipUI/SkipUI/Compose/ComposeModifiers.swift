@@ -239,6 +239,16 @@ class OpacityModifier : DrawModifier {
 
     // SKIP DECLARE: override fun ContentDrawScope.draw()
     override func draw() {
+        // ARIA PATCH: a layer only when it changes the pixels. Views such as
+        // `.opacity(isBusy ? 0.45 : 1)` sit at 1 nearly always, and every layer is a separate
+        // GPU render pass (on Mali: a new buffer allocated and cleared each frame).
+        if opacity >= Float(1.0) {
+            drawContent()
+            return
+        }
+        if opacity <= Float(0.0) {
+            return
+        }
         let paint = Paint().apply {
             alpha = opacity
         }
