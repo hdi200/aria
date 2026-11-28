@@ -1,6 +1,10 @@
 import java.security.MessageDigest
 import java.util.Properties
 
+// Local profiling only, never an upload: names every Compose recomposition in system traces
+// (src/composeTrace). R8 optimization is off in this build, since it strips Compose's trace
+// calls, so its timings are for attribution, not for before/after comparisons.
+val ariaComposeTrace = providers.gradleProperty("ariaComposeTrace").isPresent
 // Local standalone benchmark only. Both switches must agree; never build a bundle.
 val ariaPhoneAudit = providers.gradleProperty("ariaPhoneAudit").isPresent
 // Each newly built TEST APK can coexist with previous comparisons on the phone.
@@ -114,6 +118,9 @@ android {
     if (providers.gradleProperty("ariaProfileableRelease").isPresent) {
         sourceSets["release"].manifest.srcFile("src/profileable/AndroidManifest.xml")
     }
+    if (ariaComposeTrace) {
+        sourceSets["release"].kotlin.srcDir("src/composeTrace/kotlin")
+    }
     if (ariaPhoneAudit) {
         sourceSets["release"].manifest.srcFile("src/phoneAudit/AndroidManifest.xml")
         defaultConfig.manifestPlaceholders["ariaPhoneAuditLabel"] = "Aria TEST $ariaPhoneAuditId"
@@ -148,6 +155,7 @@ android {
         ndk { abiFilters += listOf("arm64-v8a") }
         targetSdk = 36
         buildConfigField("boolean", "ARIA_PHONE_AUDIT", ariaPhoneAudit.toString())
+        buildConfigField("boolean", "ARIA_COMPOSE_TRACE", ariaComposeTrace.toString())
         // skip.tools.skip-build-plugin will automatically use Skip.env properties for:
         // applicationId = ANDROID_APPLICATION_ID ?? PRODUCT_BUNDLE_IDENTIFIER
         // versionCode = CURRENT_PROJECT_VERSION
@@ -195,6 +203,7 @@ android {
             isShrinkResources = true
             isDebuggable = false // can be set to true for debugging release build, but needs to be false when uploading to store
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            if (ariaComposeTrace) proguardFiles("compose-trace.pro")
         }
     }
 }
