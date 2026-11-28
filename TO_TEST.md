@@ -12,6 +12,36 @@ individual fixture below. Physical Android camera quality, physical iPad/stylus,
 release legal-screen access and billing/account checks remain unverified.
 
 
+## Android: full-opacity views no longer draw through an extra GPU layer (November 28)
+
+skip-ui patch (`Aria/Vendor/skip-ui/ARIA_PATCHES.md`, Opacity): `.opacity(1)` draws directly
+and `.opacity(0)` draws nothing; values in between are unchanged. Affects every Android screen.
+
+1. Android, edit mode: disabled buttons (undo with nothing to undo, arrows at the score's
+   end) still look dimmed; enabled ones look exactly as before.
+2. Android: fades still look smooth: the count-in number, sheet and panel transitions, the
+   selection command bubble appearing and leaving, the Library's loading states.
+3. Android: things that are hidden with `opacity(0)` but still tappable keep working (e.g.
+   the page-gesture areas, invisible hit targets in the reader).
+4. Android, light and dark: compare a few screens (Library, reader, edit mode, settings)
+   against the previous build; nothing should look different.
+
+## Android edit controls no longer flash grey after each note (November 28)
+
+Android now dims the palette, keyboard, undo/redo, arrows, Done and the top-bar edit buttons
+only when an edit runs longer than 200 ms (`showsEditingBusyLook` in `ScoreReaderState.swift`).
+Before, every note tap showed them disabled for about one frame. iOS is unchanged.
+
+1. Android, edit mode: enter 10 quick notes from the palette and the piano keyboard. The
+   controls stay at full colour between notes; every note lands; undo/redo work right after.
+2. Android: run a slow edit (transpose a long score, or Respell on many bars). After about
+   0.2 s the controls dim and can't be tapped, then come back when it finishes.
+3. Android: tap Done right after a note. If it doesn't leave edit mode on the first tap, tap
+   again (a tap during a running edit is ignored, as before).
+4. Android: after notes, a save failure banner's Retry Save button, the corruption menu and
+   the page/selection display still update as before (nothing stays stale until the next tap).
+5. iPhone and iPad: note entry looks and behaves exactly as before.
+
 ## Faster Android edit screen: shape shadows (November 27)
 
 Android draws card, panel, page and key shadows from their outline instead of re-drawing and
