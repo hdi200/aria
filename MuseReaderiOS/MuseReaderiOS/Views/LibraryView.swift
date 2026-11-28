@@ -2869,18 +2869,30 @@ struct LibraryDashboardHeader: View {
         if UIScreen.main.bounds.width < UIScreen.main.bounds.height {
             // Android tablets in portrait: the detail pane is too narrow for the title, the
             // search field and the buttons on one row, so the title gets its own.
-            VStack(alignment: .leading, spacing: 14) {
-                titleText
-                HStack(spacing: 16) {
-                    headerControls(searchWidth: nil)
-                }
-            }
+            stackedHeader
         } else {
             sideBySideHeader
         }
         #else
-        sideBySideHeader
+        // When the title, the search field and the buttons don't fit on one row (iPad portrait
+        // on an 11-inch or smaller iPad, or with Display Zoom), the title gets its own row.
+        // Squeezed onto one row, the buttons ran past the pane's edge and New Score (+) was
+        // cut off.
+        ViewThatFits(in: .horizontal) {
+            sideBySideHeader
+            stackedHeader
+        }
         #endif
+    }
+
+    /// The title above the search field and buttons; the search field takes the spare width.
+    private var stackedHeader: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            titleText
+            HStack(spacing: 16) {
+                headerControls(searchWidth: nil)
+            }
+        }
     }
 
     private var sideBySideSearchWidth: CGFloat {
