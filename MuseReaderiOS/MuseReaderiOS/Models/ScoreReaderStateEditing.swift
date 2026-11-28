@@ -131,6 +131,9 @@ enum ScoreReaderKeyboardShortcut {
     case selectNext
     case toggleNoteInput
     case enterPitch(Int)
+    /// A drum's own key on a percussion staff, as desktop MuseScore assigns them; Shift adds
+    /// the drum to the current beat.
+    case enterDrum(pitch: Int, adding: Bool)
     case applyDuration(ScoreNoteDuration)
     case enterRest
     case toggleDot
@@ -170,6 +173,31 @@ struct ScoreReaderShortcutModifiers: OptionSet {
 
 extension ScoreReaderKeyboardShortcut {
     /// The reader's hardware keyboard shortcuts.
+    /// The shortcut for a key on a percussion staff. A key that is one of the kit's drum
+    /// shortcuts enters that drum (Shift adds it to the current beat) and wins over the reader's
+    /// own use of the key, as in desktop MuseScore. Any other key resolves as usual.
+    static func resolve(_ key: ScoreReaderShortcutKey, modifiers: ScoreReaderShortcutModifiers,
+                        drumShortcuts: [String: ScoreDrumPad]) -> ScoreReaderKeyboardShortcut? {
+        if case let .character(character) = key, let pad = drumShortcuts[character.lowercased()],
+           modifiers == [] || modifiers == .shift {
+            return .enterDrum(pitch: pad.pitch, adding: modifiers == .shift)
+        }
+        return resolve(key, modifiers: modifiers)
+    }
+
+    /// A kit's drum shortcuts by key (lowercase), for `resolve(_:modifiers:drumShortcuts:)`.
+    /// Only single-character shortcuts count; digits stay durations, as desktop won't assign them.
+    static func drumShortcuts(for pads: [ScoreDrumPad]) -> [String: ScoreDrumPad] {
+        var shortcuts: [String: ScoreDrumPad] = [:]
+        for pad in pads {
+            let key = pad.shortcut.lowercased()
+            guard key.count == 1, let character = key.first, !character.isNumber, !character.isWhitespace,
+                  shortcuts[key] == nil else { continue }
+            shortcuts[key] = pad
+        }
+        return shortcuts
+    }
+
     static func resolve(_ key: ScoreReaderShortcutKey, modifiers: ScoreReaderShortcutModifiers) -> ScoreReaderKeyboardShortcut? {
         switch (key, modifiers) {
         case (.character("z"), .command):

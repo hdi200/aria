@@ -485,8 +485,9 @@ struct ScoreReaderKeyboardContextToolbar: View {
             ScoreReaderContextDivider()
 
             if let drumAddMode {
+                // Wider than one column so "Add to beat" fits; it has the three accidentals' room.
                 ScoreReaderDrumAddKey(mode: drumAddMode, style: .column, height: 44, action: tapDrumAddAction)
-                    .frame(minWidth: 0, maxWidth: .infinity)
+                    .frame(minWidth: 76, maxWidth: .infinity)
             } else {
                 accidentalButton(.flat)
                 ScoreReaderContextDivider()

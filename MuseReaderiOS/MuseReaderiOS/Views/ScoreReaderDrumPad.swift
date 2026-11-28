@@ -817,8 +817,10 @@ struct ScoreReaderDrumAddKey: View {
                     VStack(spacing: 3) {
                         Image(systemName: symbolName)
                             .font(.system(size: 20, weight: .semibold))
-                        Text("Add")
+                        Text("Add to beat")
                             .font(.system(size: 11, weight: .medium))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                     }
                 case .wide:
                     HStack(spacing: 7) {

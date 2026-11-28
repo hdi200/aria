@@ -8,17 +8,21 @@ import UIKit
 
 struct ScoreReaderKeyboardShortcutView: UIViewRepresentable {
     var isEnabled: Bool
+    /// The active percussion staff's drum keys (key → pad); empty elsewhere.
+    var drumShortcuts: [String: ScoreDrumPad] = [:]
     var action: (ScoreReaderKeyboardShortcut) -> Void
 
     func makeUIView(context: Context) -> KeyboardShortcutHostingView {
         let view = KeyboardShortcutHostingView()
         view.isEnabled = isEnabled
+        view.drumShortcuts = drumShortcuts
         view.action = action
         return view
     }
 
     func updateUIView(_ uiView: KeyboardShortcutHostingView, context: Context) {
         uiView.isEnabled = isEnabled
+        uiView.drumShortcuts = drumShortcuts
         uiView.action = action
         uiView.refreshFirstResponder()
     }
@@ -30,6 +34,7 @@ final class KeyboardShortcutHostingView: UIView {
             refreshFirstResponder()
         }
     }
+    var drumShortcuts: [String: ScoreDrumPad] = [:]
     var action: ((ScoreReaderKeyboardShortcut) -> Void)?
 
     override var canBecomeFirstResponder: Bool {
@@ -41,7 +46,20 @@ final class KeyboardShortcutHostingView: UIView {
             return nil
         }
 
-        return [
+        // A drum's key, and Shift with it, come first and replace the reader's own use of that
+        // key (A to G enter pitches), as desktop MuseScore's percussion shortcuts do.
+        let drumCommands = drumShortcuts.sorted { $0.key < $1.key }.flatMap { key, pad in
+            [command(key, title: "Enter \(pad.name)"),
+             command(key, modifiers: .shift, title: "Add \(pad.name) to Beat")]
+        }
+        let drumInputs = Set(drumCommands.map { "\($0.input ?? "") \($0.modifierFlags.rawValue)" })
+        return drumCommands + readerCommands.filter {
+            !drumInputs.contains("\($0.input ?? "") \($0.modifierFlags.rawValue)")
+        }
+    }
+
+    private var readerCommands: [UIKeyCommand] {
+        [
             command("z", modifiers: .command, title: "Undo"),
             command("z", modifiers: [.command, .shift], title: "Redo"),
             command("y", modifiers: .command, title: "Redo"),
@@ -109,7 +127,8 @@ final class KeyboardShortcutHostingView: UIView {
     }
 
     @objc private func performShortcut(_ sender: UIKeyCommand) {
-        guard let shortcut = Self.resolveShortcut(input: sender.input ?? "", modifiers: sender.modifierFlags)
+        guard let shortcut = Self.resolveShortcut(input: sender.input ?? "", modifiers: sender.modifierFlags,
+                                                  drumShortcuts: drumShortcuts)
         else {
             return
         }
@@ -145,7 +164,8 @@ final class KeyboardShortcutHostingView: UIView {
         )
     }
 
-    static func resolveShortcut(input: String, modifiers: UIKeyModifierFlags) -> ScoreReaderKeyboardShortcut? {
+    static func resolveShortcut(input: String, modifiers: UIKeyModifierFlags,
+                                drumShortcuts: [String: ScoreDrumPad] = [:]) -> ScoreReaderKeyboardShortcut? {
         let key: ScoreReaderShortcutKey
         switch input {
         case UIKeyCommand.inputDelete: key = .delete
@@ -158,7 +178,8 @@ final class KeyboardShortcutHostingView: UIView {
         case UIKeyCommand.inputPageDown: key = .pageDown
         default: key = .character(input)
         }
-        return ScoreReaderKeyboardShortcut.resolve(key, modifiers: Self.modifiers(modifiers))
+        return ScoreReaderKeyboardShortcut.resolve(key, modifiers: Self.modifiers(modifiers),
+                                                   drumShortcuts: drumShortcuts)
     }
 
     private static func modifiers(_ flags: UIKeyModifierFlags) -> ScoreReaderShortcutModifiers {
