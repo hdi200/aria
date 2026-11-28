@@ -12,6 +12,17 @@ individual fixture below. Physical Android camera quality, physical iPad/stylus,
 release legal-screen access and billing/account checks remain unverified.
 
 
+## Drum keys, "Add to beat" on iPad, library + in portrait (November 28)
+
+- [ ] **Drum keys (iPad with a keyboard):** on a drum staff, press a drum's shortcut letter (the badge on its pad, e.g. the Rock Groove kit's snare and kick): that drum enters at the cursor and the cursor moves on, exactly like tapping the pad. With a drum note selected and note input off, the key behaves like a pad tap in Select mode.
+- [ ] **Shift + drum key:** adds that drum to the current beat (in its own kit voice), like Add to beat or a long press. Shift + letter does nothing extra on pitched staves.
+- [ ] **Drum keys win on drum staves only:** on a drum staff a drum's letter enters the drum even if the app uses it elsewhere (A–G pitches, S slur, N note input). Letters no drum uses keep their usual meaning. On a pitched staff in the same score, A–G enter pitches and S/N work as before.
+- [ ] **Shortcut list:** hold ⌘ on a drum staff: the list shows "Enter Snare", "Add Snare to Beat" and so on for the kit's keys.
+- [ ] **Switching staves:** move between a drum staff and a piano staff: the keys follow the active staff each time.
+- [ ] **Android tablet with a keyboard:** the same drum keys and Shift + key work, and still follow the staff after switching.
+- [ ] **iPad Add key label:** on a drum staff the bottom-row key and the floating palette's key read "Add to beat" in full, no truncation, in portrait and landscape.
+- [ ] **Library + in portrait:** on an 11-inch iPad and an iPad mini in portrait (and on any iPad with Display Zoom set to Larger Text), the library header shows the title on its own row with search, Scan, Import and New Score (+) all visible below it. In landscape and on a 13-inch iPad the header stays on one row as before. Also check a setlist's header (Add, Edit, Share, More).
+
 ## Android: full-opacity views no longer draw through an extra GPU layer (November 28)
 
 skip-ui patch (`Aria/Vendor/skip-ui/ARIA_PATCHES.md`, Opacity): `.opacity(1)` draws directly
@@ -154,7 +165,7 @@ Use a drum-kit score (the Rock Groove demo in `promo/percussion-entry/`, or New 
 - [ ] **Fast taps:** tap one pad four times quickly: four notes, one per beat.
 - [ ] **Select mode, other voice:** leave note input, select a hi-hat, tap Bass Drum: the kick goes under that hi-hat on the same beat (voice 2, stem down), the hi-hat stays, note input turns on in V2, and the next pad tap enters on the following beat.
 - [ ] **Select mode, same voice:** select a hi-hat, tap Ride: that hi-hat becomes a ride (other drums on the beat stay), note input turns on, and the next taps continue from the following beat.
-- [ ] **Add key (phone and iPad):** on a drum staff the sharp/flat/natural buttons and the Chord toggle are replaced by "Add to beat" (iPad: "Add" in the bottom row and the floating palette). Pitched staves look exactly as before.
+- [ ] **Add key (phone and iPad):** on a drum staff the sharp/flat/natural buttons and the Chord toggle are replaced by "Add to beat" (iPad: "Add to beat" in the bottom row and the floating palette). Pitched staves look exactly as before.
 - [ ] **Add once:** select a hi-hat, tap Add, tap Snare: the snare goes on the hi-hat's beat, the key turns off, and the next pad tap enters on the following beat.
 - [ ] **Add locked:** double-tap Add (caps-lock icon, "Adding"): every pad tap stacks on the current beat until Add is tapped again. Pads show a small "+" while Add is on.
 - [ ] **Long press:** hold a pad for half a second: that drum is added to the current beat; a normal tap still enters and moves on.
