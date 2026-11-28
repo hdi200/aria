@@ -1437,6 +1437,7 @@ struct ScoreReaderView: View {
         .background(
             ScoreReaderKeyboardShortcutView(
                 isEnabled: keyboardShortcutsAreEnabled,
+                drumShortcuts: keyboardDrumShortcuts,
                 action: handleKeyboardShortcut
             )
             .frame(width: 0, height: 0)
@@ -2781,6 +2782,13 @@ struct ScoreReaderView: View {
             && readerState.editingErrorMessage == nil
     }
 
+    /// The active percussion staff's drum keys (desktop's percussion shortcuts), while editing.
+    private var keyboardDrumShortcuts: [String: ScoreDrumPad] {
+        let state = readerState.editingState
+        guard readerState.isEditingMode, state.activeStaffIsPercussion else { return [:] }
+        return ScoreReaderKeyboardShortcut.drumShortcuts(for: state.drumPads)
+    }
+
     private func handleKeyboardShortcut(_ shortcut: ScoreReaderKeyboardShortcut) {
         guard keyboardShortcutsAreEnabled else {
             return
@@ -2829,6 +2837,8 @@ struct ScoreReaderView: View {
             readerState.toggleNoteInput()
         case .enterPitch(let pitchClass):
             readerState.handleKeyboardPitch(pitchClass, midiPitch: nil, preferFlats: false)
+        case let .enterDrum(pitch, adding):
+            readerState.enterDrums([pitch], adding: adding)
         case .applyDuration(let duration):
             readerState.applyDuration(duration)
         case .enterRest:
