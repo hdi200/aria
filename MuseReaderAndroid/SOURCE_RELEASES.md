@@ -23,7 +23,8 @@ Source snapshots exclude the same local/marketing material as iOS; see README.md
 | Pending: `android-1.4.0-28` | 1.4.0 (28), built November 19, 2026; metadata draft only, no binary upload | `ce89f6c4678daa67142c21d6466a6d4151d76707` | `3185f1fb64c03eeb294a9eed78718facedd00b58f57bd2eca9e83328719838b2` |
 | Pending: `android-1.4.1-29` | 1.4.1 (29), built November 21, 2026; uploaded by the owner to the Play library, production draft 23 | `bb308fd622a99fed00bb73dcdd15b8614cb4e57c` | `99b21ed3f264629c49c6a9ca160328861f0c49737e6440021aba00f324cf0055` |
 | `android-1.5.2-34` (local, not pushed) | 1.5.2 (34), built November 28, 2026: faster Android note entry; ScannerCore 0.1.28; launch-tested on a Galaxy A35; live on Play November 28, 2026 (100%) | `ce3a8a04b7c86f160caf7807a3b0cf45eac426d4` | `5c3346b6bd917ce47bb3e48021b0341934665efa22c5823822f91af13711c32e` |
-| `android-1.5.3-35` (local, not pushed) | 1.5.3 (35), built November 28, 2026: 1.5.2 plus drum shortcut keys and the iPad library header fix; ScannerCore 0.1.28; not uploaded | `16bee39930f2a9d55ce3217ab9781485c4ed0248` | `041d8435fdc12c75ce8aa3a745a2f485ba5ff1e04ebdddee3af2600e68e160a4` |
+| `android-1.5.3-35` (local, not pushed) | 1.5.3 (35), built November 28, 2026: 1.5.2 plus drum shortcut keys and the iPad library header fix; ScannerCore 0.1.28; live on Play November 28, 2026 | `16bee39930f2a9d55ce3217ab9781485c4ed0248` | `041d8435fdc12c75ce8aa3a745a2f485ba5ff1e04ebdddee3af2600e68e160a4` |
+| `android-1.5.4-36` (local, not pushed) | 1.5.4 (36), built November 29, 2026: 1.5.3 with ScannerCore 0.1.30; not run on a device | `905a01ced4abba63f4ad609fe50a0dfdd875596a` | `860ac14f4793e0eef5555cafdc78e3934f84e65b6eeaad574c54a82a1913fe3d` |
 
 November 21 handoff: 1.4.1 (29) carries the MuseScore 4.7.7 engine and ScannerCore 0.1.26
 (`28b7315be0b4b0ca6a21356b2edd2a01dab28c3d`). 1.4.0 (28) was live in production by then.
