@@ -16,7 +16,7 @@ struct ScoreReaderKeyboardShortcutView: View {
     var action: (ScoreReaderKeyboardShortcut) -> Void
 
     /// The drum keys as they are now, for the polling loop below (which outlives one body).
-    @State private var currentDrumShortcuts = DrumShortcutHolder()
+    @State var currentDrumShortcuts = DrumShortcutHolder()
 
     var body: some View {
         ZStack {
@@ -68,6 +68,6 @@ struct ScoreReaderKeyboardShortcutView: View {
     }
 }
 
-private final class DrumShortcutHolder {
+final class DrumShortcutHolder {
     var value: [String: ScoreDrumPad] = [:]
 }

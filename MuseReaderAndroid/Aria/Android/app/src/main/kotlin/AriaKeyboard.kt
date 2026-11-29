@@ -110,6 +110,11 @@ class AriaKeyCapture : skip.ui.ContentComposer {
             } else {
                 val wrapped = object : Window.Callback by original {
                     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+                        // A text field being edited (lyrics, tempo, titles) gets every key, as
+                        // on iOS. Without this a hardware key's down reached the field but its
+                        // up was taken here, focus moved to keyFocus below and the keyboard
+                        // closed after the first letter (BUG-019).
+                        if (window.currentFocus?.onCheckIsTextEditor() == true) return original.dispatchKeyEvent(event)
                         if (!AriaKeyboardImpl.handle(event)) return original.dispatchKeyEvent(event)
                         view.post { runCatching { keyFocus.requestFocus() } }
                         return true

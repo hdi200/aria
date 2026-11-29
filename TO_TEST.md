@@ -12,6 +12,19 @@ individual fixture below. Physical Android camera quality, physical iPad/stylus,
 release legal-screen access and billing/account checks remain unverified.
 
 
+## Android lyrics with a hardware keyboard (November 28, BUG-019)
+
+Android's keyboard-shortcut hook no longer takes keys while a text field is being edited
+(`AriaKeyboard.kt`). Before, the first letter typed into Lyrics on a hardware keyboard closed
+the keyboard and every later key did nothing.
+
+1. Android tablet or Chromebook with a keyboard: select a note, Text > Lyrics, type a word,
+   Space, another word. Every letter lands, Space moves to the next note, `-` and `_` work.
+2. The same with the on-screen keyboard on a phone: unchanged.
+3. Leave Lyrics: arrow keys, Delete and letter shortcuts (A–G, N) work again in the score.
+4. Other text fields in the reader with a hardware keyboard (tempo text, staff text, score
+   title in Score Setup): typing works and the shortcuts don't fire while typing.
+
 ## Drum pad preview plays the drum you tapped (November 28)
 
 - [ ] **Add to beat:** on a drum staff, enter a hi-hat, then Add (or long-press) Bass Drum: you hear the kick, not the hi-hat again. Same with Shift + a drum key on an iPad keyboard.
