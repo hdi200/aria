@@ -62,6 +62,9 @@ struct ScoreInstrumentMove: Sendable {
 struct ScoreQueuedEditingCommand {
     let mutatesScore: Bool
     let auditionNote: Bool
+    /// Pitches to preview after the edit instead of the selected note's chord (the drums tapped on
+    /// the drum pad, which may not be what the engine leaves selected).
+    var auditionPitches: [Int]? = nil
     let revealActiveNotation: Bool
     let action: (LiveScoreRenderSession) async throws -> ScoreEditingState
 }
@@ -2152,7 +2155,10 @@ extension ScoreReaderState {
         pendingAccidentalKind = nil
         hasContinuousNoteInputCursor = true
         lastKeyboardInputCanReceiveAccidental = false
-        performEditingAction(mutatesScore: true, auditionNote: true, revealActiveNotation: true) { session in
+        // Preview the drums tapped, not the selection: after an add the engine keeps the beat's
+        // first note selected, so the selection would replay the old drum.
+        performEditingAction(mutatesScore: true, auditionNote: true, auditionPitches: pitches,
+                             revealActiveNotation: true) { session in
             _ = try await Self.prepareNoteInput(submittedIntent, in: session)
             if placesAtSelectedNote {
                 return try await session.enterDrumsAtSelectedNote(pitches)
@@ -2257,6 +2263,7 @@ extension ScoreReaderState {
     func performEditingAction(
         mutatesScore: Bool,
         auditionNote: Bool = false,
+        auditionPitches: [Int]? = nil,
         revealActiveNotation: Bool = false,
         action: @escaping (LiveScoreRenderSession) async throws -> ScoreEditingState
     ) {
@@ -2265,7 +2272,8 @@ extension ScoreReaderState {
         AndroidPhoneAuditLog.mark("command_enqueued", value: mutatesScore ? 1 : 0)
         #endif
         editingCommandQueue.append(ScoreQueuedEditingCommand(mutatesScore: mutatesScore,
-            auditionNote: auditionNote, revealActiveNotation: revealActiveNotation, action: action))
+            auditionNote: auditionNote, auditionPitches: auditionPitches,
+            revealActiveNotation: revealActiveNotation, action: action))
         guard editingCommandTask == nil else { return }
         let waitsForExistingAction = isEditingActionInFlight
         if !waitsForExistingAction { isEditingActionInFlight = true }
@@ -2317,6 +2325,7 @@ extension ScoreReaderState {
                     #endif
                     if command.mutatesScore {
                         refreshAfterScoreMutation(with: newState, auditionNote: command.auditionNote,
+                            auditionPitches: command.auditionPitches,
                             revealActiveNotation: command.revealActiveNotation)
                         #if os(Android) && ARIA_PHONE_AUDIT
                         AndroidPhoneAuditLog.mark("mutation_applied", value: newState.selection?.midiPitch ?? -1)
@@ -2551,7 +2560,8 @@ extension ScoreReaderState {
         }
     }
 
-    func refreshAfterScoreMutation(with editingState: ScoreEditingState, auditionNote: Bool = false, revealActiveNotation: Bool = false) {
+    func refreshAfterScoreMutation(with editingState: ScoreEditingState, auditionNote: Bool = false,
+                                   auditionPitches: [Int]? = nil, revealActiveNotation: Bool = false) {
         #if os(Android) && ARIA_PHONE_AUDIT
         AndroidInteractionTrace.point("refresh_mutation_begin")
         #endif
@@ -2566,7 +2576,9 @@ extension ScoreReaderState {
             refreshCorruptionReport()
         }
         let appliedAt = Date()
-        if auditionNote {
+        if let auditionPitches, !auditionPitches.isEmpty {
+            self.auditionPitches(auditionPitches, in: editingState)
+        } else if auditionNote {
             auditionSelectedNote(in: editingState)
         }
         if let pageCount = editingState.pageCount {
@@ -2657,6 +2669,18 @@ extension ScoreReaderState {
             playbackBank: selection.playbackBank,
             playbackProgram: selection.playbackProgram,
             playbackSetupData: selection.playbackSetupData
+        )
+    }
+
+    /// Plays the given pitches with the selected instrument's sound, after an edit that may leave
+    /// something else selected: adding a kick to a hi-hat beat keeps the hi-hat selected.
+    func auditionPitches(_ midiPitches: [Int], in editingState: ScoreEditingState) {
+        notePreviewController.play(
+            midiPitches: midiPitches,
+            fallbackMIDIPitch: nil,
+            playbackBank: editingState.selection?.playbackBank,
+            playbackProgram: editingState.selection?.playbackProgram,
+            playbackSetupData: editingState.selection?.playbackSetupData
         )
     }
 

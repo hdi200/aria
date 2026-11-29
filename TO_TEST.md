@@ -12,6 +12,12 @@ individual fixture below. Physical Android camera quality, physical iPad/stylus,
 release legal-screen access and billing/account checks remain unverified.
 
 
+## Drum pad preview plays the drum you tapped (November 28)
+
+- [ ] **Add to beat:** on a drum staff, enter a hi-hat, then Add (or long-press) Bass Drum: you hear the kick, not the hi-hat again. Same with Shift + a drum key on an iPad keyboard.
+- [ ] **Plain taps and Select mode:** tapping pads in note input, and tapping a pad with a drum note selected, still plays that drum, with no piano sound and no delay.
+- [ ] **Android:** the same Add to beat check plays the added drum.
+
 ## Drum keys, "Add to beat" on iPad, library + in portrait (November 28)
 
 - [ ] **Drum keys (iPad with a keyboard):** on a drum staff, press a drum's shortcut letter (the badge on its pad, e.g. the Rock Groove kit's snare and kick): that drum enters at the cursor and the cursor moves on, exactly like tapping the pad. With a drum note selected and note input off, the key behaves like a pad tap in Select mode.
