@@ -60,6 +60,8 @@ Use this checklist for every public build of Aria.
 - November 27: source pins **0.1.28** (`005d529baf3504df5307daadf07561abba2e03df`; page percentiles found by counting
   instead of sorting, so a page reads 1.5-2x faster with byte-identical output on the full scanner regression), with
   notices and legal links to match. Build again before shipping.
+- November 29: source pins **0.1.30** (`671123cb5f197aeefb1db6f906e868239244bbb6`; concert castanet parts on two-line
+  staves are read, and every printed tempo mark becomes a metronome mark), with notices and legal links to match.
 - [x] Both apps pin public ScannerCore **0.1.23**, revision `d14c2a2dbbda5c1e4aad98c1ba20dc51be5b5ce0`; anonymous tag resolution verified.
 - [x] Normal remote package resolution succeeds for both platforms; no local scanner override.
 - [x] ScannerCore unit tests: **167 tests in 19 suites pass**.
