@@ -76,7 +76,7 @@ struct ScoreImportProgress: Equatable {
 
     var message: String {
         guard totalCount > 1 else {
-            return "Importing score…"
+            return AriaStrings.text("Importing score…")
         }
         return AriaStrings.text("Importing score {0} of {1}…", String(describing: itemNumber), String(describing: totalCount))
     }
