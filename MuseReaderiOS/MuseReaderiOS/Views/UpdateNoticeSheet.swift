@@ -284,7 +284,8 @@ struct UpdateNoticeSheet: View {
                             dismiss()
                         }
                     } label: {
-                        Text(page < pages.count - 1 ? "Next" : AriaStrings.text("Continue")).frame(maxWidth: .infinity)
+                        Text(page < pages.count - 1 ? AriaStrings.text("Next") : AriaStrings.text("Continue"))
+                            .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(Self.accent)
@@ -681,7 +682,7 @@ struct DrumPadUpdateFeature: View {
 
             HStack(alignment: .top, spacing: 8) {
                 benefit("Drum kits\nand more", symbol: "drum")
-                benefit("Add to beat", symbol: "shift")
+                benefit(AriaStrings.text("Add to beat"), symbol: "shift")
                 benefit("Sounds as\nyou tap", symbol: "waveform")
             }
             .padding(.vertical, 3)

@@ -47,8 +47,21 @@ def read_usage():
     return keys
 
 
+def check_labels_use_catalog(path, labels):
+    source = (APP / path).read_text(encoding="utf-8")
+    localized_calls = r'AriaStrings\.text\(\s*("(?:[^"\\]|\\.)*")\s*\)'
+    localized = {json.loads(literal) for literal in re.findall(localized_calls, source)}
+    remaining = re.sub(localized_calls, "", source)
+    for label in labels:
+        assert label in localized, (path, label, "missing localization call")
+        assert json.dumps(label, ensure_ascii=False) not in remaining, (path, label, "raw UI label")
+
+
 english = read_catalog("en")
 assert read_usage() == english.keys(), "Catalog and UI call sites differ"
+check_labels_use_catalog("App/MuseReaderAppModel.swift", ["Importing score…"])
+check_labels_use_catalog("Views/LibraryView.swift", ["Importing score…"])
+check_labels_use_catalog("Views/UpdateNoticeSheet.swift", ["Next", "Continue", "Skip", "Add to beat"])
 for language in LANGUAGES:
     catalog = read_catalog(language)
     assert english.keys() == catalog.keys(), language
