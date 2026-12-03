@@ -226,7 +226,7 @@ struct ScoreReaderNoteEntrySurface: View {
         .foregroundStyle(Color.black.opacity(0.78))
         .disabled(!hasSelection || isBusy)
         .opacity(hasSelection && !isBusy ? 1 : 0.38)
-        .accessibilityLabel("Delete Selection")
+        .accessibilityLabel(AriaStrings.text("Delete Selection"))
     }
 
     private var compactBody: some View {
@@ -298,7 +298,7 @@ struct ScoreReaderNoteEntrySurface: View {
                 selectedToolCategory = .text
                 selectModeAction()
             } label: {
-                Text("Done")
+                Text(AriaStrings.text("Done"))
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(Color(red: 0.0, green: 0.48, blue: 1.0))
                     .padding(.horizontal, 12)
@@ -405,7 +405,7 @@ struct ScoreReaderNoteEntrySurface: View {
     private var pianoKeyboardRow: some View {
         HStack(alignment: .bottom, spacing: 0) {
             ScoreReaderPitchNudgePair(
-                title: "Half step",
+                title: AriaStrings.text("Half step"),
                 isEnabled: pitchEditEnabled && !isBusy,
                 upAction: { semitoneShiftAction(1) },
                 downAction: { semitoneShiftAction(-1) }
@@ -428,7 +428,7 @@ struct ScoreReaderNoteEntrySurface: View {
             .frame(maxWidth: .infinity)
 
             ScoreReaderPitchNudgePair(
-                title: "Octave",
+                title: AriaStrings.text("Octave"),
                 isEnabled: pitchEditEnabled && !isBusy,
                 upAction: { octaveShiftAction(1) },
                 downAction: { octaveShiftAction(-1) }
@@ -534,7 +534,7 @@ struct ScoreReaderNoteEntrySurface: View {
     }
 
     private var percussionUnsupportedNotice: some View {
-        Text("This percussion staff has no drums to enter. Viewing and playback only.")
+        Text(AriaStrings.text("This percussion staff has no drums to enter. Viewing and playback only."))
             .font(.caption.weight(.semibold))
             .foregroundStyle(Color.black.opacity(0.72))
             .multilineTextAlignment(.center)
@@ -550,7 +550,7 @@ struct ScoreReaderNoteEntrySurface: View {
         VStack(spacing: 0) {
             compactEditingSideButton(
                 systemImage: "arrow.uturn.backward",
-                accessibilityLabel: "Undo",
+                accessibilityLabel: AriaStrings.text("Undo"),
                 isEnabled: editingState.canUndo && !isBusy,
                 action: undoAction
             )
@@ -559,7 +559,7 @@ struct ScoreReaderNoteEntrySurface: View {
 
             compactEditingSideButton(
                 systemImage: "arrow.uturn.forward",
-                accessibilityLabel: "Redo",
+                accessibilityLabel: AriaStrings.text("Redo"),
                 isEnabled: editingState.canRedo && !isBusy,
                 action: redoAction
             )
@@ -576,7 +576,7 @@ struct ScoreReaderNoteEntrySurface: View {
         compactSideColumn {
             compactEditingSideButton(
                 systemImage: "arrow.uturn.backward",
-                accessibilityLabel: "Undo",
+                accessibilityLabel: AriaStrings.text("Undo"),
                 isEnabled: editingState.canUndo && !isBusy,
                 width: 36,
                 height: 36,
@@ -588,7 +588,7 @@ struct ScoreReaderNoteEntrySurface: View {
 
             compactEditingSideButton(
                 systemImage: "arrow.uturn.forward",
-                accessibilityLabel: "Redo",
+                accessibilityLabel: AriaStrings.text("Redo"),
                 isEnabled: editingState.canRedo && !isBusy,
                 width: 36,
                 height: 36,
@@ -602,7 +602,7 @@ struct ScoreReaderNoteEntrySurface: View {
         VStack(spacing: 0) {
             compactEditingSideButton(
                 systemImage: "chevron.right",
-                accessibilityLabel: "Select Next",
+                accessibilityLabel: AriaStrings.text("Select Next"),
                 isEnabled: canNavigateSelection && !isBusy,
                 action: selectNextElementAction
             )
@@ -611,7 +611,7 @@ struct ScoreReaderNoteEntrySurface: View {
 
             compactEditingSideButton(
                 systemImage: "chevron.left",
-                accessibilityLabel: "Select Previous",
+                accessibilityLabel: AriaStrings.text("Select Previous"),
                 isEnabled: canNavigateSelection && !isBusy,
                 action: selectPreviousElementAction
             )
@@ -628,7 +628,7 @@ struct ScoreReaderNoteEntrySurface: View {
         compactSideColumn {
             compactEditingSideButton(
                 systemImage: "chevron.right",
-                accessibilityLabel: "Select Next",
+                accessibilityLabel: AriaStrings.text("Select Next"),
                 isEnabled: canNavigateSelection && !isBusy,
                 width: 36,
                 height: 36,
@@ -640,7 +640,7 @@ struct ScoreReaderNoteEntrySurface: View {
 
             compactEditingSideButton(
                 systemImage: "chevron.left",
-                accessibilityLabel: "Select Previous",
+                accessibilityLabel: AriaStrings.text("Select Previous"),
                 isEnabled: canNavigateSelection && !isBusy,
                 width: 36,
                 height: 36,
@@ -756,13 +756,13 @@ struct ScoreReaderNoteEntrySurface: View {
                         if isFirstMeasureSelection {
                             Button(isPickupMeasureSelection ? "Edit Pickup Measure..." : "Convert to Pickup Measure", action: openPickupMeasureAction)
                         }
-                        Button("Clear", action: clearSelectedMeasureAction)
-                        Button("Add Measure", action: addMeasureAction)
-                        Button("Add Multiple Measures", action: addMultipleMeasuresAction)
-                        Button("Copy", action: copySelectedMeasureRangeAction)
-                        Button("Cut", action: cutSelectedMeasureRangeAction)
-                        Button("Paste", action: pasteMeasureRangeAction)
-                        Button("Delete Measure", role: .destructive, action: removeSelectedMeasureAction)
+                        Button(AriaStrings.text("Clear"), action: clearSelectedMeasureAction)
+                        Button(AriaStrings.text("Add Measure"), action: addMeasureAction)
+                        Button(AriaStrings.text("Add Multiple Measures"), action: addMultipleMeasuresAction)
+                        Button(AriaStrings.text("Copy"), action: copySelectedMeasureRangeAction)
+                        Button(AriaStrings.text("Cut"), action: cutSelectedMeasureRangeAction)
+                        Button(AriaStrings.text("Paste"), action: pasteMeasureRangeAction)
+                        Button(AriaStrings.text("Delete Measure"), role: .destructive, action: removeSelectedMeasureAction)
                     } label: {
                         Image(systemName: "ellipsis")
                             .font(.system(size: 15, weight: .semibold))
@@ -994,13 +994,13 @@ struct ScoreReaderNoteEntrySurface: View {
                         if isFirstMeasureSelection {
                             Button(isPickupMeasureSelection ? "Edit Pickup Measure..." : "Convert to Pickup Measure", action: openPickupMeasureAction)
                         }
-                        Button("Clear", action: clearSelectedMeasureAction)
-                        Button("Add Measure", action: addMeasureAction)
-                        Button("Add Multiple Measures", action: addMultipleMeasuresAction)
-                        Button("Copy", action: copySelectedMeasureRangeAction)
-                        Button("Cut", action: cutSelectedMeasureRangeAction)
-                        Button("Paste", action: pasteMeasureRangeAction)
-                        Button("Delete Measure", role: .destructive, action: removeSelectedMeasureAction)
+                        Button(AriaStrings.text("Clear"), action: clearSelectedMeasureAction)
+                        Button(AriaStrings.text("Add Measure"), action: addMeasureAction)
+                        Button(AriaStrings.text("Add Multiple Measures"), action: addMultipleMeasuresAction)
+                        Button(AriaStrings.text("Copy"), action: copySelectedMeasureRangeAction)
+                        Button(AriaStrings.text("Cut"), action: cutSelectedMeasureRangeAction)
+                        Button(AriaStrings.text("Paste"), action: pasteMeasureRangeAction)
+                        Button(AriaStrings.text("Delete Measure"), role: .destructive, action: removeSelectedMeasureAction)
                     } label: {
                         Image(systemName: "ellipsis")
                             .font(.system(size: 15, weight: .semibold))

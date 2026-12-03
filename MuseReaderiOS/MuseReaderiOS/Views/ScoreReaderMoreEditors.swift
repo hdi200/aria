@@ -12,28 +12,28 @@ struct ScoreReaderAutoSystemBreaksSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Auto Breaks") {
-                    Picker("Mode", selection: $mode) {
+                Section(AriaStrings.text("Auto Breaks")) {
+                    Picker(AriaStrings.text("Mode"), selection: $mode) {
                         ForEach(ScoreAutoSystemBreaksMode.allCases) { option in
                             Text(option.title).tag(option)
                         }
                     }
 
                     if mode == .measuresPerSystem {
-                        TextField("Measures per system", text: $measuresText)
+                        TextField(AriaStrings.text("Measures per system"), text: $measuresText)
                             .keyboardType(.numberPad)
 
                         Stepper(value: measuresBinding, in: 1...32) {
-                            Text("\(validatedMeasures ?? 4) measures per system")
+                            Text(AriaStrings.text("{0} measures per system", String(describing: validatedMeasures ?? 4)))
                         }
                     }
                 }
             }
-            .navigationTitle("Auto Breaks")
+            .navigationTitle(AriaStrings.text("Auto Breaks"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") {
+                    Button(AriaStrings.text("Cancel")) {
                         dismiss()
                     }
                 }
@@ -53,7 +53,7 @@ struct ScoreReaderAutoSystemBreaksSheet: View {
             Button(role: .destructive) {
                 commitAndDismiss(removeExistingRequest)
             } label: {
-                Text("Remove Existing Breaks")
+                Text(AriaStrings.text("Remove Existing Breaks"))
                     .font(.system(size: 16, weight: .semibold))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 13)
@@ -120,7 +120,7 @@ struct ScoreReaderAddMeasuresSheet: View {
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 22) {
-                Text("How many measures should be added?")
+                Text(AriaStrings.text("How many measures should be added?"))
                     .font(.system(size: 15, weight: .medium))
                     .foregroundStyle(.secondary)
 
@@ -131,16 +131,16 @@ struct ScoreReaderAddMeasuresSheet: View {
             .padding(.horizontal, 24)
             .padding(.top, 18)
             .background(Color(.systemGroupedBackground))
-            .navigationTitle("Add Measures")
+            .navigationTitle(AriaStrings.text("Add Measures"))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") {
+                    Button(AriaStrings.text("Cancel")) {
                         dismiss()
                     }
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Add") {
+                    Button(AriaStrings.text("Add")) {
                         if let validatedCount {
                             commitAction(validatedCount)
                         }
@@ -175,7 +175,7 @@ struct ScoreReaderAddMeasuresSheet: View {
                 .font(.system(size: 44, weight: .bold, design: .rounded))
                 .frame(width: 88)
 
-            Text("measures")
+            Text(AriaStrings.text("measures"))
                 .font(.system(size: 15, weight: .medium))
                 .foregroundStyle(.secondary)
         }
@@ -249,14 +249,14 @@ struct ScoreReaderTempoEditorSheet: View {
                 .padding(24)
             }
             .background(.regularMaterial)
-            .navigationTitle("Tempo")
+            .navigationTitle(AriaStrings.text("Tempo"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(AriaStrings.text("Cancel")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
+                    Button(AriaStrings.text("Done")) {
                         guard let value else { return }
                         textIsFocused = false
                         commitAction(value)
@@ -295,7 +295,7 @@ struct ScoreReaderTempoEditorSheet: View {
                 .monospacedDigit()
                 .frame(width: 116, height: 68)
                 .background(Color.white.opacity(0.8), in: RoundedRectangle(cornerRadius: 16))
-                .accessibilityLabel("Tempo BPM")
+                .accessibilityLabel(AriaStrings.text("Tempo BPM"))
                 .accessibilityValue(bpmText)
         }
         .foregroundStyle(Color.black.opacity(0.9))
@@ -306,13 +306,13 @@ struct ScoreReaderTempoEditorSheet: View {
     private var textEntry: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
-                TextField("e.g. Allegro", text: $tempoText)
+                TextField(AriaStrings.text("e.g. Allegro"), text: $tempoText)
                     .textFieldStyle(.plain)
                     .font(.system(size: 20))
                     .focused($textIsFocused)
                     .submitLabel(.done)
                     .onSubmit { textIsFocused = false }
-                    .accessibilityLabel("Tempo text")
+                    .accessibilityLabel(AriaStrings.text("Tempo text"))
                 if !tempoText.isEmpty {
                     Button { tempoText = "" } label: {
                         Image(systemName: "xmark.circle.fill")
@@ -320,7 +320,7 @@ struct ScoreReaderTempoEditorSheet: View {
                             .frame(width: 32, height: 44)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Clear tempo text")
+                    .accessibilityLabel(AriaStrings.text("Clear tempo text"))
                 }
             }
             .padding(.horizontal, 14)
@@ -329,7 +329,7 @@ struct ScoreReaderTempoEditorSheet: View {
             .overlay {
                 RoundedRectangle(cornerRadius: 12).stroke(Color.black.opacity(0.08), lineWidth: 1)
             }
-            Text("Tempo text (optional)")
+            Text(AriaStrings.text("Tempo text (optional)"))
                 .font(.system(size: 13))
                 .foregroundStyle(Color.secondary)
                 .padding(.horizontal, 2)
@@ -339,10 +339,10 @@ struct ScoreReaderTempoEditorSheet: View {
     private var beatUnitPicker: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Beat unit")
+                Text(AriaStrings.text("Beat unit"))
                     .font(.system(size: 17, weight: .semibold))
                 Spacer(minLength: 8)
-                Text("The note value that gets the beat.")
+                Text(AriaStrings.text("The note value that gets the beat."))
                     .font(.system(size: 11))
                     .foregroundStyle(Color.secondary)
                     .multilineTextAlignment(.trailing)
@@ -397,10 +397,10 @@ struct ScoreReaderTempoEditorSheet: View {
                         .background(Color.white.opacity(0.8), in: RoundedRectangle(cornerRadius: 12))
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Erase tempo digit")
+                .accessibilityLabel(AriaStrings.text("Erase tempo digit"))
             }
             if hasStartedNumberEntry && value == nil {
-                Text("Enter a tempo from 20 to 300 BPM.")
+                Text(AriaStrings.text("Enter a tempo from 20 to 300 BPM."))
                     .font(.caption)
                     .foregroundStyle(Color.secondary)
             }
@@ -490,7 +490,7 @@ struct ScoreReaderTimeSignatureSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: contentSpacing) {
                     ZStack {
-                        Text("Change Time Signature")
+                        Text(AriaStrings.text("Change Time Signature"))
                             .font(.system(size: isPhoneLandscape ? 18 : 20, weight: .bold))
                             .frame(maxWidth: .infinity)
 
@@ -505,12 +505,12 @@ struct ScoreReaderTimeSignatureSheet: View {
                                     .frame(width: 36, height: 36)
                             }
                             .buttonStyle(.plain)
-                            .accessibilityLabel("Close")
+                            .accessibilityLabel(AriaStrings.text("Close"))
                         }
                     }
 
                     HStack(spacing: 0) {
-                        Text("Current:  \(currentValue.title)")
+                        Text(AriaStrings.text("Current:  {0}", String(describing: currentValue.title)))
                             .font(.system(size: 16, weight: .semibold))
                             .frame(maxWidth: .infinity)
 
@@ -518,7 +518,7 @@ struct ScoreReaderTimeSignatureSheet: View {
                             .fill(Color(.separator))
                             .frame(width: 1, height: 34)
 
-                        Text("New:  \(selected.title)")
+                        Text(AriaStrings.text("New:  {0}", String(describing: selected.title)))
                             .font(.system(size: 16, weight: .semibold))
                             .frame(maxWidth: .infinity)
                     }
@@ -557,7 +557,7 @@ struct ScoreReaderTimeSignatureSheet: View {
                 Button {
                     dismiss()
                 } label: {
-                    Text("Cancel")
+                    Text(AriaStrings.text("Cancel"))
                         .font(.system(size: 16, weight: .semibold))
                         .frame(maxWidth: .infinity, minHeight: isPhoneLandscape ? 46 : 52)
                         .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
@@ -572,7 +572,7 @@ struct ScoreReaderTimeSignatureSheet: View {
                     commitAction(selected, .fromSelectedMeasure)
                     dismiss()
                 } label: {
-                    Text("Change")
+                    Text(AriaStrings.text("Change"))
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity, minHeight: isPhoneLandscape ? 46 : 52)
@@ -592,7 +592,7 @@ struct ScoreReaderTimeSignatureSheet: View {
 
     private var customControlsRow: some View {
         HStack(alignment: .top, spacing: isPhoneLandscape ? 14 : 14) {
-            customControlGroup(title: "Beats per measure") {
+            customControlGroup(title: AriaStrings.text("Beats per measure")) {
                 stepperSegment(value: $customNumerator, range: 1...32)
             }
 
@@ -603,7 +603,7 @@ struct ScoreReaderTimeSignatureSheet: View {
                     .padding(.top, 28)
             }
 
-            customControlGroup(title: "Note value") {
+            customControlGroup(title: AriaStrings.text("Note value")) {
                 denominatorSegment(value: $customDenominator)
             }
         }
@@ -626,7 +626,7 @@ struct ScoreReaderTimeSignatureSheet: View {
 
     private var commonSignatureSection: some View {
         VStack(alignment: .leading, spacing: isPhoneLandscape ? 10 : 14) {
-            Text("Common")
+            Text(AriaStrings.text("Common"))
                 .font(.system(size: 16, weight: .bold))
 
             AriaGrid(columns: commonGridColumns, spacing: isPhoneLandscape ? 10 : 12, items: presets) { preset in
@@ -642,7 +642,7 @@ struct ScoreReaderTimeSignatureSheet: View {
 
     private func customSignatureSection(showDescription: Bool) -> some View {
         VStack(alignment: .leading, spacing: isPhoneLandscape ? 10 : 14) {
-            Text("Custom")
+            Text(AriaStrings.text("Custom"))
                 .font(.system(size: 16, weight: .bold))
 
             customControlsRow
@@ -905,7 +905,7 @@ struct ScoreReaderKeySignatureSheet: View {
                 Button {
                     dismiss()
                 } label: {
-                    Text("Cancel")
+                    Text(AriaStrings.text("Cancel"))
                         .font(.system(size: 16, weight: .semibold))
                         .frame(maxWidth: .infinity, minHeight: isPhoneLandscape ? 46 : 56)
                         .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -920,7 +920,7 @@ struct ScoreReaderKeySignatureSheet: View {
                     commitAction(selected, .fromSelectedMeasure)
                     dismiss()
                 } label: {
-                    Text("Change")
+                    Text(AriaStrings.text("Change"))
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity, minHeight: isPhoneLandscape ? 46 : 56)
@@ -939,13 +939,13 @@ struct ScoreReaderKeySignatureSheet: View {
 
     private var currentNewKeyCard: some View {
         HStack(spacing: 0) {
-            keySummaryColumn(title: "Current", value: currentDisplayTitle)
+            keySummaryColumn(title: AriaStrings.text("Current"), value: currentDisplayTitle)
 
             Rectangle()
                 .fill(Color(.separator))
                 .frame(width: 1, height: 48)
 
-            keySummaryColumn(title: "New", value: selectedDisplayTitle)
+            keySummaryColumn(title: AriaStrings.text("New"), value: selectedDisplayTitle)
         }
         .padding(.vertical, isPhoneLandscape ? 10 : 18)
         .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -969,13 +969,13 @@ struct ScoreReaderKeySignatureSheet: View {
 
     private var keyTypeControl: some View {
         HStack(spacing: isPhoneLandscape ? 12 : 18) {
-            Text("Key type")
+            Text(AriaStrings.text("Key type"))
                 .font(.system(size: 15, weight: .semibold))
                 .frame(width: isPhoneLandscape ? 76 : 94, alignment: .leading)
 
-            Picker("Key Mode", selection: $showingMinor) {
-                Text("Major").tag(false)
-                Text("Minor").tag(true)
+            Picker(AriaStrings.text("Key Mode"), selection: $showingMinor) {
+                Text(AriaStrings.text("Major")).tag(false)
+                Text(AriaStrings.text("Minor")).tag(true)
             }
             .pickerStyle(.segmented)
             .onChangeCompatible(of: showingMinor) { _ in syncSelectedKeyMode() }
@@ -989,7 +989,7 @@ struct ScoreReaderKeySignatureSheet: View {
             }
 
             VStack(alignment: .leading, spacing: isPhoneLandscape ? 6 : 10) {
-                Text("Sharps")
+                Text(AriaStrings.text("Sharps"))
                     .font(.system(size: 15, weight: .medium))
                     .foregroundStyle(.secondary)
                 keyGrid(sharpKeys)
@@ -998,7 +998,7 @@ struct ScoreReaderKeySignatureSheet: View {
             Divider()
 
             VStack(alignment: .leading, spacing: isPhoneLandscape ? 6 : 10) {
-                Text("Flats")
+                Text(AriaStrings.text("Flats"))
                     .font(.system(size: 15, weight: .medium))
                     .foregroundStyle(.secondary)
                 keyGrid(flatKeys)
@@ -1231,12 +1231,12 @@ struct ScoreReaderSetupSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Score") {
-                    TextField("Title", text: $metadata.title)
-                    TextField("Composer", text: $metadata.composer)
-                    TextField("Subtitle", text: $metadata.subtitle)
-                    TextField("Lyricist", text: $metadata.lyricist)
-                    TextField("Arranger", text: $metadata.arranger)
+                Section(AriaStrings.text("Score")) {
+                    TextField(AriaStrings.text("Title"), text: $metadata.title)
+                    TextField(AriaStrings.text("Composer"), text: $metadata.composer)
+                    TextField(AriaStrings.text("Subtitle"), text: $metadata.subtitle)
+                    TextField(AriaStrings.text("Lyricist"), text: $metadata.lyricist)
+                    TextField(AriaStrings.text("Arranger"), text: $metadata.arranger)
                 }
                 // Plain rows, as iOS draws Form fields; Android otherwise boxes each one.
                 .textFieldStyle(.plain)
@@ -1249,16 +1249,16 @@ struct ScoreReaderSetupSheet: View {
                     }
                 }
 
-                Section("Initial Setup") {
-                    Label("Instruments and part setup use the current score structure.", systemImage: "music.note.list")
-                    Label("Initial key, time, and tempo are available from More.", systemImage: "slider.horizontal.3")
+                Section(AriaStrings.text("Initial Setup")) {
+                    Label(AriaStrings.text("Instruments and part setup use the current score structure."), systemImage: "music.note.list")
+                    Label(AriaStrings.text("Initial key, time, and tempo are available from More."), systemImage: "slider.horizontal.3")
                 }
             }
-            .navigationTitle("Score Setup")
+            .navigationTitle(AriaStrings.text("Score Setup"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(AriaStrings.text("Cancel")) { dismiss() }
                         .disabled(isSaving)
                 }
                 ToolbarItem(placement: .confirmationAction) {
@@ -1345,8 +1345,8 @@ struct ScoreReaderPageSettingsSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Page") {
-                    Picker("Page size", selection: $pageSize) {
+                Section(AriaStrings.text("Page")) {
+                    Picker(AriaStrings.text("Page size"), selection: $pageSize) {
                         ForEach(pageSizes, id: \.self) { size in
                             Text(size).tag(size)
                         }
@@ -1354,24 +1354,24 @@ struct ScoreReaderPageSettingsSheet: View {
                     Stepper("Margins \(margins.formatted(.number.precision(.fractionLength(0)))) mm", value: $margins, in: 5...35, step: 1)
                 }
 
-                Section("Notation") {
+                Section(AriaStrings.text("Notation")) {
                     Stepper("Staff size \(staffSize.formatted(.number.precision(.fractionLength(2)))) mm", value: $staffSize, in: 1.2...2.4, step: 0.05)
                     Stepper("Staff spacing \(staffSpacing.formatted(.number.precision(.fractionLength(1))))", value: $staffSpacing, in: 3...16, step: 0.5)
                     Stepper("System spacing \(systemSpacing.formatted(.number.precision(.fractionLength(1))))", value: $systemSpacing, in: 4...24, step: 0.5)
                 }
             }
-            .navigationTitle("Page Settings")
+            .navigationTitle(AriaStrings.text("Page Settings"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(AriaStrings.text("Cancel")) { dismiss() } }
                 ToolbarItem(placement: .bottomBar) {
-                    Button("Reset to Defaults") {
+                    Button(AriaStrings.text("Reset to Defaults")) {
                         applySettingsValue(.a4)
                     }
                     .disabled(isBusy)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Apply") {
+                    Button(AriaStrings.text("Apply")) {
                         commitAction(settingsValue)
                         dismiss()
                     }
@@ -1485,11 +1485,11 @@ struct ScoreReaderInstrumentLayoutSheet: View {
                 .background(Color(.systemGroupedBackground).ignoresSafeArea())
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
-            .navigationTitle("Instrument Layout")
+            .navigationTitle(AriaStrings.text("Instrument Layout"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+                    Button(AriaStrings.text("Done")) { dismiss() }
                 }
             }
         }
@@ -1500,14 +1500,14 @@ struct ScoreReaderInstrumentLayoutSheet: View {
             Color.clear
                 .frame(width: metrics.dragHandleWidth)
 
-            Text("Instrument")
+            Text(AriaStrings.text("Instrument"))
                 .font(metrics.headerFont)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
 
             Spacer(minLength: 8)
 
-            Text("Visibility")
+            Text(AriaStrings.text("Visibility"))
                 .font(metrics.headerFont)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)

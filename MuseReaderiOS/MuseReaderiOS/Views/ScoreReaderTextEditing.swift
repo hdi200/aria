@@ -76,14 +76,14 @@ struct ScoreReaderTextEditSheet: View {
                     } else if draft.isLyrics {
                         ScoreReaderLyricsTextInputField(
                             text: $text,
-                            placeholder: "Lyrics",
+                            placeholder: AriaStrings.text("Lyrics"),
                             isFirstResponder: true,
                             commitAction: commit,
                             spaceAction: commitAndAdvance
                         )
                         .frame(height: 44)
                     } else {
-                        TextField("Text", text: $text, axis: .vertical)
+                        TextField(AriaStrings.text("Text"), text: $text, axis: .vertical)
                             .textInputAutocapitalization(.sentences)
                             .autocorrectionDisabled(false)
                             .focused($isTextFieldFocused)
@@ -96,13 +96,13 @@ struct ScoreReaderTextEditSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") {
+                    Button(AriaStrings.text("Cancel")) {
                         dismiss()
                     }
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done", action: commit)
+                    Button(AriaStrings.text("Done"), action: commit)
                         .disabled(isBusy || text.trimmedToNil == nil)
                 }
             }

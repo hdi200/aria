@@ -51,7 +51,7 @@ struct ScoreReaderPracticePanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Playback & Practice")
+            Text(AriaStrings.text("Playback & Practice"))
                 .font(.system(size: usesCompactTypography ? 16 : 17, weight: .bold))
                 .padding(.horizontal, 18)
                 .padding(.top, 16)
@@ -79,16 +79,16 @@ struct ScoreReaderPracticePanel: View {
 
             HStack {
                 Button(action: resetAction) {
-                    Label("Reset", systemImage: "arrow.counterclockwise")
+                    Label(AriaStrings.text("Reset"), systemImage: "arrow.counterclockwise")
                         .font(optionFont)
                         .padding(.horizontal, 12)
                         .frame(minHeight: 36)
                         .background(Color.black.opacity(0.05), in: RoundedRectangle(cornerRadius: 9))
                 }
                 .buttonStyle(.plain)
-                .accessibilityHint("Metronome off, written tempo, no count-in")
+                .accessibilityHint(AriaStrings.text("Metronome off, written tempo, no count-in"))
                 Spacer(minLength: 8)
-                Text("Changes apply automatically")
+                Text(AriaStrings.text("Changes apply automatically"))
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -107,9 +107,9 @@ struct ScoreReaderPracticePanel: View {
     private var metronomeRow: some View {
         Toggle(isOn: Binding(get: { metronomeEnabled }, set: setMetronomeEnabledAction)) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Metronome")
+                Text(AriaStrings.text("Metronome"))
                     .font(sectionFont)
-                Text("Clicks during playback")
+                Text(AriaStrings.text("Clicks during playback"))
                     .font(detailFont)
                     .foregroundStyle(.secondary)
             }
@@ -121,9 +121,9 @@ struct ScoreReaderPracticePanel: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Practice speed")
+                    Text(AriaStrings.text("Practice speed"))
                         .font(sectionFont)
-                    Text("For this score · relative to written tempo")
+                    Text(AriaStrings.text("For this score · relative to written tempo"))
                         .font(detailFont)
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
@@ -164,7 +164,7 @@ struct ScoreReaderPracticePanel: View {
                     }
                 }
             )
-            .accessibilityLabel("Practice speed")
+            .accessibilityLabel(AriaStrings.text("Practice speed"))
             .accessibilityValue(writtenTempoBpm > 0
                 ? "\(Self.percent(shownSpeed)), \(Self.bpm(writtenTempoBpm * shownSpeed))"
                 : Self.percent(shownSpeed))
@@ -216,9 +216,9 @@ struct ScoreReaderPracticePanel: View {
     private var countInSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Count-in")
+                Text(AriaStrings.text("Count-in"))
                     .font(sectionFont)
-                Text("Clicks before playback starts")
+                Text(AriaStrings.text("Clicks before playback starts"))
                     .font(detailFont)
                     .foregroundStyle(.secondary)
             }
@@ -244,7 +244,7 @@ struct ScoreReaderPracticePanel: View {
                 }
             }
 
-            Text("Count-in follows the practice speed and time signature, and plays only at the start, not on loop repeats.")
+            Text(AriaStrings.text("Count-in follows the practice speed and time signature, and plays only at the start, not on loop repeats."))
                 .font(.system(size: 12))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

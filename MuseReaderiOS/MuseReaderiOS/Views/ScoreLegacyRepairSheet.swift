@@ -97,7 +97,7 @@ struct ScoreLegacyRepairSheet: View {
                 }
 
                 VStack(spacing: 12) {
-                    Text("Aria saves an untouched copy in Files → Aria Backups before changing the score. Anything you leave unfixed won't be suggested again for this score.")
+                    Text(AriaStrings.text("Aria saves an untouched copy in Files → Aria Backups before changing the score. Anything you leave unfixed won't be suggested again for this score."))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -131,11 +131,11 @@ struct ScoreLegacyRepairSheet: View {
                 }
                 .padding()
             }
-            .navigationTitle("Review Score Fixes")
+            .navigationTitle(AriaStrings.text("Review Score Fixes"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Not Now") { dismiss() }.disabled(isFixing)
+                    Button(AriaStrings.text("Not Now")) { dismiss() }.disabled(isFixing)
                 }
             }
         }

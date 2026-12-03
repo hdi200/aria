@@ -284,7 +284,7 @@ struct UpdateNoticeSheet: View {
                             dismiss()
                         }
                     } label: {
-                        Text(page < pages.count - 1 ? "Next" : "Continue").frame(maxWidth: .infinity)
+                        Text(page < pages.count - 1 ? "Next" : AriaStrings.text("Continue")).frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(Self.accent)
@@ -293,12 +293,12 @@ struct UpdateNoticeSheet: View {
                 }
                 .padding()
             }
-            .navigationTitle("What's New in Aria")
+            .navigationTitle(AriaStrings.text("What's New in Aria"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if page < pages.count - 1 {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Skip") { dismiss() }
+                        Button(AriaStrings.text("Skip")) { dismiss() }
                     }
                 }
             }
@@ -384,7 +384,7 @@ struct UpdateNoticeSheet: View {
                     .accessibilityElement(children: .combine)
                 }
                 if !page.fixes.isEmpty {
-                    Text("Fixes")
+                    Text(AriaStrings.text("Fixes"))
                         .font(.title3.weight(.semibold))
                         .padding(.top, 6)
                         .accessibilityAddTraits(.isHeader)
@@ -461,7 +461,7 @@ struct ScannerUpdateFeature: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            Text("SCANNING · BETA")
+            Text(AriaStrings.text("SCANNING · BETA"))
                 .font(.system(size: 11, weight: .bold))
                 .tracking(1.5)
                 .foregroundStyle(blue)
@@ -470,13 +470,13 @@ struct ScannerUpdateFeature: View {
                 .background(blue.opacity(0.08), in: Capsule())
 
             VStack(spacing: 12) {
-                Text("Scan your\nsheet music.")
+                Text(AriaStrings.text("Scan your\nsheet music."))
                     .font(.system(size: 36, weight: .bold))
                     .tracking(-1.1)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                Text("Turn a PDF or photo into a score you can play, transpose and edit.")
+                Text(AriaStrings.text("Turn a PDF or photo into a score you can play, transpose and edit."))
                     .font(.system(size: 16))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -485,7 +485,7 @@ struct ScannerUpdateFeature: View {
 
             illustration
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("A printed Ain’t Misbehavin’ page becomes an editable score in Aria")
+                .accessibilityLabel(AriaStrings.text("A printed Ain’t Misbehavin’ page becomes an editable score in Aria"))
 
             Divider()
 
@@ -502,7 +502,7 @@ struct ScannerUpdateFeature: View {
                 if let openLibraryAction {
                     Button(action: openLibraryAction) { libraryRow }
                         .buttonStyle(.plain)
-                        .accessibilityHint("Returns to your library, where you can choose Scan")
+                        .accessibilityHint(AriaStrings.text("Returns to your library, where you can choose Scan"))
                         .accessibilityIdentifier("updateNoticeOpenLibrary")
                 } else {
                     libraryRow
@@ -510,7 +510,7 @@ struct ScannerUpdateFeature: View {
             }
             .padding(.horizontal, 16)
 
-            Text("Scanning is in beta.")
+            Text(AriaStrings.text("Scanning is in beta."))
                 .font(.system(size: 12))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -570,7 +570,7 @@ struct ScannerUpdateFeature: View {
             Image(systemName: "folder")
                 .font(.system(size: 19))
                 .accessibilityHidden(true)
-            Text("Find Scan in your library.")
+            Text(AriaStrings.text("Find Scan in your library."))
                 .font(.system(size: 14, weight: .medium))
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
@@ -642,7 +642,7 @@ struct DrumPadUpdateFeature: View {
 
     var body: some View {
         VStack(spacing: isCompact ? 6 : 8) {
-            Text("NEW · PERCUSSION EDITING")
+            Text(AriaStrings.text("NEW · PERCUSSION EDITING"))
                 .font(.system(size: 11, weight: .bold))
                 .tracking(1.5)
                 .foregroundStyle(blue)
@@ -651,7 +651,7 @@ struct DrumPadUpdateFeature: View {
                 .background(blue.opacity(0.08), in: Capsule())
 
             VStack(spacing: isCompact ? 8 : 12) {
-                Text("Tap in your\npercussion.")
+                Text(AriaStrings.text("Tap in your\npercussion."))
                     .font(.system(size: isCompact ? 30 : 36, weight: .bold))
                     .tracking(-1.1)
                     .multilineTextAlignment(.center)
@@ -667,7 +667,7 @@ struct DrumPadUpdateFeature: View {
 
             VStack(spacing: 8) {
                 illustration
-                Text("Drum kits open with the essentials first.")
+                Text(AriaStrings.text("Drum kits open with the essentials first."))
                     .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -675,7 +675,7 @@ struct DrumPadUpdateFeature: View {
             }
             .padding(.vertical, isCompact ? 4 : 10)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Drum kit pads: hi-hats, crash and ride over bass drum, snare and toms")
+                .accessibilityLabel(AriaStrings.text("Drum kit pads: hi-hats, crash and ride over bass drum, snare and toms"))
 
             Divider()
 
@@ -688,7 +688,7 @@ struct DrumPadUpdateFeature: View {
 
             Divider()
 
-            Text("Edit a percussion part and tap a beat to start.")
+            Text(AriaStrings.text("Edit a percussion part and tap a beat to start."))
                 .font(.system(size: 12))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

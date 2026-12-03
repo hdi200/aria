@@ -33,11 +33,11 @@ struct CreateNewScoreView: View {
                     ScrollView {
                         VStack(alignment: .leading, spacing: isPhone ? 14 : 12) {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text("Create New Score")
+                                Text(AriaStrings.text("Create New Score"))
                                     .font(.system(size: isPhone ? 32 : 30, weight: .bold))
                                     .foregroundStyle(CreateScorePalette.ink)
 
-                                Text("Start from a blank score or choose a template.")
+                                Text(AriaStrings.text("Start from a blank score or choose a template."))
                                     .font(.system(size: isPhone ? 15 : 16, weight: .medium))
                                     .foregroundStyle(CreateScorePalette.mutedInk)
                             }
@@ -133,7 +133,7 @@ struct CreateScoreTopBar: View {
                 HStack(spacing: 5) {
                     Image(systemName: "chevron.left")
                     if !isPhone {
-                        Text("My Scores")
+                        Text(AriaStrings.text("My Scores"))
                     }
                 }
                 .font(.system(size: isPhone ? 20 : 17, weight: .medium))
@@ -143,7 +143,7 @@ struct CreateScoreTopBar: View {
             .buttonStyle(.plain)
 
             if isPhone {
-                Text("My Scores")
+                Text(AriaStrings.text("My Scores"))
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(CreateScorePalette.ink)
             }
@@ -250,11 +250,11 @@ struct CreateScoreDetailsSection: View {
     var isPhone = false
 
     var body: some View {
-        CreateScoreSection(number: 1, title: "Score Details", isPhone: isPhone) {
+        CreateScoreSection(number: 1, title: AriaStrings.text("Score Details"), isPhone: isPhone) {
             VStack(spacing: 12) {
-                CreateScoreTextField(label: "Title", placeholder: "New Score", text: $draft.title)
-                CreateScoreTextField(label: "Subtitle", placeholder: "Subtitle", text: $draft.subtitle, optional: true)
-                CreateScoreTextField(label: "Composer", placeholder: "Your Name", text: $draft.composer)
+                CreateScoreTextField(label: AriaStrings.text("Title"), placeholder: AriaStrings.text("New Score"), text: $draft.title)
+                CreateScoreTextField(label: AriaStrings.text("Subtitle"), placeholder: AriaStrings.text("Subtitle"), text: $draft.subtitle, optional: true)
+                CreateScoreTextField(label: AriaStrings.text("Composer"), placeholder: AriaStrings.text("Your Name"), text: $draft.composer)
             }
         }
     }
@@ -271,7 +271,7 @@ struct CreateScoreTextField: View {
             HStack(spacing: 4) {
                 Text(label)
                 if optional {
-                    Text("(Optional)")
+                    Text(AriaStrings.text("(Optional)"))
                         .foregroundStyle(CreateScorePalette.subtle)
                 }
             }
@@ -309,7 +309,7 @@ struct CreateScoreTemplateSection: View {
     }
 
     var body: some View {
-        CreateScoreSection(number: 2, title: "Template", isPhone: isPhone) {
+        CreateScoreSection(number: 2, title: AriaStrings.text("Template"), isPhone: isPhone) {
             AriaGrid(columns: columns, spacing: isPhone ? 8 : 10, items: NewScoreTemplate.allCases,
                      avoidsLoneLastItem: true) { template in
                 CreateScoreTemplateCard(
@@ -516,20 +516,20 @@ struct TemplateBrowserSheet: View {
 
     private var header: some View {
         HStack {
-            Button("Cancel") { dismiss() }
+            Button(AriaStrings.text("Cancel")) { dismiss() }
                 .font(.system(size: 16, weight: .medium))
                 .foregroundStyle(CreateScorePalette.accent)
                 .frame(minWidth: isPhoneInterface ? 62 : 110, alignment: .leading)
 
             Spacer()
 
-            Text("Choose Template")
+            Text(AriaStrings.text("Choose Template"))
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(CreateScorePalette.ink)
 
             Spacer()
 
-            Button("Use Template") {
+            Button(AriaStrings.text("Use Template")) {
                 selectAction(focusedTemplate)
             }
             .font(.system(size: isPhoneInterface ? 14 : 15, weight: .semibold))
@@ -610,7 +610,7 @@ struct TemplateBrowserSheet: View {
                 .font(.system(size: 14, weight: .medium))
                 .foregroundStyle(CreateScorePalette.mutedInk)
 
-            Text("Instrumentation")
+            Text(AriaStrings.text("Instrumentation"))
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(CreateScorePalette.ink)
 
@@ -713,10 +713,10 @@ struct CreateScoreInstrumentationSection: View {
     @State var isInstrumentPickerPresented = false
 
     var body: some View {
-        CreateScoreSection(number: 3, title: "Instrumentation", isPhone: isPhone) {
+        CreateScoreSection(number: 3, title: AriaStrings.text("Instrumentation"), isPhone: isPhone) {
             VStack(spacing: 0) {
                 if instruments.isEmpty {
-                    Text("Choose at least one instrument.")
+                    Text(AriaStrings.text("Choose at least one instrument."))
                         .font(.system(size: 14, weight: .medium))
                         .foregroundStyle(CreateScorePalette.mutedInk)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -742,7 +742,7 @@ struct CreateScoreInstrumentationSection: View {
             Button(action: { isInstrumentPickerPresented = true }) {
                 HStack(spacing: 6) {
                     Image(systemName: "plus")
-                    Text("Add Instrument")
+                    Text(AriaStrings.text("Add Instrument"))
                 }
                 .font(.system(size: 15, weight: .medium))
                 .foregroundStyle(CreateScorePalette.accent)
@@ -890,7 +890,7 @@ struct AddInstrumentSheet: View {
         }
         .background(Color.clear)
         .confirmationDialog(
-            "Remove Instrument?",
+            AriaStrings.text("Remove Instrument?"),
             isPresented: Binding(
                 get: { removalCandidate != nil },
                 set: { if !$0 { removalCandidate = nil } }
@@ -898,14 +898,14 @@ struct AddInstrumentSheet: View {
             titleVisibility: .visible,
             presenting: removalCandidate
         ) { instrument in
-            Button("Remove \(instrument.name)", role: .destructive) {
+            Button(AriaStrings.text("Remove {0}", String(describing: instrument.name)), role: .destructive) {
                 removeConfirmed(instrument)
             }
-            Button("Cancel", role: .cancel) {
+            Button(AriaStrings.text("Cancel"), role: .cancel) {
                 removalCandidate = nil
             }
         } message: { instrument in
-            Text("This removes \(instrument.name) and its music from the score.")
+            Text(AriaStrings.text("This removes {0} and its music from the score.", String(describing: instrument.name)))
         }
     }
 
@@ -915,7 +915,7 @@ struct AddInstrumentSheet: View {
 
     private var header: some View {
         HStack {
-            Button(showsCurrentInstruments ? "Close" : "Cancel") { dismiss() }
+            Button(showsCurrentInstruments ? AriaStrings.text("Close") : AriaStrings.text("Cancel")) { dismiss() }
                 .font(.system(size: 16, weight: .medium))
                 .foregroundStyle(CreateScorePalette.accent)
                 .frame(minWidth: isPhoneInterface ? 58 : 104, alignment: .leading)
@@ -953,7 +953,7 @@ struct AddInstrumentSheet: View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(CreateScorePalette.subtle)
-            TextField("Search instruments", text: $searchText)
+            TextField(AriaStrings.text("Search instruments"), text: $searchText)
                 .textFieldStyle(.plain)
         }
         .font(.system(size: 16, weight: .medium))
@@ -969,7 +969,7 @@ struct AddInstrumentSheet: View {
                 Image(systemName: "magnifyingglass")
                     .foregroundStyle(CreateScorePalette.subtle)
                     .font(.system(size: 16, weight: .medium))
-                TextField("Search instruments…", text: $searchText)
+                TextField(AriaStrings.text("Search instruments…"), text: $searchText)
                     .textFieldStyle(.plain)
                     .font(.system(size: 16, weight: .regular))
                 if !searchText.isEmpty {
@@ -1105,7 +1105,7 @@ struct AddInstrumentSheet: View {
                             Button {
                                 selectedInstruments.removeAll()
                             } label: {
-                                Text("Clear All")
+                                Text(AriaStrings.text("Clear All"))
                                     .font(.system(size: 13, weight: .medium))
                                     .foregroundStyle(Color.red.opacity(0.78))
                             }
@@ -1122,7 +1122,7 @@ struct AddInstrumentSheet: View {
                             Image(systemName: "hand.tap")
                                 .font(.system(size: 15, weight: .medium))
                                 .foregroundStyle(CreateScorePalette.subtle)
-                            Text("Tap an instrument above to add it")
+                            Text(AriaStrings.text("Tap an instrument above to add it"))
                                 .font(.system(size: 14, weight: .regular))
                                 .foregroundStyle(CreateScorePalette.subtle)
                         }
@@ -1201,7 +1201,7 @@ struct AddInstrumentSheet: View {
                 Divider()
                 VStack(spacing: 0) {
                     HStack {
-                        Text("In Score (\(currentInstruments.count))")
+                        Text(AriaStrings.text("In Score ({0})", String(describing: currentInstruments.count)))
                             .font(.system(size: 13, weight: .semibold))
                             .foregroundStyle(CreateScorePalette.mutedInk)
                         Spacer()
@@ -1648,11 +1648,11 @@ struct CreateScoreMusicSettingsSection: View {
     }
 
     var body: some View {
-        CreateScoreSection(number: 4, title: "Music Settings", isPhone: isPhone, collapsible: isPhone, startsCollapsed: isPhone) {
+        CreateScoreSection(number: 4, title: AriaStrings.text("Music Settings"), isPhone: isPhone, collapsible: isPhone, startsCollapsed: isPhone) {
             AriaGrid(columns: columns, spacing: isPhone ? 10 : 14, items: CreateScoreMusicSetting.allCases) { setting in
                 switch setting {
                 case .keySignature:
-                    CreateScorePickerField(title: "Key Signature") {
+                    CreateScorePickerField(title: AriaStrings.text("Key Signature")) {
                         Button(action: { isKeySignaturePresented = true }) {
                             HStack {
                                 Text(draft.keySignature.rawValue)
@@ -1667,7 +1667,7 @@ struct CreateScoreMusicSettingsSection: View {
                         .buttonStyle(.plain)
                     }
                 case .timeSignature:
-                    CreateScorePickerField(title: "Time Signature") {
+                    CreateScorePickerField(title: AriaStrings.text("Time Signature")) {
                         Button(action: { isTimeSignaturePresented = true }) {
                             HStack {
                                 Text(draft.timeSignature.rawValue)
@@ -1682,7 +1682,7 @@ struct CreateScoreMusicSettingsSection: View {
                         .buttonStyle(.plain)
                     }
                 case .tempo:
-                    CreateScorePickerField(title: "Tempo") {
+                    CreateScorePickerField(title: AriaStrings.text("Tempo")) {
                         Stepper(value: $draft.tempo, in: 30...240, step: 4) {
                             HStack(spacing: 8) {
                                 Image(systemName: "music.note")
@@ -1691,7 +1691,7 @@ struct CreateScoreMusicSettingsSection: View {
                         }
                     }
                 case .measures:
-                    CreateScorePickerField(title: "Measures") {
+                    CreateScorePickerField(title: AriaStrings.text("Measures")) {
                         Stepper(value: $draft.measureCount, in: 1...256, step: 1) {
                             Text("\(draft.measureCount)")
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -1787,10 +1787,10 @@ struct CreateScoreOptionsSection: View {
     }
 
     var body: some View {
-        CreateScoreSection(number: 5, title: "Options", isPhone: isPhone, collapsible: isPhone, startsCollapsed: isPhone) {
+        CreateScoreSection(number: 5, title: AriaStrings.text("Options"), isPhone: isPhone, collapsible: isPhone, startsCollapsed: isPhone) {
             VStack(spacing: 12) {
                 Toggle(isOn: pickupEnabled) {
-                    CreateScoreOptionLabel(title: "Pickup Measure", detail: "Start with an incomplete measure.", isPhone: isPhone)
+                    CreateScoreOptionLabel(title: AriaStrings.text("Pickup Measure"), detail: AriaStrings.text("Start with an incomplete measure."), isPhone: isPhone)
                 }
                 if draft.hasPickupMeasure {
                     CreateScorePickupMeasureSummary(
@@ -1844,7 +1844,7 @@ struct CreateScorePickupMeasureSummary: View {
     var body: some View {
         Button(action: editAction) {
             HStack(spacing: 12) {
-                Text("Pickup Measure")
+                Text(AriaStrings.text("Pickup Measure"))
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(CreateScorePalette.ink)
                 Spacer()
@@ -1912,7 +1912,7 @@ struct CreateScoreBottomBar: View {
             }
 
             Button(action: cancelAction) {
-                Text("Cancel")
+                Text(AriaStrings.text("Cancel"))
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(CreateScorePalette.ink)
                     .frame(width: isPhone ? nil : 160, height: 44)

@@ -32,7 +32,7 @@ struct DocumentRowView: View {
                     Label(recent.format.rawValue.uppercased(), systemImage: "music.note.list")
                     Text(relativeDateText)
                     if let museScoreVersion = recent.museScoreVersion?.trimmedToNil {
-                        Text("MuseScore \(museScoreVersion)")
+                        Text(AriaStrings.text("MuseScore {0}", String(describing: museScoreVersion)))
                     }
                 }
                 .font(.caption)

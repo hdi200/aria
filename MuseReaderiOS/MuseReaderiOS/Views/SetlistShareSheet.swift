@@ -37,17 +37,17 @@ struct SetlistShareSheet: View {
                     shareOptions
                 }
             }
-            .navigationTitle("Share \(setlist.name)")
+            .navigationTitle(AriaStrings.text("Share {0}", String(describing: setlist.name)))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") {
+                    Button(AriaStrings.text("Cancel")) {
                         cancelPreparation()
                         dismiss()
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Share") {
+                    Button(AriaStrings.text("Share")) {
                         prepareShareItems()
                     }
                     .fontWeight(.semibold)
@@ -64,7 +64,7 @@ struct SetlistShareSheet: View {
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .interactiveDismissDisabled(isPreparing)
-        .alert("Could Not Share Setlist", isPresented: errorIsPresented) {
+        .alert(AriaStrings.text("Could Not Share Setlist"), isPresented: errorIsPresented) {
             Button("OK", role: .cancel) {}
         } message: {
             Text(errorMessage ?? "Aria could not prepare this setlist for sharing.")
@@ -92,14 +92,14 @@ struct SetlistShareSheet: View {
                     .buttonStyle(.plain)
                 }
             } header: {
-                Text("Format")
+                Text(AriaStrings.text("Format"))
             } footer: {
                 Text(formatFooter)
             }
 
             if format == .pdf {
                 Section {
-                    Toggle("Combine into one PDF", isOn: $combinesPDFPages)
+                    Toggle(AriaStrings.text("Combine into one PDF"), isOn: $combinesPDFPages)
                         .tint(LibraryPalette.accent)
                 }
             }
@@ -118,9 +118,9 @@ struct SetlistShareSheet: View {
                         .accessibilityElement(children: .combine)
                     }
                 } header: {
-                    Text("Skipped")
+                    Text(AriaStrings.text("Skipped"))
                 } footer: {
-                    Text("These scores were left out of the share.")
+                    Text(AriaStrings.text("These scores were left out of the share."))
                 }
             }
         }
@@ -171,7 +171,7 @@ struct SetlistShareSheet: View {
             Image(systemName: "square.and.arrow.up")
                 .font(.system(size: 38, weight: .light))
                 .foregroundStyle(LibraryPalette.subtle)
-            Text("Add scores to this setlist before sharing it.")
+            Text(AriaStrings.text("Add scores to this setlist before sharing it."))
                 .font(.system(size: 16, weight: .medium))
                 .foregroundStyle(LibraryPalette.mutedInk)
                 .multilineTextAlignment(.center)

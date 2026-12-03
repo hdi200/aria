@@ -78,7 +78,7 @@ struct ScoreReaderMixerPanel: View {
                 .frame(width: 32, height: 32)
 
             VStack(alignment: .leading, spacing: 1) {
-                Text("Mixer")
+                Text(AriaStrings.text("Mixer"))
                     .font(.system(size: 17, weight: .bold))
                 Text("\(parts.count) \(parts.count == 1 ? "instrument" : "instruments")")
                     .font(.caption)
@@ -100,7 +100,7 @@ struct ScoreReaderMixerPanel: View {
             Button {
                 readerState.updateMixer(ScoreMixerSettings())
             } label: {
-                Label("Reset", systemImage: "arrow.counterclockwise")
+                Label(AriaStrings.text("Reset"), systemImage: "arrow.counterclockwise")
             }
             .font(.subheadline.weight(.medium))
             .foregroundStyle(Color.blue)
@@ -115,7 +115,7 @@ struct ScoreReaderMixerPanel: View {
                     .frame(width: 44, height: 44)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Close mixer")
+            .accessibilityLabel(AriaStrings.text("Close mixer"))
         }
     }
 
@@ -132,7 +132,7 @@ struct ScoreReaderMixerPanel: View {
                     .frame(width: 40, height: 40)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Mixer")
+                    Text(AriaStrings.text("Mixer"))
                         .font(.title2.bold())
                     Text("\(parts.count) \(parts.count == 1 ? "instrument" : "instruments") · \(readerState.scoreTitle)")
                         .font(.subheadline)
@@ -145,7 +145,7 @@ struct ScoreReaderMixerPanel: View {
                 Button {
                     readerState.updateMixer(ScoreMixerSettings())
                 } label: {
-                    Label("Reset mix", systemImage: "arrow.counterclockwise")
+                    Label(AriaStrings.text("Reset mix"), systemImage: "arrow.counterclockwise")
                 }
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(Color.blue)
@@ -160,7 +160,7 @@ struct ScoreReaderMixerPanel: View {
                         .frame(width: 44, height: 44)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Close mixer")
+                .accessibilityLabel(AriaStrings.text("Close mixer"))
             }
             .padding(.horizontal, 24)
         }
@@ -340,11 +340,11 @@ struct ScoreReaderMixerPanel: View {
             VStack(spacing: 1) {
                 Slider(value: pan, in: -1...1)
                     .tint(.secondary)
-                    .accessibilityLabel("\(name) pan")
+                    .accessibilityLabel(AriaStrings.text("{0} pan", String(describing: name)))
                     .accessibilityValue(panLabel(pan.wrappedValue))
 
                 HStack {
-                    Text("L")
+                    Text(AriaStrings.text("L"))
                     Spacer()
                     Button { pan.wrappedValue = 0 } label: {
                         Capsule()
@@ -354,9 +354,9 @@ struct ScoreReaderMixerPanel: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Center \(name) pan")
+                    .accessibilityLabel(AriaStrings.text("Center {0} pan", String(describing: name)))
                     Spacer()
-                    Text("R")
+                    Text(AriaStrings.text("R"))
                 }
                 .font(.caption2)
                 .foregroundStyle(.secondary)
@@ -521,7 +521,7 @@ struct ScoreReaderMixerPanel: View {
     }
 
     private var emptyMixer: some View {
-        Text("No playable instruments in this part.")
+        Text(AriaStrings.text("No playable instruments in this part."))
             .foregroundStyle(.secondary)
             .padding()
     }

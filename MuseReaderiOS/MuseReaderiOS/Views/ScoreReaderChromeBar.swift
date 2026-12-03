@@ -189,7 +189,7 @@ struct ScoreReaderChromeBar: View {
                     .scoreReaderChromeTapTarget(minWidth: 44)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Back")
+                .accessibilityLabel(AriaStrings.text("Back"))
             }
             .layoutPriority(1)
 
@@ -243,7 +243,7 @@ struct ScoreReaderChromeBar: View {
                         .scoreReaderChromeTapTarget(minWidth: 44)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Back")
+                    .accessibilityLabel(AriaStrings.text("Back"))
                 }
                 .frame(maxWidth: isCompactHeader ? 220 : 340, alignment: .leading)
 
@@ -307,7 +307,7 @@ struct ScoreReaderChromeBar: View {
             }
             .disabled(!supportsPlayback || !playbackState.isAvailable || playbackState.isPlaying || isPlaybackBusy)
             .opacity(supportsPlayback && playbackState.isAvailable && !playbackState.isPlaying ? 1 : 0.36)
-            .accessibilityLabel("Play")
+            .accessibilityLabel(AriaStrings.text("Play"))
 
             Button(action: togglePlaybackAction) {
                 Image(systemName: "pause.fill")
@@ -316,7 +316,7 @@ struct ScoreReaderChromeBar: View {
             }
             .disabled(!playbackState.isAvailable || !playbackState.isPlaying || isPlaybackBusy)
             .opacity(playbackState.isAvailable && playbackState.isPlaying ? 0.92 : 0.36)
-            .accessibilityLabel("Pause playback")
+            .accessibilityLabel(AriaStrings.text("Pause playback"))
 
             Button(action: stopPlaybackAction) {
                 Image(systemName: "stop.fill")
@@ -325,7 +325,7 @@ struct ScoreReaderChromeBar: View {
             }
             .disabled(!playbackState.isAvailable || playbackState.status == .stopped || isPlaybackBusy)
             .opacity(playbackState.isAvailable && playbackState.status != .stopped ? 0.92 : 0.36)
-            .accessibilityLabel("Stop playback")
+            .accessibilityLabel(AriaStrings.text("Stop playback"))
 
             metronomeButton(compact: false, iconSize: isCompactHeader ? 22 : 24)
 
@@ -362,12 +362,12 @@ struct ScoreReaderChromeBar: View {
         .buttonStyle(.plain)
         .foregroundStyle(isMixerPresented ? Color.blue : Color.black.opacity(0.84))
         .disabled(!supportsPlayback)
-        .accessibilityLabel("Mixer")
-        .accessibilityValue(isMixerPresented ? "Open" : "Closed")
+        .accessibilityLabel(AriaStrings.text("Mixer"))
+        .accessibilityValue(isMixerPresented ? AriaStrings.text("Open") : AriaStrings.text("Closed"))
     }
 
     private var playbackTimeLabel: String {
-        if isCountingIn { return "Count-in" }
+        if isCountingIn { return AriaStrings.text("Count-in") }
         let speed = abs(practiceSpeed - 1) > 0.001 ? " · \(ScoreReaderPracticePanel.percent(practiceSpeed))" : ""
         return playbackPreparationMessage ?? "\(playbackState.currentTimeLabel) / \(playbackState.durationLabel)\(speed)"
     }
@@ -410,7 +410,7 @@ struct ScoreReaderChromeBar: View {
             ? Color(red: 0.12, green: 0.45, blue: 0.92) : Color.black.opacity(0.84))
         .disabled(!isEnabled)
         .opacity(playbackState.isAvailable ? 1 : 0.45)
-        .accessibilityLabel("Playback and practice")
+        .accessibilityLabel(AriaStrings.text("Playback and practice"))
         .accessibilityValue(metronomeAccessibilityValue)
 
         #if os(Android)
@@ -434,9 +434,9 @@ struct ScoreReaderChromeBar: View {
 
     private var metronomeAccessibilityValue: String {
         var parts: [String] = []
-        parts.append(metronomeEnabled ? "Metronome on" : "Metronome off")
+        parts.append(metronomeEnabled ? AriaStrings.text("Metronome on") : AriaStrings.text("Metronome off"))
         if abs(practiceSpeed - 1) > 0.001 { parts.append("Speed \(ScoreReaderPracticePanel.percent(practiceSpeed))") }
-        if countInEnabled { parts.append(countInBars == 2 ? "Two-bar count-in" : "One-bar count-in") }
+        if countInEnabled { parts.append(countInBars == 2 ? AriaStrings.text("Two-bar count-in") : AriaStrings.text("One-bar count-in")) }
         return parts.joined(separator: ", ")
     }
 
@@ -463,8 +463,8 @@ struct ScoreReaderChromeBar: View {
         .buttonStyle(.plain)
         .foregroundStyle(isMixerPresented ? Color.blue : Color.black.opacity(0.84))
         .disabled(!supportsPlayback)
-        .accessibilityLabel("Mixer")
-        .accessibilityValue(isMixerPresented ? "Open" : "Closed")
+        .accessibilityLabel(AriaStrings.text("Mixer"))
+        .accessibilityValue(isMixerPresented ? AriaStrings.text("Open") : AriaStrings.text("Closed"))
     }
 
     private func partsIslandButton(iconOnly: Bool = false) -> some View {
@@ -477,7 +477,7 @@ struct ScoreReaderChromeBar: View {
                     HStack(spacing: 7) {
                         Image(systemName: "list.bullet.indent")
                             .font(.system(size: 16, weight: .semibold))
-                        Text("Parts")
+                        Text(AriaStrings.text("Parts"))
                             .font(.system(size: 14, weight: .semibold))
                             .lineLimit(1)
                     }
@@ -489,7 +489,7 @@ struct ScoreReaderChromeBar: View {
         .buttonStyle(.plain)
         .disabled(isEditingBusy)
         .opacity(isEditingBusy ? 0.45 : 1)
-        .accessibilityLabel("Parts")
+        .accessibilityLabel(AriaStrings.text("Parts"))
         .popover(isPresented: $isPartsPanelPresented, attachmentAnchor: .rect(.bounds), arrowEdge: .top) {
             partsPanelContent
         }
@@ -510,7 +510,7 @@ struct ScoreReaderChromeBar: View {
         }
         .buttonStyle(.plain)
         .disabled(isExportBusy)
-        .accessibilityLabel(isExportBusy ? "Preparing Share" : "Share Score")
+        .accessibilityLabel(isExportBusy ? AriaStrings.text("Preparing Share") : AriaStrings.text("Share Score"))
         .popover(isPresented: $isExportPanelPresented, attachmentAnchor: .rect(.bounds), arrowEdge: .top) {
             exportPanelContent()
                 .presentationCompactPopoverWhenAvailable()
@@ -528,7 +528,7 @@ struct ScoreReaderChromeBar: View {
                         Image(systemName: "checkmark")
                             .font(.system(size: 17, weight: .semibold))
                     } else {
-                        Text("Edit")
+                        Text(AriaStrings.text("Edit"))
                             .font(.system(size: 13, weight: .semibold))
                     }
                 } else {
@@ -538,7 +538,7 @@ struct ScoreReaderChromeBar: View {
                         } else {
                             Image(systemName: "pencil")
                         }
-                        Text(interactionMode == .edit ? "Done" : "Edit")
+                        Text(interactionMode == .edit ? AriaStrings.text("Done") : AriaStrings.text("Edit"))
                     }
                     .font(.system(size: 14, weight: .semibold))
                 }
@@ -553,7 +553,7 @@ struct ScoreReaderChromeBar: View {
         .buttonStyle(.plain)
         .disabled(!supportsEditing || isEditingBusy || interactionMode == .leavingEdit)
         .opacity(supportsEditing ? 1 : 0.42)
-        .accessibilityLabel(interactionMode == .edit ? "Done editing" : "Edit score")
+        .accessibilityLabel(interactionMode == .edit ? AriaStrings.text("Done editing") : AriaStrings.text("Edit score"))
     }
 
     private var annotationModeIslandButton: some View {
@@ -567,7 +567,7 @@ struct ScoreReaderChromeBar: View {
         }
         .buttonStyle(.plain)
         .disabled(isEditingBusy || interactionMode != .view)
-        .accessibilityLabel(annotationModeActive ? "Exit annotation mode" : "Annotate score")
+        .accessibilityLabel(annotationModeActive ? AriaStrings.text("Exit annotation mode") : AriaStrings.text("Annotate score"))
         .accessibilitySelected(annotationModeActive)
     }
 
@@ -628,7 +628,7 @@ struct ScoreReaderChromeBar: View {
                         .scoreReaderChromeTapTarget(minWidth: showsTitle ? 44 : 40)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Back")
+                    .accessibilityLabel(AriaStrings.text("Back"))
                 }
                 .frame(maxWidth: showsTitle ? max(96, availableWidth * 0.28) : nil, alignment: .leading)
                 .fixedSize(horizontal: !showsTitle, vertical: false)
@@ -694,7 +694,7 @@ struct ScoreReaderChromeBar: View {
                         .scoreReaderChromeTapTarget(minWidth: 44)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Back")
+                    .accessibilityLabel(AriaStrings.text("Back"))
                 }
                 Spacer(minLength: 0)
             }
@@ -756,7 +756,7 @@ struct ScoreReaderChromeBar: View {
                 .frame(width: 24, height: 30)
             }
             .disabled(!supportsPlayback || !playbackState.isAvailable || isPlaybackBusy)
-            .accessibilityLabel(playbackState.isPlaying ? "Pause playback" : "Play playback")
+            .accessibilityLabel(playbackState.isPlaying ? AriaStrings.text("Pause playback") : AriaStrings.text("Play playback"))
 
             Button(action: stopPlaybackAction) {
                 Image(systemName: "stop.fill")
@@ -893,9 +893,9 @@ struct ScoreReaderDuoPlaybackCard: View {
             }
 
             HStack(spacing: 10) {
-                toggleButton(title: "Metronome", systemImage: "metronome",
+                toggleButton(title: AriaStrings.text("Metronome"), systemImage: "metronome",
                              isOn: metronomeEnabled, action: toggleMetronomeAction)
-                toggleButton(title: "Count-in", systemImage: "timer",
+                toggleButton(title: AriaStrings.text("Count-in"), systemImage: "timer",
                              isOn: countInEnabled, action: toggleCountInAction)
             }
         }
@@ -904,7 +904,7 @@ struct ScoreReaderDuoPlaybackCard: View {
     }
 
     private var playbackTimeLabel: String {
-        if isCountingIn { return "Count-in" }
+        if isCountingIn { return AriaStrings.text("Count-in") }
         return playbackPreparationMessage ?? "\(playbackState.currentTimeLabel) / \(playbackState.durationLabel)"
     }
 
@@ -926,7 +926,7 @@ struct ScoreReaderDuoPlaybackCard: View {
         .buttonStyle(.plain)
         .disabled(!supportsPlayback || !playbackState.isAvailable || isPlaybackBusy)
         .opacity(supportsPlayback && playbackState.isAvailable ? 1 : 0.45)
-        .accessibilityLabel(playbackState.isPlaying ? "Pause playback" : "Play playback")
+        .accessibilityLabel(playbackState.isPlaying ? AriaStrings.text("Pause playback") : AriaStrings.text("Play playback"))
     }
 
     private var stopButton: some View {
@@ -941,7 +941,7 @@ struct ScoreReaderDuoPlaybackCard: View {
         .buttonStyle(.plain)
         .disabled(!canStop)
         .opacity(canStop ? 1 : 0.4)
-        .accessibilityLabel("Stop playback")
+        .accessibilityLabel(AriaStrings.text("Stop playback"))
     }
 
     private var mixerButton: some View {
@@ -954,8 +954,8 @@ struct ScoreReaderDuoPlaybackCard: View {
         }
         .buttonStyle(.plain)
         .disabled(!supportsPlayback)
-        .accessibilityLabel("Mixer")
-        .accessibilityValue(isMixerPresented ? "Open" : "Closed")
+        .accessibilityLabel(AriaStrings.text("Mixer"))
+        .accessibilityValue(isMixerPresented ? AriaStrings.text("Open") : AriaStrings.text("Closed"))
     }
 
     private func toggleButton(title: String, systemImage: String, isOn: Bool,
@@ -978,7 +978,7 @@ struct ScoreReaderDuoPlaybackCard: View {
         .disabled(!playbackState.isAvailable || isPlaybackBusy)
         .opacity(playbackState.isAvailable ? 1 : 0.45)
         .accessibilityLabel(title)
-        .accessibilityValue(isOn ? "On" : "Off")
+        .accessibilityValue(isOn ? AriaStrings.text("On") : AriaStrings.text("Off"))
     }
 }
 
@@ -1013,11 +1013,11 @@ struct ScoreReaderDuoSideTransport: View {
                 .frame(width: 44, height: 44)
             }
             .disabled(!supportsPlayback || !playbackState.isAvailable || isPlaybackBusy)
-            .accessibilityLabel(playbackState.isPlaying ? "Pause playback" : "Play playback")
+            .accessibilityLabel(playbackState.isPlaying ? AriaStrings.text("Pause playback") : AriaStrings.text("Play playback"))
 
             sideButton(systemImage: "stop.fill", isOn: false,
                        isEnabled: playbackState.isAvailable && playbackState.status != .stopped && !isPlaybackBusy,
-                       label: "Stop playback", action: stopPlaybackAction)
+                       label: AriaStrings.text("Stop playback"), action: stopPlaybackAction)
 
             Rectangle()
                 .fill(Color.black.opacity(0.10))
@@ -1026,13 +1026,13 @@ struct ScoreReaderDuoSideTransport: View {
 
             sideButton(systemImage: "metronome", isOn: metronomeEnabled,
                        isEnabled: playbackState.isAvailable && !isPlaybackBusy,
-                       label: "Metronome", action: toggleMetronomeAction)
+                       label: AriaStrings.text("Metronome"), action: toggleMetronomeAction)
             sideButton(systemImage: "timer", isOn: countInEnabled,
                        isEnabled: playbackState.isAvailable && !isPlaybackBusy,
-                       label: "Count-in", action: toggleCountInAction)
+                       label: AriaStrings.text("Count-in"), action: toggleCountInAction)
             sideButton(systemImage: "slider.vertical.3", isOn: isMixerPresented,
                        isEnabled: supportsPlayback,
-                       label: "Mixer", action: toggleMixerAction)
+                       label: AriaStrings.text("Mixer"), action: toggleMixerAction)
         }
         .buttonStyle(.plain)
         .foregroundStyle(Color.black.opacity(0.84))
@@ -1052,7 +1052,7 @@ struct ScoreReaderDuoSideTransport: View {
         .disabled(!isEnabled)
         .opacity(isEnabled ? 1 : 0.4)
         .accessibilityLabel(label)
-        .accessibilityValue(isOn ? "On" : "Off")
+        .accessibilityValue(isOn ? AriaStrings.text("On") : AriaStrings.text("Off"))
     }
 }
 
@@ -1067,7 +1067,7 @@ struct ScoreReaderPlaybackPreparationHUD: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(message)
                     .font(.system(size: 14, weight: .semibold))
-                Text("Preparing live playback stream")
+                Text(AriaStrings.text("Preparing live playback stream"))
                     .font(.caption2)
                     .foregroundStyle(Color.black.opacity(0.56))
             }
@@ -1115,7 +1115,7 @@ struct ScoreReaderPartsPanel: View {
                 .frame(width: isPhone ? 36 : 44, height: 4)
                 .padding(.top, isPhone ? 2 : 4)
 
-            Text("Parts")
+            Text(AriaStrings.text("Parts"))
                 .font(.system(size: isPhone ? 17 : 20, weight: .semibold))
                 .foregroundStyle(Color.black.opacity(0.88))
                 .padding(.bottom, isPhone ? 0 : 4)
@@ -1127,10 +1127,10 @@ struct ScoreReaderPartsPanel: View {
                         .frame(width: 28, height: 28)
 
                     VStack(alignment: .leading, spacing: 5) {
-                        Text("Linked Parts")
+                        Text(AriaStrings.text("Linked Parts"))
                             .font(.headline.weight(.semibold))
 
-                        Text("Changes you make to notes, text and articulations will appear in all parts.")
+                        Text(AriaStrings.text("Changes you make to notes, text and articulations will appear in all parts."))
                             .font(.caption)
                             .foregroundStyle(Color.black.opacity(0.52))
                             .fixedSize(horizontal: false, vertical: true)
@@ -1153,7 +1153,7 @@ struct ScoreReaderPartsPanel: View {
             if !isPhone {
                 VStack(spacing: 9) {
                     if allowsManagingParts {
-                        partsActionButton(title: "Manage Parts", systemImage: "gearshape", action: managePartsAction)
+                        partsActionButton(title: AriaStrings.text("Manage Parts"), systemImage: "gearshape", action: managePartsAction)
                     }
                 }
                 .padding(.top, 4)
@@ -1166,7 +1166,7 @@ struct ScoreReaderPartsPanel: View {
         VStack(spacing: isPhone ? 6 : 9) {
             partRow(
                 id: "full-score",
-                title: "Full Score",
+                title: AriaStrings.text("Full Score"),
                 partIndex: nil,
                 clefSymbol: nil,
                 systemImage: "list.bullet.indent",

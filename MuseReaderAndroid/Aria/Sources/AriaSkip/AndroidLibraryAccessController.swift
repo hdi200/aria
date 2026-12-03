@@ -105,14 +105,14 @@ final class LibraryAccessController {
             await refreshEntitlements()
             return status.hasUnlimitedScores
                 ? .purchased
-                : .failed("The purchase completed, but access could not be verified yet.")
+                : .failed(AriaStrings.text("The purchase completed, but access could not be verified yet."))
         case "pending":
             return .pending
         case "cancelled":
             return .cancelled
         default:
             let message = outcome.hasPrefix("failed:") ? String(outcome.dropFirst("failed:".count)) : outcome
-            return .failed(message.isEmpty ? "Aria Pro is temporarily unavailable. Please try again." : message)
+            return .failed(message.isEmpty ? AriaStrings.text("Aria Pro is temporarily unavailable. Please try again.") : message)
         }
     }
 
@@ -123,7 +123,7 @@ final class LibraryAccessController {
         await refreshEntitlements()
         return status.hasUnlimitedScores
             ? .restored
-            : .failed("No Aria Pro purchase was found for this Google account.")
+            : .failed(AriaStrings.text("No Aria Pro purchase was found for this Google account."))
     }
 
     private func loadProduct() async {

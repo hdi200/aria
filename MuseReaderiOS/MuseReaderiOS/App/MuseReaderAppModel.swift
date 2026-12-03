@@ -63,9 +63,9 @@ private enum LibraryAdmissionError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .unlockPresentationHandled:
-            return "Unlock Aria Pro to add another score."
+            return AriaStrings.text("Unlock Aria Pro to add another score.")
         case .missingReservation:
-            return "Aria could not reserve room for this score. Please try again."
+            return AriaStrings.text("Aria could not reserve room for this score. Please try again.")
         }
     }
 }
@@ -78,7 +78,7 @@ struct ScoreImportProgress: Equatable {
         guard totalCount > 1 else {
             return "Importing score…"
         }
-        return "Importing score \(itemNumber) of \(totalCount)…"
+        return AriaStrings.text("Importing score {0} of {1}…", String(describing: itemNumber), String(describing: totalCount))
     }
 }
 
@@ -484,7 +484,7 @@ final class MuseReaderAppModel {
                 await prepareImportCandidates(for: [url])
             }
         case .failure(let error):
-            presentError(title: "Import Failed", error: error)
+            presentError(title: AriaStrings.text("Import Failed"), error: error)
         }
     }
 
@@ -492,7 +492,7 @@ final class MuseReaderAppModel {
         switch result {
         case .success(let urls):
             guard !urls.isEmpty else {
-                presentError(title: "Import Failed", message: "The Files picker did not return a score.")
+                presentError(title: AriaStrings.text("Import Failed"), message: AriaStrings.text("The Files picker did not return a score."))
                 return
             }
 
@@ -523,8 +523,8 @@ final class MuseReaderAppModel {
         // Android offers Aria for zip and octet-stream files, which need not be scores.
         guard Self.isSupportedScoreURL(url) else {
             presentError(
-                title: "Unsupported File",
-                message: "Open a MuseScore or MusicXML score (.mscz, .mscx, .mxl, .musicxml, or .xml)."
+                title: AriaStrings.text("Unsupported File"),
+                message: AriaStrings.text("Open a MuseScore or MusicXML score (.mscz, .mscx, .mxl, .musicxml, or .xml).")
             )
             return
         }
@@ -559,8 +559,8 @@ final class MuseReaderAppModel {
         #endif
         guard !compatibleURLs.isEmpty else {
             presentError(
-                title: "Unsupported File",
-                message: "Drop a MuseScore or MusicXML score (.mscz, .mscx, .mxl, .musicxml, or .xml)."
+                title: AriaStrings.text("Unsupported File"),
+                message: AriaStrings.text("Drop a MuseScore or MusicXML score (.mscz, .mscx, .mxl, .musicxml, or .xml).")
             )
             return false
         }
@@ -689,7 +689,7 @@ final class MuseReaderAppModel {
         } catch LibraryAdmissionError.unlockPresentationHandled {
             return nil
         } catch {
-            presentError(title: "Could Not Open Score", error: error)
+            presentError(title: AriaStrings.text("Could Not Open Score"), error: error)
             return nil
         }
     }
@@ -811,7 +811,7 @@ final class MuseReaderAppModel {
             synchronizeManagedScoreCount()
             releaseCreateScoreReservation()
             errorAlert = nil
-            presentError(title: "Could Not Create Score", error: error)
+            presentError(title: AriaStrings.text("Could Not Create Score"), error: error)
             return nil
         }
     }
@@ -859,7 +859,7 @@ final class MuseReaderAppModel {
             synchronizeManagedScoreCount()
             Task { await refreshVisibleLibrary() }
         } catch {
-            presentError(title: "Could Not Duplicate Score", error: error)
+            presentError(title: AriaStrings.text("Could Not Duplicate Score"), error: error)
         }
     }
 
@@ -874,7 +874,7 @@ final class MuseReaderAppModel {
             removeRecentRecord(for: recent)
             synchronizeManagedScoreCount()
         } catch {
-            presentError(title: "Could Not Delete Score", error: error)
+            presentError(title: AriaStrings.text("Could Not Delete Score"), error: error)
         }
     }
 
@@ -957,7 +957,7 @@ final class MuseReaderAppModel {
                 self.currentSession = nil
             }
         } catch {
-            presentError(title: "Could Not Refresh Library", error: error)
+            presentError(title: AriaStrings.text("Could Not Refresh Library"), error: error)
         }
     }
 
@@ -1208,7 +1208,7 @@ final class MuseReaderAppModel {
                 await beginImportingCandidates(candidates)
             }
         } catch {
-            presentError(title: "Import Failed", error: error)
+            presentError(title: AriaStrings.text("Import Failed"), error: error)
         }
     }
 
@@ -1288,7 +1288,7 @@ final class MuseReaderAppModel {
         if let singleImportedSession, failures.isEmpty {
             pendingImportedSession = singleImportedSession
         } else if candidates.count == 1, let failure = failures.first {
-            presentError(title: "Import Failed", message: failure.message)
+            presentError(title: AriaStrings.text("Import Failed"), message: failure.message)
         } else {
             errorAlert = ScoreImportBatchOutcome(
                 totalCount: candidates.count,

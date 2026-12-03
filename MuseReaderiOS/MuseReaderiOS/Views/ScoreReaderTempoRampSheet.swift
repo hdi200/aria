@@ -51,7 +51,7 @@ struct ScoreReaderTempoRampSheet: View {
     private var controls: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text("Tempo Ramp")
+                Text(AriaStrings.text("Tempo Ramp"))
                     .font(.title3.weight(.bold))
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
@@ -64,7 +64,7 @@ struct ScoreReaderTempoRampSheet: View {
                         .background(Color.primary.opacity(0.06), in: Circle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Close")
+                .accessibilityLabel(AriaStrings.text("Close"))
             }
 
             VStack(spacing: 0) {
@@ -94,7 +94,7 @@ struct ScoreReaderTempoRampSheet: View {
                     .padding(12)
                     .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 12))
             } else if ramp == nil {
-                Text("Set a target above the starting tempo.")
+                Text(AriaStrings.text("Set a target above the starting tempo."))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     #if os(Android)
@@ -106,7 +106,7 @@ struct ScoreReaderTempoRampSheet: View {
                 startAction(startSpeed, targetSpeed, step, repeatsPerStep)
                 dismiss()
             } label: {
-                Text("Start Ramp")
+                Text(AriaStrings.text("Start Ramp"))
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, minHeight: 50)
@@ -152,7 +152,7 @@ struct ScoreReaderTempoRampSheet: View {
     }
 
     private var loopingFootnote: some View {
-        Text("Playback keeps looping at \(Self.percent(targetSpeed)) until you stop.")
+        Text(AriaStrings.text("Playback keeps looping at {0} until you stop.", String(describing: Self.percent(targetSpeed))))
             .font(.footnote)
             .foregroundStyle(.secondary)
             .multilineTextAlignment(.center)
@@ -215,13 +215,13 @@ struct ScoreReaderTempoRampSheet: View {
     private func stepper(value: String, accessibilityName: String,
                          decrease: @escaping () -> Void, increase: @escaping () -> Void) -> some View {
         HStack(spacing: 4) {
-            stepButton("minus", label: "Lower \(accessibilityName)", action: decrease)
+            stepButton("minus", label: AriaStrings.text("Lower {0}", String(describing: accessibilityName)), action: decrease)
             Text(value)
                 .font(.subheadline.weight(.semibold))
                 .monospacedDigit()
                 .fixedSize(horizontal: true, vertical: false)
                 .frame(minWidth: 66)
-            stepButton("plus", label: "Raise \(accessibilityName)", action: increase)
+            stepButton("plus", label: AriaStrings.text("Raise {0}", String(describing: accessibilityName)), action: increase)
         }
     }
 

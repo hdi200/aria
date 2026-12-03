@@ -33,30 +33,30 @@ enum ScoreReaderExportFormat: String, CaseIterable, Identifiable {
         case .midi:
             return "MIDI"
         case .audio:
-            return "Audio"
+            return AriaStrings.text("Audio")
         case .images:
-            return "Images"
+            return AriaStrings.text("Images")
         case .video:
-            return "Video"
+            return AriaStrings.text("Video")
         }
     }
 
     var subtitle: String {
         switch self {
         case .museScore:
-            return "Native MuseScore file"
+            return AriaStrings.text("Native MuseScore file")
         case .pdf:
-            return "Best for sharing & printing"
+            return AriaStrings.text("Best for sharing & printing")
         case .musicXML:
             return ".musicxml or .xml"
         case .midi:
-            return ".mid for playback / DAW"
+            return AriaStrings.text(".mid for playback / DAW")
         case .audio:
             return ".wav"
         case .images:
-            return "PNG pages"
+            return AriaStrings.text("PNG pages")
         case .video:
-            return "Scrolling score or piano"
+            return AriaStrings.text("Scrolling score or piano")
         }
     }
 
@@ -157,15 +157,15 @@ enum ScoreReaderExportError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .unsupportedFormat(let format):
-            return "\(format) export is not available in the current render bridge."
+            return AriaStrings.text("{0} export is not available in the current render bridge.", format)
         case .noContentSelected:
-            return "Choose at least one export target."
+            return AriaStrings.text("Choose at least one export target.")
         case .noPages:
-            return "There are no rendered pages to export."
+            return AriaStrings.text("There are no rendered pages to export.")
         case .noAudio:
-            return "There is no playback audio to export."
+            return AriaStrings.text("There is no playback audio to export.")
         case .imageEncodingFailed:
-            return "Aria could not encode one of the score pages."
+            return AriaStrings.text("Aria could not encode one of the score pages.")
         }
     }
 }

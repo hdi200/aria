@@ -79,7 +79,7 @@ struct LibraryPaywallView: View {
                             .background(LibraryPalette.background, in: Circle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Close")
+                    .accessibilityLabel(AriaStrings.text("Close"))
                 }
                 .padding(.bottom, 30)
 
@@ -94,26 +94,26 @@ struct LibraryPaywallView: View {
                                 .foregroundStyle(LibraryPalette.accent)
                         }
 
-                        Text("Unlock Aria Pro")
+                        Text(AriaStrings.text("Unlock Aria Pro"))
                             .font(.system(size: 30, weight: .bold))
                             .foregroundStyle(LibraryPalette.ink)
                             .multilineTextAlignment(.center)
 
-                        Text("One purchase. No subscription.")
+                        Text(AriaStrings.text("One purchase. No subscription."))
                             .font(.system(size: 17, weight: .bold))
                             .foregroundStyle(LibraryPalette.ink)
                             .multilineTextAlignment(.center)
                     }
 
                     VStack(alignment: .leading, spacing: 16) {
-                        PaywallBenefitRow(systemImage: "music.note.list", title: "Unlimited score library")
-                        PaywallBenefitRow(systemImage: "sparkles", title: "Every feature Aria offers today")
+                        PaywallBenefitRow(systemImage: "music.note.list", title: AriaStrings.text("Unlimited score library"))
+                        PaywallBenefitRow(systemImage: "sparkles", title: AriaStrings.text("Every feature Aria offers today"))
                         #if os(Android)
-                        PaywallBenefitRow(systemImage: "laptopcomputer.and.iphone", title: "Works on your Android phones and tablets")
-                        PaywallBenefitRow(systemImage: "person.2", title: "Restores with your Google account")
+                        PaywallBenefitRow(systemImage: "laptopcomputer.and.iphone", title: AriaStrings.text("Works on your Android phones and tablets"))
+                        PaywallBenefitRow(systemImage: "person.2", title: AriaStrings.text("Restores with your Google account"))
                         #else
-                        PaywallBenefitRow(systemImage: "laptopcomputer.and.iphone", title: "Works across your iPhone, iPad, and Mac")
-                        PaywallBenefitRow(systemImage: "person.2", title: "Included with Family Sharing")
+                        PaywallBenefitRow(systemImage: "laptopcomputer.and.iphone", title: AriaStrings.text("Works across your iPhone, iPad, and Mac"))
+                        PaywallBenefitRow(systemImage: "person.2", title: AriaStrings.text("Included with Family Sharing"))
                         #endif
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -144,9 +144,13 @@ struct LibraryPaywallView: View {
                                 }
                                 Text(primaryButtonTitle)
                                     .font(.system(size: 17, weight: .bold))
+                                    .multilineTextAlignment(.center)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
                             .frame(maxWidth: .infinity)
-                            .frame(height: 56)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 12)
+                            .frame(minHeight: 56)
                             .foregroundStyle(.white)
                             .background(LibraryPalette.accent, in: RoundedRectangle(cornerRadius: 17, style: .continuous))
                             .shadow(color: LibraryPalette.accent.opacity(0.20), radius: 10, y: 5)
@@ -154,7 +158,7 @@ struct LibraryPaywallView: View {
                         .buttonStyle(.plain)
                         .disabled(accessController.isPerformingPurchase)
 
-                        Button("Restore Purchases") {
+                        Button(AriaStrings.text("Restore Purchases")) {
                             Task { await restore() }
                         }
                         .font(.system(size: 16, weight: .semibold))
@@ -188,15 +192,15 @@ struct LibraryPaywallView: View {
     private var primaryButtonTitle: String {
         if accessController.isPerformingPurchase {
             #if os(Android)
-            return "Contacting Google Play…"
+            return AriaStrings.text("Contacting Google Play…")
             #else
-            return "Contacting App Store…"
+            return AriaStrings.text("Contacting App Store…")
             #endif
         }
         if let displayPrice = accessController.displayPrice {
-            return "Unlock Forever — \(displayPrice)"
+            return AriaStrings.text("Unlock Forever — {0}", String(describing: displayPrice))
         }
-        return accessController.isLoadingProduct ? "Loading Price…" : "Unlock Forever"
+        return accessController.isLoadingProduct ? AriaStrings.text("Loading Price…") : AriaStrings.text("Unlock Forever")
     }
 
     private func purchase() async {
@@ -212,7 +216,7 @@ struct LibraryPaywallView: View {
         case .purchased, .restored:
             completeUnlock()
         case .pending:
-            resultMessage = "The purchase is awaiting approval. Aria Pro will unlock automatically when it completes."
+            resultMessage = AriaStrings.text("The purchase is awaiting approval. Aria Pro will unlock automatically when it completes.")
         case .cancelled:
             resultMessage = nil
         case .failed(let message):
@@ -324,7 +328,7 @@ struct ScoreImportReviewSheet: View {
                 if review.hasDuplicateDestinations || capacityMessage != nil {
                     VStack(alignment: .leading, spacing: 5) {
                         if review.hasDuplicateDestinations {
-                            Text("Files with the same destination name conflict. Choose one from each matching group.")
+                            Text(AriaStrings.text("Files with the same destination name conflict. Choose one from each matching group."))
                                 .font(.system(size: 13, weight: .medium))
                                 .foregroundStyle(LibraryPalette.mutedInk)
                         }
@@ -342,7 +346,7 @@ struct ScoreImportReviewSheet: View {
                         Image(systemName: "info.circle")
                             .font(.system(size: 16, weight: .semibold))
                             .foregroundStyle(.orange)
-                        Text("\(LibraryAccessPolicy.freeScoreLimit)-score free limit reached")
+                        Text(AriaStrings.text("{0}-score free limit reached", String(describing: LibraryAccessPolicy.freeScoreLimit)))
                             .font(.system(size: 14, weight: .medium))
                             .foregroundStyle(LibraryPalette.mutedInk)
                     }
@@ -401,7 +405,7 @@ struct ScoreImportReviewSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Cancel") {
+                    Button(AriaStrings.text("Cancel")) {
                         dismiss()
                     }
                 }
@@ -420,7 +424,7 @@ struct ScoreImportReviewSheet: View {
     }
 
     private var sheetTitle: String {
-        horizontalSizeClass == .compact ? "Choose Scores" : reviewTitle
+        horizontalSizeClass == .compact ? AriaStrings.text("Choose Scores") : reviewTitle
     }
 
     @ViewBuilder
@@ -464,7 +468,7 @@ struct ScoreImportReviewSheet: View {
     }
 
     private var freePlanBadge: some View {
-        Text("Free plan")
+        Text(AriaStrings.text("Free plan"))
             .font(.system(size: 14, weight: .bold))
             .foregroundStyle(LibraryPalette.accent)
             .padding(.horizontal, 10)
@@ -494,10 +498,10 @@ struct ScoreImportReviewSheet: View {
 
     private var upgradeActionTitle: String? {
         if showsGetAriaProAction {
-            return "Get Aria Pro"
+            return AriaStrings.text("Get Aria Pro")
         }
         if review.exceedsFreeCapacity {
-            return "Unlock & Import All"
+            return AriaStrings.text("Unlock & Import All")
         }
         return nil
     }
@@ -505,29 +509,27 @@ struct ScoreImportReviewSheet: View {
     private var freePlanPrompt: String {
         switch review.availableNewSlots {
         case ...0:
-            return "Replace a score or unlock Aria Pro."
-        case 1:
-            return "Choose up to 1 score to import."
+            return AriaStrings.text("Replace a score or unlock Aria Pro.")
         default:
-            return "Choose up to \(review.availableNewSlots) scores to import."
+            return AriaStrings.count("import.available", review.availableNewSlots)
         }
     }
 
     private var freePlanSelectionLabel: String {
         guard review.availableNewSlots > 0 else {
-            return "No slots available"
+            return AriaStrings.text("No slots available")
         }
-        return "\(min(selectedNewCount, review.availableNewSlots)) / \(review.availableNewSlots) selected"
+        return AriaStrings.text("{0} / {1} selected", String(describing: min(selectedNewCount, review.availableNewSlots)), String(describing: review.availableNewSlots))
     }
 
     private var reviewTitle: String {
         if review.replacementCount > 0, review.exceedsFreeCapacity {
-            return "Review Replacements & New Scores"
+            return AriaStrings.text("Review Replacements & New Scores")
         }
         if review.replacementCount > 0 {
-            return review.replacementCount == 1 ? "Replace Existing Score?" : "Replace Existing Scores?"
+            return review.replacementCount == 1 ? AriaStrings.text("Replace Existing Score?") : AriaStrings.text("Replace Existing Scores?")
         }
-        return "Choose Scores"
+        return AriaStrings.text("Choose Scores")
     }
 
     private func candidateDisplayName(_ candidate: ScoreImportCandidate) -> String {
@@ -535,7 +537,7 @@ struct ScoreImportReviewSheet: View {
     }
 
     private func candidateDetail(_ candidate: ScoreImportCandidate) -> String {
-        let action = candidate.disposition.isReplacement ? "Replace existing" : "New score"
+        let action = candidate.disposition.isReplacement ? AriaStrings.text("Replace existing") : AriaStrings.text("New score")
         return "\(candidateFileType(candidate)) · \(action)"
     }
 
@@ -549,18 +551,18 @@ struct ScoreImportReviewSheet: View {
             return "MIDI"
         default:
             let fileExtension = candidate.url.pathExtension
-            return fileExtension.isEmpty ? "Score" : fileExtension.uppercased()
+            return fileExtension.isEmpty ? AriaStrings.text("Score") : fileExtension.uppercased()
         }
     }
 
     private var primaryActionTitle: String {
         guard !selectedCandidates.isEmpty else {
-            return "Choose Scores"
+            return AriaStrings.text("Choose Scores")
         }
         if selectedNewCount == 0, !selectedCandidates.isEmpty {
-            return selectedCandidates.count == 1 ? "Replace Score" : "Replace Selected"
+            return selectedCandidates.count == 1 ? AriaStrings.text("Replace Score") : AriaStrings.text("Replace Selected")
         }
-        return "Import Selected (\(selectedCandidates.count))"
+        return AriaStrings.text("Import Selected ({0})", String(describing: selectedCandidates.count))
     }
 
     private var candidatesForUnlimitedImport: [ScoreImportCandidate] {
@@ -611,8 +613,8 @@ struct ScoreImportReviewSheet: View {
            selectedNewCount >= review.availableNewSlots
         {
             capacityMessage = review.availableNewSlots == 0
-                ? "No free slots remain. Replace matching scores or unlock unlimited scores."
-                : "Your free library has room for \(review.availableNewSlots) more score\(review.availableNewSlots == 1 ? "" : "s")."
+                ? AriaStrings.text("No free slots remain. Replace matching scores or unlock unlimited scores.")
+                : AriaStrings.count("import.remaining", review.availableNewSlots)
             return
         }
         selectedIDs.insert(candidate.id)
@@ -647,11 +649,11 @@ struct EarlySupporterAccessView: View {
             AriaProLogoBadge()
 
             VStack(spacing: 9) {
-                Text("Aria Pro Is Yours")
+                Text(AriaStrings.text("Aria Pro Is Yours"))
                     .font(.system(size: 28, weight: .bold))
                     .foregroundStyle(LibraryPalette.ink)
                     .multilineTextAlignment(.center)
-                Text("Thanks for being here early! Your account has been granted Aria Pro at no cost.")
+                Text(AriaStrings.text("Thanks for being here early! Your account has been granted Aria Pro at no cost."))
                     .font(.system(size: 17, weight: .medium))
                     .foregroundStyle(LibraryPalette.mutedInk)
                     .multilineTextAlignment(.center)
@@ -660,7 +662,7 @@ struct EarlySupporterAccessView: View {
             Button {
                 dismiss()
             } label: {
-                Text("Continue")
+                Text(AriaStrings.text("Continue"))
                     .font(.system(size: 17, weight: .bold))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
@@ -687,7 +689,7 @@ struct FreeScoreAllowancePill: View {
     let limit: Int
 
     private var usageLabel: String {
-        "Free plan · \(min(used, limit))/\(limit) slots used"
+        AriaStrings.text("Free plan · {0}/{1} slots used", String(min(used, limit)), String(limit))
     }
 
     var body: some View {
@@ -706,7 +708,7 @@ struct FreeScoreAllowancePill: View {
         .padding(.horizontal, 10)
         .frame(height: 30)
         .background(LibraryPalette.accentSoft, in: Capsule())
-        .accessibilityLabel("Free library, \(min(used, limit)) of \(limit) scores used")
+        .accessibilityLabel(AriaStrings.text("Free library, {0} of {1} scores used", String(describing: min(used, limit)), String(describing: limit)))
     }
 }
 
@@ -717,12 +719,12 @@ struct FreeLibraryFullNotice: View {
         HStack(spacing: 12) {
             Image(systemName: "info.circle.fill")
                 .foregroundStyle(LibraryPalette.accent)
-            Text("Your free library is full. Replace a score to make room, or upgrade to Pro for unlimited scores.")
+            Text(AriaStrings.text("Your free library is full. Replace a score to make room, or upgrade to Pro for unlimited scores."))
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(LibraryPalette.mutedInk)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
-            Button("Unlock", action: unlockAction)
+            Button(AriaStrings.text("Unlock"), action: unlockAction)
                 .font(.system(size: 14, weight: .bold))
                 .foregroundStyle(LibraryPalette.accent)
         }
@@ -746,7 +748,7 @@ struct LibraryAccessSettingsCard: View {
                     .frame(width: 30)
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Aria Pro")
+                    Text(AriaStrings.text("Aria Pro"))
                         .font(.system(size: 18, weight: .semibold))
                         .foregroundStyle(LibraryPalette.ink)
                     Text(statusDescription)
@@ -780,17 +782,17 @@ struct LibraryAccessSettingsCard: View {
             return ""
         case .checking:
             #if os(Android)
-            return "Checking Google Play access…"
+            return AriaStrings.text("Checking Google Play access…")
             #else
-            return "Checking App Store access…"
+            return AriaStrings.text("Checking App Store access…")
             #endif
         case .free:
             if let displayPrice {
-                return "2 scores free · Aria Pro for \(displayPrice)"
+                return AriaStrings.text("2 scores free · Aria Pro for {0}", String(describing: displayPrice))
             }
-            return "2 scores free · One-time Aria Pro unlock available"
+            return AriaStrings.text("2 scores free · One-time Aria Pro unlock available")
         case .unlimited(let reason):
-            return "Aria Pro · \(reason.settingsTitle)"
+            return AriaStrings.text("Aria Pro · {0}", String(describing: reason.settingsTitle))
         }
     }
 
