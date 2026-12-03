@@ -160,7 +160,7 @@ run together. Commands, emulators and Play Console rules are in
 
 ## Tracking work
 
-- **Backlog:** `MuseReaderiOS/FEATURE_REQUESTS_AND_BUGS.md`. New features get the next `IOS-###`, bugs the next `BUG-###`. Keep the status and notes current, including what was and wasn't tested.
+- **Backlog:** `MuseReaderiOS/FEATURE_REQUESTS_AND_BUGS.md`. New features get the next `IOS-###`, bugs the next `BUG-###`. Use one of its listed statuses (`Needs device QA` when only a device check is left), keep notes to a sentence or two plus links, and move a row to "Done and closed" when it's finished.
 - **Shared/iOS change log:** `MuseReaderAndroid/IOS_CHANGES.md`, newest first. Every change to shared or iOS code gets an entry with iOS test steps.
 - **Android to-dos:** `MuseReaderAndroid/FEATURES_TODO.md`.
 
