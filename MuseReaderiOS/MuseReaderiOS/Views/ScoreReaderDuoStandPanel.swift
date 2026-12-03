@@ -49,9 +49,9 @@ struct ScoreReaderDuoStandPanel: View {
             positionRow
             Spacer(minLength: 14)
             HStack(spacing: 12) {
-                settingCard(title: "Metronome", systemImage: "metronome",
+                settingCard(title: AriaStrings.text("Metronome"), systemImage: "metronome",
                             isOn: metronomeEnabled, action: toggleMetronomeAction)
-                settingCard(title: "Count-in", systemImage: "timer",
+                settingCard(title: AriaStrings.text("Count-in"), systemImage: "timer",
                             isOn: countInEnabled, action: toggleCountInAction)
             }
         }
@@ -99,7 +99,7 @@ struct ScoreReaderDuoStandPanel: View {
 
     private var transportRow: some View {
         HStack(alignment: .center, spacing: 12) {
-            pageTurnButton(title: "Prev Page", systemImage: "chevron.left",
+            pageTurnButton(title: AriaStrings.text("Prev Page"), systemImage: "chevron.left",
                            isEnabled: currentPageIndex > 0, action: previousPageAction)
 
             Spacer(minLength: 4)
@@ -116,7 +116,7 @@ struct ScoreReaderDuoStandPanel: View {
 
             Spacer(minLength: 4)
 
-            pageTurnButton(title: "Next Page", systemImage: "chevron.right",
+            pageTurnButton(title: AriaStrings.text("Next Page"), systemImage: "chevron.right",
                            isEnabled: currentPageIndex < pageCount - (usesTwoPageSpread ? 2 : 1),
                            action: nextPageAction)
         }
@@ -186,7 +186,7 @@ struct ScoreReaderDuoStandPanel: View {
     private var timeLabel: some View {
         Group {
             if isCountingIn {
-                Text("Count-in")
+                Text(AriaStrings.text("Count-in"))
             } else if let playbackPreparationMessage {
                 Text(playbackPreparationMessage)
             } else {
@@ -238,7 +238,7 @@ struct ScoreReaderDuoStandPanel: View {
         .buttonStyle(.plain)
         .disabled(!canStop)
         .opacity(canStop ? 1 : 0.4)
-        .accessibilityLabel("Stop playback")
+        .accessibilityLabel(AriaStrings.text("Stop playback"))
     }
 
     private var mixerButton: some View {
@@ -251,7 +251,7 @@ struct ScoreReaderDuoStandPanel: View {
         }
         .buttonStyle(.plain)
         .disabled(!supportsPlayback)
-        .accessibilityLabel("Mixer")
+        .accessibilityLabel(AriaStrings.text("Mixer"))
         .accessibilityValue(isMixerPresented ? "Open" : "Closed")
     }
 
@@ -359,7 +359,7 @@ struct ScoreReaderDuoMeasureCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("Measure \(shownMeasure + 1)")
+                Text(AriaStrings.text("Measure {0}", String(describing: shownMeasure + 1)))
                     .font(.system(size: 15, weight: .semibold).monospacedDigit())
                     .foregroundStyle(.white)
                     .padding(.horizontal, 12)
@@ -378,7 +378,7 @@ struct ScoreReaderDuoMeasureCard: View {
         .background(Color.white.opacity(0.9), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .shadow(color: Color.black.opacity(0.08), radius: 10, y: 3)
         .accessibilityElement()
-        .accessibilityLabel("Measure")
+        .accessibilityLabel(AriaStrings.text("Measure"))
         .accessibilityValue("\(shownMeasure + 1) of \(measureCount)")
         .accessibilityAdjustableAction { direction in
             switch direction {
@@ -502,15 +502,15 @@ struct ScoreReaderDuoPlaybackStrip: View {
                              action: togglePlaybackAction)
                 circleButton(systemImage: "stop.fill", size: 40, isProminent: false, isActive: false,
                              isEnabled: playbackState.isAvailable && playbackState.status != .stopped && !isPlaybackBusy,
-                             label: "Stop playback", action: stopPlaybackAction)
+                             label: AriaStrings.text("Stop playback"), action: stopPlaybackAction)
                 circleButton(systemImage: "metronome", size: 40, isProminent: false,
                              isActive: metronomeEnabled,
                              isEnabled: playbackState.isAvailable && !isPlaybackBusy,
-                             label: "Metronome", action: toggleMetronomeAction)
+                             label: AriaStrings.text("Metronome"), action: toggleMetronomeAction)
                     .accessibilityValue(metronomeEnabled ? "On" : "Off")
                 circleButton(systemImage: "slider.vertical.3", size: 40, isProminent: false,
                              isActive: isMixerPresented, isEnabled: supportsPlayback,
-                             label: "Mixer", action: toggleMixerAction)
+                             label: AriaStrings.text("Mixer"), action: toggleMixerAction)
 
                 Spacer(minLength: 6)
 
@@ -546,7 +546,7 @@ struct ScoreReaderDuoPlaybackStrip: View {
     private var timeLabel: some View {
         Group {
             if isCountingIn {
-                Text("Count-in")
+                Text(AriaStrings.text("Count-in"))
             } else if let playbackPreparationMessage {
                 Text(playbackPreparationMessage)
             } else {
@@ -573,9 +573,9 @@ struct ScoreReaderDuoPlaybackStrip: View {
                     .font(.system(size: 16, weight: .semibold))
                     .frame(width: 36, height: 40)
             }
-            .accessibilityLabel("Previous measure")
+            .accessibilityLabel(AriaStrings.text("Previous measure"))
 
-            Text("m. \(currentMeasure + 1)")
+            Text(AriaStrings.text("m. {0}", String(describing: currentMeasure + 1)))
                 .font(.system(size: 16, weight: .semibold).monospacedDigit())
                 .frame(minWidth: 50)
 
@@ -586,7 +586,7 @@ struct ScoreReaderDuoPlaybackStrip: View {
                     .font(.system(size: 16, weight: .semibold))
                     .frame(width: 36, height: 40)
             }
-            .accessibilityLabel("Next measure")
+            .accessibilityLabel(AriaStrings.text("Next measure"))
         }
         .buttonStyle(.plain)
         .foregroundStyle(Color.black.opacity(0.84))

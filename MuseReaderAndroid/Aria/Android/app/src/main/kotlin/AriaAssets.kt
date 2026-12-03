@@ -1,6 +1,9 @@
 package aria.skip
 
+import android.app.LocaleManager
 import android.content.Context
+import android.content.res.Resources
+import android.os.Build
 import android.os.SystemClock
 import android.util.Log
 import java.io.File
@@ -25,6 +28,19 @@ object AriaAssetsImpl {
 
     private val context: Context
         get() = ProcessInfo.processInfo.androidContext
+
+    fun preferredLanguageTags(): String {
+        // Android resources can move their best match to the front. Use the
+        // original preference list because the shared catalog is an asset.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            context.getSystemService(LocaleManager::class.java)?.let { locales ->
+                val application = locales.applicationLocales
+                val system = locales.systemLocales.toLanguageTags()
+                return if (application.isEmpty) system else "${application.toLanguageTags()},$system"
+            }
+        }
+        return Resources.getSystem().configuration.locales.toLanguageTags()
+    }
 
     /// Copies the resource (a file, or a folder such as ScoreTemplates.bundle) out of the
     /// base APK or install-time soundbank pack and returns its path, or null when there is none. Finds it like Bundle.url:
@@ -148,5 +164,7 @@ object AriaAssetsImpl {
 
 /// What Swift calls (AnyDynamicObject reflects on class instances, not on objects).
 class AriaAssets {
+    fun preferredLanguageTags(): String = AriaAssetsImpl.preferredLanguageTags()
+
     fun path(name: String, subdirectory: String?): String? = AriaAssetsImpl.path(name, subdirectory)
 }

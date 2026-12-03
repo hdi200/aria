@@ -97,8 +97,8 @@ struct ScoreReaderViewKeyControl: View {
             chipLabel
         }
         .disabled(isBusy)
-        .accessibilityLabel("Viewing key, \(currentKey.title)")
-        .accessibilityHint("Choose a temporary key for this score view")
+        .accessibilityLabel(AriaStrings.text("Viewing key, {0}", String(describing: currentKey.title)))
+        .accessibilityHint(AriaStrings.text("Choose a temporary key for this score view"))
         #else
         Button {
             isKeyPickerPresented = true
@@ -107,8 +107,8 @@ struct ScoreReaderViewKeyControl: View {
         }
         .buttonStyle(.plain)
         .disabled(isBusy)
-        .accessibilityLabel("Viewing key, \(currentKey.title)")
-        .accessibilityHint("Choose a temporary key for this score view")
+        .accessibilityLabel(AriaStrings.text("Viewing key, {0}", String(describing: currentKey.title)))
+        .accessibilityHint(AriaStrings.text("Choose a temporary key for this score view"))
         .popover(isPresented: $isKeyPickerPresented, attachmentAnchor: .rect(.bounds), arrowEdge: .bottom) {
             ScoreReaderViewKeyPicker(
                 currentKey: currentKey,
@@ -131,12 +131,12 @@ struct ScoreReaderViewKeyPicker: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10) {
-                Text("Viewing Key")
+                Text(AriaStrings.text("Viewing Key"))
                     .font(.system(size: 16, weight: .semibold))
 
                 Spacer(minLength: 8)
 
-                Label("Original Key", systemImage: "music.note")
+                Label(AriaStrings.text("Original Key"), systemImage: "music.note")
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(Color.blue)
             }
@@ -470,7 +470,7 @@ struct ScoreReaderView: View {
                                 .transition(.opacity.combined(with: .scale(scale: 0.7)))
                                 .animation(.easeOut(duration: 0.18), value: beat)
                                 .allowsHitTesting(false)
-                                .accessibilityLabel("Count-in beat \(beat)")
+                                .accessibilityLabel(AriaStrings.text("Count-in beat {0}", String(describing: beat)))
                         }
                     }
                     .overlay(alignment: .bottom) {
@@ -582,11 +582,11 @@ struct ScoreReaderView: View {
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 if readerState.saveNeedsChordSymbolRemovalApproval {
-                                    Button("Save Without Chords", action: saveWithoutChordSymbols)
+                                    Button(AriaStrings.text("Save Without Chords"), action: saveWithoutChordSymbols)
                                         .font(.system(size: 13, weight: .bold))
                                         .disabled(readerState.showsEditingBusyLook)
                                 } else {
-                                    Button("Retry Save", action: retryVisibleSaveFailure)
+                                    Button(AriaStrings.text("Retry Save"), action: retryVisibleSaveFailure)
                                         .font(.system(size: 13, weight: .bold))
                                         .disabled(readerState.showsEditingBusyLook)
                                 }
@@ -639,7 +639,7 @@ struct ScoreReaderView: View {
                     }
                     .overlay(alignment: .center) {
                         if isClosingScore {
-                            ScoreReaderSavingHUD(label: "Saving…")
+                            ScoreReaderSavingHUD(label: AriaStrings.text("Saving…"))
                         } else if isTransitioningScore {
                             ScoreReaderSavingHUD(label: adjacentScoreLoadingLabel)
                         }
@@ -672,7 +672,7 @@ struct ScoreReaderView: View {
                     }
                     .overlay(alignment: .bottom) {
                         if savedViewModeConfirmationIsVisible {
-                            Text("Saved · View mode")
+                            Text(AriaStrings.text("Saved · View mode"))
                                 .font(.system(size: 13, weight: .semibold))
                                 .foregroundStyle(Color.black.opacity(0.82))
                                 .padding(.horizontal, 14)
@@ -690,7 +690,7 @@ struct ScoreReaderView: View {
                            readerState.playbackFollowIsSuspended
                         {
                             Button(action: readerState.resumePlaybackFollow) {
-                                Label("Resume Follow", systemImage: "location.fill")
+                                Label(AriaStrings.text("Resume Follow"), systemImage: "location.fill")
                                     .font(.system(size: 13, weight: .semibold))
                                     .padding(.horizontal, 14)
                                     .frame(height: 38)
@@ -1404,26 +1404,26 @@ struct ScoreReaderView: View {
 
     private var readerPresentedBody: some View {
         readerSheetsBody
-        .confirmationDialog("Change Clef", isPresented: $isClefPickerPresented, titleVisibility: .visible) {
-            Button("Treble Clef") { readerState.changeClef("Treble") }
-            Button("Alto Clef") { readerState.changeClef("Alto") }
-            Button("Tenor Clef") { readerState.changeClef("Tenor") }
-            Button("Bass Clef") { readerState.changeClef("Bass") }
-            Button("Cancel", role: .cancel) {}
+        .confirmationDialog(AriaStrings.text("Change Clef"), isPresented: $isClefPickerPresented, titleVisibility: .visible) {
+            Button(AriaStrings.text("Treble Clef")) { readerState.changeClef("Treble") }
+            Button(AriaStrings.text("Alto Clef")) { readerState.changeClef("Alto") }
+            Button(AriaStrings.text("Tenor Clef")) { readerState.changeClef("Tenor") }
+            Button(AriaStrings.text("Bass Clef")) { readerState.changeClef("Bass") }
+            Button(AriaStrings.text("Cancel"), role: .cancel) {}
         }
-        .alert("Export Failed", isPresented: exportErrorIsPresented) {
+        .alert(AriaStrings.text("Export Failed"), isPresented: exportErrorIsPresented) {
             Button("OK", role: .cancel) {}
         } message: {
             Text(exportErrorMessage ?? "Aria could not export this score.")
         }
-        .alert("Edit Not Applied", isPresented: editErrorIsPresented) {
+        .alert(AriaStrings.text("Edit Not Applied"), isPresented: editErrorIsPresented) {
             Button("OK", role: .cancel) {
                 readerState.editingErrorMessage = nil
             }
         } message: {
             Text(readerState.editingErrorMessage ?? "Aria could not apply that edit.")
         }
-        .alert("View Key Not Changed", isPresented: viewTransposeErrorIsPresented) {
+        .alert(AriaStrings.text("View Key Not Changed"), isPresented: viewTransposeErrorIsPresented) {
             Button("OK", role: .cancel) {
                 readerState.viewTransposeErrorMessage = nil
             }
@@ -2071,7 +2071,7 @@ struct ScoreReaderView: View {
                     .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .shadow(color: Color.black.opacity(0.10), radius: 10, y: 4)
 
-                Text("Two-page view")
+                Text(AriaStrings.text("Two-page view"))
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(Color.black.opacity(0.68))
                     .lineLimit(1)
@@ -2155,7 +2155,7 @@ struct ScoreReaderView: View {
                                 .contentShape(Rectangle())
                                 .onTapGesture(perform: toggleViewChrome)
                                 .accessibilityElement()
-                                .accessibilityLabel("Show or hide viewer controls")
+                                .accessibilityLabel(AriaStrings.text("Show or hide viewer controls"))
                                 .accessibilityAddTraits(.isButton)
                         }
                     }
@@ -2237,7 +2237,7 @@ struct ScoreReaderView: View {
                                     transitionToAdjacentScore(.next)
                                 } label: {
                                     VStack(spacing: 6) {
-                                        Text("Next Score")
+                                        Text(AriaStrings.text("Next Score"))
                                             .font(.system(size: 13, weight: .semibold))
                                             .foregroundStyle(Color.blue)
                                         Text(nextTitle)
@@ -2256,14 +2256,14 @@ struct ScoreReaderView: View {
                                 }
                                 .buttonStyle(.plain)
                                 .disabled(isTransitioningScore)
-                                .accessibilityLabel("Next Score, \(nextTitle)")
+                                .accessibilityLabel(AriaStrings.text("Next Score, {0}", String(describing: nextTitle)))
                                 .padding(.horizontal, 24)
                             } else {
                                 VStack(spacing: 5) {
                                     Image(systemName: "checkmark.circle.fill")
                                         .font(.system(size: 24, weight: .semibold))
                                         .foregroundStyle(Color.blue)
-                                    Text("End of Setlist")
+                                    Text(AriaStrings.text("End of Setlist"))
                                         .font(.system(size: 17, weight: .bold))
                                         .foregroundStyle(Color.black.opacity(0.78))
                                 }
@@ -4134,11 +4134,11 @@ struct ScoreReaderCorruptionMenu: View {
                 .foregroundStyle(Color(red: 0.78, green: 0.10, blue: 0.08))
 
             VStack(alignment: .leading, spacing: 2) {
-                Text("This score has \(report.issues.count) problem\(report.issues.count == 1 ? "" : "s")")
+                Text(AriaStrings.count("repair.problems", report.issues.count))
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(Color.black.opacity(0.88))
 
-                Text("It plays, edits and saves as it is. The original is kept in Aria Backups.")
+                Text(AriaStrings.text("It plays, edits and saves as it is. The original is kept in Aria Backups."))
                     .font(.caption2.weight(.medium))
                     .foregroundStyle(Color.black.opacity(0.58))
             }
@@ -4148,7 +4148,7 @@ struct ScoreReaderCorruptionMenu: View {
                     Button {
                         selectIssueAction(firstIssue)
                     } label: {
-                        Label("Go to First Problem", systemImage: "scope")
+                        Label(AriaStrings.text("Go to First Problem"), systemImage: "scope")
                     }
                 }
 
@@ -4161,7 +4161,7 @@ struct ScoreReaderCorruptionMenu: View {
                         Button {
                             selectIssueAction(issue)
                         } label: {
-                            Label("Go to Bar", systemImage: "location")
+                            Label(AriaStrings.text("Go to Bar"), systemImage: "location")
                         }
                         ForEach(issue.repairs, id: \.rawValue) { repair in
                             Button(role: repair == .clear ? .destructive : nil) {
@@ -4183,7 +4183,7 @@ struct ScoreReaderCorruptionMenu: View {
                     .shadow(color: Color.black.opacity(0.16), radius: 8, y: 3)
             }
             .disabled(isBusy || report.issues.isEmpty)
-            .accessibilityLabel("Score problems")
+            .accessibilityLabel(AriaStrings.text("Score problems"))
 
             Button(action: dismissAction) {
                 Image(systemName: "xmark")
@@ -4192,7 +4192,7 @@ struct ScoreReaderCorruptionMenu: View {
                     .frame(width: 30, height: 34)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Hide")
+            .accessibilityLabel(AriaStrings.text("Hide"))
         }
         .padding(.leading, 13)
         .padding(.trailing, 8)

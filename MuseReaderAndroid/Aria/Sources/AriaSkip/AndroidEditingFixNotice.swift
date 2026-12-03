@@ -83,7 +83,7 @@ struct AndroidEditingFixNotice: ViewModifier {
                 Task { await presentIfNeeded() }
             }
             .alert(Self.title, isPresented: $isPresented) {
-                Button("Done", role: .cancel) {}
+                Button(AriaStrings.text("Done"), role: .cancel) {}
             } message: {
                 Text(Self.message)
             }

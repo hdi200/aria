@@ -395,13 +395,13 @@ struct LibraryScanFlow: ViewModifier {
                 if isPreparingSource {
                     Color.black.opacity(0.05)
                         .ignoresSafeArea()
-                    ProgressView("Preparing scan…")
+                    ProgressView(AriaStrings.text("Preparing scan…"))
                         .padding(.horizontal, 22)
                         .padding(.vertical, 16)
                         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 }
             }
-            .alert("Couldn’t Scan", isPresented: sourceErrorIsPresented) {
+            .alert(AriaStrings.text("Couldn’t Scan"), isPresented: sourceErrorIsPresented) {
                 Button("OK", role: .cancel) {}
             } message: {
                 Text(sourceError ?? "")
@@ -741,7 +741,7 @@ struct ScoreScanProgressSheet: View {
                 .font(.system(size: 16, weight: .medium))
                 .foregroundStyle(LibraryPalette.ink)
             if canReadNotesOnly {
-                Text("Apple’s model reads the chord names and text. You can try again later, or read just the notes now.")
+                Text(AriaStrings.text("Apple’s model reads the chord names and text. You can try again later, or read just the notes now."))
                     .font(.system(size: 15))
                     .foregroundStyle(LibraryPalette.mutedInk)
             }
@@ -750,7 +750,7 @@ struct ScoreScanProgressSheet: View {
                     Button {
                         controller.readNotesOnly(model: model)
                     } label: {
-                        Text("Read Notes Only")
+                        Text(AriaStrings.text("Read Notes Only"))
                             .font(.system(size: 17, weight: .semibold))
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)
@@ -822,7 +822,7 @@ struct ScanBetaNoticeSheet: View {
                     .accessibilityHidden(true)
                     .padding(.top, 8)
 
-                Text("Scanning is in beta")
+                Text(AriaStrings.text("Scanning is in beta"))
                     .font(.title2.weight(.bold))
                     .multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
@@ -845,13 +845,13 @@ struct ScanBetaNoticeSheet: View {
                     }
                 }
 
-                Text("Thanks for helping us improve Aria!")
+                Text(AriaStrings.text("Thanks for helping us improve Aria!"))
                     .font(.body)
                     .foregroundStyle(LibraryPalette.ink)
                     .multilineTextAlignment(.center)
 
                 Button(action: onContinue) {
-                    Text("Got it, start scanning")
+                    Text(AriaStrings.text("Got it, start scanning"))
                         .font(.system(size: 17, weight: .semibold))
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)

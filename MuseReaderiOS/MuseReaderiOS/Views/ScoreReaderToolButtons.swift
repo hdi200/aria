@@ -34,29 +34,29 @@ struct ScoreReaderModeToolbar: View {
 
     @ViewBuilder
     private var regularButtons: some View {
-        ScoreReaderModeToolbarButton(title: "Note\nEntry", systemImage: "music.note.list", showsPlusBadge: true, isActive: selectedToolCategory == .notes, isEnabled: categoryEnabled(.notes), isTight: isTight, action: noteInputModeAction)
-        ScoreReaderModeToolbarButton(title: "Select", systemImage: "cursorarrow", isActive: selectedToolCategory == .select, isEnabled: !isBusy, isTight: isTight, action: selectModeAction)
+        ScoreReaderModeToolbarButton(title: AriaStrings.text("Note\nEntry"), systemImage: "music.note.list", showsPlusBadge: true, isActive: selectedToolCategory == .notes, isEnabled: categoryEnabled(.notes), isTight: isTight, action: noteInputModeAction)
+        ScoreReaderModeToolbarButton(title: AriaStrings.text("Select"), systemImage: "cursorarrow", isActive: selectedToolCategory == .select, isEnabled: !isBusy, isTight: isTight, action: selectModeAction)
 
         Divider()
             .frame(height: 34)
             .padding(.horizontal, isTight ? 3 : 6)
 
-        categoryButton(.repeats, title: "Repeats", systemImage: "repeat")
-        categoryButton(.text, title: "Text", systemImage: "textformat")
-        categoryButton(.expression, title: "Expression", textSymbol: "f")
-        categoryButton(.layout, title: "Layout", systemImage: "square.grid.2x2")
-        categoryButton(.more, title: "More", systemImage: "ellipsis")
+        categoryButton(.repeats, title: AriaStrings.text("Repeats"), systemImage: "repeat")
+        categoryButton(.text, title: AriaStrings.text("Text"), systemImage: "textformat")
+        categoryButton(.expression, title: AriaStrings.text("Expression"), textSymbol: "f")
+        categoryButton(.layout, title: AriaStrings.text("Layout"), systemImage: "square.grid.2x2")
+        categoryButton(.more, title: AriaStrings.text("More"), systemImage: "ellipsis")
     }
 
     @ViewBuilder
     private var compactButtons: some View {
-        compactCategoryButton(.notes, title: "Note", systemImage: "music.note", showsPlusBadge: true, action: noteInputModeAction)
+        compactCategoryButton(.notes, title: AriaStrings.text("Note"), systemImage: "music.note", showsPlusBadge: true, action: noteInputModeAction)
         compactSelectButton
-        compactCategoryButton(.text, title: "Text", systemImage: "textformat")
-        compactCategoryButton(.repeats, title: "Repeats", systemImage: "repeat")
-        compactCategoryButton(.expression, title: "Expr", textSymbol: "f")
-        compactCategoryButton(.layout, title: "Layout", systemImage: "square.grid.2x2")
-        compactCategoryButton(.more, title: "More", systemImage: "ellipsis")
+        compactCategoryButton(.text, title: AriaStrings.text("Text"), systemImage: "textformat")
+        compactCategoryButton(.repeats, title: AriaStrings.text("Repeats"), systemImage: "repeat")
+        compactCategoryButton(.expression, title: AriaStrings.text("Expr"), textSymbol: "f")
+        compactCategoryButton(.layout, title: AriaStrings.text("Layout"), systemImage: "square.grid.2x2")
+        compactCategoryButton(.more, title: AriaStrings.text("More"), systemImage: "ellipsis")
     }
 
     private func categoryButton(_ category: ScoreReaderToolCategory, title: String, systemImage: String? = nil, textSymbol: String? = nil) -> some View {
@@ -84,7 +84,7 @@ struct ScoreReaderModeToolbar: View {
             selectedToolCategory = .select
         } label: {
             ScoreReaderCompactModeToolbarLabel(
-                title: "Select",
+                title: AriaStrings.text("Select"),
                 systemImage: "cursorarrow",
                 isActive: selectedToolCategory == .select
             )
@@ -312,7 +312,7 @@ struct ScoreReaderModeToolbarButton: View {
                 .frame(width: 22, height: 22)
                 Text(title)
                     .font(.system(size: isTight ? 11 : 12, weight: .medium))
-                    .lineLimit(title.contains("\n") ? 2 : 1)
+                    .lineLimit(2)
                     .multilineTextAlignment(.leading)
                     .minimumScaleFactor(0.58)
             }
@@ -345,7 +345,7 @@ struct ScoreReaderUndoRedoControls: View {
             }
             .disabled(!canUndo || isBusy)
             .opacity(canUndo && !isBusy ? 1 : 0.38)
-            .accessibilityLabel("Undo")
+            .accessibilityLabel(AriaStrings.text("Undo"))
 
             Button(action: redoAction) {
                 Image(systemName: "arrow.uturn.forward")
@@ -355,7 +355,7 @@ struct ScoreReaderUndoRedoControls: View {
             }
             .disabled(!canRedo || isBusy)
             .opacity(canRedo && !isBusy ? 1 : 0.38)
-            .accessibilityLabel("Redo")
+            .accessibilityLabel(AriaStrings.text("Redo"))
         }
         .buttonStyle(.plain)
         .foregroundStyle(Color.black.opacity(0.78))
@@ -375,7 +375,7 @@ struct ScoreReaderPreviousNextControls: View {
                     .frame(width: 34, height: 34)
                     .contentShape(Rectangle())
             }
-            .accessibilityLabel("Select Previous")
+            .accessibilityLabel(AriaStrings.text("Select Previous"))
 
             Button(action: nextAction) {
                 Image(systemName: "chevron.right")
@@ -383,7 +383,7 @@ struct ScoreReaderPreviousNextControls: View {
                     .frame(width: 34, height: 34)
                     .contentShape(Rectangle())
             }
-            .accessibilityLabel("Select Next")
+            .accessibilityLabel(AriaStrings.text("Select Next"))
         }
         .buttonStyle(.plain)
         .disabled(!isEnabled)
@@ -421,7 +421,7 @@ struct ScoreReaderVoiceSelector: View {
         Menu {
             ForEach(0..<4, id: \.self) { voice in
                 if voice != currentVoice {
-                    Button("Voice \(voice + 1)") {
+                    Button(AriaStrings.text("Voice {0}", String(describing: voice + 1))) {
                         action(voice)
                     }
                 }
@@ -431,7 +431,7 @@ struct ScoreReaderVoiceSelector: View {
         }
         .disabled(!isEnabled)
         .opacity(isEnabled ? 1 : 0.42)
-        .accessibilityLabel("Voice \(currentVoice + 1)")
+        .accessibilityLabel(AriaStrings.text("Voice {0}", String(describing: currentVoice + 1)))
         #else
         Button {
             isExpanded = true
@@ -441,7 +441,7 @@ struct ScoreReaderVoiceSelector: View {
         .buttonStyle(.plain)
         .disabled(!isEnabled)
         .opacity(isEnabled ? 1 : 0.42)
-        .accessibilityLabel("Voice \(currentVoice + 1)")
+        .accessibilityLabel(AriaStrings.text("Voice {0}", String(describing: currentVoice + 1)))
         .popover(isPresented: $isExpanded, attachmentAnchor: .point(.top), arrowEdge: .bottom) {
             HStack(spacing: 8) {
                 ForEach(0..<4, id: \.self) { voice in
@@ -464,7 +464,7 @@ struct ScoreReaderVoiceSelector: View {
                                 }
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("Voice \(voice + 1)")
+                        .accessibilityLabel(AriaStrings.text("Voice {0}", String(describing: voice + 1)))
                     }
                 }
             }

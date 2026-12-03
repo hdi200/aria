@@ -182,7 +182,7 @@ struct AndroidDragPreviewLayer: View {
                 HStack(spacing: 6) {
                     Image(systemName: "music.note")
                         .font(.system(size: 14, weight: .semibold))
-                    Text("Score")
+                    Text(AriaStrings.text("Score"))
                         .font(.system(size: 14, weight: .semibold))
                 }
                 .foregroundStyle(.white)
@@ -471,13 +471,13 @@ extension ContentUnavailableView where Label == SwiftUI.Label<Text, Image>, Desc
     }
 
     static func search(text: String) -> ContentUnavailableView<SwiftUI.Label<Text, Image>, Text, EmptyView> {
-        ContentUnavailableView("No Results for “\(text)”", systemImage: "magnifyingglass",
-                               description: Text("Check the spelling or try a new search."))
+        ContentUnavailableView(AriaStrings.text("No Results for “{0}”", String(describing: text)), systemImage: "magnifyingglass",
+                               description: Text(AriaStrings.text("Check the spelling or try a new search.")))
     }
 
     static var search: ContentUnavailableView<SwiftUI.Label<Text, Image>, Text, EmptyView> {
-        ContentUnavailableView("No Results", systemImage: "magnifyingglass",
-                               description: Text("Check the spelling or try a new search."))
+        ContentUnavailableView(AriaStrings.text("No Results"), systemImage: "magnifyingglass",
+                               description: Text(AriaStrings.text("Check the spelling or try a new search.")))
     }
 }
 

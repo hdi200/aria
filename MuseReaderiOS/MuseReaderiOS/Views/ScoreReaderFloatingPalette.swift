@@ -99,7 +99,7 @@ struct ScoreReaderFloatingToolPalette: View {
 
         ScoreReaderPaletteButton(
             textSymbol: "\u{1D15F}.",
-            title: "Dot",
+            title: AriaStrings.text("Dot"),
             usesMusicFont: true,
             isSelected: selectedIsDotted,
             isEnabled: canUseRhythmTools,
@@ -110,7 +110,7 @@ struct ScoreReaderFloatingToolPalette: View {
 
         ScoreReaderPaletteButton(
             textSymbol: "\u{1D13D}",
-            title: "Rest",
+            title: AriaStrings.text("Rest"),
             usesMusicFont: true,
             glyphBaselineOffset: 7,
             isSelected: selectedIsRest,
@@ -122,7 +122,7 @@ struct ScoreReaderFloatingToolPalette: View {
 
         ScoreReaderPaletteButton(
             textSymbol: "⌒",
-            title: "Tie",
+            title: AriaStrings.text("Tie"),
             isSelected: editingState.selection?.isTiedForward == true,
             isEnabled: editingState.selection?.kind == .note && !isBusy,
             action: toggleTieAction
@@ -141,7 +141,7 @@ struct ScoreReaderFloatingToolPalette: View {
             ScoreReaderDrumAddKey(mode: drumAddMode, style: .column, height: 52, action: tapDrumAddAction)
                 .frame(width: 68)
         } else {
-            ScoreReaderPaletteButton(textSymbol: "♭", title: "Flat", isSelected: selectedAccidental == .flat, isEnabled: canEditPitch, action: {
+            ScoreReaderPaletteButton(textSymbol: "♭", title: AriaStrings.text("Flat"), isSelected: selectedAccidental == .flat, isEnabled: canEditPitch, action: {
                 preferFlats = true
                 if editingState.noteInputEnabled {
                     prepareAccidentalAction(.flat)
@@ -152,7 +152,7 @@ struct ScoreReaderFloatingToolPalette: View {
                 }
             })
 
-            ScoreReaderPaletteButton(textSymbol: "♮", title: "Natural", isSelected: selectedAccidental == .natural, isEnabled: canEditPitch, action: {
+            ScoreReaderPaletteButton(textSymbol: "♮", title: AriaStrings.text("Natural"), isSelected: selectedAccidental == .natural, isEnabled: canEditPitch, action: {
                 if editingState.noteInputEnabled {
                     prepareAccidentalAction(.natural)
                 } else if editingState.selection?.canChangePitch == true {
@@ -162,7 +162,7 @@ struct ScoreReaderFloatingToolPalette: View {
                 }
             })
 
-            ScoreReaderPaletteButton(textSymbol: "♯", title: "Sharp", isSelected: selectedAccidental == .sharp, isEnabled: canEditPitch, action: {
+            ScoreReaderPaletteButton(textSymbol: "♯", title: AriaStrings.text("Sharp"), isSelected: selectedAccidental == .sharp, isEnabled: canEditPitch, action: {
                 preferFlats = false
                 if editingState.noteInputEnabled {
                     prepareAccidentalAction(.sharp)
@@ -177,11 +177,11 @@ struct ScoreReaderFloatingToolPalette: View {
 
     @ViewBuilder
     private var repeatJumpTools: some View {
-        ScoreReaderPaletteButton(textSymbol: "1.", title: "First ending", isSelected: false, isEnabled: hasSelection, action: { addRepeatJumpAction("First ending") })
-        ScoreReaderPaletteButton(textSymbol: "2.", title: "Second ending", isSelected: false, isEnabled: hasSelection, action: { addRepeatJumpAction("Second ending") })
+        ScoreReaderPaletteButton(textSymbol: "1.", title: AriaStrings.text("First ending"), isSelected: false, isEnabled: hasSelection, action: { addRepeatJumpAction("First ending") })
+        ScoreReaderPaletteButton(textSymbol: "2.", title: AriaStrings.text("Second ending"), isSelected: false, isEnabled: hasSelection, action: { addRepeatJumpAction("Second ending") })
         ScoreReaderPaletteSeparator()
-        ScoreReaderPaletteButton(textSymbol: "||:", title: "Start repeat", isSelected: false, isEnabled: hasSelection, action: { addRepeatJumpAction("Start repeat") })
-        ScoreReaderPaletteButton(textSymbol: ":||", title: "End repeat", isSelected: false, isEnabled: hasSelection, action: { addRepeatJumpAction("End repeat") })
+        ScoreReaderPaletteButton(textSymbol: "||:", title: AriaStrings.text("Start repeat"), isSelected: false, isEnabled: hasSelection, action: { addRepeatJumpAction("Start repeat") })
+        ScoreReaderPaletteButton(textSymbol: ":||", title: AriaStrings.text("End repeat"), isSelected: false, isEnabled: hasSelection, action: { addRepeatJumpAction("End repeat") })
         ScoreReaderPaletteSeparator()
         ScoreReaderPaletteButton(textSymbol: "D.S.", title: "D.S. al Coda", isSelected: false, isEnabled: hasSelection, action: { addRepeatJumpAction("D.S. al Coda") })
         ScoreReaderPaletteButton(textSymbol: "D.S.", title: "D.S. al Fine", isSelected: false, isEnabled: hasSelection, action: { addRepeatJumpAction("D.S. al Fine") })
@@ -189,19 +189,19 @@ struct ScoreReaderFloatingToolPalette: View {
         ScoreReaderPaletteButton(textSymbol: "D.C.", title: "D.C. al Fine", isSelected: false, isEnabled: hasSelection, action: { addRepeatJumpAction("D.C. al Fine") })
         ScoreReaderPaletteSeparator()
         ScoreReaderPaletteButton(textSymbol: "\u{E047}", title: "Segno", usesMusicFont: true, isSelected: false, isEnabled: hasSelection, action: { addRepeatJumpAction("Segno") })
-        ScoreReaderPaletteButton(textSymbol: "To Coda", title: "To Coda", isSelected: false, isEnabled: hasSelection, action: { addRepeatJumpAction("To Coda") })
+        ScoreReaderPaletteButton(textSymbol: "To Coda", title: AriaStrings.text("To Coda"), isSelected: false, isEnabled: hasSelection, action: { addRepeatJumpAction("To Coda") })
         ScoreReaderPaletteButton(textSymbol: "\u{E048}", title: "Coda", usesMusicFont: true, isSelected: false, isEnabled: hasSelection, action: { addRepeatJumpAction("Coda") })
     }
 
     @ViewBuilder
     private var textTools: some View {
-        ScoreReaderPaletteButton(systemImage: "text.alignleft", title: "Staff Text", isSelected: false, isEnabled: hasSelection, action: { addTextAction("Staff Text") })
-        ScoreReaderPaletteButton(systemImage: "text.badge.plus", title: "System Text", isSelected: false, isEnabled: hasSelection, action: { addTextAction("System Text") })
-        ScoreReaderPaletteButton(textSymbol: "A", title: "Rehearsal Mark", isSelected: false, isEnabled: hasSelection, action: { addTextAction("Rehearsal Mark") })
-        ScoreReaderPaletteButton(textSymbol: "C7", title: "Chord Text", isSelected: false, isEnabled: hasSelection, action: openChordEntryAction)
-        ScoreReaderPaletteButton(textSymbol: "Ly", title: "Lyrics", isSelected: false, isEnabled: hasSelection, action: openLyricsEntryAction)
+        ScoreReaderPaletteButton(systemImage: "text.alignleft", title: AriaStrings.text("Staff Text"), isSelected: false, isEnabled: hasSelection, action: { addTextAction("Staff Text") })
+        ScoreReaderPaletteButton(systemImage: "text.badge.plus", title: AriaStrings.text("System Text"), isSelected: false, isEnabled: hasSelection, action: { addTextAction("System Text") })
+        ScoreReaderPaletteButton(textSymbol: "A", title: AriaStrings.text("Rehearsal Mark"), isSelected: false, isEnabled: hasSelection, action: { addTextAction("Rehearsal Mark") })
+        ScoreReaderPaletteButton(textSymbol: "C7", title: AriaStrings.text("Chord Text"), isSelected: false, isEnabled: hasSelection, action: openChordEntryAction)
+        ScoreReaderPaletteButton(textSymbol: "Ly", title: AriaStrings.text("Lyrics"), isSelected: false, isEnabled: hasSelection, action: openLyricsEntryAction)
         ScoreReaderPaletteButton.fingering(isEnabled: editingState.selection?.canEditFingering == true && !isBusy, action: openFingeringAction)
-        ScoreReaderPaletteButton(systemImage: "metronome", title: "Tempo", isSelected: false, isEnabled: !isBusy, action: openTempoEditorAction)
+        ScoreReaderPaletteButton(systemImage: "metronome", title: AriaStrings.text("Tempo"), isSelected: false, isEnabled: !isBusy, action: openTempoEditorAction)
     }
 
     @ViewBuilder
@@ -220,7 +220,7 @@ struct ScoreReaderFloatingToolPalette: View {
                 Image(systemName: "ellipsis")
                     .font(.system(size: 19, weight: .semibold))
                     .frame(height: 22)
-                Text("More")
+                Text(AriaStrings.text("More"))
                     .font(.system(size: 9, weight: .medium))
                     .lineLimit(2)
                     .multilineTextAlignment(.center)

@@ -57,7 +57,7 @@ struct ScoreReaderPageScrubber: View {
         .background(.regularMaterial, in: Capsule())
         .shadow(color: Color.black.opacity(0.10), radius: 10, y: 4)
         .accessibilityElement()
-        .accessibilityLabel("Page")
+        .accessibilityLabel(AriaStrings.text("Page"))
         .accessibilityValue(label(for: currentPageIndex))
         .accessibilityAdjustableAction { direction in
             let step = usesTwoPageSpread ? 2 : 1

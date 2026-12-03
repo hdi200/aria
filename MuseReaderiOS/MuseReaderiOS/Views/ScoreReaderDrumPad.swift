@@ -51,7 +51,7 @@ struct ScoreReaderDrumPad: View {
         }
         .opacity(isEnabled ? 1 : 0.4)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Drum pad")
+        .accessibilityLabel(AriaStrings.text("Drum pad"))
     }
 
     // MARK: Standard kits: Essential Drums and Additional Percussion
@@ -178,7 +178,7 @@ struct ScoreReaderDrumPad: View {
             VStack(spacing: 3) {
                 Image(systemName: showsAdditional ? "chevron.up" : "ellipsis")
                     .font(.system(size: 12, weight: .bold))
-                Text(showsAdditional ? "Less" : "More")
+                Text(showsAdditional ? "Less" : AriaStrings.text("More"))
                     .font(.system(size: 9.5, weight: .semibold))
             }
             .foregroundStyle(Color.black.opacity(0.55))
@@ -817,7 +817,7 @@ struct ScoreReaderDrumAddKey: View {
                     VStack(spacing: 3) {
                         Image(systemName: symbolName)
                             .font(.system(size: 20, weight: .semibold))
-                        Text("Add to beat")
+                        Text(AriaStrings.text("Add to beat"))
                             .font(.system(size: 11, weight: .medium))
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
@@ -826,7 +826,7 @@ struct ScoreReaderDrumAddKey: View {
                     HStack(spacing: 7) {
                         Image(systemName: symbolName)
                             .font(.system(size: 18, weight: .semibold))
-                        Text(mode == .locked ? "Adding" : "Add to beat")
+                        Text(mode == .locked ? "Adding" : AriaStrings.text("Add to beat"))
                             .font(.system(size: 15, weight: .semibold))
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
@@ -852,8 +852,8 @@ struct ScoreReaderDrumAddKey: View {
         }
         .buttonStyle(.plain)
         .frame(maxWidth: .infinity)
-        .accessibilityLabel("Add to beat")
+        .accessibilityLabel(AriaStrings.text("Add to beat"))
         .accessibilityValue(mode == .off ? "Off" : mode == .once ? "Next drum" : "Locked")
-        .accessibilityHint("The next drum goes on the current beat. Double-tap quickly to keep adding.")
+        .accessibilityHint(AriaStrings.text("The next drum goes on the current beat. Double-tap quickly to keep adding."))
     }
 }

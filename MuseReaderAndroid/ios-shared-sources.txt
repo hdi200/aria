@@ -10,6 +10,7 @@ Views/CompatibilityViewModifiers.swift
 Views/ScoreReaderPitchKeyboard.swift
 
 App/AppResources.swift
+App/AriaStrings.swift
 App/MuseReaderAppModel.swift
 # App/MusicNotationFont.swift  -- needs an Android version: CoreText font registration
 Models/AriaWindowLayout.swift
