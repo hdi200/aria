@@ -34,6 +34,7 @@ struct LibraryView: View {
     @State var renameSetlistName = ""
     @State var scorePendingFolderSelection: ReaderRecentDocument?
     @State var isOpenSourceLegalPresented = false
+    @State var interfaceLanguage = AriaStrings.languagePreference
     @AppStorage("LibraryScoreSortOrder") var scoreSortOrder = LibraryScoreSortOrder.recentlyOpened
     @AppStorage("LibraryDashboardScoreLayout") var dashboardScoreLayout = LibraryScoreLayout.medium
     @AppStorage("LibraryPhoneScoreLayout") var phoneScoreLayout = LibraryScoreLayout.list
@@ -107,6 +108,13 @@ struct LibraryView: View {
         model.supportsScanning ? { model.startScan(from: $0) } : nil
     }
 
+    private var languageSelection: Binding<String> {
+        Binding(get: { interfaceLanguage }, set: { language in
+            AriaStrings.languagePreference = language
+            interfaceLanguage = AriaStrings.languagePreference
+        })
+    }
+
     var body: some View {
         GeometryReader { geometry in
             if isPhoneInterface {
@@ -150,6 +158,7 @@ struct LibraryView: View {
                     openSourceAction: {
                         isOpenSourceLegalPresented = true
                     },
+                    interfaceLanguage: languageSelection,
                     accessStatus: accessController.status,
                     accessDisplayPrice: accessController.displayPrice,
                     managedScoreCount: model.managedScoreCount,
@@ -231,6 +240,7 @@ struct LibraryView: View {
                     openSourceAction: {
                         isOpenSourceLegalPresented = true
                     },
+                    interfaceLanguage: languageSelection,
                     accessStatus: accessController.status,
                     accessDisplayPrice: accessController.displayPrice,
                     managedScoreCount: model.managedScoreCount,
@@ -243,6 +253,8 @@ struct LibraryView: View {
                 .background(LibraryPalette.mainBackground.ignoresSafeArea())
             }
         }
+        // Refresh the library labels while retaining this view’s selection and presentation state.
+        .id(interfaceLanguage)
         .fileImporter(
             isPresented: $model.isImportingPresented,
             allowedContentTypes: model.supportedContentTypes,
@@ -308,6 +320,7 @@ struct LibraryView: View {
             guard phase == .active else {
                 return
             }
+            interfaceLanguage = AriaStrings.languagePreference
             Task {
                 await accessController.refreshEntitlements()
                 await model.refreshVisibleLibrary()
@@ -1468,6 +1481,7 @@ struct PhoneLibraryView: View {
     let shareFolderAction: (LibrarySetlistFolder) -> Void
     let reorderSetlistsAction: () -> Void
     let openSourceAction: () -> Void
+    @Binding var interfaceLanguage: String
     let accessStatus: LibraryAccessStatus
     let accessDisplayPrice: String?
     let managedScoreCount: Int
@@ -1587,6 +1601,7 @@ struct PhoneLibraryView: View {
                     )
                 } else if activeTab == .settings {
                     PhoneSettingsContent(
+                        interfaceLanguage: $interfaceLanguage,
                         accessStatus: accessStatus,
                         accessDisplayPrice: accessDisplayPrice,
                         unlockAction: unlockAction,
@@ -2298,6 +2313,7 @@ struct ScoreSetlistPickerSheet: View {
 }
 
 struct PhoneSettingsContent: View {
+    @Binding var interfaceLanguage: String
     let accessStatus: LibraryAccessStatus
     let accessDisplayPrice: String?
     let unlockAction: () -> Void
@@ -2308,6 +2324,8 @@ struct PhoneSettingsContent: View {
             Text(AriaStrings.text("Settings"))
                 .font(.system(size: 28, weight: .bold))
                 .foregroundStyle(LibraryPalette.ink)
+
+            LibraryLanguageSetting(selection: $interfaceLanguage)
 
             if accessStatus.showsMonetizationUI {
                 LibraryAccessSettingsCard(
@@ -2370,6 +2388,7 @@ struct LibraryDashboardView: View {
     let reorderScoresAction: (LibrarySetlistFolder, [ReaderRecentDocument.ID]) -> Void
     let removeFromSetlistAction: (ReaderRecentDocument, LibrarySetlistFolder) -> Void
     let openSourceAction: () -> Void
+    @Binding var interfaceLanguage: String
     let accessStatus: LibraryAccessStatus
     let accessDisplayPrice: String?
     let managedScoreCount: Int
@@ -2431,6 +2450,7 @@ struct LibraryDashboardView: View {
                 ScrollView {
                 if selectedCategory == .settings {
                     LibrarySettingsContent(
+                        interfaceLanguage: $interfaceLanguage,
                         accessStatus: accessStatus,
                         accessDisplayPrice: accessDisplayPrice,
                         unlockAction: unlockAction,
@@ -2771,6 +2791,7 @@ struct LibraryScoreListRow: View {
 }
 
 struct LibrarySettingsContent: View {
+    @Binding var interfaceLanguage: String
     let accessStatus: LibraryAccessStatus
     let accessDisplayPrice: String?
     let unlockAction: () -> Void
@@ -2778,6 +2799,9 @@ struct LibrarySettingsContent: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
+            LibraryLanguageSetting(selection: $interfaceLanguage)
+                .frame(maxWidth: 420)
+
             if accessStatus.showsMonetizationUI {
                 LibraryAccessSettingsCard(
                     status: accessStatus,
@@ -2820,6 +2844,71 @@ struct LibrarySettingsContent: View {
             .buttonStyle(.plain)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+struct LibraryLanguageSetting: View {
+    @Binding var selection: String
+
+    private var systemDefaultTitle: String { AriaStrings.text("System Default") }
+
+    private var selectedTitle: String {
+        AriaStrings.languageOptions.first { $0.code == selection }?.name ?? systemDefaultTitle
+    }
+
+    var body: some View {
+        Menu {
+            option("", title: systemDefaultTitle)
+            Divider()
+            ForEach(AriaStrings.languages, id: \.self) { code in
+                if let language = AriaStrings.languageOptions.first(where: { $0.code == code }) {
+                    option(code, title: language.name)
+                }
+            }
+        } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "globe")
+                    .font(.system(size: 20, weight: .medium))
+                    .foregroundStyle(LibraryPalette.accent)
+                    .frame(width: 30)
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(AriaStrings.text("Language"))
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(LibraryPalette.ink)
+                    Text(selectedTitle)
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(LibraryPalette.mutedInk)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(LibraryPalette.subtle)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .frame(minHeight: 56)
+            .background(Color.white, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .stroke(LibraryPalette.cardBorder, lineWidth: 1)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(AriaStrings.text("Language"))
+        .accessibilityValue(selectedTitle)
+    }
+
+    private func option(_ code: String, title: String) -> some View {
+        Button {
+            selection = code
+        } label: {
+            if selection == code {
+                Label(title, systemImage: "checkmark")
+            } else {
+                Text(title)
+            }
+        }
     }
 }
 

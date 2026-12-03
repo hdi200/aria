@@ -1,7 +1,42 @@
 import Foundation
 
 enum AriaStrings {
-    nonisolated static let languages = ["en", "pl", "de", "fr", "es", "it", "nl", "sv", "cs", "ja", "ko", "ru"]
+    nonisolated static let languageOptions = [
+        (code: "en", name: "English"),
+        (code: "pl", name: "Polski"),
+        (code: "de", name: "Deutsch"),
+        (code: "fr", name: "Français"),
+        (code: "es", name: "Español (España)"),
+        (code: "it", name: "Italiano"),
+        (code: "nl", name: "Nederlands"),
+        (code: "sv", name: "Svenska"),
+        (code: "cs", name: "Čeština"),
+        (code: "ja", name: "日本語"),
+        (code: "ko", name: "한국어"),
+        (code: "ru", name: "Русский")
+    ]
+    nonisolated static let languages = languageOptions.map { $0.code }
+    nonisolated private static let languagePreferenceKey = "Aria.InterfaceLanguage"
+
+    /// An empty preference follows the system’s app language.
+    nonisolated static var languagePreference: String {
+        get {
+            let saved = UserDefaults.standard.string(forKey: languagePreferenceKey) ?? ""
+            return languages.contains(saved) ? saved : ""
+        }
+        set {
+            if languages.contains(newValue) {
+                UserDefaults.standard.set(newValue, forKey: languagePreferenceKey)
+            } else {
+                UserDefaults.standard.removeObject(forKey: languagePreferenceKey)
+            }
+        }
+    }
+
+    nonisolated private static var currentLanguage: String {
+        let preference = languagePreference
+        return preference.isEmpty ? language(for: preferredLanguages) : preference
+    }
 
     nonisolated static func language(for preferences: [String]) -> String {
         for preference in preferences {
@@ -15,11 +50,11 @@ enum AriaStrings {
     }
 
     nonisolated static func text(_ key: String, _ arguments: String...) -> String {
-        format(value(for: key, language: language(for: preferredLanguages)), arguments)
+        format(value(for: key, language: currentLanguage), arguments)
     }
 
     nonisolated static func count(_ key: String, _ count: Int) -> String {
-        let language = language(for: preferredLanguages)
+        let language = currentLanguage
         let category = pluralCategory(for: count, language: language)
         let catalog = catalogs[language]
         let template = catalog?["\(key).\(category)"] ?? catalog?["\(key).other"]
