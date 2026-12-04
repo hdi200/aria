@@ -55,10 +55,10 @@ struct ScoreLegacyRepairSheet: View {
     /// Most of these come from earlier versions of Aria; an extra starting clef can also come
     /// from desktop's clef palette, so the headline only blames Aria when every issue is Aria's.
     private var headline: String {
-        let found = "Aria found \(issues.count) issue\(issues.count == 1 ? "" : "s") in this score"
         let allFromEarlierAria = issues.allSatisfy { $0.kind != "strayClef" }
-        let cause = allFromEarlierAria ? ", left by an earlier version of Aria," : ""
-        return "\(found)\(cause) that it can fix. Review each one below. Nothing changes unless you fix it."
+        return allFromEarlierAria
+            ? AriaStrings.count("repair.headlineEarlierAria", issues.count)
+            : AriaStrings.count("repair.headline", issues.count)
     }
 
     var body: some View {
@@ -92,7 +92,7 @@ struct ScoreLegacyRepairSheet: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(issue.title)
-                    .accessibilityValue(selectedIndexes.contains(issue.index) ? "Selected" : "Not selected")
+                    .accessibilityValue(selectedIndexes.contains(issue.index) ? AriaStrings.text("Selected") : AriaStrings.text("Not selected"))
                     .disabled(isFixing)
                 }
 
@@ -121,7 +121,7 @@ struct ScoreLegacyRepairSheet: View {
                         if isFixing {
                             ProgressView().frame(maxWidth: .infinity)
                         } else {
-                            Text(selectedIndexes.count == issues.count ? "Back Up & Fix All" : "Back Up & Fix Selected")
+                            Text(selectedIndexes.count == issues.count ? AriaStrings.text("Back Up & Fix All") : AriaStrings.text("Back Up & Fix Selected"))
                                 .frame(maxWidth: .infinity)
                         }
                     }

@@ -80,7 +80,7 @@ struct ScoreReaderFloatingToolPalette: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(isDockedLeft ? "Move palette right" : "Move palette left")
+            .accessibilityLabel(isDockedLeft ? AriaStrings.text("Move palette right") : AriaStrings.text("Move palette left"))
         }
     }
 
@@ -344,7 +344,7 @@ struct ScoreReaderPaletteButton: View {
     static let fingeringSystemImage = "hand.raised"
 
     static func fingering(isEnabled: Bool, action: @escaping () -> Void) -> Self {
-        Self(systemImage: fingeringSystemImage, title: "Fingering", isSelected: false, isEnabled: isEnabled, action: action)
+        Self(systemImage: fingeringSystemImage, title: AriaStrings.text("Fingering"), isSelected: false, isEnabled: isEnabled, action: action)
     }
 
     var body: some View {

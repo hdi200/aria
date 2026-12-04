@@ -27,9 +27,9 @@ enum ScoreScanStage: Int, CaseIterable, Comparable {
 
     var title: String {
         switch self {
-        case .preparing: return "Preparing image"
-        case .detecting: return "Detecting staves and measures"
-        case .recognizing: return "Recognizing notes, rhythms & chords"
+        case .preparing: return AriaStrings.text("Preparing image")
+        case .detecting: return AriaStrings.text("Detecting staves and measures")
+        case .recognizing: return AriaStrings.text("Recognizing notes, rhythms & chords")
         }
     }
 
@@ -237,12 +237,12 @@ final class ScoreScanController {
     }
 
     private static func summary(of result: ScoreScanResult) -> String {
-        let pages = result.pageCount == 1 ? "1 page" : "\(result.pageCount) pages"
+        let pages = AriaStrings.count("scan.pages", result.pageCount)
         guard result.readChordsAndText else {
-            return "Read \(pages). Opening the score"
+            return AriaStrings.text("Read {0}. Opening the score", pages)
         }
-        let chords = result.chordCount == 1 ? "1 chord" : "\(result.chordCount) chords"
-        return "Read \(pages) and \(chords). Opening the score"
+        let chords = AriaStrings.count("scan.chords", result.chordCount)
+        return AriaStrings.text("Read {0} and {1}. Opening the score", pages, chords)
     }
 }
 
@@ -326,7 +326,7 @@ struct LibraryScanFlow: ViewModifier {
                         isCameraPresented = false
                         model.scanDidEnd()
                         print("Aria scan camera error: \(error)")
-                        sourceError = "The camera couldn’t start. Check that Aria may use the camera in Settings › Privacy & Security › Camera, or choose a photo or PDF instead."
+                        sourceError = AriaStrings.text("The camera couldn’t start. Check that Aria may use the camera in Settings › Privacy & Security › Camera, or choose a photo or PDF instead.")
                     }
                 )
                 .ignoresSafeArea()
@@ -456,7 +456,7 @@ struct LibraryScanFlow: ViewModifier {
             #else
             guard DocumentCameraView.isSupported else {
                 model.scanDidEnd()
-                sourceError = "Camera scanning isn’t available on this device. Choose a photo or a PDF instead."
+                sourceError = AriaStrings.text("Camera scanning isn’t available on this device. Choose a photo or a PDF instead.")
                 return
             }
             isCameraPresented = true
@@ -538,7 +538,7 @@ struct ScoreScanProgressSheet: View {
                     .padding(.top, 14)
                     .padding(.bottom, 16)
                 if controller.phase != .importing {
-                    secondaryButton(controller.phase == .cancelling ? "Cancelling…" : "Cancel") {
+                    secondaryButton(controller.phase == .cancelling ? AriaStrings.text("Cancelling…") : AriaStrings.text("Cancel")) {
                         controller.cancel()
                     }
                     .disabled(controller.phase == .cancelling)
@@ -579,7 +579,7 @@ struct ScoreScanProgressSheet: View {
             .frame(width: 50, height: 50)
 
             VStack(alignment: .leading, spacing: 3) {
-                Text(isFailed ? "Couldn’t Read Score" : "Scanning Sheet Music")
+                Text(isFailed ? AriaStrings.text("Couldn’t Read Score") : AriaStrings.text("Scanning Sheet Music"))
                     .font(.system(size: 21, weight: .bold))
                     .foregroundStyle(LibraryPalette.ink)
                 if !isFailed {
@@ -614,24 +614,24 @@ struct ScoreScanProgressSheet: View {
     }
 
     private func subtitle(at date: Date) -> String {
-        let pages = controller.pageCount == 1 ? "1 page" : "\(controller.pageCount) pages"
+        let pages = AriaStrings.count("scan.pages", controller.pageCount)
         let seconds = max(0, Int(date.timeIntervalSince(controller.startedAt)))
-        return "\(pages) · \(seconds / 60):\(String(format: "%02d", seconds % 60)) elapsed"
+        return AriaStrings.text("{0} · {1} elapsed", pages, "\(seconds / 60):\(String(format: "%02d", seconds % 60))")
     }
 
     // MARK: Progress
 
     private var progressTitle: String {
         if controller.phase == .importing {
-            return "Opening your score"
+            return AriaStrings.text("Opening your score")
         }
         if controller.isCombining {
-            return "Putting the pages together"
+            return AriaStrings.text("Putting the pages together")
         }
         if controller.pageCount == 1 {
-            return "Reading your page"
+            return AriaStrings.text("Reading your page")
         }
-        return "Page \(controller.currentPage) of \(controller.pageCount)"
+        return AriaStrings.text("Page {0} of {1}", String(controller.currentPage), String(controller.pageCount))
     }
 
     private var progress: some View {
@@ -724,9 +724,9 @@ struct ScoreScanProgressSheet: View {
         if let notice = controller.notice {
             text = notice
         } else if controller.notesOnly {
-            text = "Only the notes are read. Your score will open automatically."
+            text = AriaStrings.text("Only the notes are read. Your score will open automatically.")
         } else {
-            text = "Your score will open automatically when scanning finishes."
+            text = AriaStrings.text("Your score will open automatically when scanning finishes.")
         }
         return Text(text)
             .font(.system(size: 14))
@@ -760,7 +760,7 @@ struct ScoreScanProgressSheet: View {
                     }
                     .buttonStyle(.plain)
                 }
-                secondaryButton("Close") {
+                secondaryButton(AriaStrings.text("Close")) {
                     controller.close()
                 }
             }
@@ -805,10 +805,10 @@ struct ScanBetaNoticeSheet: View {
 
     private let rows = [
         Row(systemImage: "doc.text",
-            text: "Music scanning is still improving. It works best with printed sheet music and PDFs."),
-        Row(systemImage: "camera", text: "For photos, place the page flat in good lighting."),
+            text: AriaStrings.text("Music scanning is still improving. It works best with printed sheet music and PDFs.")),
+        Row(systemImage: "camera", text: AriaStrings.text("For photos, place the page flat in good lighting.")),
         Row(systemImage: "pencil",
-            text: "Review, fine-tune, and fix your score in the editor after scanning."),
+            text: AriaStrings.text("Review, fine-tune, and fix your score in the editor after scanning.")),
     ]
 
     var body: some View {

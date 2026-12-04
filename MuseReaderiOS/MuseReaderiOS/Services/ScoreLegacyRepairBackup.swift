@@ -6,7 +6,7 @@ enum ScoreLegacyRepairBackup {
               fileManager.fileExists(atPath: sourceURL.path),
               let documentsURL = fileManager.urls(for: .documentDirectory, in: .userDomainMask).first
         else {
-            throw ScoreDocumentServiceError.bridgeFailure("The original score file could not be found for backup.")
+            throw ScoreDocumentServiceError.bridgeFailure(AriaStrings.text("The original score file could not be found for backup."))
         }
 
         let backupsRoot = documentsURL.appendingPathComponent("Aria Backups", isDirectory: true)
@@ -37,7 +37,7 @@ enum ScoreLegacyRepairBackup {
         let copiedSize = (try fileManager.attributesOfItem(atPath: destinationURL.path)[.size] as? NSNumber)?.int64Value ?? 0
         guard fileManager.fileExists(atPath: destinationURL.path), copiedSize > 0
         else {
-            throw ScoreDocumentServiceError.bridgeFailure("Aria could not verify the untouched backup copy.")
+            throw ScoreDocumentServiceError.bridgeFailure(AriaStrings.text("Aria could not verify the untouched backup copy."))
         }
         return destinationURL
     }

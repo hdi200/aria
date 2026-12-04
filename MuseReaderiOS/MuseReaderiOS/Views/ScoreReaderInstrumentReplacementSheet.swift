@@ -107,12 +107,12 @@ struct ScoreReaderInstrumentReplacementSheet: View {
     private var scopeDescription: String {
         switch scope {
         case .entireScore:
-            return "Replaces this part's main instrument while preserving its music."
+            return AriaStrings.text("Replaces this part's main instrument while preserving its music.")
         case .fromMeasure:
             guard let measureIndex = context.measureIndex else {
-                return "Select a measure to make an instrument change."
+                return AriaStrings.text("Select a measure to make an instrument change.")
             }
-            return "Creates or updates an instrument change beginning at measure \(measureIndex + 1)."
+            return AriaStrings.text("Creates or updates an instrument change beginning at measure {0}.", String(measureIndex + 1))
         }
     }
 }

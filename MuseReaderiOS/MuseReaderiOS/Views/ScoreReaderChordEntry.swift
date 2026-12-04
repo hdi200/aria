@@ -209,7 +209,9 @@ struct ScoreReaderChordEntryPanel: View {
         }
     }
 
-    private static let spokenQualityNames = ["°": "Diminished", "ø": "Half-diminished", "+": "Augmented"]
+    private static var spokenQualityNames: [String: String] {
+        ["°": AriaStrings.text("Diminished"), "ø": AriaStrings.text("Half-diminished"), "+": AriaStrings.text("Augmented")]
+    }
 
     /// Every key but the note letters needs a root to follow.
     private func typingKey(_ title: String, token: String, fontSize: CGFloat? = nil,
@@ -256,7 +258,7 @@ struct ScoreReaderChordEntryPanel: View {
         .buttonStyle(.plain)
         .disabled(!enabled)
         .opacity(enabled ? 1 : 0.4)
-        .accessibilityLabel(accessibilityName ?? (title == "♭" ? "Chord flat" : title == "#" ? "Chord sharp" : title))
+        .accessibilityLabel(accessibilityName ?? (title == "♭" ? AriaStrings.text("Chord flat") : title == "#" ? AriaStrings.text("Chord sharp") : title))
     }
 
     private var navigation: some View {

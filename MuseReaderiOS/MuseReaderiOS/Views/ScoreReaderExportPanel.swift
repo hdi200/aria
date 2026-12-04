@@ -82,7 +82,7 @@ struct ScoreReaderExportPanel: View {
             }
 
             VStack(alignment: .leading, spacing: isPhone ? 5 : 8) {
-                sectionTitle("What to export")
+                sectionTitle(AriaStrings.text("What to export"))
                 VStack(spacing: 0) {
                     exportContentRow(
                         title: AriaStrings.text("Full Score"),
@@ -115,7 +115,7 @@ struct ScoreReaderExportPanel: View {
             }
 
             VStack(alignment: .leading, spacing: isPhone ? 5 : 8) {
-                sectionTitle("Format")
+                sectionTitle(AriaStrings.text("Format"))
                 VStack(spacing: 0) {
                     ForEach(Array(ScoreReaderExportFormat.allCases.enumerated()), id: \.element.id) { index, format in
                         if index > 0 {

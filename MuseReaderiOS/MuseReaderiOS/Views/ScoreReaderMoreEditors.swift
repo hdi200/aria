@@ -69,8 +69,8 @@ struct ScoreReaderAutoSystemBreaksSheet: View {
 
     private var actionTitle: String {
         switch mode {
-        case .measuresPerSystem, .lockCurrentLayout: return "Apply"
-        case .removeExisting: return "Remove"
+        case .measuresPerSystem, .lockCurrentLayout: return AriaStrings.text("Apply")
+        case .removeExisting: return AriaStrings.text("Remove")
         }
     }
 
@@ -363,8 +363,8 @@ struct ScoreReaderTempoEditorSheet: View {
                             }
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(unit == .dottedQuarter ? "Dotted quarter note" : unit.rawValue.capitalized + " note")
-                    .accessibilityValue(beatUnit == unit ? "Selected" : "")
+                    .accessibilityLabel(unit == .dottedQuarter ? AriaStrings.text("Dotted quarter note") : unit == .eighth ? AriaStrings.text("Eighth note") : unit == .half ? AriaStrings.text("Half note") : AriaStrings.text("Quarter note"))
+                    .accessibilityValue(beatUnit == unit ? AriaStrings.text("Selected") : "")
                 }
             }
         }
@@ -790,7 +790,7 @@ struct ScoreReaderTimeSignatureSheet: View {
     }
 
     private var totalDescription: String {
-        "Total: \(customNumerator) \(noteValueName(for: customDenominator)) beats"
+        AriaStrings.text("Total: {0} × {1}", String(customNumerator), noteValueName(for: customDenominator))
     }
 
     private func applyCustomSelection() {
@@ -803,12 +803,12 @@ struct ScoreReaderTimeSignatureSheet: View {
 
     private func noteValueName(for denominator: Int) -> String {
         switch denominator {
-        case 1: return "whole-note"
-        case 2: return "half-note"
-        case 4: return "quarter-note"
-        case 8: return "eighth-note"
-        case 16: return "sixteenth-note"
-        default: return "1/\(denominator)-note"
+        case 1: return AriaStrings.text("Whole note")
+        case 2: return AriaStrings.text("Half note")
+        case 4: return AriaStrings.text("Quarter note")
+        case 8: return AriaStrings.text("Eighth note")
+        case 16: return AriaStrings.text("Sixteenth note")
+        default: return "1/\(denominator)"
         }
     }
 }
@@ -1262,7 +1262,7 @@ struct ScoreReaderSetupSheet: View {
                         .disabled(isSaving)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(isSaving ? "Saving…" : "Save", action: save)
+                    Button(isSaving ? AriaStrings.text("Saving…") : AriaStrings.text("Save"), action: save)
                         .disabled(isBusy || isSaving)
                 }
             }
@@ -1329,7 +1329,7 @@ struct ScoreReaderPageSettingsSheet: View {
         } else {
             let width = initialValue.pageWidthMillimeters
             let height = initialValue.pageHeightMillimeters
-            let name = "Current (\(width.formatted(.number.precision(.fractionLength(0)))) × \(height.formatted(.number.precision(.fractionLength(0)))) mm)"
+            let name = AriaStrings.text("Current ({0} × {1} mm)", width.formatted(.number.precision(.fractionLength(0))), height.formatted(.number.precision(.fractionLength(0))))
             currentPageSize = (width, height)
             currentPageSizeName = name
             _pageSize = State(initialValue: name)
@@ -1351,13 +1351,13 @@ struct ScoreReaderPageSettingsSheet: View {
                             Text(size).tag(size)
                         }
                     }
-                    Stepper("Margins \(margins.formatted(.number.precision(.fractionLength(0)))) mm", value: $margins, in: 5...35, step: 1)
+                    Stepper(AriaStrings.text("Margins {0} mm", margins.formatted(.number.precision(.fractionLength(0)))), value: $margins, in: 5...35, step: 1)
                 }
 
                 Section(AriaStrings.text("Notation")) {
-                    Stepper("Staff size \(staffSize.formatted(.number.precision(.fractionLength(2)))) mm", value: $staffSize, in: 1.2...2.4, step: 0.05)
-                    Stepper("Staff spacing \(staffSpacing.formatted(.number.precision(.fractionLength(1))))", value: $staffSpacing, in: 3...16, step: 0.5)
-                    Stepper("System spacing \(systemSpacing.formatted(.number.precision(.fractionLength(1))))", value: $systemSpacing, in: 4...24, step: 0.5)
+                    Stepper(AriaStrings.text("Staff size {0} mm", staffSize.formatted(.number.precision(.fractionLength(2)))), value: $staffSize, in: 1.2...2.4, step: 0.05)
+                    Stepper(AriaStrings.text("Staff spacing {0}", staffSpacing.formatted(.number.precision(.fractionLength(1)))), value: $staffSpacing, in: 3...16, step: 0.5)
+                    Stepper(AriaStrings.text("System spacing {0}", systemSpacing.formatted(.number.precision(.fractionLength(1)))), value: $systemSpacing, in: 4...24, step: 0.5)
                 }
             }
             .navigationTitle(AriaStrings.text("Page Settings"))

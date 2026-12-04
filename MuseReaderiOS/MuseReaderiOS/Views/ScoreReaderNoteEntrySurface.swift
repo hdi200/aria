@@ -288,7 +288,7 @@ struct ScoreReaderNoteEntrySurface: View {
 
     private var compactTextEntryHeader: some View {
         HStack(spacing: 10) {
-            Text(selectedToolCategory == .chord ? "Chord" : "Lyrics")
+            Text(selectedToolCategory == .chord ? AriaStrings.text("Chord") : AriaStrings.text("Lyrics"))
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(Color.black.opacity(0.88))
 
@@ -698,7 +698,7 @@ struct ScoreReaderNoteEntrySurface: View {
                 selectionID: editingState.selection?.textEditorID,
                 initialText: editingState.selection?.kind == .chordText ? (editingState.selection?.textContent ?? "") : "",
                 isInsertEnabled: hasSelection && !isBusy,
-                positionText: editingState.selection?.measureIndex.map { "Measure \($0 + 1)" } ?? "Select a note",
+                positionText: editingState.selection?.measureIndex.map { AriaStrings.text("Measure {0}", String($0 + 1)) } ?? AriaStrings.text("Select a note"),
                 insertAction: addChordTextAction,
                 insertAndAdvanceAction: addChordTextAndSelectNextAction,
                 insertAndGoBackAction: addChordTextAndSelectPreviousAction,
@@ -754,7 +754,7 @@ struct ScoreReaderNoteEntrySurface: View {
                 if isMeasureSelection {
                     Menu {
                         if isFirstMeasureSelection {
-                            Button(isPickupMeasureSelection ? "Edit Pickup Measure..." : "Convert to Pickup Measure", action: openPickupMeasureAction)
+                            Button(isPickupMeasureSelection ? AriaStrings.text("Edit Pickup Measure...") : AriaStrings.text("Convert to Pickup Measure"), action: openPickupMeasureAction)
                         }
                         Button(AriaStrings.text("Clear"), action: clearSelectedMeasureAction)
                         Button(AriaStrings.text("Add Measure"), action: addMeasureAction)
@@ -877,7 +877,7 @@ struct ScoreReaderNoteEntrySurface: View {
                 selectionID: editingState.selection?.textEditorID,
                 initialText: editingState.selection?.kind == .chordText ? (editingState.selection?.textContent ?? "") : "",
                 isInsertEnabled: hasSelection && !isBusy,
-                positionText: editingState.selection?.measureIndex.map { "Measure \($0 + 1)" } ?? "Select a note",
+                positionText: editingState.selection?.measureIndex.map { AriaStrings.text("Measure {0}", String($0 + 1)) } ?? AriaStrings.text("Select a note"),
                 insertAction: addChordTextAction,
                 insertAndAdvanceAction: addChordTextAndSelectNextAction,
                 insertAndGoBackAction: addChordTextAndSelectPreviousAction,
@@ -992,7 +992,7 @@ struct ScoreReaderNoteEntrySurface: View {
                 if isMeasureSelection {
                     Menu {
                         if isFirstMeasureSelection {
-                            Button(isPickupMeasureSelection ? "Edit Pickup Measure..." : "Convert to Pickup Measure", action: openPickupMeasureAction)
+                            Button(isPickupMeasureSelection ? AriaStrings.text("Edit Pickup Measure...") : AriaStrings.text("Convert to Pickup Measure"), action: openPickupMeasureAction)
                         }
                         Button(AriaStrings.text("Clear"), action: clearSelectedMeasureAction)
                         Button(AriaStrings.text("Add Measure"), action: addMeasureAction)

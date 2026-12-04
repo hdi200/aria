@@ -22,10 +22,10 @@ enum ScoreAnnotationTool: String, Codable, CaseIterable, Sendable {
 
     var title: String {
         switch self {
-        case .pen: return "Pen"
-        case .highlighter: return "Highlighter"
-        case .eraser: return "Eraser"
-        case .lasso: return "Lasso"
+        case .pen: return AriaStrings.text("Pen")
+        case .highlighter: return AriaStrings.text("Highlighter")
+        case .eraser: return AriaStrings.text("Eraser")
+        case .lasso: return AriaStrings.text("Lasso")
         }
     }
 
@@ -205,7 +205,7 @@ private struct ScoreAnnotationStore {
             data = try Data(contentsOf: sourceURL)
         } catch {
             // The file may still be fine; never overwrite what could not be read.
-            return ScoreAnnotationLoadResult(isWritable: false, message: "Annotations could not be read, so changes won't be saved.")
+            return ScoreAnnotationLoadResult(isWritable: false, message: AriaStrings.text("Annotations could not be read, so changes won't be saved."))
         }
 
         let decoder = JSONDecoder()
@@ -215,7 +215,7 @@ private struct ScoreAnnotationStore {
         if version > ScoreAnnotationDocument.currentVersion {
             return ScoreAnnotationLoadResult(
                 isWritable: false,
-                message: "These annotations were made by a newer version of Aria and can't be edited here."
+                message: AriaStrings.text("These annotations were made by a newer version of Aria and can't be edited here.")
             )
         }
 
@@ -257,9 +257,9 @@ private struct ScoreAnnotationStore {
         do {
             try fileManager.moveItem(at: url, to: keptURL)
         } catch {
-            return ScoreAnnotationLoadResult(isWritable: false, message: "Annotations could not be read, so changes won't be saved.")
+            return ScoreAnnotationLoadResult(isWritable: false, message: AriaStrings.text("Annotations could not be read, so changes won't be saved."))
         }
-        return ScoreAnnotationLoadResult(message: "Earlier annotations could not be read and were kept aside.")
+        return ScoreAnnotationLoadResult(message: AriaStrings.text("Earlier annotations could not be read and were kept aside."))
     }
 
     private static func fileName(for key: String) -> String {

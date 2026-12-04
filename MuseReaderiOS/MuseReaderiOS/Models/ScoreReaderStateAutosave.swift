@@ -244,14 +244,14 @@ extension ScoreReaderState {
 
     func saveBeforeClosing() async -> Bool {
         await savePendingChanges(
-            busyMessage: "Finish the current edit before closing the score.",
-            unavailableMessage: "MuseReader could not save this score before closing."
+            busyMessage: AriaStrings.text("Finish the current edit before closing the score."),
+            unavailableMessage: AriaStrings.text("Aria could not save this score before closing.")
         )
     }
 
     func savePendingChanges(
-        busyMessage: String = "Finish the current edit before saving the score.",
-        unavailableMessage: String = "MuseReader could not save this score.",
+        busyMessage: String = AriaStrings.text("Finish the current edit before saving the score."),
+        unavailableMessage: String = AriaStrings.text("Aria could not save this score."),
         waitsForInFlightAction: Bool = false
     ) async -> Bool {
         guard supportsEditing else {

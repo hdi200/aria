@@ -435,7 +435,7 @@ struct ScoreReaderChromeBar: View {
     private var metronomeAccessibilityValue: String {
         var parts: [String] = []
         parts.append(metronomeEnabled ? AriaStrings.text("Metronome on") : AriaStrings.text("Metronome off"))
-        if abs(practiceSpeed - 1) > 0.001 { parts.append("Speed \(ScoreReaderPracticePanel.percent(practiceSpeed))") }
+        if abs(practiceSpeed - 1) > 0.001 { parts.append(AriaStrings.text("Speed {0}", ScoreReaderPracticePanel.percent(practiceSpeed))) }
         if countInEnabled { parts.append(countInBars == 2 ? AriaStrings.text("Two-bar count-in") : AriaStrings.text("One-bar count-in")) }
         return parts.joined(separator: ", ")
     }

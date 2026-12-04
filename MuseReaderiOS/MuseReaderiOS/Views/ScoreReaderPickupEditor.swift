@@ -113,7 +113,7 @@ struct ScoreReaderPickupEditorSheet: View {
                     applyAction(count, denominator)
                     dismiss()
                 } label: {
-                    Text(context.isExistingPickup ? "Change" : "Add")
+                    Text(context.isExistingPickup ? AriaStrings.text("Change") : AriaStrings.text("Add"))
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity, minHeight: isPhoneLandscape ? 46 : 52)
@@ -385,7 +385,7 @@ struct ScoreReaderPickupEditorSheet: View {
     }
 
     private var lengthDescription: String {
-        "Pickup length: \(count) \(noteValueName(for: denominator)) beat\(count == 1 ? "" : "s")"
+        AriaStrings.text("Pickup length: {0} × {1}", String(count), noteValueName(for: denominator))
     }
 
     private var isValid: Bool {
@@ -416,12 +416,12 @@ struct ScoreReaderPickupEditorSheet: View {
 
     private func noteValueName(for denominator: Int) -> String {
         switch denominator {
-        case 1: return "whole-note"
-        case 2: return "half-note"
-        case 4: return "quarter-note"
-        case 8: return "eighth-note"
-        case 16: return "sixteenth-note"
-        default: return "1/\(denominator)-note"
+        case 1: return AriaStrings.text("Whole note")
+        case 2: return AriaStrings.text("Half note")
+        case 4: return AriaStrings.text("Quarter note")
+        case 8: return AriaStrings.text("Eighth note")
+        case 16: return AriaStrings.text("Sixteenth note")
+        default: return "1/\(denominator)"
         }
     }
 

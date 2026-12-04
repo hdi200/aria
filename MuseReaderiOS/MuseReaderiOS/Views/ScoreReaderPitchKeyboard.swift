@@ -558,11 +558,11 @@ struct ScoreReaderPitchStripButton: View {
 extension ScoreNoteDuration {
     var noteEntryTitle: String {
         switch self {
-        case .whole: return "Whole"
-        case .half: return "Half"
-        case .quarter: return "Quarter"
-        case .eighth: return "Eighth"
-        case .sixteenth: return "Sixteenth"
+        case .whole: return AriaStrings.text("Whole")
+        case .half: return AriaStrings.text("Half")
+        case .quarter: return AriaStrings.text("Quarter")
+        case .eighth: return AriaStrings.text("Eighth")
+        case .sixteenth: return AriaStrings.text("Sixteenth")
         case .thirtySecond: return "32nd"
         case .sixtyFourth: return "64th"
         }

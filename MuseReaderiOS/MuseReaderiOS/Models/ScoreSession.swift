@@ -364,7 +364,9 @@ struct ScoreTempoRamp: Sendable, Equatable {
 
     var statusText: String {
         let percent = "\(Int((currentSpeed * 100).rounded()))%"
-        return reachedTarget ? "\(percent) · target reached" : "\(percent) · loop \(loopNumber) of \(totalLoops)"
+        return reachedTarget
+            ? AriaStrings.text("{0} · target reached", percent)
+            : AriaStrings.text("{0} · loop {1} of {2}", percent, String(loopNumber), String(totalLoops))
     }
 }
 
@@ -428,19 +430,19 @@ enum ScoreNoteDuration: Int, CaseIterable, Identifiable, Sendable {
     var accessibilityLabel: String {
         switch self {
         case .whole:
-            return "Whole note"
+            return AriaStrings.text("Whole note")
         case .half:
-            return "Half note"
+            return AriaStrings.text("Half note")
         case .quarter:
-            return "Quarter note"
+            return AriaStrings.text("Quarter note")
         case .eighth:
-            return "Eighth note"
+            return AriaStrings.text("Eighth note")
         case .sixteenth:
-            return "Sixteenth note"
+            return AriaStrings.text("Sixteenth note")
         case .thirtySecond:
-            return "32nd note"
+            return AriaStrings.text("32nd note")
         case .sixtyFourth:
-            return "64th note"
+            return AriaStrings.text("64th note")
         }
     }
 }
@@ -824,16 +826,22 @@ struct ScoreCorruptionIssue: Identifiable, Sendable, Equatable {
     }
 
     var title: String {
-        var parts = ["Measure \(measureNumber)", "Staff \(staffIndex + 1)"]
+        var parts = [AriaStrings.text("Measure {0}", String(measureNumber)), AriaStrings.text("Staff {0}", String(staffIndex + 1))]
         if voice > 1 {
-            parts.append("Voice \(voice)")
+            parts.append(AriaStrings.text("Voice {0}", String(voice)))
         }
         return parts.joined(separator: " · ")
     }
 
     /// "Bar too long", "Bar too short", "Voice too long" or "Broken measure repeat".
     var problemName: String {
-        kind == "Corrupted measure" ? "Broken measure repeat" : kind
+        switch kind {
+        case "Corrupted measure": return AriaStrings.text("Broken measure repeat")
+        case "Bar too long": return AriaStrings.text("Bar too long")
+        case "Bar too short": return AriaStrings.text("Bar too short")
+        case "Voice too long": return AriaStrings.text("Voice too long")
+        default: return kind
+        }
     }
 
     /// Repairs that keep the music come first; Clear Bar is always last.
@@ -857,10 +865,10 @@ enum ScoreCorruptionRepair: Int, Sendable {
 
     var title: String {
         switch self {
-        case .clear: return "Clear Bar"
-        case .fillWithRests: return "Fill with Rests"
-        case .trimToFit: return "Trim to Fit"
-        case .fitTimeSignature: return "Change Time Signature"
+        case .clear: return AriaStrings.text("Clear Bar")
+        case .fillWithRests: return AriaStrings.text("Fill with Rests")
+        case .trimToFit: return AriaStrings.text("Trim to Fit")
+        case .fitTimeSignature: return AriaStrings.text("Change Time Signature")
         }
     }
 
@@ -894,21 +902,21 @@ struct ScoreLegacyRepairIssue: Identifiable, Sendable, Equatable {
     var title: String {
         switch kind {
         case "partName":
-            return "Part Name · \(location)"
+            return "\(AriaStrings.text("Part Name")) · \(location)"
         case "missingRepeat":
-            return "Repeat Sign · \(location) · Measure \(measureNumber)"
+            return "\(AriaStrings.text("Repeat Sign")) · \(location) · \(AriaStrings.text("Measure {0}", String(measureNumber)))"
         case "missingTempo":
-            return "Tempo · \(location) · Measure \(measureNumber)"
+            return "\(AriaStrings.text("Tempo")) · \(location) · \(AriaStrings.text("Measure {0}", String(measureNumber)))"
         case "tempo":
-            return "Tempo · \(location) · Measure \(measureNumber) · Staff \(staffIndex + 1)"
+            return "\(AriaStrings.text("Tempo")) · \(location) · \(AriaStrings.text("Measure {0}", String(measureNumber))) · \(AriaStrings.text("Staff {0}", String(staffIndex + 1)))"
         case "strayClef":
-            return "Extra Clef · \(location) · Measure \(measureNumber) · Staff \(staffIndex + 1)"
+            return "\(AriaStrings.text("Extra Clef")) · \(location) · \(AriaStrings.text("Measure {0}", String(measureNumber))) · \(AriaStrings.text("Staff {0}", String(staffIndex + 1)))"
         case "emptyLyrics":
-            return "Empty Lyrics · \(location) · From Measure \(measureNumber)"
+            return "\(AriaStrings.text("Empty Lyrics")) · \(location) · \(AriaStrings.text("From measure {0}", String(measureNumber)))"
         case "drumStaff":
-            return "Drum Staff · \(location) · Staff \(staffIndex + 1)"
+            return "\(AriaStrings.text("Drum Staff")) · \(location) · \(AriaStrings.text("Staff {0}", String(staffIndex + 1)))"
         default:
-            return "Dynamic · \(location) · Measure \(measureNumber) · Staff \(staffIndex + 1)"
+            return "\(AriaStrings.text("Dynamic")) · \(location) · \(AriaStrings.text("Measure {0}", String(measureNumber))) · \(AriaStrings.text("Staff {0}", String(staffIndex + 1)))"
         }
     }
 }
