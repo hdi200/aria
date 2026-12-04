@@ -39,6 +39,7 @@
                                               durationSeconds,
                                               metronomeEnabled,
                                               m_playbackStreamRevision,
+                                              m_playbackSwingMode,
                                               m_playbackStream,
                                               output,
                                               errorMessage,
@@ -62,7 +63,7 @@
             }
         }
         return collectFluidSynthPlaybackNotes(presentationScore(), m_sessionContext->context(), activePartId,
-                                              output, errorMessage);
+                                              m_playbackSwingMode, output, errorMessage);
     }
 
     //! Practice speed: a tempo multiplier on every tempo of the score, as desktop's playback
@@ -85,6 +86,31 @@
     double playbackSpeed() const
     {
         return m_playbackSpeed;
+    }
+
+    //! Swing for playback (kPlaybackSwing*). Playback only; never written to files.
+    bool setPlaybackSwingMode(const int mode, std::string& errorMessage)
+    {
+        if (!m_masterScore) {
+            errorMessage = "Playback is unavailable because the score session is closed.";
+            return false;
+        }
+        if (mode < msr::render::kPlaybackSwingFollowScore || mode > msr::render::kPlaybackSwingSwing) {
+            errorMessage = "Unknown playback swing setting.";
+            return false;
+        }
+        if (mode == m_playbackSwingMode) {
+            return true;
+        }
+        m_playbackSwingMode = mode;
+        m_playbackStream.reset();
+        ++m_playbackStreamRevision;
+        return true;
+    }
+
+    int playbackSwingMode() const
+    {
+        return m_playbackSwingMode;
     }
 
     /// The written tempo at a playback measure (numbered as playbackMeasureRegions does), in

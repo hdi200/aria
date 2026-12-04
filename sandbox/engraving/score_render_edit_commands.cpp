@@ -1303,13 +1303,16 @@
             const mu::engraving::staff_idx_t staffIdx = chordRest ? chordRest->staffIdx() : 0;
             score->cmdAddSpanner(volta, staffIdx, segment, segment, false);
             addedItem = volta;
-        } else if (key == "coda" || key == "segno" || key == "tocoda") {
+        } else if (key == "coda" || key == "segno" || key == "tocoda" || key == "fine") {
             mu::engraving::Marker* marker = mu::engraving::Factory::createMarker(measure);
             mu::engraving::MarkerType markerType = mu::engraving::MarkerType::CODA;
             if (key == "segno") {
                 markerType = mu::engraving::MarkerType::SEGNO;
             } else if (key == "tocoda") {
                 markerType = mu::engraving::MarkerType::TOCODA;
+            } else if (key == "fine") {
+                // Ends a D.C./D.S. al Fine; drawn at the end of the bar, as desktop's palette Fine.
+                markerType = mu::engraving::MarkerType::FINE;
             }
             marker->setMarkerType(markerType);
             marker->resetProperty(mu::engraving::Pid::LABEL);

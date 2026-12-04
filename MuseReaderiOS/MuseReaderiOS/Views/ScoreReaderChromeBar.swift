@@ -76,6 +76,8 @@ struct ScoreReaderChromeBar: View {
     var setMetronomeEnabledAction: (Bool) -> Void = { _ in }
     var setPracticeSpeedAction: (Double) -> Void = { _ in }
     var setCountInBarsAction: (Int) -> Void = { _ in }
+    var playbackSwingMode: ScorePlaybackSwingMode = .followScore
+    var setPlaybackSwingModeAction: (ScorePlaybackSwingMode) -> Void = { _ in }
     var resetPracticeAction: () -> Void = {}
     let toggleMixerAction: () -> Void
     let isMixerPresented: Bool
@@ -406,7 +408,7 @@ struct ScoreReaderChromeBar: View {
             metronomeIcon(compact: compact, iconSize: iconSize)
         }
         .buttonStyle(.plain)
-        .foregroundStyle(metronomeEnabled || abs(practiceSpeed - 1) > 0.001
+        .foregroundStyle(metronomeEnabled || abs(practiceSpeed - 1) > 0.001 || playbackSwingMode != .followScore
             ? Color(red: 0.12, green: 0.45, blue: 0.92) : Color.black.opacity(0.84))
         .disabled(!isEnabled)
         .opacity(playbackState.isAvailable ? 1 : 0.45)
@@ -437,6 +439,7 @@ struct ScoreReaderChromeBar: View {
         parts.append(metronomeEnabled ? "Metronome on" : "Metronome off")
         if abs(practiceSpeed - 1) > 0.001 { parts.append("Speed \(ScoreReaderPracticePanel.percent(practiceSpeed))") }
         if countInEnabled { parts.append(countInBars == 2 ? "Two-bar count-in" : "One-bar count-in") }
+        if playbackSwingMode != .followScore { parts.append("Playback \(playbackSwingMode.title.lowercased())") }
         return parts.joined(separator: ", ")
     }
 
@@ -450,6 +453,8 @@ struct ScoreReaderChromeBar: View {
             setMetronomeEnabledAction: setMetronomeEnabledAction,
             setPracticeSpeedAction: setPracticeSpeedAction,
             setCountInBarsAction: setCountInBarsAction,
+            swingMode: playbackSwingMode,
+            setSwingModeAction: setPlaybackSwingModeAction,
             resetAction: resetPracticeAction
         )
     }

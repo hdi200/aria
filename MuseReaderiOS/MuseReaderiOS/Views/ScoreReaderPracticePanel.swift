@@ -2,7 +2,8 @@ import SwiftUI
 import UIKit
 
 /// Playback & Practice: opened by tapping the metronome button. Metronome, practice speed
-/// (per score, relative to the written tempo) and count-in. Changes apply as they are made.
+/// (per score, relative to the written tempo), swing (per score) and count-in. Changes apply
+/// as they are made.
 struct ScoreReaderPracticePanel: View {
     let metronomeEnabled: Bool
     let practiceSpeed: Double
@@ -13,6 +14,8 @@ struct ScoreReaderPracticePanel: View {
     let setMetronomeEnabledAction: (Bool) -> Void
     let setPracticeSpeedAction: (Double) -> Void
     let setCountInBarsAction: (Int) -> Void
+    var swingMode: ScorePlaybackSwingMode = .followScore
+    var setSwingModeAction: (ScorePlaybackSwingMode) -> Void = { _ in }
     let resetAction: () -> Void
 
     @State var draftSpeed: Double?
@@ -71,6 +74,12 @@ struct ScoreReaderPracticePanel: View {
 
             Divider().padding(.horizontal, 18)
 
+            swingSection
+                .padding(.horizontal, 18)
+                .padding(.vertical, 14)
+
+            Divider().padding(.horizontal, 18)
+
             countInSection
                 .padding(.horizontal, 18)
                 .padding(.vertical, 14)
@@ -86,7 +95,7 @@ struct ScoreReaderPracticePanel: View {
                         .background(Color.black.opacity(0.05), in: RoundedRectangle(cornerRadius: 9))
                 }
                 .buttonStyle(.plain)
-                .accessibilityHint("Metronome off, written tempo, no count-in")
+                .accessibilityHint("Metronome off, written tempo, swing as written, no count-in")
                 Spacer(minLength: 8)
                 Text("Changes apply automatically")
                     .font(.system(size: 12))
@@ -210,6 +219,45 @@ struct ScoreReaderPracticePanel: View {
                 }
             )
             #endif
+        }
+    }
+
+    private var swingSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Swing")
+                    .font(sectionFont)
+                Text("For this score · playback only")
+                    .font(detailFont)
+                    .foregroundStyle(.secondary)
+            }
+
+            HStack(spacing: 6) {
+                ForEach(ScorePlaybackSwingMode.allCases) { mode in
+                    let isSelected = swingMode == mode
+                    let width = optionWidth(count: ScorePlaybackSwingMode.allCases.count, spacing: 6)
+                    Button {
+                        setSwingModeAction(mode)
+                    } label: {
+                        Text(mode.title)
+                            .font(optionFont)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                            .frame(width: width)
+                            .frame(maxWidth: width == nil ? .infinity : nil, minHeight: 36)
+                            .foregroundStyle(isSelected ? Color.white : Color.primary)
+                            .background(isSelected ? Color.blue : Color.black.opacity(0.05),
+                                        in: RoundedRectangle(cornerRadius: 9))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilitySelected(isSelected)
+                }
+            }
+
+            Text("Swing plays eighth notes long-short, as MuseScore's Swing text. Straight ignores swing written in the score.")
+                .font(.system(size: 12))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

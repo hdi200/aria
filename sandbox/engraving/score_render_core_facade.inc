@@ -185,6 +185,16 @@ double msr::render::ScoreRenderSession::playbackSpeed() const
     return m_impl->playbackSpeed();
 }
 
+bool msr::render::ScoreRenderSession::setPlaybackSwingMode(const int mode, std::string& errorMessage)
+{
+    return m_impl->setPlaybackSwingMode(mode, errorMessage);
+}
+
+int msr::render::ScoreRenderSession::playbackSwingMode() const
+{
+    return m_impl->playbackSwingMode();
+}
+
 double msr::render::ScoreRenderSession::writtenTempoBpm(const int measureIndex) const
 {
     return m_impl->writtenTempoBpm(measureIndex);

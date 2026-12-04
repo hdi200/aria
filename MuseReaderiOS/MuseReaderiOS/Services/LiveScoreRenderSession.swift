@@ -242,6 +242,12 @@ actor LiveScoreRenderSession {
         invalidateCachedPlaybackArtifacts()
     }
 
+    /// Playback swing (follow score, straight or swing). Playback only; the score is unchanged.
+    func setPlaybackSwingMode(_ mode: ScorePlaybackSwingMode) throws {
+        try bridgeSession.setPlaybackSwingMode(mode.rawValue)
+        invalidateCachedPlaybackArtifacts()
+    }
+
     /// Written tempo (quarter notes per minute) at a playback measure index; 0 if unknown.
     func writtenTempoBpm(measureIndex: Int) -> Double {
         bridgeSession.writtenTempoBpm(measureIndex: measureIndex)

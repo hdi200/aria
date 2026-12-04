@@ -282,6 +282,11 @@ struct PlaybackAudioData {
     std::map<std::string, std::vector<float>> partSamples;
 };
 
+//! Playback swing settings (Playback & Practice), for setPlaybackSwingMode.
+constexpr int kPlaybackSwingFollowScore = 0;
+constexpr int kPlaybackSwingStraight = 1;
+constexpr int kPlaybackSwingSwing = 2;
+
 struct PlaybackCountInClick {
     //! Seconds from the start of the count-in.
     double timeSeconds = 0.0;
@@ -412,6 +417,11 @@ public:
     //! it; saved files are unaffected.
     bool setPlaybackSpeed(double multiplier, std::string& errorMessage);
     double playbackSpeed() const;
+    //! Swing for playback: kPlaybackSwingFollowScore (the score's swing markings),
+    //! kPlaybackSwingStraight or kPlaybackSwingSwing (eighths at 60%, desktop's default
+    //! "Swing"). Saved files are unaffected.
+    bool setPlaybackSwingMode(int mode, std::string& errorMessage);
+    int playbackSwingMode() const;
     //! Written tempo (quarter notes per minute) at a playback measure index; 0 if unknown.
     double writtenTempoBpm(int measureIndex) const;
     bool playbackTrackSummary(std::vector<PlaybackTrackSummary>& output, std::string& errorMessage) const;

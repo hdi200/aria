@@ -243,6 +243,15 @@ open class MSRRenderSession: NSObject, @unchecked Sendable {
         }
     }
 
+    /// Playback swing: 0 follows the score, 1 straight, 2 swing (eighths at 60%). Playback only, never saved.
+    open func setPlaybackSwingMode(_ mode: Int) throws {
+        let session = try requireSession()
+        var message = std.string()
+        guard session.pointee.setPlaybackSwingMode(Int32(mode), &message) else {
+            throw failure(message, "The MuseScore render core could not change the playback swing.")
+        }
+    }
+
     open func playbackCountIn(soundFontPath: String, startTimeSeconds: TimeInterval, bars: Int = 1) throws -> MSRPlaybackCountIn {
         let session = try requireSession()
         var countIn = msr.render.PlaybackCountIn()
