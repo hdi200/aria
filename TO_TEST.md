@@ -12,6 +12,18 @@ individual fixture below. Physical Android camera quality, physical iPad/stylus,
 release legal-screen access and billing/account checks remain unverified.
 
 
+## Brass band instruments (December 4)
+
+New in the instrument picker (New Score and Add Instrument): Tenor Horn in Eb, Tenor Trombone
+(bass and Bb treble clef), Baritone Horn (bass and Bb treble clef), Tuba in Eb and Tuba in Bb
+(each in bass and treble clef). "Contrabass Tuba in Bb" is now listed as "Tuba in Bb".
+
+- [ ] Search "tenor", "baritone", "tuba": each new row shows up, also under Concert Band.
+- [ ] Create a score with all of them: each staff gets the right clef and key, and plays back
+      with a brass sound.
+- [ ] Add one of them to an existing score with Add Instrument.
+- [ ] Save, open in desktop MuseScore 4.7.x: the instruments, names and transpositions match.
+
 ## Android lyrics with a hardware keyboard (November 28, BUG-019)
 
 Android's keyboard-shortcut hook no longer takes keys while a text field is being edited
