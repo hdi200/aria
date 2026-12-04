@@ -12,6 +12,39 @@ individual fixture below. Physical Android camera quality, physical iPad/stylus,
 release legal-screen access and billing/account checks remain unverified.
 
 
+## Fine, playback swing and tap-to-hear (December 4; IOS-007, IOS-063, IOS-039)
+
+Engine change: rebuild the iOS render core and the Android engine before testing.
+
+**Fine (IOS-007).** Edit > Repeats has a Fine button after Coda (iPad row and floating palette).
+- [ ] Select bar 8 of a 16-bar score, tap Fine: "Fine" appears right-aligned at the end of bar 8.
+- [ ] Add D.C. al Fine on bar 16. Play from the start: bars 1–16, then 1–8, and playback stops at
+      the end of bar 8.
+- [ ] Same with a Segno on bar 3 and D.S. al Fine on bar 16: 1–16, then 3–8, stop.
+- [ ] Undo removes the Fine. In a score with parts, the Fine shows in each part.
+- [ ] Save, open in desktop MuseScore 4.7.x: the Fine is there and plays the same.
+
+**Swing in Playback & Practice (IOS-063).** Tap the metronome button: a Swing row with Follow
+score / Straight / Swing.
+- [ ] Score with straight eighths: Swing plays them long-short (2:1-ish, desktop's 60%); Straight
+      and Follow score play them even.
+- [ ] Score with a "Swing" text: Follow score swings after the text; Straight plays it even.
+- [ ] Choose Swing, close and reopen the score: still Swing. Another score is still Follow score.
+- [ ] The metronome button turns blue while Swing or Straight is chosen; Reset goes back to Follow
+      score.
+- [ ] Changing it during playback takes effect (playback restarts or continues with the new feel).
+- [ ] Export audio / video with Swing chosen: the export plays as written (Follow score), and
+      playback afterwards swings again.
+- [ ] The score is not marked edited and the saved file is unchanged.
+- [ ] iPhone portrait and landscape: the panel (now one section taller) fits on screen; Android
+      phone: the sheet scrolls.
+
+**Tap a note to hear it (IOS-039).** Edit mode, not in note input.
+- [ ] Tap a note: it plays with its instrument's sound (only that note, not the whole chord).
+- [ ] Tap a chord symbol: the chord plays, as before. Tap a rest: silence.
+- [ ] During playback, tapping a note selects it without a preview sound.
+- [ ] Drum staff: tapping a note plays that drum.
+
 ## Brass band instruments (December 4)
 
 New in the instrument picker (New Score and Add Instrument): Tenor Horn in Eb, Tenor Trombone

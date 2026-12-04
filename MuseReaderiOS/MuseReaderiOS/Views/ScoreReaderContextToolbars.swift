@@ -1462,6 +1462,8 @@ struct ScoreReaderRepeatContextToolbar: View {
             ScoreReaderPaletteButton(textSymbol: "To Coda", title: "To Coda", isSelected: false, isEnabled: isEnabled, action: { addRepeatJumpAction("To Coda") })
             ScoreReaderContextDivider()
             ScoreReaderPaletteButton(textSymbol: "\u{E048}", title: "Coda", usesMusicFont: true, isSelected: false, isEnabled: isEnabled, action: { addRepeatJumpAction("Coda") })
+            ScoreReaderContextDivider()
+            ScoreReaderPaletteButton(textSymbol: "Fine", title: "Fine", isSelected: false, isEnabled: isEnabled, action: { addRepeatJumpAction("Fine") })
         }
     }
 }

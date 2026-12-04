@@ -1541,6 +1541,28 @@ MSREditState *MakeEditState(const msr::render::ScoreEditState& editState)
 #endif
 }
 
+- (BOOL)setPlaybackSwingMode:(NSInteger)mode error:(NSError * _Nullable __autoreleasing *)error
+{
+#if defined(MUSEREADER_USE_SCORE_RENDER_CORE) && MUSEREADER_USE_SCORE_RENDER_CORE
+    if (!_session) {
+        if (error) {
+            *error = FailureError(@"The MuseScore render session is no longer available.");
+        }
+        return NO;
+    }
+    std::string errorMessage;
+    if (!_session->setPlaybackSwingMode(static_cast<int>(mode), errorMessage)) {
+        if (error) {
+            *error = FailureError(FailureMessage(errorMessage, @"The MuseScore render core could not change the playback swing."));
+        }
+        return NO;
+    }
+    return YES;
+#else
+    return YES;
+#endif
+}
+
 - (MSRPlaybackCountIn *)playbackCountInWithSoundFontPath:(NSString *)soundFontPath
                                          startTimeSeconds:(NSTimeInterval)startTimeSeconds
                                                      bars:(NSInteger)bars

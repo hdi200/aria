@@ -940,6 +940,8 @@ struct ScoreReaderView: View {
             setMetronomeEnabledAction: readerState.setMetronomeEnabled,
             setPracticeSpeedAction: readerState.setPracticeSpeed,
             setCountInBarsAction: readerState.setCountInBars,
+            playbackSwingMode: readerState.playbackSwingMode,
+            setPlaybackSwingModeAction: readerState.setPlaybackSwingMode,
             resetPracticeAction: readerState.resetPracticeSettings,
             toggleMixerAction: toggleMixerFromControls,
             isMixerPresented: isMixerPresented,
@@ -3379,9 +3381,12 @@ struct ScoreReaderView: View {
         exportTask = Task {
             // Exports play at the written tempo, whatever the practice speed.
             let suspendedPracticeSpeed = await readerState.suspendPracticeSpeedForExport()
+            // ...and with the score's own swing.
+            let suspendedSwing = await readerState.suspendPlaybackSwingForExport()
             defer {
                 Task { @MainActor in
                     await readerState.restorePracticeSpeedAfterExport(suspendedPracticeSpeed)
+                    await readerState.restorePlaybackSwingAfterExport(suspendedSwing)
                 }
             }
             defer {

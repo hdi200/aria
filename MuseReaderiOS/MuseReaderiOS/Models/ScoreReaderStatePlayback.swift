@@ -3,6 +3,25 @@ import Foundation
 import CoreGraphics
 #endif
 
+/// Swing for playback, chosen in Playback & Practice and remembered per score. Swing plays
+/// eighth notes at 60%, as desktop MuseScore's "Swing" text with its default settings.
+/// Playback only: the score and its saved file keep their own markings.
+nonisolated enum ScorePlaybackSwingMode: Int, CaseIterable, Identifiable, Sendable {
+    case followScore = 0
+    case straight = 1
+    case swing = 2
+
+    var id: Int { rawValue }
+
+    var title: String {
+        switch self {
+        case .followScore: return "Follow score"
+        case .straight: return "Straight"
+        case .swing: return "Swing"
+        }
+    }
+}
+
 /// One request per visible reader; ending an export must not release another reader's playback.
 struct ScoreScreenAwakeRequests {
     private var owners: Set<UUID> = []
@@ -456,13 +475,60 @@ extension ScoreReaderState {
         }
     }
 
-    /// The panel's Reset: metronome off, written tempo, no count-in.
+    /// The panel's Reset: metronome off, written tempo, no count-in, swing as written.
     func resetPracticeSettings() {
         setMetronomeEnabled(false)
         setCountInBars(0)
         countInBars = 1
         UserDefaults.standard.set(1, forKey: "ScoreReader.countInBars")
         setPracticeSpeed(1)
+        setPlaybackSwingMode(.followScore)
+    }
+
+    private var playbackSwingKey: String {
+        "ScoreReader.playbackSwing." + session.document.fileReference
+    }
+
+    /// Playback swing for this score; remembered per score, never written to the file.
+    func setPlaybackSwingMode(_ mode: ScorePlaybackSwingMode) {
+        guard session.capabilities.supportsPlayback, mode != playbackSwingMode else { return }
+        playbackSwingMode = mode
+        // One key per score; 0 (follow score) is the default.
+        UserDefaults.standard.set(mode.rawValue, forKey: playbackSwingKey)
+        Task { @MainActor [weak self] in
+            await self?.applyPlaybackSwingMode(mode)
+        }
+    }
+
+    /// The swing remembered for this score, applied when it opens.
+    func applyStoredPlaybackSwingMode() async {
+        guard let stored = ScorePlaybackSwingMode(rawValue: UserDefaults.standard.integer(forKey: playbackSwingKey)),
+              stored != .followScore else { return }
+        playbackSwingMode = stored
+        await applyPlaybackSwingMode(stored)
+    }
+
+    private func applyPlaybackSwingMode(_ mode: ScorePlaybackSwingMode) async {
+        guard let liveRenderSession = session.liveRenderSession else { return }
+        do {
+            try await liveRenderSession.setPlaybackSwingMode(mode)
+        } catch {
+            playbackErrorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            return
+        }
+        invalidatePlaybackAfterScoreMutation(startWarmup: true)
+    }
+
+    /// Exports play the score as written; returns the swing to restore afterwards.
+    func suspendPlaybackSwingForExport() async -> ScorePlaybackSwingMode? {
+        guard playbackSwingMode != .followScore, let liveRenderSession = session.liveRenderSession else { return nil }
+        try? await liveRenderSession.setPlaybackSwingMode(.followScore)
+        return playbackSwingMode
+    }
+
+    func restorePlaybackSwingAfterExport(_ mode: ScorePlaybackSwingMode?) async {
+        guard let mode, let liveRenderSession = session.liveRenderSession else { return }
+        try? await liveRenderSession.setPlaybackSwingMode(mode)
     }
 
     private func playWithOptionalCountIn(
