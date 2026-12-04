@@ -168,7 +168,9 @@ final class ScoreReaderState {
     var appliedPracticeSpeed: Double = 1
     var practiceSpeedTask: Task<Void, Never>?
     /// Playback swing for this score (Playback & Practice), remembered per score.
-    var playbackSwingMode: ScorePlaybackSwingMode = .followScore
+    var playbackSwing: ScorePlaybackSwing = .asWritten
+    /// Whether the score has its own swing (a swing text or the style's swing).
+    var scoreHasSwing = false
     /// The running tempo ramp on the loop, if any.
     var tempoRamp: ScoreTempoRamp?
     /// Written tempo (quarter notes per minute) at the loop's first bar, else at the playback
@@ -301,7 +303,11 @@ final class ScoreReaderState {
     var pendingPlaybackSelectionStartPoint: CGPoint?
     var pendingPlaybackSelectionEndPoint: CGPoint?
     var pendingPlaybackSelectionPageIndex: Int?
-    var activeScorePartIndex: Int?
+    var activeScorePartIndex: Int? {
+        didSet {
+            if oldValue != activeScorePartIndex { reloadMixerForActiveView() }
+        }
+    }
     var pendingScorePartIndex: Int?
     var partSelectionRevision = 0
     @ObservationIgnored var partSelectionTask: Task<Void, Never>?

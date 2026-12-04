@@ -56,9 +56,26 @@ struct ScoreMixerSettingsStore {
     private let prefix = "ScoreMixerSettings."
 
     func load(scoreID: String) -> ScoreMixerSettings {
-        guard let data = defaults.data(forKey: prefix + scoreID),
-              let settings = try? JSONDecoder().decode(ScoreMixerSettings.self, from: data) else {
-            return ScoreMixerSettings()
+        loadIfSaved(scoreID: scoreID) ?? ScoreMixerSettings()
+    }
+
+    func loadIfSaved(scoreID: String) -> ScoreMixerSettings? {
+        guard let data = defaults.data(forKey: prefix + scoreID) else { return nil }
+        return try? JSONDecoder().decode(ScoreMixerSettings.self, from: data)
+    }
+
+    /// Each open part has its own mix, as on desktop MuseScore; the full score keeps its own.
+    static func scopeID(scoreID: String, partID: String?) -> String {
+        guard let partID else { return scoreID }
+        return scoreID + ".part." + partID
+    }
+
+    /// A part's mix before it's changed: the whole score plays with every other part muted,
+    /// as desktop does, so the part sounds alone until the mixer brings others in.
+    static func partDefault(partID: String, allPartIDs: [String]) -> ScoreMixerSettings {
+        var settings = ScoreMixerSettings()
+        for otherID in allPartIDs where otherID != partID {
+            settings.parts[otherID] = ScoreMixerPartSettings(muted: true)
         }
         return settings
     }

@@ -12,7 +12,7 @@ individual fixture below. Physical Android camera quality, physical iPad/stylus,
 release legal-screen access and billing/account checks remain unverified.
 
 
-## Fine, playback swing and tap-to-hear (December 4; IOS-007, IOS-063, IOS-039)
+## Fine, playback swing, part playback and tap-to-hear (December 4; IOS-007, IOS-063, IOS-064, IOS-039)
 
 Engine change: rebuild the iOS render core and the Android engine before testing.
 
@@ -24,20 +24,38 @@ Engine change: rebuild the iOS render core and the Android engine before testing
 - [ ] Undo removes the Fine. In a score with parts, the Fine shows in each part.
 - [ ] Save, open in desktop MuseScore 4.7.x: the Fine is there and plays the same.
 
-**Swing in Playback & Practice (IOS-063).** Tap the metronome button: a Swing row with Follow
-score / Straight / Swing.
-- [ ] Score with straight eighths: Swing plays them long-short (2:1-ish, desktop's 60%); Straight
-      and Follow score play them even.
-- [ ] Score with a "Swing" text: Follow score swings after the text; Straight plays it even.
-- [ ] Choose Swing, close and reopen the score: still Swing. Another score is still Follow score.
-- [ ] The metronome button turns blue while Swing or Straight is chosen; Reset goes back to Follow
-      score.
-- [ ] Changing it during playback takes effect (playback restarts or continues with the new feel).
-- [ ] Export audio / video with Swing chosen: the export plays as written (Follow score), and
-      playback afterwards swings again.
+**Swing in Playback & Practice (IOS-063).** Tap the metronome button: under Count-in, a Swing
+row with Straight and Swing. Swing plays the score's own swing, or desktop's default (eighths, 60%)
+when the score has none. Hold Swing for a menu of feels (eighths or sixteenths at 55/60/66/75%;
+"Score's swing" first when the score has its own).
+- [ ] Score with straight eighths: Straight is selected. Tap Swing: eighths play long-short.
+- [ ] Score with a "Swing" text (or Format > Style swing): Swing is selected on open and playback
+      swings as written (e.g. only after the text). Straight plays it all even.
+- [ ] Hold Swing, pick Sixteenths 66%: the button shows "16ths · 66%" and sixteenths swing
+      everywhere. Hold again: the checkmark is on that feel. "Score's swing" goes back to the score's.
+- [ ] Add a Swing text in Edit mode, reopen the panel: Swing is now selected.
+- [ ] Close and reopen the score: the choice (and feel) is remembered. Another score is unaffected.
+- [ ] The metronome button turns blue only when playback differs from the score (Straight on a
+      swung score, Swing on a straight one, or a chosen feel); Reset goes back to the score as written.
+- [ ] Changing it during playback takes effect.
+- [ ] Export audio / video: plays the score as written; playback afterwards keeps the choice.
 - [ ] The score is not marked edited and the saved file is unchanged.
-- [ ] iPhone portrait and landscape: the panel (now one section taller) fits on screen; Android
-      phone: the sheet scrolls.
+- [ ] Android: holding Swing opens the same menu.
+
+**An open part plays the whole score, other parts muted (IOS-064).** As desktop MuseScore: the
+part's own mix starts with every other part muted; each part remembers its mix; the full score
+keeps its own.
+- [ ] Score with 3+ parts, full score mix untouched. Open part 2 and play: only part 2 is heard.
+- [ ] Open the Mixer in the part: every instrument is listed, part 2 first, the others muted.
+      Unmute part 1: it plays along. Close and reopen the part: part 1 is still unmuted.
+- [ ] Back to the full score: everything plays, with the full score's own mix (e.g. a volume
+      change made earlier on the full score is still there, the part's unmutes are not).
+- [ ] Open part 3: only part 3 plays (its own default), whatever part 2's mix was.
+- [ ] Mixer Reset in a part: back to the part alone. Reset on the full score: all at defaults.
+- [ ] Chord symbols in the part play; another part's chord symbols do not.
+- [ ] Part playback follows the part's pages (multimeasure rests, repeats, practice speed, loop).
+- [ ] Video export of a part: the audio uses the part's mix; the piano keyboard shows the part's notes.
+- [ ] Part view with a view transposition: plays and follows correctly.
 
 **Tap a note to hear it (IOS-039).** Edit mode, not in note input.
 - [ ] Tap a note: it plays with its instrument's sound (only that note, not the whole chord).

@@ -6147,9 +6147,12 @@ int channelForPartId(const mu::engraving::ID partId, std::unordered_map<std::uin
     return channel;
 }
 
+//! `notesPartId` limits the notes to one part and `chordSymbolsPartId` the chord symbols;
+//! nullopt plays every part's.
 void appendPlaybackModelSynthEvents(mu::engraving::Score* score,
                                     mu::engraving::PlaybackModel& playbackModel,
-                                    const std::optional<std::uint64_t> activePartId,
+                                    const std::optional<std::uint64_t> notesPartId,
+                                    const std::optional<std::uint64_t> chordSymbolsPartId,
                                     std::vector<SynthNoteEvent>& synthEvents,
                                     std::vector<SynthChannelProgram>& channelPrograms,
                                     EventExtractionStats& stats)
@@ -6158,7 +6161,8 @@ void appendPlaybackModelSynthEvents(mu::engraving::Score* score,
     std::set<std::string> emittedPedalRanges;
 
     for (const mu::engraving::InstrumentTrackId& trackId : playbackModel.existingTrackIdSet()) {
-        if (!shouldIncludePlaybackTrack(score, trackId, activePartId)) {
+        if (!shouldIncludePlaybackTrack(score, trackId,
+                                        playbackModel.isChordSymbolsTrack(trackId) ? chordSymbolsPartId : notesPartId)) {
             continue;
         }
 
@@ -6349,7 +6353,8 @@ void appendMetronomeFallbackSynthEvents(mu::engraving::Score* score,
 }
 
 void appendEngravingFallbackSynthEvents(mu::engraving::Score* score,
-                                        const std::optional<std::uint64_t> activePartId,
+                                        const std::optional<std::uint64_t> notesPartId,
+                                        const std::optional<std::uint64_t> chordSymbolsPartId,
                                         std::vector<SynthNoteEvent>& synthEvents,
                                         std::vector<SynthChannelProgram>& channelPrograms,
                                         EventExtractionStats& stats)
@@ -6383,7 +6388,7 @@ void appendEngravingFallbackSynthEvents(mu::engraving::Score* score,
                     if (!annotation || !annotation->isHarmony() || !annotation->part()) {
                         continue;
                     }
-                    if (!shouldIncludePlaybackPart(annotation->part(), activePartId)) {
+                    if (!shouldIncludePlaybackPart(annotation->part(), chordSymbolsPartId)) {
                         continue;
                     }
 
@@ -6443,7 +6448,7 @@ void appendEngravingFallbackSynthEvents(mu::engraving::Score* score,
                     if (!item || !item->isChord() || !item->part()) {
                         continue;
                     }
-                    if (!shouldIncludePlaybackPart(item->part(), activePartId)) {
+                    if (!shouldIncludePlaybackPart(item->part(), notesPartId)) {
                         continue;
                     }
 
@@ -6535,22 +6540,54 @@ int requiredMidiChannelCount(const std::vector<SynthNoteEvent>& synthEvents,
     return requiredMidiChannels;
 }
 
-//! Fills each staff's swing map for playback. Follow score (0) uses the score's swing
-//! markings; Straight (1) turns swing off everywhere; Swing (2) swings eighth notes at 60%
-//! everywhere, as desktop's "Swing" text does with its default settings. Only the staves'
-//! playback cache changes, never the score, so saved files are unaffected.
-void applyPlaybackSwingMode(mu::engraving::Score* score, const int swingMode)
+//! Whether the score swings anywhere: a swing text that turns swing on, or swing in the
+//! score's style (desktop's Format > Style > Score > Swing).
+bool scoreHasSwing(const mu::engraving::Score* score)
+{
+    if (!score) {
+        return false;
+    }
+    const muse::ByteArray styleUnit = score->style().styleSt(mu::engraving::Sid::swingUnit).toAscii();
+    const mu::engraving::DurationType unit = mu::engraving::TConv::fromXml(styleUnit.constChar(),
+                                                                           mu::engraving::DurationType::V_INVALID);
+    if (unit == mu::engraving::DurationType::V_EIGHTH || unit == mu::engraving::DurationType::V_16TH) {
+        return true;
+    }
+    for (const mu::engraving::Segment* segment = score->firstSegment(mu::engraving::SegmentType::ChordRest); segment;
+         segment = segment->next1(mu::engraving::SegmentType::ChordRest)) {
+        for (const mu::engraving::EngravingItem* annotation : segment->annotations()) {
+            if (annotation && annotation->isStaffTextBase()) {
+                const mu::engraving::StaffTextBase* text = mu::engraving::toStaffTextBase(annotation);
+                if (text->swing() && text->swingParameters().swingUnit != 0) {
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+//! Fills each staff's swing map for playback (msr::render::kPlaybackSwing*): the score's swing
+//! markings, no swing, or `unit`/`ratio` everywhere, as a desktop "Swing" text with those
+//! settings. Only the staves' playback cache changes, never the score, so saved files are
+//! unaffected.
+void applyPlaybackSwing(mu::engraving::Score* score, const msr::render::PlaybackSwing& playbackSwing)
 {
     // Swing markings only reach playback through each staff's swing map. Desktop
     // fills it when a score opens; Aria refreshes it here, as MuseScore's MIDI
     // renderer does, so loaded, part, and transposed-view scores all swing.
     score->updateSwing();
-    if (swingMode != msr::render::kPlaybackSwingStraight && swingMode != msr::render::kPlaybackSwingSwing) {
+    int mode = playbackSwing.mode;
+    if (mode == msr::render::kPlaybackSwingScoreOrSwing) {
+        mode = scoreHasSwing(score) ? msr::render::kPlaybackSwingFollowScore : msr::render::kPlaybackSwingSwing;
+    }
+    if (mode != msr::render::kPlaybackSwingStraight && mode != msr::render::kPlaybackSwingSwing) {
         return;
     }
     mu::engraving::SwingParameters swing;
-    swing.swingUnit = swingMode == msr::render::kPlaybackSwingSwing ? mu::engraving::Constants::DIVISION / 2 : 0;
-    swing.swingRatio = 60;
+    swing.swingUnit = mode == msr::render::kPlaybackSwingStraight ? 0
+                      : mu::engraving::Constants::DIVISION / (playbackSwing.unit == 16 ? 4 : 2);
+    swing.swingRatio = playbackSwing.ratio;
     for (mu::engraving::Staff* staff : score->staves()) {
         staff->clearSwingMap();
         staff->insertIntoSwingMap(mu::engraving::Fraction(0, 1), swing);
@@ -6563,9 +6600,15 @@ FluidSynthPlaybackSequence makeFluidSynthPlaybackSequence(mu::engraving::Score* 
                                                           const bool metronomeEnabled,
                                                           const double startTimeSeconds,
                                                           const double durationSeconds,
-                                                          const int swingMode)
+                                                          const msr::render::PlaybackSwing& swing,
+                                                          const bool wholeScore)
 {
-    applyPlaybackSwingMode(score, swingMode);
+    // An open part plays the whole score, as on desktop, so the mixer can bring the other
+    // instruments in; its chord symbols are still the part's own. `wholeScore` false plays
+    // only the active part (the video's piano keyboard).
+    const std::optional<std::uint64_t> notesPartId = wholeScore ? std::nullopt : activePartId;
+    const std::optional<std::uint64_t> chordSymbolsPartId = activePartId;
+    applyPlaybackSwing(score, swing);
     // Put the score's own swing back afterwards for anything else that reads it.
     struct SwingRestore {
         mu::engraving::Score* score;
@@ -6576,14 +6619,14 @@ FluidSynthPlaybackSequence makeFluidSynthPlaybackSequence(mu::engraving::Score* 
                 score->updateSwing();
             }
         }
-    } swingRestore { score, swingMode != msr::render::kPlaybackSwingFollowScore };
+    } swingRestore { score, swing.mode != msr::render::kPlaybackSwingFollowScore };
 
     mu::engraving::PlaybackModel playbackModel(context);
     playbackModel.setIsMetronomeEnabled(metronomeEnabled);
     playbackModel.load(score);
 
     FluidSynthPlaybackSequence sequence;
-    appendPlaybackModelSynthEvents(score, playbackModel, activePartId, sequence.synthEvents, sequence.channelPrograms, sequence.stats);
+    appendPlaybackModelSynthEvents(score, playbackModel, notesPartId, chordSymbolsPartId, sequence.synthEvents, sequence.channelPrograms, sequence.stats);
 
     const bool hasMetronomeNotes = std::any_of(sequence.synthEvents.cbegin(), sequence.synthEvents.cend(), [](const SynthNoteEvent& event) {
         return event.channel == 9 && (event.kind == SynthNoteEvent::Kind::NoteOn || event.kind == SynthNoteEvent::Kind::NoteOff);
@@ -6595,7 +6638,7 @@ FluidSynthPlaybackSequence makeFluidSynthPlaybackSequence(mu::engraving::Score* 
     std::vector<SynthNoteEvent> fallbackSynthEvents;
     std::vector<SynthChannelProgram> fallbackChannelPrograms;
     EventExtractionStats fallbackStats;
-    appendEngravingFallbackSynthEvents(score, activePartId, fallbackSynthEvents, fallbackChannelPrograms, fallbackStats);
+    appendEngravingFallbackSynthEvents(score, notesPartId, chordSymbolsPartId, fallbackSynthEvents, fallbackChannelPrograms, fallbackStats);
 
     // Decide per part: a part that PlaybackModel left silent uses the engraving
     // fallback, and every other part keeps its model dynamics and articulations.
@@ -6724,13 +6767,13 @@ public:
                              const std::optional<std::uint64_t> activePartId,
                              const bool metronomeEnabled,
                              const int revision,
-                             const int swingMode)
+                             const msr::render::PlaybackSwing swing)
         : m_score(score),
           m_soundFontPath(std::move(soundFontPath)),
           m_activePartId(activePartId),
           m_metronomeEnabled(metronomeEnabled),
           m_revision(revision),
-          m_swingMode(swingMode)
+          m_swing(swing)
     {
     }
 
@@ -6763,7 +6806,7 @@ public:
                     const double durationSeconds,
                     std::string& errorMessage)
     {
-        m_sequence = makeFluidSynthPlaybackSequence(score, context, m_activePartId, m_metronomeEnabled, startTimeSeconds, durationSeconds, m_swingMode);
+        m_sequence = makeFluidSynthPlaybackSequence(score, context, m_activePartId, m_metronomeEnabled, startTimeSeconds, durationSeconds, m_swing, true);
         if (m_sequence.synthEvents.empty()) {
             m_empty = true;
             m_currentFrame = startFrame;
@@ -7171,7 +7214,7 @@ private:
     std::optional<std::uint64_t> m_activePartId;
     bool m_metronomeEnabled = false;
     int m_revision = 0;
-    int m_swingMode = 0;
+    msr::render::PlaybackSwing m_swing;
     bool m_empty = false;
     FluidSynthPlaybackSequence m_sequence;
     std::unique_ptr<fluid_settings_t, FluidSettingsDeleter> m_settings;
@@ -7187,7 +7230,7 @@ private:
 bool collectFluidSynthPlaybackNotes(mu::engraving::Score* score,
                                     const muse::modularity::ContextPtr& context,
                                     const std::optional<std::uint64_t> activePartId,
-                                    const int swingMode,
+                                    const msr::render::PlaybackSwing& swing,
                                     std::vector<msr::render::PlaybackNote>& output,
                                     std::string& errorMessage)
 {
@@ -7196,7 +7239,7 @@ bool collectFluidSynthPlaybackNotes(mu::engraving::Score* score,
         errorMessage = "Playback is unavailable because the score session is closed.";
         return false;
     }
-    const FluidSynthPlaybackSequence sequence = makeFluidSynthPlaybackSequence(score, context, activePartId, false, 0.0, 0.0, swingMode);
+    const FluidSynthPlaybackSequence sequence = makeFluidSynthPlaybackSequence(score, context, activePartId, false, 0.0, 0.0, swing, false);
 
     // Each channel is one staff and voice of a part; the first program wins,
     // as it does for the per-part stems.
@@ -7282,7 +7325,7 @@ bool renderFluidSynthPlaybackEvents(mu::engraving::Score* score,
                                     const double durationSeconds,
                                     const bool metronomeEnabled,
                                     const int playbackRevision,
-                                    const int swingMode,
+                                    const msr::render::PlaybackSwing& swing,
                                     std::unique_ptr<FluidSynthPlaybackStream>& playbackStream,
                                     msr::render::PlaybackAudioData& output,
                                     std::string& errorMessage,
@@ -7318,7 +7361,7 @@ bool renderFluidSynthPlaybackEvents(mu::engraving::Score* score,
             activePartId,
             metronomeEnabled,
             playbackRevision,
-            swingMode
+            swing
         );
         streamReset = true;
         if (!playbackStream->initialize(score, context, startFrame, startTimeSeconds, durationSeconds, errorMessage)) {

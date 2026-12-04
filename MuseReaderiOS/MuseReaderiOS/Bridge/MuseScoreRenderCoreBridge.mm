@@ -1541,7 +1541,16 @@ MSREditState *MakeEditState(const msr::render::ScoreEditState& editState)
 #endif
 }
 
-- (BOOL)setPlaybackSwingMode:(NSInteger)mode error:(NSError * _Nullable __autoreleasing *)error
+- (BOOL)scoreHasSwing
+{
+#if defined(MUSEREADER_USE_SCORE_RENDER_CORE) && MUSEREADER_USE_SCORE_RENDER_CORE
+    return _session ? _session->scoreHasSwing() : NO;
+#else
+    return NO;
+#endif
+}
+
+- (BOOL)setPlaybackSwingMode:(NSInteger)mode unit:(NSInteger)unit ratio:(NSInteger)ratio error:(NSError * _Nullable __autoreleasing *)error
 {
 #if defined(MUSEREADER_USE_SCORE_RENDER_CORE) && MUSEREADER_USE_SCORE_RENDER_CORE
     if (!_session) {
@@ -1551,7 +1560,7 @@ MSREditState *MakeEditState(const msr::render::ScoreEditState& editState)
         return NO;
     }
     std::string errorMessage;
-    if (!_session->setPlaybackSwingMode(static_cast<int>(mode), errorMessage)) {
+    if (!_session->setPlaybackSwing(static_cast<int>(mode), static_cast<int>(unit), static_cast<int>(ratio), errorMessage)) {
         if (error) {
             *error = FailureError(FailureMessage(errorMessage, @"The MuseScore render core could not change the playback swing."));
         }

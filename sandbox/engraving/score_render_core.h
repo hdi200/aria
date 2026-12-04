@@ -282,10 +282,24 @@ struct PlaybackAudioData {
     std::map<std::string, std::vector<float>> partSamples;
 };
 
-//! Playback swing settings (Playback & Practice), for setPlaybackSwingMode.
-constexpr int kPlaybackSwingFollowScore = 0;
-constexpr int kPlaybackSwingStraight = 1;
-constexpr int kPlaybackSwingSwing = 2;
+//! Playback swing (Playback & Practice), for setPlaybackSwing. Playback only.
+constexpr int kPlaybackSwingFollowScore = 0;    //!< the score's swing markings
+constexpr int kPlaybackSwingStraight = 1;       //!< no swing anywhere
+constexpr int kPlaybackSwingSwing = 2;          //!< `unit`/`ratio` everywhere
+constexpr int kPlaybackSwingScoreOrSwing = 3;   //!< the score's swing; `unit`/`ratio` if it has none
+
+struct PlaybackSwing {
+    int mode = kPlaybackSwingFollowScore;
+    //! 8 (eighth notes) or 16 (sixteenths), as desktop's swing settings.
+    int unit = 8;
+    //! Percent of the pair the first note takes, 50–75; desktop's default is 60.
+    int ratio = 60;
+
+    bool operator==(const PlaybackSwing& other) const
+    {
+        return mode == other.mode && unit == other.unit && ratio == other.ratio;
+    }
+};
 
 struct PlaybackCountInClick {
     //! Seconds from the start of the count-in.
@@ -417,11 +431,11 @@ public:
     //! it; saved files are unaffected.
     bool setPlaybackSpeed(double multiplier, std::string& errorMessage);
     double playbackSpeed() const;
-    //! Swing for playback: kPlaybackSwingFollowScore (the score's swing markings),
-    //! kPlaybackSwingStraight or kPlaybackSwingSwing (eighths at 60%, desktop's default
-    //! "Swing"). Saved files are unaffected.
-    bool setPlaybackSwingMode(int mode, std::string& errorMessage);
-    int playbackSwingMode() const;
+    //! Swing for playback (kPlaybackSwing* mode, unit 8 or 16, ratio 50–75). Saved files
+    //! are unaffected.
+    bool setPlaybackSwing(int mode, int unit, int ratio, std::string& errorMessage);
+    //! Whether the score swings anywhere: a swing text or the score style's swing.
+    bool scoreHasSwing() const;
     //! Written tempo (quarter notes per minute) at a playback measure index; 0 if unknown.
     double writtenTempoBpm(int measureIndex) const;
     bool playbackTrackSummary(std::vector<PlaybackTrackSummary>& output, std::string& errorMessage) const;

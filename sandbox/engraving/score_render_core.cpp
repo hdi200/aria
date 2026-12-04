@@ -56,6 +56,8 @@
 #include "engraving/editing/editsystemlocks.h"
 #include "engraving/dom/accidental.h"
 #include "engraving/dom/audio.h"
+#include "engraving/dom/stafftextbase.h"
+#include "engraving/types/typesconv.h"
 #include "engraving/dom/chord.h"
 #include "engraving/dom/chordlist.h"
 #include "engraving/dom/articulation.h"
