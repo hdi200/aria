@@ -222,7 +222,7 @@ struct ScoreReaderFloatingToolPalette: View {
                     .frame(height: 22)
                 Text(AriaStrings.text("More"))
                     .font(.system(size: 9, weight: .medium))
-                    .lineLimit(2)
+                    .lineLimit(AriaStrings.text("More").toolLabelLineLimit)
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.72)
                     .frame(maxWidth: .infinity)
@@ -387,7 +387,7 @@ struct ScoreReaderPaletteButton: View {
                 if let title {
                     Text(title)
                         .font(.system(size: 9, weight: .medium))
-                        .lineLimit(2)
+                        .lineLimit(title.toolLabelLineLimit)
                         .multilineTextAlignment(.center)
                         .minimumScaleFactor(0.72)
                         .frame(maxWidth: .infinity)

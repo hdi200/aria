@@ -156,13 +156,14 @@ struct ScoreReaderPageScrubber: View {
     }
 
     private func label(for pageIndex: Int, includesTotal: Bool = true) -> String {
-        let total = includesTotal ? " of \(pageCount)" : ""
-        guard usesTwoPageSpread else {
-            return "\(pageIndex + 1)\(total)"
+        let pages: String
+        if usesTwoPageSpread {
+            let start = displayedIndex(pageIndex)
+            let end = min(start + 1, pageCount - 1)
+            pages = start == end ? "\(start + 1)" : "\(start + 1)–\(end + 1)"
+        } else {
+            pages = "\(pageIndex + 1)"
         }
-        let start = displayedIndex(pageIndex)
-        let end = min(start + 1, pageCount - 1)
-        let range = start == end ? "\(start + 1)" : "\(start + 1)–\(end + 1)"
-        return "\(range)\(total)"
+        return includesTotal ? AriaStrings.text("{0} of {1}", pages, "\(pageCount)") : pages
     }
 }

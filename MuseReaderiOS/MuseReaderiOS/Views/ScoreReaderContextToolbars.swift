@@ -8,14 +8,14 @@ struct ScoreReaderDynamicTool: Identifiable {
 }
 
 enum ScoreReaderDynamicTools {
-    static let primary: [ScoreReaderDynamicTool] = [
+    static var primary: [ScoreReaderDynamicTool] { [
         ScoreReaderDynamicTool(token: "f", title: AriaStrings.text("Forte")),
         ScoreReaderDynamicTool(token: "mf", title: AriaStrings.text("Mezzo Forte")),
         ScoreReaderDynamicTool(token: "p", title: AriaStrings.text("Piano")),
         ScoreReaderDynamicTool(token: "mp", title: AriaStrings.text("Mezzo Piano"))
-    ]
+    ] }
 
-    static let additional: [ScoreReaderDynamicTool] = [
+    static var additional: [ScoreReaderDynamicTool] { [
         ScoreReaderDynamicTool(token: "ppp", title: AriaStrings.text("Pianississimo")),
         ScoreReaderDynamicTool(token: "pp", title: AriaStrings.text("Pianissimo")),
         ScoreReaderDynamicTool(token: "ff", title: AriaStrings.text("Fortissimo")),
@@ -30,9 +30,9 @@ enum ScoreReaderDynamicTools {
         ScoreReaderDynamicTool(token: "rfz", title: AriaStrings.text("Rinforzando")),
         ScoreReaderDynamicTool(token: "rf", title: AriaStrings.text("Rinforzando Forte")),
         ScoreReaderDynamicTool(token: "fz", title: AriaStrings.text("Forzando"))
-    ]
+    ] }
 
-    static let all = primary + additional
+    static var all: [ScoreReaderDynamicTool] { primary + additional }
 }
 
 struct ScoreReaderArticulationTool: Identifiable {
@@ -46,23 +46,23 @@ struct ScoreReaderArticulationTool: Identifiable {
 }
 
 enum ScoreReaderArticulationTools {
-    private static let common: [ScoreReaderArticulationTool] = [
+    private static var common: [ScoreReaderArticulationTool] { [
         ScoreReaderArticulationTool(token: "Accent", title: AriaStrings.text("Accent"), symbol: ">"),
         ScoreReaderArticulationTool(token: "Marcato", title: AriaStrings.text("Marcato"), symbol: "^"),
         ScoreReaderArticulationTool(token: "Tenuto", title: AriaStrings.text("Tenuto"), symbol: "-"),
         ScoreReaderArticulationTool(token: "Staccato", title: AriaStrings.text("Staccato"), symbol: ".")
-    ]
+    ] }
 
     /// Its own button, ahead of Articulations, as in MuseScore's separate Fermatas palette:
     /// it also goes on rests, which the note-only articulations don't.
-    static let fermata = ScoreReaderArticulationTool(
+    static var fermata: ScoreReaderArticulationTool { ScoreReaderArticulationTool(
         token: "Fermata", title: AriaStrings.text("Fermata"), symbol: "\u{E4C0}", musicGlyph: "\u{E4C0}"
-    )
+    ) }
 
-    private static let bowing: [ScoreReaderArticulationTool] = [
+    private static var bowing: [ScoreReaderArticulationTool] { [
         ScoreReaderArticulationTool(token: "String Up", title: AriaStrings.text("String Up"), symbol: "∨"),
         ScoreReaderArticulationTool(token: "String Down", title: AriaStrings.text("String Down"), symbol: "П")
-    ]
+    ] }
 
     static func tools(supportsBowingArticulations: Bool) -> [ScoreReaderArticulationTool] {
         supportsBowingArticulations ? common + bowing : common
@@ -90,7 +90,7 @@ struct ScoreReaderArticulationMenuButton: View {
                     .frame(height: 22)
                 Text(AriaStrings.text("Articulations"))
                     .font(.system(size: 9, weight: .medium))
-                    .lineLimit(2)
+                    .lineLimit(AriaStrings.text("Articulations").toolLabelLineLimit)
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.66)
                     .frame(maxWidth: .infinity)
@@ -114,17 +114,17 @@ struct ScoreReaderLineTool: Identifiable {
 }
 
 enum ScoreReaderLineTools {
-    static let primary: [ScoreReaderLineTool] = [
+    static var primary: [ScoreReaderLineTool] { [
         ScoreReaderLineTool(token: "Slur", title: AriaStrings.text("Slur"), symbol: "⌒"),
         ScoreReaderLineTool(token: "Crescendo", title: AriaStrings.text("Crescendo"), symbol: "<"),
         ScoreReaderLineTool(token: "Decrescendo", title: AriaStrings.text("Decrescendo"), symbol: ">")
-    ]
+    ] }
 
-    static let all: [ScoreReaderLineTool] = [
+    static var all: [ScoreReaderLineTool] { [
         ScoreReaderLineTool(token: "Pedal", title: AriaStrings.text("Pedal"), symbol: "Ped."),
         ScoreReaderLineTool(token: "8va", title: "8va", symbol: "8va"),
         ScoreReaderLineTool(token: "8vb", title: "8vb", symbol: "8vb")
-    ]
+    ] }
 }
 
 struct ScoreReaderLinesMenuButton: View {
@@ -147,7 +147,7 @@ struct ScoreReaderLinesMenuButton: View {
                     .frame(height: 22)
                 Text(AriaStrings.text("Lines"))
                     .font(.system(size: 9, weight: .medium))
-                    .lineLimit(2)
+                    .lineLimit(AriaStrings.text("Lines").toolLabelLineLimit)
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.72)
                     .frame(maxWidth: .infinity)
@@ -952,19 +952,19 @@ struct ScoreReaderMoreNotesOption: Identifiable {
     var id: String { key }
 
     /// Desktop's beam modes for the selected notes.
-    static let beamModes = [
+    static var beamModes: [ScoreReaderMoreNotesOption] { [
         ScoreReaderMoreNotesOption(title: AriaStrings.text("Auto"), key: "beamauto"),
         ScoreReaderMoreNotesOption(title: AriaStrings.text("Break Beam"), key: "beambreak"),
         ScoreReaderMoreNotesOption(title: AriaStrings.text("Join Beams"), key: "beamjoin"),
         ScoreReaderMoreNotesOption(title: AriaStrings.text("No Beam"), key: "beamnone")
-    ]
+    ] }
 
     /// Single-note tremolos; choosing the one already on the note removes it.
-    static let tremolos = [
+    static var tremolos: [ScoreReaderMoreNotesOption] { [
         ScoreReaderMoreNotesOption(title: AriaStrings.text("1 Slash"), key: "tremolo1"),
         ScoreReaderMoreNotesOption(title: AriaStrings.text("2 Slashes"), key: "tremolo2"),
         ScoreReaderMoreNotesOption(title: AriaStrings.text("3 Slashes"), key: "tremolo3")
-    ]
+    ] }
 }
 
 /// One tool in the More Notes row: a button, or a menu of engine keys when `menu` isn't empty.
@@ -1070,8 +1070,9 @@ struct ScoreReaderTupletMenuButton: View {
 
                 Text(AriaStrings.text("Tuplet"))
                     .font(.system(size: 9, weight: .medium))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.78)
+                    .lineLimit(AriaStrings.text("Tuplet").toolLabelLineLimit)
+                    .multilineTextAlignment(.center)
+                    .minimumScaleFactor(0.72)
                     .frame(maxWidth: .infinity)
             }
             .foregroundStyle(Color.black.opacity(0.82))
@@ -1599,7 +1600,7 @@ struct ScoreReaderExpressionContextToolbar: View {
                         .frame(height: 22)
                     Text(AriaStrings.text("More"))
                         .font(.system(size: 9, weight: .medium))
-                        .lineLimit(2)
+                        .lineLimit(AriaStrings.text("More").toolLabelLineLimit)
                         .multilineTextAlignment(.center)
                         .minimumScaleFactor(0.72)
                         .frame(maxWidth: .infinity)

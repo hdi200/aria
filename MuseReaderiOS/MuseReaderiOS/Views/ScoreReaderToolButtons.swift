@@ -35,7 +35,7 @@ struct ScoreReaderModeToolbar: View {
     @ViewBuilder
     private var regularButtons: some View {
         ScoreReaderModeToolbarButton(title: AriaStrings.text("Note\nEntry"), systemImage: "music.note.list", showsPlusBadge: true, isActive: selectedToolCategory == .notes, isEnabled: categoryEnabled(.notes), isTight: isTight, action: noteInputModeAction)
-        ScoreReaderModeToolbarButton(title: AriaStrings.text("Select"), systemImage: "cursorarrow", isActive: selectedToolCategory == .select, isEnabled: !isBusy, isTight: isTight, action: selectModeAction)
+        ScoreReaderModeToolbarButton(title: AriaStrings.text("toolbar.short.select"), systemImage: "cursorarrow", isActive: selectedToolCategory == .select, isEnabled: !isBusy, isTight: isTight, action: selectModeAction)
 
         Divider()
             .frame(height: 34)
@@ -53,9 +53,9 @@ struct ScoreReaderModeToolbar: View {
         compactCategoryButton(.notes, title: AriaStrings.text("Note"), systemImage: "music.note", showsPlusBadge: true, action: noteInputModeAction)
         compactSelectButton
         compactCategoryButton(.text, title: AriaStrings.text("Text"), systemImage: "textformat")
-        compactCategoryButton(.repeats, title: AriaStrings.text("Repeats"), systemImage: "repeat")
+        compactCategoryButton(.repeats, title: AriaStrings.text("toolbar.short.repeats"), systemImage: "repeat")
         compactCategoryButton(.expression, title: AriaStrings.text("Expr"), textSymbol: "f")
-        compactCategoryButton(.layout, title: AriaStrings.text("Layout"), systemImage: "square.grid.2x2")
+        compactCategoryButton(.layout, title: AriaStrings.text("toolbar.short.layout"), systemImage: "square.grid.2x2")
         compactCategoryButton(.more, title: AriaStrings.text("More"), systemImage: "ellipsis")
     }
 
@@ -84,7 +84,7 @@ struct ScoreReaderModeToolbar: View {
             selectedToolCategory = .select
         } label: {
             ScoreReaderCompactModeToolbarLabel(
-                title: AriaStrings.text("Select"),
+                title: AriaStrings.text("toolbar.short.select"),
                 systemImage: "cursorarrow",
                 isActive: selectedToolCategory == .select
             )
@@ -277,6 +277,19 @@ struct ScoreReaderCompactModeToolbarLabel: View {
     }
 }
 
+extension String {
+    /// Lines a short tool label may take. A single word stays on one line and shrinks rather
+    /// than break in the middle; a label with spaces, a long word with a soft hyphen at its
+    /// joint (German "Auflösungs\u{00AD}zeichen"), or Japanese, which breaks between kana,
+    /// may take a second line.
+    var toolLabelLineLimit: Int {
+        contains { character in
+            character.isWhitespace || character == "\u{00AD}"
+                || character.unicodeScalars.contains { (0x3040...0x30FF).contains($0.value) || (0x4E00...0x9FFF).contains($0.value) }
+        } ? 2 : 1
+    }
+}
+
 struct ScoreReaderModeToolbarButton: View {
     let title: String
     var systemImage: String? = nil
@@ -312,7 +325,7 @@ struct ScoreReaderModeToolbarButton: View {
                 .frame(width: 22, height: 22)
                 Text(title)
                     .font(.system(size: isTight ? 11 : 12, weight: .medium))
-                    .lineLimit(2)
+                    .lineLimit(title.toolLabelLineLimit)
                     .multilineTextAlignment(.leading)
                     .minimumScaleFactor(0.58)
             }

@@ -80,6 +80,8 @@ struct ScoreReaderMixerPanel: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(AriaStrings.text("Mixer"))
                     .font(.system(size: 17, weight: .bold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
                 Text(AriaStrings.count("mixer.instrumentCount", parts.count))
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -101,6 +103,8 @@ struct ScoreReaderMixerPanel: View {
                 readerState.updateMixer(ScoreMixerSettings())
             } label: {
                 Label(AriaStrings.text("Reset"), systemImage: "arrow.counterclockwise")
+                    .lineLimit(1)
+                    .fixedSize()
             }
             .font(.subheadline.weight(.medium))
             .foregroundStyle(Color.blue)
@@ -134,6 +138,7 @@ struct ScoreReaderMixerPanel: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(AriaStrings.text("Mixer"))
                         .font(.title2.bold())
+                        .lineLimit(1)
                     Text("\(AriaStrings.count("mixer.instrumentCount", parts.count)) · \(readerState.scoreTitle)")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
@@ -146,6 +151,8 @@ struct ScoreReaderMixerPanel: View {
                     readerState.updateMixer(ScoreMixerSettings())
                 } label: {
                     Label(AriaStrings.text("Reset mix"), systemImage: "arrow.counterclockwise")
+                        .lineLimit(1)
+                        .fixedSize()
                 }
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(Color.blue)
