@@ -1119,7 +1119,10 @@ struct ScoreReaderNoteEntrySurface: View {
                 noteInputModeAction()
             },
             isMeasureSelection: isMeasureSelection,
-            isSingleMeasureSelection: isSingleMeasureSelection
+            isSingleMeasureSelection: isSingleMeasureSelection,
+            // Narrower tabs in a window under 1000 pt (an iPad in portrait, an open iPhone
+            // Duo), so longer translations fit instead of being cut off.
+            isTight: AriaWindowLayout.shared.windowSize.width < 1000
         )
     }
 

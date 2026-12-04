@@ -81,6 +81,8 @@ struct ScoreReaderPracticePanel: View {
                 Button(action: resetAction) {
                     Label(AriaStrings.text("Reset"), systemImage: "arrow.counterclockwise")
                         .font(optionFont)
+                        .lineLimit(1)
+                        .fixedSize()
                         .padding(.horizontal, 12)
                         .frame(minHeight: 36)
                         .background(Color.black.opacity(0.05), in: RoundedRectangle(cornerRadius: 9))

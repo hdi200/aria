@@ -2085,7 +2085,7 @@ struct ScoreReaderBarLineCommandMenu: View {
         var id: String { kind }
     }
 
-    static let barLineTypes = [
+    static var barLineTypes: [BarLineType] { [
         BarLineType(kind: "Normal barline", title: AriaStrings.text("Single"), musicGlyph: "\u{E030}"),
         BarLineType(kind: "Double barline", title: AriaStrings.text("Double"), musicGlyph: "\u{E031}"),
         BarLineType(kind: "Final barline", title: AriaStrings.text("Final"), musicGlyph: "\u{E032}"),
@@ -2094,7 +2094,7 @@ struct ScoreReaderBarLineCommandMenu: View {
         BarLineType(kind: "Heavy double barline", title: AriaStrings.text("Heavy Double"), musicGlyph: "\u{E035}"),
         BarLineType(kind: "Dashed barline", title: AriaStrings.text("Dashed"), musicGlyph: "\u{E036}"),
         BarLineType(kind: "Dotted barline", title: AriaStrings.text("Dotted"), musicGlyph: "\u{E037}")
-    ]
+    ] }
 
     let barLineAction: (String) -> Void
 
