@@ -85,7 +85,7 @@ extension ScoreReaderState {
             return
         }
         await applyStoredPracticeSpeed()
-        await applyStoredPlaybackSwingMode()
+        await applyStoredPlaybackSwing()
 
         let sourceCoreKey = await liveRenderSession.scoreStartKey()
         guard let sourceKey = ScoreTransposeTargetKey(coreKey: sourceCoreKey) else {

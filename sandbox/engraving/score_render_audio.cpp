@@ -31,7 +31,14 @@
             }
         }
 
-        return renderFluidSynthPlaybackEvents(presentationScore(),
+        // An open part plays from its full score: every instrument, with the part's mixer
+        // muting the others by default, as desktop does. Times match the part's measures.
+        mu::engraving::Score* playbackScore = presentationScore();
+        if (activePartId.has_value() && playbackScore && playbackScore->masterScore()) {
+            playbackScore = playbackScore->masterScore();
+        }
+
+        return renderFluidSynthPlaybackEvents(playbackScore,
                                               m_sessionContext->context(),
                                               soundFontPath,
                                               activePartId,
@@ -39,7 +46,7 @@
                                               durationSeconds,
                                               metronomeEnabled,
                                               m_playbackStreamRevision,
-                                              m_playbackSwingMode,
+                                              m_playbackSwing,
                                               m_playbackStream,
                                               output,
                                               errorMessage,
@@ -63,7 +70,7 @@
             }
         }
         return collectFluidSynthPlaybackNotes(presentationScore(), m_sessionContext->context(), activePartId,
-                                              m_playbackSwingMode, output, errorMessage);
+                                              m_playbackSwing, output, errorMessage);
     }
 
     //! Practice speed: a tempo multiplier on every tempo of the score, as desktop's playback
@@ -89,28 +96,30 @@
     }
 
     //! Swing for playback (kPlaybackSwing*). Playback only; never written to files.
-    bool setPlaybackSwingMode(const int mode, std::string& errorMessage)
+    bool setPlaybackSwing(const int mode, const int unit, const int ratio, std::string& errorMessage)
     {
         if (!m_masterScore) {
             errorMessage = "Playback is unavailable because the score session is closed.";
             return false;
         }
-        if (mode < msr::render::kPlaybackSwingFollowScore || mode > msr::render::kPlaybackSwingSwing) {
+        if (mode < msr::render::kPlaybackSwingFollowScore || mode > msr::render::kPlaybackSwingScoreOrSwing
+            || (unit != 8 && unit != 16)) {
             errorMessage = "Unknown playback swing setting.";
             return false;
         }
-        if (mode == m_playbackSwingMode) {
+        const msr::render::PlaybackSwing swing { mode, unit, std::clamp(ratio, 50, 75) };
+        if (swing == m_playbackSwing) {
             return true;
         }
-        m_playbackSwingMode = mode;
+        m_playbackSwing = swing;
         m_playbackStream.reset();
         ++m_playbackStreamRevision;
         return true;
     }
 
-    int playbackSwingMode() const
+    bool scoreHasSwing() const
     {
-        return m_playbackSwingMode;
+        return ::scoreHasSwing(presentationScore());
     }
 
     /// The written tempo at a playback measure (numbered as playbackMeasureRegions does), in

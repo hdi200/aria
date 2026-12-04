@@ -5,9 +5,8 @@ The shared backlog for Aria on iOS, iPadOS, and Android. Use [GitHub Issues](htt
 ## What to work on next
 
 1. **Chord-symbol sizing (IOS-060).** Increase chord labels without zooming the whole page.
-2. **Auto-solo an open part (IOS-064).** Use the existing Mixer Solo and restore the previous mix on return to the full score.
-3. **Android tablet controls (IOS-046, IOS-047).** Improve piano key height and let users choose where note-entry controls appear.
-4. **Notation and lyric follow-ups.** Chord and lyric entry (IOS-022–026, IOS-055–056), playable ritardando and accelerando (IOS-050), and a multimeasure-rest toggle (IOS-009).
+2. **Android tablet controls (IOS-046, IOS-047).** Improve piano key height and let users choose where note-entry controls appear.
+3. **Notation and lyric follow-ups.** Chord and lyric entry (IOS-022–026, IOS-055–056), playable ritardando and accelerando (IOS-050), and a multimeasure-rest toggle (IOS-009).
 
 ### Verify on a device
 
@@ -15,7 +14,7 @@ Items with the status `Needs device QA` below, plus reports that need a device t
 
 - **Android:** Google Drive `.mscz` handoff (IOS-061), whole-score blur (BUG-050), and octave-switch lag (BUG-051).
 - **iPhone:** Verify the screen stays on during playback and locks normally afterward (BUG-021).
-- **Both:** Fine (IOS-007), playback swing (IOS-063) and tap-to-hear (IOS-039), built December 4.
+- **Both:** Fine (IOS-007), playback swing (IOS-063), part playback (IOS-064) and tap-to-hear (IOS-039), built December 4.
 - Scan-to-edit is shipped and under maintenance. Playback & Practice, Mixer Solo, and desktop font fallbacks already exist; track only specific gaps.
 
 ## How to add an item
@@ -49,8 +48,8 @@ Priorities:
 | IOS-039 | Tap a note to hear it | Hear a note's pitch by tapping it, without starting playback. | Both | High | Needs device QA | December 4, 2026: tapping a note in Edit mode plays it with its instrument's sound, as desktop does on click (`auditionTappedSelection`); not during playback. View mode taps are unchanged (page turns). Test in TO_TEST.md. |
 | IOS-060 | Adjust chord-symbol size in the score | Make chord labels legible on a stand without zooming the whole page. | Both | High | Proposed | [Brazil App Store feedback](https://apps.apple.com/br/app/aria-music-notation-editor/id6779437781). Score-level size is distinct from the size of the Chord Entry preview. |
 | IOS-061 | Verify Google Drive .mscz handoff on Android | Open an existing Drive score directly in Aria. | Android | High | Needs device QA | [Open With](https://github.com/hdi200/aria/commit/5ea68dd32c387be5ff6d05e51d84a8accd867a87) handles Android file intents and was tested from Files. Reproduce the Drive-specific report on a device before treating it as a missing feature. Not the same as Samsung My Files (BUG-035). |
-| IOS-063 | Swing playback control in the metronome menu | Switch playback between straight and swung feel without editing notation. | Both | High | Needs device QA | December 4, 2026: Playback & Practice has Follow score / Straight / Swing, remembered per score. Swing is desktop's default "Swing" text (eighths, 60%); playback only, exports play as written. Test in TO_TEST.md. |
-| IOS-064 | Auto-solo an individual part when opened | Hear only the selected part without manually changing the Mixer each time. | Both | High | Proposed | Use the existing Mixer Solo behavior when opening an individual part. Suggested behavior: let users override it in the Mixer and restore their prior mix when they return to the full score. Keep grouped parts separate from this request. |
+| IOS-063 | Swing playback control in the metronome menu | Switch playback between straight and swung feel without editing notation. | Both | High | Needs device QA | December 4, 2026: Playback & Practice has Straight / Swing, remembered per score. Swing plays the score's own swing, else desktop's default (eighths, 60%); hold Swing to pick eighths or sixteenths at 55–75%. Playback only; exports play as written. Test in TO_TEST.md. |
+| IOS-064 | Auto-solo an individual part when opened | Hear only the selected part without manually changing the Mixer each time. | Both | High | Needs device QA | December 4, 2026, as desktop MuseScore: an open part plays the whole score with its own mix, the other parts muted until brought back in the Mixer; the full score keeps its mix. Before, a part played alone with no way to add others. Test in TO_TEST.md. |
 | IOS-008 | Style text | Change how text looks (font, size, bold/italic), for example a tempo description like "Allegro". | Both | Medium | Proposed | For tempo text, staff, system and score text. |
 | IOS-009 | Multimeasure rests on/off | Show long rests as one multimeasure rest, as in parts. | Both | Medium | Proposed | A toggle for the score/part's multimeasure rest setting. |
 | IOS-016 | Consecutive identical time signatures | Add the same time signature twice in a row (4/4 then another 4/4). | Both | Medium | Needs device QA | The sheet required a different value; desktop allows both, and the engine (cmdAddTimeSig) ignores only an identical one on the same bar. Test in TO_TEST.md. |
