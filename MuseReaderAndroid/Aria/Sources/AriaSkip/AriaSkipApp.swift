@@ -10,6 +10,10 @@ let logger: Logger = Logger(subsystem: "com.hdi200.ariascore", category: "AriaSk
 /// The default implementation merely loads the `ContentView` for the app and logs a message.
 /* SKIP @bridge */public struct AriaSkipRootView : View {
     /* SKIP @bridge */public init() {
+        // The activity is recreated when the system or per-app language changes (the
+        // manifest leaves `locale` out of configChanges), and that builds this view again:
+        // read the language again.
+        AriaStrings.refreshLanguage()
     }
 
     public var body: some View {
