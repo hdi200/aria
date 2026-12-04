@@ -30,12 +30,36 @@ enum AriaStrings {
             } else {
                 UserDefaults.standard.removeObject(forKey: languagePreferenceKey)
             }
+            refreshLanguage()
         }
     }
 
+    /// Forgets the resolved language, so the next lookup reads the preference and the
+    /// system languages again. Call it when the system language may have changed.
+    nonisolated static func refreshLanguage() {
+        languageLock.lock()
+        cachedLanguage = nil
+        languageLock.unlock()
+    }
+
+    // Views look up hundreds of strings per update, and on Android reading the system
+    // languages is a JNI call, so the resolved language is kept until refreshLanguage().
+    nonisolated private static let languageLock = NSLock()
+    nonisolated(unsafe) private static var cachedLanguage: String?
+
     nonisolated private static var currentLanguage: String {
+        languageLock.lock()
+        let cached = cachedLanguage
+        languageLock.unlock()
+        if let cached {
+            return cached
+        }
         let preference = languagePreference
-        return preference.isEmpty ? language(for: preferredLanguages) : preference
+        let resolved = preference.isEmpty ? language(for: preferredLanguages) : preference
+        languageLock.lock()
+        cachedLanguage = resolved
+        languageLock.unlock()
+        return resolved
     }
 
     nonisolated static func language(for preferences: [String]) -> String {
