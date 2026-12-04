@@ -76,6 +76,10 @@ struct ScoreReaderChromeBar: View {
     var setMetronomeEnabledAction: (Bool) -> Void = { _ in }
     var setPracticeSpeedAction: (Double) -> Void = { _ in }
     var setCountInBarsAction: (Int) -> Void = { _ in }
+    var playbackSwing: ScorePlaybackSwing = .asWritten
+    var scoreHasSwing = false
+    var setPlaybackSwingAction: (ScorePlaybackSwing) -> Void = { _ in }
+    var refreshScoreSwingAction: () -> Void = {}
     var resetPracticeAction: () -> Void = {}
     let toggleMixerAction: () -> Void
     let isMixerPresented: Bool
@@ -406,7 +410,7 @@ struct ScoreReaderChromeBar: View {
             metronomeIcon(compact: compact, iconSize: iconSize)
         }
         .buttonStyle(.plain)
-        .foregroundStyle(metronomeEnabled || abs(practiceSpeed - 1) > 0.001
+        .foregroundStyle(metronomeEnabled || abs(practiceSpeed - 1) > 0.001 || playbackSwing.changesScore(scoreHasSwing: scoreHasSwing)
             ? Color(red: 0.12, green: 0.45, blue: 0.92) : Color.black.opacity(0.84))
         .disabled(!isEnabled)
         .opacity(playbackState.isAvailable ? 1 : 0.45)
@@ -437,6 +441,9 @@ struct ScoreReaderChromeBar: View {
         parts.append(metronomeEnabled ? AriaStrings.text("Metronome on") : AriaStrings.text("Metronome off"))
         if abs(practiceSpeed - 1) > 0.001 { parts.append(AriaStrings.text("Speed {0}", ScoreReaderPracticePanel.percent(practiceSpeed))) }
         if countInEnabled { parts.append(countInBars == 2 ? AriaStrings.text("Two-bar count-in") : AriaStrings.text("One-bar count-in")) }
+        if playbackSwing.changesScore(scoreHasSwing: scoreHasSwing) {
+            parts.append(playbackSwing.isSwinging(scoreHasSwing: scoreHasSwing) ? AriaStrings.text("Playback swing") : AriaStrings.text("Playback straight"))
+        }
         return parts.joined(separator: ", ")
     }
 
@@ -450,6 +457,10 @@ struct ScoreReaderChromeBar: View {
             setMetronomeEnabledAction: setMetronomeEnabledAction,
             setPracticeSpeedAction: setPracticeSpeedAction,
             setCountInBarsAction: setCountInBarsAction,
+            swing: playbackSwing,
+            scoreHasSwing: scoreHasSwing,
+            setSwingAction: setPlaybackSwingAction,
+            refreshSwingAction: refreshScoreSwingAction,
             resetAction: resetPracticeAction
         )
     }

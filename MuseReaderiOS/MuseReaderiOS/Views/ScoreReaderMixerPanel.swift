@@ -21,10 +21,12 @@ struct ScoreReaderMixerPanel: View {
         self.close = close
     }
 
+    /// Every part, also with a part open: it plays the whole score, and its own mix mutes
+    /// the other parts until they're brought in. The open part comes first.
     private var parts: [ScorePart] {
-        readerState.scoreParts.filter {
-            $0.isVisible && (selectedPartID == "full-score" || $0.id == selectedPartID)
-        }
+        let visible = readerState.scoreParts.filter(\.isVisible)
+        guard selectedPartID != "full-score" else { return visible }
+        return visible.filter { $0.id == selectedPartID } + visible.filter { $0.id != selectedPartID }
     }
 
     /// The part channels, then one for chord symbol playback when the score plays any.
@@ -100,7 +102,7 @@ struct ScoreReaderMixerPanel: View {
     private var phoneHeaderActions: some View {
         HStack(spacing: 8) {
             Button {
-                readerState.updateMixer(ScoreMixerSettings())
+                readerState.resetMixer()
             } label: {
                 Label(AriaStrings.text("Reset"), systemImage: "arrow.counterclockwise")
                     .lineLimit(1)
@@ -148,7 +150,7 @@ struct ScoreReaderMixerPanel: View {
                 Spacer(minLength: 16)
 
                 Button {
-                    readerState.updateMixer(ScoreMixerSettings())
+                    readerState.resetMixer()
                 } label: {
                     Label(AriaStrings.text("Reset mix"), systemImage: "arrow.counterclockwise")
                         .lineLimit(1)

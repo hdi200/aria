@@ -669,6 +669,11 @@ isEditableText:(BOOL)isEditableText
                                                              error:(NSError * _Nullable * _Nullable)error NS_SWIFT_NAME(playbackCountIn(soundFontPath:startTimeSeconds:bars:));
 /// Practice speed (1 = written tempo); playback only, never saved.
 - (BOOL)setPlaybackSpeed:(double)multiplier error:(NSError * _Nullable * _Nullable)error NS_SWIFT_NAME(setPlaybackSpeed(_:));
+/// Playback swing: mode 0 follows the score, 1 straight, 2 `unit`/`ratio` everywhere, 3 the
+/// score's swing or `unit`/`ratio` if it has none. Unit 8 or 16; ratio 50–75. Playback only.
+- (BOOL)setPlaybackSwingMode:(NSInteger)mode unit:(NSInteger)unit ratio:(NSInteger)ratio error:(NSError * _Nullable * _Nullable)error NS_SWIFT_NAME(setPlaybackSwing(mode:unit:ratio:));
+/// Whether the score swings anywhere (a swing text or the style's swing).
+- (BOOL)scoreHasSwing NS_SWIFT_NAME(scoreHasSwing());
 - (double)writtenTempoBpmAtMeasureIndex:(NSInteger)measureIndex NS_SWIFT_NAME(writtenTempoBpm(measureIndex:));
 - (nullable NSArray<MSRPlaybackMeasureRegion *> *)playbackMeasureRegionsWithError:(NSError * _Nullable * _Nullable)error NS_SWIFT_NAME(playbackMeasureRegions());
 /// Every pitched note of playback in start order, percussion left out.
