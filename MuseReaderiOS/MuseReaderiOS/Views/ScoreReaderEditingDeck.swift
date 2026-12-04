@@ -52,7 +52,7 @@ struct ScoreReaderEditorRail: View {
                 systemImage: editingState.noteInputInsertsRests ? "pause.rectangle.fill" : "music.note",
                 isEnabled: !isBusy,
                 isActive: editingState.noteInputInsertsRests,
-                accessibilityLabel: editingState.noteInputInsertsRests ? "Rest mode enabled" : "Note mode enabled",
+                accessibilityLabel: editingState.noteInputInsertsRests ? AriaStrings.text("Rest mode enabled") : AriaStrings.text("Note mode enabled"),
                 action: toggleRestAction
             )
 
@@ -144,12 +144,12 @@ struct ScoreReaderEditingDeck: View {
                     } else if editingState.noteInputEnabled {
                         ScoreReaderEditorStatusBadge(
                             title: pitchLabel(for: pendingPitchClass),
-                            subtitle: editingState.noteInputInsertsRests ? "Rest entry" : "Next note"
+                            subtitle: editingState.noteInputInsertsRests ? AriaStrings.text("Rest entry") : AriaStrings.text("Next note")
                         )
                     } else {
                         ScoreReaderEditorStatusBadge(
-                            title: keyboardEnabled ? "Keyboard Ready" : "Pitch Locked",
-                            subtitle: keyboardEnabled ? "Selected note active" : "Select a pitched note"
+                            title: keyboardEnabled ? AriaStrings.text("Keyboard Ready") : AriaStrings.text("Pitch Locked"),
+                            subtitle: keyboardEnabled ? AriaStrings.text("Selected note active") : AriaStrings.text("Select a pitched note")
                         )
                     }
                 }
@@ -238,7 +238,7 @@ struct ScoreReaderEditingDeck: View {
             return AriaStrings.text("Pitch Keyboard")
         }
 
-        return editingState.noteInputEnabled ? "Note Input Active" : "Pitch Keyboard"
+        return editingState.noteInputEnabled ? AriaStrings.text("Note Input Active") : AriaStrings.text("Pitch Keyboard")
     }
 
     private var deckSubtitle: String {

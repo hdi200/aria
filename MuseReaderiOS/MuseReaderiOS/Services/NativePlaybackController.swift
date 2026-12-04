@@ -28,20 +28,20 @@ final class NativePlaybackController {
             switch self {
             case .audioSessionUnavailable(let message):
                 #if os(Android)
-                return "Aria could not prepare the audio session: \(message)"
+                return AriaStrings.text("Aria could not prepare the audio session: {0}", message)
                 #else
-                return "Aria could not prepare the iPad audio session: \(message)"
+                return AriaStrings.text("Aria could not prepare the iPad audio session: {0}", message)
                 #endif
             case .soundBankUnavailable(let message):
-                return "Aria could not find the MuseScore sound bank: \(message)"
+                return AriaStrings.text("Aria could not find the MuseScore sound bank: {0}", message)
             case .sequenceLoadFailed(let message):
-                return "Aria could not prepare live playback audio: \(message)"
+                return AriaStrings.text("Aria could not prepare live playback audio: {0}", message)
             case .playerInitializationFailed(let message):
-                return "Aria could not prepare playback: \(message)"
+                return AriaStrings.text("Aria could not prepare playback: {0}", message)
             case .playerUnavailable:
-                return "Playback is unavailable because the audio engine player is not ready yet."
+                return AriaStrings.text("Playback is unavailable because the audio engine player is not ready yet.")
             case .invalidLoopRange:
-                return "The selected playback loop is too short."
+                return AriaStrings.text("The selected playback loop is too short.")
             }
         }
     }
@@ -238,7 +238,7 @@ final class NativePlaybackController {
         }
         log("prepare audio sampleRate=\(audioData.sampleRate) channels=\(audioData.channelCount) stems=\(audioData.partSamples.count) duration=\(formatSeconds(audioData.durationSeconds))")
         guard audioData.channelCount == 2, !audioData.interleavedFloat32Samples.isEmpty else {
-            throw PlaybackError.sequenceLoadFailed("The live playback render was empty or unsupported.")
+            throw PlaybackError.sequenceLoadFailed(AriaStrings.text("The live playback render was empty or unsupported."))
         }
 
         guard let format = AVAudioFormat(
@@ -247,7 +247,7 @@ final class NativePlaybackController {
             channels: 2,
             interleaved: false
         ) else {
-            throw PlaybackError.playerInitializationFailed("The live playback audio format could not be created.")
+            throw PlaybackError.playerInitializationFailed(AriaStrings.text("The live playback audio format could not be created."))
         }
 
         let engine = AVAudioEngine()
@@ -850,7 +850,7 @@ final class NativePlaybackController {
     private func appendRenderedChunk(_ audioData: MSRPlaybackAudioData, for request: PlaybackChunkRequest) throws {
         guard Set(audioData.partSamples.keys) == renderedStemIDs,
               Double(audioData.sampleRate) == sampleRate else {
-            throw PlaybackError.sequenceLoadFailed("The instrument layout changed. Stop and restart playback.")
+            throw PlaybackError.sequenceLoadFailed(AriaStrings.text("The instrument layout changed. Stop and restart playback."))
         }
 
         let renderedFrames = audioData.interleavedFloat32Samples.count / MemoryLayout<Float>.size / 2
@@ -864,7 +864,7 @@ final class NativePlaybackController {
             endsLoopPass = frameCount == framesToLoopEnd
         }
         guard frameCount > 0 else {
-            throw PlaybackError.sequenceLoadFailed("An instrument audio buffer was invalid.")
+            throw PlaybackError.sequenceLoadFailed(AriaStrings.text("An instrument audio buffer was invalid."))
         }
 
         renderedChunks.append(RenderedChunk(
@@ -892,7 +892,7 @@ final class NativePlaybackController {
               let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(chunk.frameCount)),
               let left = buffer.floatChannelData?[0],
               let right = buffer.floatChannelData?[1] else {
-            throw PlaybackError.sequenceLoadFailed("An instrument audio buffer was invalid.")
+            throw PlaybackError.sequenceLoadFailed(AriaStrings.text("An instrument audio buffer was invalid."))
         }
 
         buffer.frameLength = AVAudioFrameCount(chunk.frameCount)
@@ -914,7 +914,7 @@ final class NativePlaybackController {
                 )
             }
         } catch {
-            throw PlaybackError.sequenceLoadFailed("An instrument audio buffer was invalid.")
+            throw PlaybackError.sequenceLoadFailed(AriaStrings.text("An instrument audio buffer was invalid."))
         }
         // Fade the dry signal and the send at loop wraps; the reverb tail itself
         // keeps ringing across the wrap.

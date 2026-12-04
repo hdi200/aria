@@ -61,25 +61,25 @@ enum NewScoreTemplate: String, CaseIterable, Identifiable, Sendable, Equatable {
 
     var title: String {
         switch self {
-        case .blank: return "Treble Clef"
-        case .piano: return "Piano"
-        case .leadSheet: return "Lead Sheet"
-        case .stringQuartet: return "String Quartet"
-        case .choir: return "Choir"
-        case .blankScore: return "Blank"
-        case .custom: return "More"
+        case .blank: return AriaStrings.text("Treble Clef")
+        case .piano: return AriaStrings.text("instrument.piano")
+        case .leadSheet: return AriaStrings.text("Lead Sheet")
+        case .stringQuartet: return AriaStrings.text("String Quartet")
+        case .choir: return AriaStrings.text("Choir")
+        case .blankScore: return AriaStrings.text("Blank")
+        case .custom: return AriaStrings.text("More")
         }
     }
 
     var defaultTitle: String {
         switch self {
-        case .blank: return "New Treble Clef Score"
-        case .piano: return "New Piano Score"
-        case .leadSheet: return "New Lead Sheet"
-        case .stringQuartet: return "New String Quartet"
-        case .choir: return "New Choir Score"
-        case .blankScore: return "New Blank Score"
-        case .custom: return "New Score"
+        case .blank: return AriaStrings.text("New Treble Clef Score")
+        case .piano: return AriaStrings.text("New Piano Score")
+        case .leadSheet: return AriaStrings.text("New Lead Sheet")
+        case .stringQuartet: return AriaStrings.text("New String Quartet")
+        case .choir: return AriaStrings.text("New Choir Score")
+        case .blankScore: return AriaStrings.text("New Blank Score")
+        case .custom: return AriaStrings.text("New Score")
         }
     }
 
@@ -141,28 +141,28 @@ enum NewScoreTemplate: String, CaseIterable, Identifiable, Sendable, Equatable {
     var instruments: [NewScoreInstrument] {
         switch self {
         case .blank, .custom:
-            return [NewScoreInstrument(instanceID: "blank-treble-staff", instrumentID: "piano", name: "Treble Staff", category: .keyboards, clef: .treble)]
+            return [NewScoreInstrument(instanceID: "blank-treble-staff", instrumentID: "piano", name: AriaStrings.text("Treble Staff"), category: .keyboards, clef: .treble)]
         case .blankScore:
             return []
         case .piano:
             return [
-                NewScoreInstrument(instanceID: "piano", instrumentID: "piano", name: "Piano", category: .keyboards, clef: .treble)
+                NewScoreInstrument(instanceID: "piano", instrumentID: "piano", name: AriaStrings.text("instrument.piano"), category: .keyboards, clef: .treble)
             ]
         case .leadSheet:
-            return [NewScoreInstrument(instanceID: "lead-sheet", instrumentID: "piano", name: "Lead Sheet", category: .keyboards, clef: .treble)]
+            return [NewScoreInstrument(instanceID: "lead-sheet", instrumentID: "piano", name: AriaStrings.text("Lead Sheet"), category: .keyboards, clef: .treble)]
         case .stringQuartet:
             return [
-                NewScoreInstrument(instanceID: "violin-1", instrumentID: "violin", name: "Violin I", category: .bowedStrings, clef: .treble, playbackName: "Violin"),
-                NewScoreInstrument(instanceID: "violin-2", instrumentID: "violin", name: "Violin II", category: .bowedStrings, clef: .treble, playbackName: "Violin"),
-                NewScoreInstrument(instanceID: "viola", instrumentID: "viola", name: "Viola", category: .bowedStrings, clef: .alto),
-                NewScoreInstrument(instanceID: "violoncello", instrumentID: "violoncello", name: "Cello", category: .bowedStrings, clef: .bass, playbackName: "Violoncello")
+                NewScoreInstrument(instanceID: "violin-1", instrumentID: "violin", name: AriaStrings.text("Violin I"), category: .bowedStrings, clef: .treble, playbackName: AriaStrings.text("Violin")),
+                NewScoreInstrument(instanceID: "violin-2", instrumentID: "violin", name: AriaStrings.text("Violin II"), category: .bowedStrings, clef: .treble, playbackName: AriaStrings.text("Violin")),
+                NewScoreInstrument(instanceID: "viola", instrumentID: "viola", name: AriaStrings.text("Viola"), category: .bowedStrings, clef: .alto),
+                NewScoreInstrument(instanceID: "violoncello", instrumentID: "violoncello", name: AriaStrings.text("Cello"), category: .bowedStrings, clef: .bass, playbackName: AriaStrings.text("Violoncello"))
             ]
         case .choir:
             return [
-                NewScoreInstrument(instanceID: "soprano", instrumentID: "soprano", name: "Soprano", category: .vocals, clef: .treble),
-                NewScoreInstrument(instanceID: "alto", instrumentID: "alto", name: "Alto", category: .vocals, clef: .treble),
-                NewScoreInstrument(instanceID: "tenor", instrumentID: "tenor", name: "Tenor", category: .vocals, clef: .treble),
-                NewScoreInstrument(instanceID: "bass", instrumentID: "bass", name: "Bass", category: .vocals, clef: .bass)
+                NewScoreInstrument(instanceID: "soprano", instrumentID: "soprano", name: AriaStrings.text("Soprano"), category: .vocals, clef: .treble),
+                NewScoreInstrument(instanceID: "alto", instrumentID: "alto", name: AriaStrings.text("Alto"), category: .vocals, clef: .treble),
+                NewScoreInstrument(instanceID: "tenor", instrumentID: "tenor", name: AriaStrings.text("Tenor"), category: .vocals, clef: .treble),
+                NewScoreInstrument(instanceID: "bass", instrumentID: "bass", name: AriaStrings.text("Bass"), category: .vocals, clef: .bass)
             ]
         }
     }
@@ -368,7 +368,7 @@ struct NewScoreInstrument: Identifiable, Sendable, Equatable {
          name: String,
          category: NewScoreInstrumentCategory = .keyboards,
          clef: ScorePartClef,
-         transposition: String = "Concert pitch",
+         transposition: String = AriaStrings.text("Concert pitch"),
          playbackName: String? = nil,
          genres: Set<NewScoreInstrumentGenre> = [.common])
     {
@@ -398,6 +398,24 @@ enum NewScoreInstrumentGenre: String, CaseIterable, Identifiable, Sendable, Equa
     case classroom = "Classroom"
 
     var id: String { rawValue }
+
+    /// The name shown in the app, in the interface language.
+    var title: String {
+        switch self {
+        case .common: return AriaStrings.text("Common")
+        case .all: return AriaStrings.text("All instruments")
+        case .popular: return AriaStrings.text("Pop/Rock")
+        case .jazz: return AriaStrings.text("Jazz")
+        case .choral: return AriaStrings.text("Choral")
+        case .orchestra: return AriaStrings.text("Orchestra")
+        case .concertBand: return AriaStrings.text("Concert Band")
+        case .marchingBand: return AriaStrings.text("Marching Band")
+        case .electronic: return AriaStrings.text("Electronic Music")
+        case .world: return AriaStrings.text("World Music")
+        case .earlyMusic: return AriaStrings.text("Early Music")
+        case .classroom: return AriaStrings.text("Classroom")
+        }
+    }
 }
 
 enum NewScoreInstrumentCategory: String, CaseIterable, Identifiable, Sendable, Equatable, Hashable {
@@ -416,6 +434,25 @@ enum NewScoreInstrumentCategory: String, CaseIterable, Identifiable, Sendable, E
     case bowedStrings = "Bowed Strings"
 
     var id: String { rawValue }
+
+    /// The name shown in the app, in the interface language.
+    var title: String {
+        switch self {
+        case .all: return AriaStrings.text("All Instruments")
+        case .woodwinds: return AriaStrings.text("Woodwinds")
+        case .freeReed: return AriaStrings.text("Free Reed")
+        case .brass: return AriaStrings.text("Brass")
+        case .pitchedPercussion: return AriaStrings.text("Pitched Percussion")
+        case .unpitchedPercussion: return AriaStrings.text("Unpitched Percussion")
+        case .marchingPercussion: return AriaStrings.text("Marching Percussion")
+        case .bodyPercussion: return AriaStrings.text("Body Percussion")
+        case .vocals: return AriaStrings.text("Vocals")
+        case .keyboards: return AriaStrings.text("Keyboards")
+        case .electronic: return AriaStrings.text("Electronic")
+        case .pluckedStrings: return AriaStrings.text("Plucked Strings")
+        case .bowedStrings: return AriaStrings.text("Bowed Strings")
+        }
+    }
 
     var systemImage: String {
         switch self {
@@ -438,7 +475,7 @@ enum NewScoreInstrumentCategory: String, CaseIterable, Identifiable, Sendable, E
 
 extension NewScoreInstrument {
     var detailText: String {
-        "\(category.rawValue) · \(clef.instrumentLabel) · \(transposition)"
+        "\(category.title) · \(clef.instrumentLabel) · \(transposition)"
     }
 }
 
@@ -446,11 +483,11 @@ extension ScorePartClef {
     var instrumentLabel: String {
         switch self {
         case .treble:
-            return "Treble clef"
+            return AriaStrings.text("Treble clef")
         case .alto:
-            return "Alto clef"
+            return AriaStrings.text("Alto clef")
         case .bass:
-            return "Bass clef"
+            return AriaStrings.text("Bass clef")
         }
     }
 }

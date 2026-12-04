@@ -103,7 +103,7 @@ struct ScoreReaderPageScrubber: View {
             .frame(maxHeight: .infinity)
             .overlay(alignment: .topLeading) {
                 if isScrubbing {
-                    Text("Page " + label(for: shownIndex, includesTotal: false))
+                    Text(AriaStrings.text("Page {0}", label(for: shownIndex, includesTotal: false)))
                         .font(.system(size: 15, weight: .semibold).monospacedDigit())
                         .foregroundStyle(Color.black.opacity(0.84))
                         .fixedSize()

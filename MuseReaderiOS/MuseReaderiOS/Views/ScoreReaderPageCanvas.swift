@@ -1259,7 +1259,7 @@ struct ScoreReaderPlaybackLoopOverlay: View {
                     HStack(spacing: 6) {
                         Button(action: toggleAction) {
                             Label(
-                                isActive ? (tempoRampStatus.map { "End ramp · \($0)" } ?? "End loop") : "Loop range",
+                                isActive ? (tempoRampStatus.map { AriaStrings.text("End ramp · {0}", $0) } ?? AriaStrings.text("End loop")) : AriaStrings.text("Loop range"),
                                 systemImage: isActive ? "repeat.circle.fill" : "repeat"
                             )
                             .font(.caption.weight(.semibold))
@@ -1269,7 +1269,7 @@ struct ScoreReaderPlaybackLoopOverlay: View {
                             .background(Self.accent, in: Capsule())
                         }
                         .buttonStyle(.plain)
-                        .accessibilityValue("\(range.measureCount) \(range.measureCount == 1 ? "measure" : "measures")")
+                        .accessibilityValue(AriaStrings.count("canvas.measureCount", range.measureCount))
 
                         if !isActive {
                             Button(action: tempoRampAction) {
@@ -1610,7 +1610,7 @@ struct ScoreReaderSelectionCommandOverlay: View {
                         .frame(width: 34, height: 34)
                         .background(Color(red: 0.12, green: 0.36, blue: 0.88), in: Circle())
                         .shadow(color: Color.black.opacity(0.16), radius: 8, y: 3)
-                        .accessibilityLabel(isInstrumentSelection ? "Instrument options" : (isBarLineSelection ? "Bar line options" : (isNoteRestSelection || isTextSelection ? "Selection options" : "Measure options")))
+                        .accessibilityLabel(isInstrumentSelection ? AriaStrings.text("Instrument options") : (isBarLineSelection ? AriaStrings.text("Bar line options") : (isNoteRestSelection || isTextSelection ? AriaStrings.text("Selection options") : AriaStrings.text("Measure options"))))
                 }
                 .buttonStyle(.plain)
                 #if os(Android)
@@ -2255,7 +2255,7 @@ struct ScoreReaderMeasureCommandMenu: View {
 
             if isFirstMeasure {
                 ScoreReaderMeasureCommandRow(
-                    title: isPickupMeasure ? "Edit Pickup Measure..." : "Convert to Pickup Measure",
+                    title: isPickupMeasure ? AriaStrings.text("Edit Pickup Measure...") : AriaStrings.text("Convert to Pickup Measure"),
                     systemImage: "forward.end",
                     action: pickupMeasureAction
                 )
@@ -2413,7 +2413,7 @@ struct ScoreReaderTransposePanel: View {
 
     init(
         currentKey: Int,
-        title: String = "Transpose",
+        title: String = AriaStrings.text("Transpose"),
         isSheetStyle: Bool = false,
         cancelAction: @escaping () -> Void,
         applyAction: @escaping (ScoreTransposeRequest) -> Void
@@ -2496,11 +2496,11 @@ struct ScoreReaderTransposePanel: View {
     private var sectionTitle: String {
         switch mode {
         case .diatonic:
-            return "Diatonic steps"
+            return AriaStrings.text("Diatonic steps")
         case .interval:
-            return "Interval"
+            return AriaStrings.text("Interval")
         case .byKey:
-            return "Target key"
+            return AriaStrings.text("Target key")
         }
     }
 
@@ -2716,8 +2716,8 @@ struct ScoreReaderPagePlaceholder: View {
         }
 
         return isLoading
-            ? "Aria is rendering this page from the live score session."
-            : "This page has not been rendered yet."
+            ? AriaStrings.text("Aria is rendering this page from the live score session.")
+            : AriaStrings.text("This page has not been rendered yet.")
     }
 }
 

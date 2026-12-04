@@ -302,9 +302,9 @@ enum ScoreAutoSystemBreaksMode: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .measuresPerSystem: return "Measures per system"
-        case .lockCurrentLayout: return "Lock current layout"
-        case .removeExisting: return "Remove existing breaks"
+        case .measuresPerSystem: return AriaStrings.text("Measures per system")
+        case .lockCurrentLayout: return AriaStrings.text("Lock current layout")
+        case .removeExisting: return AriaStrings.text("Remove existing breaks")
         }
     }
 }
@@ -329,11 +329,11 @@ enum ScoreTransposeMode: Int, CaseIterable {
     var title: String {
         switch self {
         case .diatonic:
-            return "Diatonic"
+            return AriaStrings.text("Diatonic")
         case .interval:
-            return "Interval"
+            return AriaStrings.text("Interval")
         case .byKey:
-            return "To Key"
+            return AriaStrings.text("To Key")
         }
     }
 }
@@ -345,9 +345,9 @@ enum ScoreTransposeDirection: Int, CaseIterable {
     var title: String {
         switch self {
         case .up:
-            return "Up"
+            return AriaStrings.text("Up")
         case .down:
-            return "Down"
+            return AriaStrings.text("Down")
         }
     }
 }
@@ -373,7 +373,7 @@ enum ScoreTransposeDiatonicStep: CaseIterable, ScoreReaderTransposeOption {
         case .fifth: return "5th"
         case .sixth: return "6th"
         case .seventh: return "7th"
-        case .octave: return "Octave"
+        case .octave: return AriaStrings.text("Octave")
         }
     }
 
@@ -407,19 +407,19 @@ enum ScoreTransposeInterval: CaseIterable, ScoreReaderTransposeOption {
 
     var title: String {
         switch self {
-        case .minorSecond: return "Minor 2nd"
-        case .majorSecond: return "Major 2nd"
-        case .minorThird: return "Minor 3rd"
-        case .majorThird: return "Major 3rd"
-        case .perfectFourth: return "Perfect 4th"
-        case .augmentedFourth: return "Aug. 4th"
-        case .perfectFifth: return "Perfect 5th"
-        case .minorSixth: return "Minor 6th"
-        case .majorSixth: return "Major 6th"
-        case .minorSeventh: return "Minor 7th"
-        case .majorSeventh: return "Major 7th"
-        case .diminishedOctave: return "Dim. Octave"
-        case .perfectOctave: return "Perfect Octave"
+        case .minorSecond: return AriaStrings.text("Minor 2nd")
+        case .majorSecond: return AriaStrings.text("Major 2nd")
+        case .minorThird: return AriaStrings.text("Minor 3rd")
+        case .majorThird: return AriaStrings.text("Major 3rd")
+        case .perfectFourth: return AriaStrings.text("Perfect 4th")
+        case .augmentedFourth: return AriaStrings.text("Aug. 4th")
+        case .perfectFifth: return AriaStrings.text("Perfect 5th")
+        case .minorSixth: return AriaStrings.text("Minor 6th")
+        case .majorSixth: return AriaStrings.text("Major 6th")
+        case .minorSeventh: return AriaStrings.text("Minor 7th")
+        case .majorSeventh: return AriaStrings.text("Major 7th")
+        case .diminishedOctave: return AriaStrings.text("Dim. Octave")
+        case .perfectOctave: return AriaStrings.text("Perfect Octave")
         }
     }
 
@@ -461,21 +461,21 @@ enum ScoreTransposeTargetKey: CaseIterable, ScoreReaderTransposeOption {
 
     var title: String {
         switch self {
-        case .cFlatMajor: return "Cb major / Ab minor"
-        case .gFlatMajor: return "Gb major / Eb minor"
-        case .dFlatMajor: return "Db major / Bb minor"
-        case .aFlatMajor: return "Ab major / F minor"
-        case .eFlatMajor: return "Eb major / C minor"
-        case .bFlatMajor: return "Bb major / G minor"
-        case .fMajor: return "F major / D minor"
-        case .cMajor: return "C major / A minor"
-        case .gMajor: return "G major / E minor"
-        case .dMajor: return "D major / B minor"
-        case .aMajor: return "A major / F# minor"
-        case .eMajor: return "E major / C# minor"
-        case .bMajor: return "B major / G# minor"
-        case .fSharpMajor: return "F# major / D# minor"
-        case .cSharpMajor: return "C# major / A# minor"
+        case .cFlatMajor: return AriaStrings.text("Cb major / Ab minor")
+        case .gFlatMajor: return AriaStrings.text("Gb major / Eb minor")
+        case .dFlatMajor: return AriaStrings.text("Db major / Bb minor")
+        case .aFlatMajor: return AriaStrings.text("Ab major / F minor")
+        case .eFlatMajor: return AriaStrings.text("Eb major / C minor")
+        case .bFlatMajor: return AriaStrings.text("Bb major / G minor")
+        case .fMajor: return AriaStrings.text("F major / D minor")
+        case .cMajor: return AriaStrings.text("C major / A minor")
+        case .gMajor: return AriaStrings.text("G major / E minor")
+        case .dMajor: return AriaStrings.text("D major / B minor")
+        case .aMajor: return AriaStrings.text("A major / F# minor")
+        case .eMajor: return AriaStrings.text("E major / C# minor")
+        case .bMajor: return AriaStrings.text("B major / G# minor")
+        case .fSharpMajor: return AriaStrings.text("F# major / D# minor")
+        case .cSharpMajor: return AriaStrings.text("C# major / A# minor")
         }
     }
 
@@ -1033,7 +1033,7 @@ extension ScoreReaderState {
 
     func addTuplet(_ tupletCount: Int) {
         guard (2...9).contains(tupletCount) else {
-            editingErrorMessage = "Choose a tuplet from 2 through 9."
+            editingErrorMessage = AriaStrings.text("Choose a tuplet from 2 through 9.")
             return
         }
 
@@ -1436,13 +1436,13 @@ extension ScoreReaderState {
     /// why nothing was saved.
     func updateScoreSetupMetadata(_ metadata: ScoreEditableMetadata) async throws {
         guard supportsEditing, let liveRenderSession = session.liveRenderSession else {
-            throw ScoreDocumentServiceError.bridgeFailure("This score cannot be edited.")
+            throw ScoreDocumentServiceError.bridgeFailure(AriaStrings.text("This score cannot be edited."))
         }
         guard isEditingMode else {
-            throw ScoreDocumentServiceError.bridgeFailure("Switch to editing mode to change score info.")
+            throw ScoreDocumentServiceError.bridgeFailure(AriaStrings.text("Switch to editing mode to change score info."))
         }
         guard !isEditingActionInFlight else {
-            throw ScoreDocumentServiceError.bridgeFailure("Another edit is still being applied. Try again in a moment.")
+            throw ScoreDocumentServiceError.bridgeFailure(AriaStrings.text("Another edit is still being applied. Try again in a moment."))
         }
 
         isEditingActionInFlight = true
@@ -1503,7 +1503,7 @@ extension ScoreReaderState {
 
     func clearSelectedMeasure() {
         guard editingState.selection?.kind == .measure else {
-            editingErrorMessage = "Select a measure before clearing it."
+            editingErrorMessage = AriaStrings.text("Select a measure before clearing it.")
             return
         }
 
@@ -1552,7 +1552,7 @@ extension ScoreReaderState {
             let liveRenderSession = session.liveRenderSession,
             !isEditingActionInFlight
         else {
-            editingErrorMessage = issue.repairable ? nil : "This issue is not repairable from the current score view."
+            editingErrorMessage = issue.repairable ? nil : AriaStrings.text("This issue is not repairable from the current score view.")
             return
         }
 
@@ -1576,7 +1576,7 @@ extension ScoreReaderState {
 
     func removeSelectedMeasure() {
         guard editingState.selection?.kind == .measure else {
-            editingErrorMessage = "Select a measure before removing it."
+            editingErrorMessage = AriaStrings.text("Select a measure before removing it.")
             return
         }
 
@@ -1595,7 +1595,7 @@ extension ScoreReaderState {
 
     func addMeasures(_ count: Int) {
         guard editingState.selection?.kind == .measure else {
-            editingErrorMessage = "Select a measure before adding measures."
+            editingErrorMessage = AriaStrings.text("Select a measure before adding measures.")
             return
         }
 
@@ -1658,7 +1658,7 @@ extension ScoreReaderState {
 
     func copySelectedMeasureRange() {
         guard editingState.selection != nil else {
-            editingErrorMessage = "Select something in the score before copying."
+            editingErrorMessage = AriaStrings.text("Select something in the score before copying.")
             return
         }
 
@@ -1669,7 +1669,7 @@ extension ScoreReaderState {
 
     func cutSelectedMeasureRange() {
         guard editingState.selection != nil else {
-            editingErrorMessage = "Select something in the score before cutting."
+            editingErrorMessage = AriaStrings.text("Select something in the score before cutting.")
             return
         }
 
@@ -1680,7 +1680,7 @@ extension ScoreReaderState {
 
     func pasteMeasureRange() {
         guard editingState.selection != nil else {
-            editingErrorMessage = "Select a paste destination in the score."
+            editingErrorMessage = AriaStrings.text("Select a paste destination in the score.")
             return
         }
 
@@ -1721,7 +1721,7 @@ extension ScoreReaderState {
     func transposeSelectedMeasureRange(_ request: ScoreTransposeRequest) {
         guard let selection = editingState.selection,
               selection.kind == .measure || selection.kind == .note || selection.kind == .rest else {
-            editingErrorMessage = "Select a note, rest, or measure before transposing."
+            editingErrorMessage = AriaStrings.text("Select a note, rest, or measure before transposing.")
             return
         }
 
@@ -1844,7 +1844,7 @@ extension ScoreReaderState {
         return InstrumentReplacementContext(
             partID: partID,
             currentInstrumentID: instrumentID,
-            currentInstrumentName: selection.instrumentName ?? "Instrument",
+            currentInstrumentName: selection.instrumentName ?? AriaStrings.text("Instrument"),
             measureIndex: startsAtSelectedMeasure ? selection.measureIndex : lastSelectedMeasureIndex,
             tick: startsAtSelectedMeasure ? selection.tick : lastSelectedMeasureTick,
             defaultsToMeasureScope: startsAtSelectedMeasure
@@ -1865,7 +1865,7 @@ extension ScoreReaderState {
                 )
             case .fromMeasure:
                 guard let tick = context.tick else {
-                    throw ScoreDocumentServiceError.bridgeFailure("Select a measure before changing the instrument from that point.")
+                    throw ScoreDocumentServiceError.bridgeFailure(AriaStrings.text("Select a measure before changing the instrument from that point."))
                 }
                 return try await liveRenderSession.setInstrumentFromTick(
                     partID: context.partID,

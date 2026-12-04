@@ -59,11 +59,11 @@ enum ScoreScanError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .readerUnavailable:
-            return "This build of Aria does not include the score reader."
+            return AriaStrings.text("This build of Aria does not include the score reader.")
         case .invalidImage:
-            return "Aria could not read this image. Choose a JPEG, PNG or HEIC photo under 80 megapixels."
+            return AriaStrings.text("Aria could not read this image. Choose a JPEG, PNG or HEIC photo under 80 megapixels.")
         case .unsupportedFile:
-            return "Choose a PDF or an image of printed music."
+            return AriaStrings.text("Choose a PDF or an image of printed music.")
         }
     }
 }
@@ -297,7 +297,7 @@ enum ScoreScanService {
     }
 
     static func fileName(for result: ScoreScanResult, input: ScoreScanInput) -> String {
-        let candidates = [result.title, input.sourceName, "Scanned Score"]
+        let candidates = [result.title, input.sourceName, AriaStrings.text("Scanned Score")]
         for candidate in candidates {
             let cleaned = (candidate ?? "")
                 .components(separatedBy: CharacterSet(charactersIn: "/:\\").union(.newlines).union(.controlCharacters))
@@ -307,6 +307,6 @@ enum ScoreScanService {
                 return String(cleaned.prefix(80))
             }
         }
-        return "Scanned Score"
+        return AriaStrings.text("Scanned Score")
     }
 }

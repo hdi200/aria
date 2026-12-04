@@ -373,7 +373,7 @@ struct LibraryView: View {
             Text(AriaStrings.text("This deletes the setlist but keeps all of its scores in your library."))
         }
         .alert(AriaStrings.text("Could Not Save Score Info"), isPresented: scoreInfoSaveErrorIsPresented) {
-            Button("OK", role: .cancel) {}
+            Button(AriaStrings.text("OK"), role: .cancel) {}
         } message: {
             Text(scoreInfoSaveErrorMessage ?? AriaStrings.text("Aria could not save these score details."))
         }
@@ -1203,7 +1203,7 @@ struct LibrarySidebar: View {
 
                 VStack(alignment: .leading, spacing: 28) {
                     VStack(alignment: .leading, spacing: 10) {
-                        SidebarSectionTitle("LIBRARY")
+                        SidebarSectionTitle(AriaStrings.text("Library").uppercased())
 
                         SidebarNavButton(
                             title: AriaStrings.text("All Scores"),
@@ -1216,7 +1216,7 @@ struct LibrarySidebar: View {
 
                     VStack(alignment: .leading, spacing: 10) {
                         HStack {
-                            SidebarSectionTitle("SETLISTS")
+                            SidebarSectionTitle(AriaStrings.text("Setlists").uppercased())
                             Spacer()
                             HStack(spacing: 12) {
                                 Button(action: reorderSetlistsAction) {
@@ -3248,7 +3248,7 @@ struct ScoreScanMenu<MenuLabel: View>: View {
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
-        .accessibilityValue("Beta")
+        .accessibilityValue(AriaStrings.text("Beta"))
     }
 }
 
@@ -3541,7 +3541,7 @@ struct ScoreCardInfoPopover: View {
             }
 
             VStack(alignment: .leading, spacing: 12) {
-                ScoreInfoRow(label: AriaStrings.text("Composer"), value: score.composer ?? "Unknown")
+                ScoreInfoRow(label: AriaStrings.text("Composer"), value: score.composer ?? AriaStrings.text("Unknown"))
 
                 if let subtitle = score.subtitle?.trimmedToNil {
                     ScoreInfoRow(label: AriaStrings.text("Subtitle"), value: subtitle)
@@ -3549,7 +3549,7 @@ struct ScoreCardInfoPopover: View {
 
                 ScoreInfoRow(label: AriaStrings.text("Format"), value: score.format.displayName)
                 ScoreInfoRow(label: AriaStrings.text("Imported"), value: score.importedAt.formatted(date: .abbreviated, time: .omitted))
-                ScoreInfoRow(label: AriaStrings.text("Storage"), value: score.isStoredInLibrary ? "Aria Library" : "External File")
+                ScoreInfoRow(label: AriaStrings.text("Storage"), value: score.isStoredInLibrary ? AriaStrings.text("Aria Library") : AriaStrings.text("External File"))
 
                 if let version = score.museScoreVersion?.trimmedToNil {
                     ScoreInfoRow(label: "MuseScore", value: version)
@@ -3650,7 +3650,7 @@ struct LibraryEmptyState: View {
                     ? AriaStrings.text("Use Add Scores above to choose scores from your library.")
                     : scanAction == nil
                         ? AriaStrings.text("Create a new score or import a MuseScore file. It will appear here, ready to open in the reader.")
-                        : "Create a new score, import a MuseScore file, or scan printed music. It will appear here, ready to open in the reader."
+                        : AriaStrings.text("Create a new score, import a MuseScore file, or scan printed music. It will appear here, ready to open in the reader.")
             )
                 .font(.system(size: 17, weight: .medium))
                 .foregroundStyle(LibraryPalette.mutedInk)
@@ -3867,7 +3867,7 @@ struct SetlistScoreReaderHost: View {
         return ScoreReaderSetlistNavigation(
             previousScoreTitle: previousTitle,
             nextScoreTitle: nextTitle,
-            positionLabel: "Score \(nextPosition) of \(sequence.scores.count)",
+            positionLabel: AriaStrings.text("Score {0} of {1}", nextPosition.formatted(), sequence.scores.count.formatted()),
             transition: { direction, readingStyle in
                 await transition(direction: direction, readingStyle: readingStyle)
             }

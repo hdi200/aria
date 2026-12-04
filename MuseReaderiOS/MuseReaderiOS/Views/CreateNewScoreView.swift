@@ -329,7 +329,7 @@ struct CreateScoreTemplateSection: View {
             TemplateBrowserSheet(selectedTemplate: draft.templateChoice) { choice in
                 draft.template = .custom
                 draft.templateChoice = choice
-                draft.title = "New \(choice.title) Score"
+                draft.title = AriaStrings.text("New {0} Score", choice.title)
                 draft.selectedInstruments = choice.instruments
                 isTemplateBrowserPresented = false
             }
@@ -922,7 +922,7 @@ struct AddInstrumentSheet: View {
 
             Spacer()
 
-            Text(showsCurrentInstruments ? "Add/Remove Instruments" : "Add Instruments")
+            Text(showsCurrentInstruments ? AriaStrings.text("Add/Remove Instruments") : AriaStrings.text("Add Instruments"))
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(CreateScorePalette.ink)
                 .lineLimit(1)
@@ -930,7 +930,7 @@ struct AddInstrumentSheet: View {
 
             Spacer()
 
-            Button(showsCurrentInstruments ? "Done" : "Add \(selectedInstruments.count) Instrument\(selectedInstruments.count == 1 ? "" : "s")") {
+            Button(showsCurrentInstruments ? AriaStrings.text("Done") : AriaStrings.count("newScore.addInstruments", selectedInstruments.count)) {
                 commitAction(selectedInstruments)
                 dismiss()
             }
@@ -996,7 +996,7 @@ struct AddInstrumentSheet: View {
                                 selectedCategory = .all
                             }
                         } label: {
-                            Text(genre.rawValue)
+                            Text(genre.title)
                                 .font(.system(size: 14, weight: .semibold))
                                 .foregroundStyle(genre == selectedGenre ? .white : CreateScorePalette.ink)
                                 .padding(.horizontal, 14)
@@ -1025,7 +1025,7 @@ struct AddInstrumentSheet: View {
                                     selectedCategory = category
                                 }
                             } label: {
-                                Text(category.rawValue)
+                                Text(category.title)
                                     .font(.system(size: 13, weight: .medium))
                                     .foregroundStyle(
                                         category == selectedCategory
@@ -1093,8 +1093,8 @@ struct AddInstrumentSheet: View {
                     HStack {
                         Text(
                             selectedInstruments.isEmpty
-                                ? "Selected Instruments"
-                                : "Selected (\(selectedInstruments.count))"
+                                ? AriaStrings.text("Selected Instruments")
+                                : AriaStrings.text("Selected ({0})", selectedInstruments.count.formatted())
                         )
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(CreateScorePalette.mutedInk)
@@ -1257,7 +1257,7 @@ struct AddInstrumentSheet: View {
                         selectedCategory = .all
                     } label: {
                         HStack {
-                            Text(genre.rawValue)
+                            Text(genre.title)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.84)
                             Spacer()
@@ -1283,7 +1283,7 @@ struct AddInstrumentSheet: View {
                         selectedCategory = category
                     } label: {
                         HStack(spacing: 0) {
-                            Text(category.rawValue)
+                            Text(category.title)
                             Spacer()
                         }
                         .font(.system(size: 15, weight: .medium))
@@ -1335,7 +1335,7 @@ struct AddInstrumentSheet: View {
     private var selectedPanel: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Text(showsCurrentInstruments ? "In Score (\(currentInstruments.count))" : "Selected (\(selectedInstruments.count))")
+                Text(showsCurrentInstruments ? AriaStrings.text("In Score ({0})", currentInstruments.count.formatted()) : AriaStrings.text("Selected ({0})", selectedInstruments.count.formatted()))
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(CreateScorePalette.ink)
 
@@ -1463,10 +1463,10 @@ struct AddInstrumentSheet: View {
                 Image(systemName: "star")
                     .foregroundStyle(CreateScorePalette.subtle)
             }
-            detailRow("Category", instrument.category.rawValue)
-            detailRow("Staff", instrument.clef.instrumentLabel)
-            detailRow("Transposition", instrument.transposition)
-            detailRow("Playback", instrument.playbackName)
+            detailRow(AriaStrings.text("Category"), instrument.category.title)
+            detailRow(AriaStrings.text("Staff"), instrument.clef.instrumentLabel)
+            detailRow(AriaStrings.text("Transposition"), instrument.transposition)
+            detailRow(AriaStrings.text("Playback"), instrument.playbackName)
 
             VStack(alignment: .leading, spacing: 8) {
                 Text(instrument.name)
@@ -1932,7 +1932,7 @@ struct CreateScoreBottomBar: View {
                         ProgressView()
                             .tint(.white)
                     }
-                    Text(isCreating ? "Creating..." : "Create Score")
+                    Text(isCreating ? AriaStrings.text("Creating…") : AriaStrings.text("Create Score"))
                 }
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(.white)

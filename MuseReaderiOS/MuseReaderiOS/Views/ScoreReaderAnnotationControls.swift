@@ -37,7 +37,7 @@ struct ScoreReaderAnnotationPalette: View {
             sectionSpacer
             paletteButton(
                 systemImage: annotationsVisible ? "eye" : "eye.slash",
-                label: annotationsVisible ? "Hide annotations" : "Show annotations",
+                label: annotationsVisible ? AriaStrings.text("Hide annotations") : AriaStrings.text("Show annotations"),
                 isEnabled: true,
                 action: toggleVisibilityAction
             )
@@ -78,7 +78,7 @@ struct ScoreReaderAnnotationPalette: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(candidate.title)
-                .accessibilityValue(tool == candidate ? "Selected" : "")
+                .accessibilityValue(tool == candidate ? AriaStrings.text("Selected") : "")
             }
         }
     }
@@ -110,7 +110,7 @@ struct ScoreReaderAnnotationPalette: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(candidate.accessibilityName)
-                .accessibilityValue(color == candidate ? "Selected" : "")
+                .accessibilityValue(color == candidate ? AriaStrings.text("Selected") : "")
             }
         }
     }
@@ -193,7 +193,7 @@ struct ScoreReaderAnnotationPalette: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(AriaStrings.text("{0} stroke", String(describing: label)))
-        .accessibilityValue(width == value ? "Selected" : "")
+        .accessibilityValue(width == value ? AriaStrings.text("Selected") : "")
     }
 
     private func toolIcon(_ candidate: ScoreAnnotationTool) -> some View {
@@ -251,11 +251,11 @@ struct ScoreReaderAnnotationPageNavigator: View {
 private extension ScoreAnnotationColor {
     var accessibilityName: String {
         switch self {
-        case .red: return "Red"
-        case .blue: return "Blue"
-        case .green: return "Green"
-        case .yellow: return "Yellow"
-        case .black: return "Black"
+        case .red: return AriaStrings.text("Red")
+        case .blue: return AriaStrings.text("Blue")
+        case .green: return AriaStrings.text("Green")
+        case .yellow: return AriaStrings.text("Yellow")
+        case .black: return AriaStrings.text("Black")
         }
     }
 

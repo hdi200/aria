@@ -378,7 +378,7 @@ struct ScoreReaderKeyboardContextToolbar: View {
             isEnabled: true,
             action: toggleMoreNotes
         )
-        .accessibilityLabel(moreNotesExpanded ? "Hide more note options" : "More note options")
+        .accessibilityLabel(moreNotesExpanded ? AriaStrings.text("Hide more note options") : AriaStrings.text("More note options"))
     }
 
     private func toggleMoreNotes() {
@@ -507,13 +507,13 @@ struct ScoreReaderKeyboardContextToolbar: View {
     private var compactBody: some View {
         VStack(alignment: .leading, spacing: 8) {
             if moreNotesExpanded, moreNoteToolAction != nil, compactSections != .optionsOnly {
-                compactSectionTitle("More Notes")
+                compactSectionTitle(AriaStrings.text("More Notes"))
                     .padding(.leading, 4)
                 compactMoreNotesStrip
             }
 
             if compactSections != .optionsOnly {
-                compactSectionTitle("Duration")
+                compactSectionTitle(AriaStrings.text("Duration"))
                     .padding(.leading, 4)
 
                 MobileHintingHorizontalScrollView(hintHeight: 46) {
@@ -538,7 +538,7 @@ struct ScoreReaderKeyboardContextToolbar: View {
                             isEnabled: canUseRhythmTools,
                             action: toggleDotAction
                         )
-                        .accessibilityLabel(selectedIsDotted ? "Remove dot" : "Add dot")
+                        .accessibilityLabel(selectedIsDotted ? AriaStrings.text("Remove dot") : AriaStrings.text("Add dot"))
 
                         ScoreReaderCompactGroupedDivider()
 
@@ -559,7 +559,7 @@ struct ScoreReaderKeyboardContextToolbar: View {
             }
 
             if compactSections != .durationOnly {
-                compactSectionTitle(drumAddMode == nil ? "Accidentals & Options" : "Options")
+                compactSectionTitle(drumAddMode == nil ? AriaStrings.text("Accidentals & Options") : AriaStrings.text("Options"))
                     .padding(.top, compactSections == .all ? 2 : 0)
                     .padding(.leading, 4)
 
@@ -584,7 +584,7 @@ struct ScoreReaderKeyboardContextToolbar: View {
                             glyphBaselineOffset: 10,
                             isSelected: selectedIsRest,
                             isEnabled: canUseRhythmTools,
-                            accessibilityLabel: selectedIsRest ? "Note entry" : "Rest entry",
+                            accessibilityLabel: selectedIsRest ? AriaStrings.text("Note entry") : AriaStrings.text("Rest entry"),
                             action: toggleRestAction
                         )
                         ScoreReaderCompactGroupedDivider()
@@ -609,7 +609,7 @@ struct ScoreReaderKeyboardContextToolbar: View {
                                 stackedChordIcon: true,
                                 isSelected: stackedChordInputEnabled,
                                 isEnabled: canUseStackedChordInput,
-                                accessibilityLabel: stackedChordInputEnabled ? "Single note entry" : "Build chord",
+                                accessibilityLabel: stackedChordInputEnabled ? AriaStrings.text("Single note entry") : AriaStrings.text("Build chord"),
                                 action: toggleStackedChordInputAction
                             )
                         }
@@ -621,7 +621,7 @@ struct ScoreReaderKeyboardContextToolbar: View {
                                 systemImage: moreNotesExpanded ? "chevron.down" : "chevron.up",
                                 isSelected: moreNotesExpanded,
                                 isEnabled: true,
-                                accessibilityLabel: moreNotesExpanded ? "Hide more note options" : "More note options",
+                                accessibilityLabel: moreNotesExpanded ? AriaStrings.text("Hide more note options") : AriaStrings.text("More note options"),
                                 action: toggleMoreNotes
                             )
                         }
@@ -655,7 +655,7 @@ struct ScoreReaderKeyboardContextToolbar: View {
                     textSymbol: "·",
                     isSelected: selectedIsDotted,
                     isEnabled: canUseRhythmTools,
-                    accessibilityLabel: selectedIsDotted ? "Remove dot" : "Add dot",
+                    accessibilityLabel: selectedIsDotted ? AriaStrings.text("Remove dot") : AriaStrings.text("Add dot"),
                     action: toggleDotAction
                 )
 
@@ -665,7 +665,7 @@ struct ScoreReaderKeyboardContextToolbar: View {
                         systemImage: moreNotesExpanded ? "chevron.down" : "chevron.up",
                         isSelected: moreNotesExpanded,
                         isEnabled: true,
-                        accessibilityLabel: moreNotesExpanded ? "Hide more note options" : "More note options",
+                        accessibilityLabel: moreNotesExpanded ? AriaStrings.text("Hide more note options") : AriaStrings.text("More note options"),
                         action: toggleMoreNotes
                     )
                 } else {
@@ -703,7 +703,7 @@ struct ScoreReaderKeyboardContextToolbar: View {
                         stackedChordIcon: true,
                         isSelected: stackedChordInputEnabled,
                         isEnabled: canUseStackedChordInput,
-                        accessibilityLabel: stackedChordInputEnabled ? "Single note entry" : "Build chord",
+                        accessibilityLabel: stackedChordInputEnabled ? AriaStrings.text("Single note entry") : AriaStrings.text("Build chord"),
                         action: toggleStackedChordInputAction
                     )
 
@@ -735,7 +735,7 @@ struct ScoreReaderKeyboardContextToolbar: View {
             glyphVerticalOffset: -3,
             isSelected: selectedIsRest,
             isEnabled: canUseRhythmTools,
-            accessibilityLabel: selectedIsRest ? "Note entry" : "Rest entry",
+            accessibilityLabel: selectedIsRest ? AriaStrings.text("Note entry") : AriaStrings.text("Rest entry"),
             action: toggleRestAction
         )
 
@@ -926,11 +926,11 @@ struct ScoreReaderKeyboardContextToolbar: View {
     private func title(for accidentalKind: ScoreAccidentalKind) -> String {
         switch accidentalKind {
         case .flat:
-            return "Flat"
+            return AriaStrings.text("Flat")
         case .natural:
-            return "Natural"
+            return AriaStrings.text("Natural")
         case .sharp:
-            return "Sharp"
+            return AriaStrings.text("Sharp")
         }
     }
 }
@@ -1423,14 +1423,14 @@ enum ScoreReaderTupletPreset: Int, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .duplet: return "Duplet"
-        case .triplet: return "Triplet"
-        case .quadruplet: return "Quadruplet"
-        case .quintuplet: return "Quintuplet"
-        case .sextuplet: return "Sextuplet"
-        case .septuplet: return "Septuplet"
-        case .octuplet: return "Octuplet"
-        case .nonuplet: return "Nonuplet"
+        case .duplet: return AriaStrings.text("Duplet")
+        case .triplet: return AriaStrings.text("Triplet")
+        case .quadruplet: return AriaStrings.text("Quadruplet")
+        case .quintuplet: return AriaStrings.text("Quintuplet")
+        case .sextuplet: return AriaStrings.text("Sextuplet")
+        case .septuplet: return AriaStrings.text("Septuplet")
+        case .octuplet: return AriaStrings.text("Octuplet")
+        case .nonuplet: return AriaStrings.text("Nonuplet")
         }
     }
 }
@@ -1563,7 +1563,7 @@ struct ScoreReaderFingeringPanel: View {
         .buttonStyle(.plain)
         .disabled(!isEnabled)
         .opacity(isEnabled ? 1 : 0.4)
-        .accessibilityLabel(finger == 0 ? "Remove fingering" : "Fingering \(finger)")
+        .accessibilityLabel(finger == 0 ? AriaStrings.text("Remove fingering") : AriaStrings.text("Fingering {0}", String(finger)))
     }
 }
 

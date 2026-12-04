@@ -25,7 +25,7 @@ struct ScoreReaderTextEditorDraft: Identifiable {
 
     init(selection: ScoreSelectedElement) {
         selectionID = selection.textEditorID
-        title = selection.kind == .chordText ? "Chord Text" : (selection.textKind ?? "Text")
+        title = selection.kind == .chordText ? AriaStrings.text("Chord Text") : (selection.textKind ?? AriaStrings.text("Text"))
         text = selection.textContent ?? ""
         isChordText = selection.kind == .chordText
         isLyrics = selection.textKind == "Lyrics"
@@ -33,7 +33,7 @@ struct ScoreReaderTextEditorDraft: Identifiable {
 
     init(lyricsText: String = "") {
         selectionID = "lyrics-\(UUID().uuidString)"
-        title = "Lyrics"
+        title = AriaStrings.text("Lyrics")
         text = lyricsText
         isChordText = false
         isLyrics = true

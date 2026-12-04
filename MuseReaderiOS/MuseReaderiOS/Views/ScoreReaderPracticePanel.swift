@@ -224,7 +224,7 @@ struct ScoreReaderPracticePanel: View {
             }
 
             HStack(spacing: 6) {
-                ForEach([(0, "Off"), (1, "1 bar"), (2, "2 bars")], id: \.0) { option in
+                ForEach([(0, AriaStrings.text("Off")), (1, AriaStrings.text("1 bar")), (2, AriaStrings.text("2 bars"))], id: \.0) { option in
                     let isSelected = selectedCountIn == option.0
                     let width = optionWidth(count: 3, spacing: 6)
                     Button {

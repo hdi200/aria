@@ -67,7 +67,7 @@ struct SetlistShareSheet: View {
         .alert(AriaStrings.text("Could Not Share Setlist"), isPresented: errorIsPresented) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text(errorMessage ?? "Aria could not prepare this setlist for sharing.")
+            Text(errorMessage ?? AriaStrings.text("Aria could not prepare this setlist for sharing."))
         }
         // Staying put when scores were skipped lets the sheet report what did
         // not make it into the share.
@@ -154,16 +154,16 @@ struct SetlistShareSheet: View {
         }
         .contentShape(Rectangle())
         .accessibilityLabel(option.title)
-        .accessibilityValue(format == option ? "Selected" : "Not selected")
+        .accessibilityValue(format == option ? AriaStrings.text("Selected") : AriaStrings.text("Not selected"))
     }
 
     private var formatFooter: String {
         let scoreCount = scores.count
         if format == .pdf, combinesPDFPages {
-            return "All \(scoreCount) \(scoreCount == 1 ? "score" : "scores") are merged into a single PDF in setlist order."
+            return AriaStrings.count("setlistShare.mergedFooter", scoreCount)
         }
 
-        return "Each score is shared as its own \(format.title) file using the score title as its filename."
+        return AriaStrings.text("Each score is shared as its own {0} file using the score title as its filename.", format.title)
     }
 
     private var emptyState: some View {
@@ -201,9 +201,9 @@ struct SetlistShareSheet: View {
     private var preparingLabel: String {
         let scoreCount = scores.count
         guard scoreCount > 1 else {
-            return "Preparing score…"
+            return AriaStrings.text("Preparing score…")
         }
-        return "Preparing \(min(preparedScoreCount + 1, scoreCount)) of \(scoreCount)…"
+        return AriaStrings.text("Preparing {0} of {1}…", String(min(preparedScoreCount + 1, scoreCount)), String(scoreCount))
     }
 
     private var errorIsPresented: Binding<Bool> {

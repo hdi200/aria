@@ -574,7 +574,7 @@ struct ScoreReaderView: View {
                                 Image(systemName: "exclamationmark.triangle.fill")
                                     .foregroundStyle(.red)
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(readerState.saveNeedsChordSymbolRemovalApproval ? "Chord Symbols Removed" : "Not Saved")
+                                    Text(readerState.saveNeedsChordSymbolRemovalApproval ? AriaStrings.text("Chord Symbols Removed") : AriaStrings.text("Not Saved"))
                                         .font(.system(size: 13, weight: .bold))
                                     Text(visibleSaveFailureMessage)
                                         .font(.system(size: 12, weight: .medium))
@@ -1354,7 +1354,7 @@ struct ScoreReaderView: View {
         .scoreReaderSheet(item: $transposeSheetContext) { context in
             ScoreReaderTransposePanel(
                 currentKey: context.currentKey,
-                title: context.scope == .score ? "Transpose Score" : "Transpose",
+                title: context.scope == .score ? AriaStrings.text("Transpose Score") : AriaStrings.text("Transpose"),
                 isSheetStyle: true,
                 cancelAction: { transposeSheetContext = nil },
                 applyAction: { request in
@@ -1414,21 +1414,21 @@ struct ScoreReaderView: View {
         .alert(AriaStrings.text("Export Failed"), isPresented: exportErrorIsPresented) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text(exportErrorMessage ?? "Aria could not export this score.")
+            Text(exportErrorMessage ?? AriaStrings.text("Aria could not export this score."))
         }
         .alert(AriaStrings.text("Edit Not Applied"), isPresented: editErrorIsPresented) {
             Button("OK", role: .cancel) {
                 readerState.editingErrorMessage = nil
             }
         } message: {
-            Text(readerState.editingErrorMessage ?? "Aria could not apply that edit.")
+            Text(readerState.editingErrorMessage ?? AriaStrings.text("Aria could not apply that edit."))
         }
         .alert(AriaStrings.text("View Key Not Changed"), isPresented: viewTransposeErrorIsPresented) {
             Button("OK", role: .cancel) {
                 readerState.viewTransposeErrorMessage = nil
             }
         } message: {
-            Text(readerState.viewTransposeErrorMessage ?? "Aria could not change the temporary viewing key.")
+            Text(readerState.viewTransposeErrorMessage ?? AriaStrings.text("Aria could not change the temporary viewing key."))
         }
         // Drive the hidden state from scenePhase so locking/unlocking forces
         // SwiftUI to re-push preferredStatusBarHidden. Otherwise the bar can stay
@@ -1464,16 +1464,16 @@ struct ScoreReaderView: View {
     @MainActor
     private func applyLegacyRepairs(_ indexes: [Int], from prompt: ScoreLegacyRepairPrompt) async throws {
         guard let liveRenderSession = session.liveRenderSession, !indexes.isEmpty else {
-            throw ScoreDocumentServiceError.bridgeFailure("No score fixes were selected.")
+            throw ScoreDocumentServiceError.bridgeFailure(AriaStrings.text("No score fixes were selected."))
         }
         guard await readerState.savePendingChanges() else {
-            throw ScoreDocumentServiceError.bridgeFailure(readerState.editingErrorMessage ?? "Aria could not save current edits before making a backup.")
+            throw ScoreDocumentServiceError.bridgeFailure(readerState.editingErrorMessage ?? AriaStrings.text("Aria could not save current edits before making a backup."))
         }
         let currentIssues = try await liveRenderSession.legacyRepairIssues()
         // The sheet may show fewer issues than the score has (kinds skipped before); each
         // shown issue must still be there, unchanged, so its index still selects it.
         guard prompt.issues.allSatisfy(currentIssues.contains) else {
-            throw ScoreDocumentServiceError.bridgeFailure("The score changed. Close and reopen it to review the fixes again.")
+            throw ScoreDocumentServiceError.bridgeFailure(AriaStrings.text("The score changed. Close and reopen it to review the fixes again."))
         }
 
         let scoreURL = session.document.url
@@ -1484,11 +1484,11 @@ struct ScoreReaderView: View {
         let editingState = try await liveRenderSession.applyLegacyRepairs(indexes)
         let remaining = try await liveRenderSession.legacyRepairIssues()
         guard remaining.count == currentIssues.count - indexes.count else {
-            throw ScoreDocumentServiceError.bridgeFailure("Aria made a repair, but could not verify every selected issue. The untouched backup is in Aria Backups.")
+            throw ScoreDocumentServiceError.bridgeFailure(AriaStrings.text("Aria made a repair, but could not verify every selected issue. The untouched backup is in Aria Backups."))
         }
         readerState.refreshAfterScoreMutation(with: editingState)
         guard await readerState.savePendingChanges() else {
-            throw ScoreDocumentServiceError.bridgeFailure("The fixes could not be saved. The untouched backup is in Aria Backups.")
+            throw ScoreDocumentServiceError.bridgeFailure(AriaStrings.text("The fixes could not be saved. The untouched backup is in Aria Backups."))
         }
     }
 
@@ -1540,9 +1540,9 @@ struct ScoreReaderView: View {
 
     private var sharingDescription: String {
         let scoreOrPart = selectedPartID == "full-score"
-            ? "Full Score"
-            : (displayedScoreParts.first(where: { $0.id == selectedPartID })?.name ?? "Current Part")
-        let pitch = readerState.concertPitchEnabled ? "Concert Pitch" : "Written Pitch"
+            ? AriaStrings.text("Full Score")
+            : (displayedScoreParts.first(where: { $0.id == selectedPartID })?.name ?? AriaStrings.text("Current Part"))
+        let pitch = readerState.concertPitchEnabled ? AriaStrings.text("Concert Pitch") : AriaStrings.text("Written Pitch")
         return "\(scoreOrPart) · \(pitch)"
     }
 
@@ -2080,8 +2080,8 @@ struct ScoreReaderView: View {
         }
         .buttonStyle(.plain)
         .padding(.bottom, 10)
-        .accessibilityLabel(showsTwoPages ? "Use single-page view" : "Use two-page view")
-        .accessibilityValue(showsTwoPages ? "Two pages" : "One page")
+        .accessibilityLabel(showsTwoPages ? AriaStrings.text("Use single-page view") : AriaStrings.text("Use two-page view"))
+        .accessibilityValue(showsTwoPages ? AriaStrings.text("Two pages") : AriaStrings.text("One page"))
     }
 
     private func toggleTwoPageView() {
@@ -3134,7 +3134,7 @@ struct ScoreReaderView: View {
                 readerState.editingErrorMessage = nil
                 showSavedViewModeConfirmation()
             } else {
-                viewModeSaveErrorMessage = readerState.editingErrorMessage ?? "Changes could not be saved."
+                viewModeSaveErrorMessage = readerState.editingErrorMessage ?? AriaStrings.text("Changes could not be saved.")
                 readerState.editingErrorMessage = nil
             }
         }
@@ -3315,12 +3315,12 @@ struct ScoreReaderView: View {
 
     private var adjacentScoreLoadingLabel: String {
         guard let setlistNavigation else {
-            return "Opening score…"
+            return AriaStrings.text("Opening score…")
         }
         let title = isTransitioningTowardPreviousScore
             ? setlistNavigation.previousScoreTitle
             : setlistNavigation.nextScoreTitle
-        return title.map { "Opening \($0)…" } ?? "Opening score…"
+        return title.map { AriaStrings.text("Opening {0}…", $0) } ?? AriaStrings.text("Opening score…")
     }
 
     @State var isTransitioningTowardPreviousScore = false
@@ -3393,8 +3393,8 @@ struct ScoreReaderView: View {
             }
             do {
                 guard await readerState.savePendingChanges(
-                    busyMessage: "Finish the current edit before sharing the score.",
-                    unavailableMessage: "Aria could not save the latest score before sharing.",
+                    busyMessage: AriaStrings.text("Finish the current edit before sharing the score."),
+                    unavailableMessage: AriaStrings.text("Aria could not save the latest score before sharing."),
                     waitsForInFlightAction: true
                 ) else {
                     throw NSError(
@@ -3463,7 +3463,7 @@ struct ScoreReaderView: View {
         }
         return try await withExportTargets { target in
             guard let liveRenderSession = session.liveRenderSession else {
-                throw ScoreReaderExportError.unsupportedFormat("Video")
+                throw ScoreReaderExportError.unsupportedFormat(AriaStrings.text("Video"))
             }
 
             let exportURL = try Self.exportURL(baseName: exportFileName(for: target), extension: "mp4")
@@ -3522,7 +3522,7 @@ struct ScoreReaderView: View {
     private func writeAudioExports() async throws -> [URL] {
         try await withExportTargets { target in
             guard let liveRenderSession = session.liveRenderSession else {
-                throw ScoreReaderExportError.unsupportedFormat("Audio")
+                throw ScoreReaderExportError.unsupportedFormat(AriaStrings.text("Audio"))
             }
 
             let durationSeconds = try await liveRenderSession.playbackAudioExportDurationSeconds()
@@ -3564,7 +3564,7 @@ struct ScoreReaderView: View {
                 audioFormat = buffer.format
                 audioFile = try AVAudioFile(forWriting: exportURL, settings: buffer.format.settings)
             } else if audioFormat?.sampleRate != buffer.format.sampleRate || audioFormat?.channelCount != buffer.format.channelCount {
-                throw ScoreReaderExportError.unsupportedFormat("Audio")
+                throw ScoreReaderExportError.unsupportedFormat(AriaStrings.text("Audio"))
             }
 
             try audioFile?.write(from: buffer)
@@ -4207,7 +4207,7 @@ struct ScoreReaderCorruptionMenu: View {
 }
 
 struct ScoreReaderSavingHUD: View {
-    var label = "Saving…"
+    var label = AriaStrings.text("Saving…")
 
     var body: some View {
         HStack(spacing: 10) {

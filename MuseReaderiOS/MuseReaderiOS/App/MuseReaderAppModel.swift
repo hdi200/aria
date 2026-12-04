@@ -41,9 +41,9 @@ enum ScoreScanSourceKind: String, Identifiable, CaseIterable, Sendable {
 
     var title: String {
         switch self {
-        case .camera: return "Scan with Camera"
-        case .photos: return "Choose Photo"
-        case .files: return "Choose PDF or Image"
+        case .camera: return AriaStrings.text("Scan with Camera")
+        case .photos: return AriaStrings.text("Choose Photo")
+        case .files: return AriaStrings.text("Choose PDF or Image")
         }
     }
 
@@ -96,14 +96,14 @@ struct ScoreImportBatchOutcome {
         let title: String
         let summary: String
         if failures.isEmpty {
-            title = "Import Complete"
-            summary = "\(importedCount) scores were imported into your library."
+            title = AriaStrings.text("Import Complete")
+            summary = AriaStrings.count("import.imported", importedCount)
         } else if importedCount == 0 {
-            title = "Import Failed"
-            summary = "None of the \(totalCount) selected scores could be imported."
+            title = AriaStrings.text("Import Failed")
+            summary = AriaStrings.count("import.noneImported", totalCount)
         } else {
-            title = "Import Partially Complete"
-            summary = "\(importedCount) of \(totalCount) scores were imported into your library."
+            title = AriaStrings.text("Import Partially Complete")
+            summary = AriaStrings.text("{0} of {1} scores were imported into your library.", importedCount.formatted(), totalCount.formatted())
         }
 
         guard !failures.isEmpty else {
@@ -112,10 +112,10 @@ struct ScoreImportBatchOutcome {
 
         let visibleFailures = failures.prefix(5).map { "\($0.fileName): \($0.message)" }
         let hiddenFailureCount = failures.count - visibleFailures.count
-        let hiddenFailureMessage = hiddenFailureCount > 0 ? "\n…and \(hiddenFailureCount) more." : ""
+        let hiddenFailureMessage = hiddenFailureCount > 0 ? "\n" + AriaStrings.text("…and {0} more.", hiddenFailureCount.formatted()) : ""
         return ReaderAlert(
             title: title,
-            message: summary + "\n\nCouldn’t import:\n" + visibleFailures.joined(separator: "\n") + hiddenFailureMessage
+            message: summary + "\n\n" + AriaStrings.text("Couldn’t import:") + "\n" + visibleFailures.joined(separator: "\n") + hiddenFailureMessage
         )
     }
 }
@@ -789,7 +789,7 @@ final class MuseReaderAppModel {
                 createdLibraryRelativePaths.removeAll { $0 == managedDocument.relativeMainFilePath }
                 session = try await sessionService.openSession(at: packagedDocument.canonicalURL)
             } else {
-                throw ScoreDocumentServiceError.bridgeFailure("Aria could not package this score as .mscz because live editing is unavailable.")
+                throw ScoreDocumentServiceError.bridgeFailure(AriaStrings.text("Aria could not package this score as .mscz because live editing is unavailable."))
             }
 
             currentSession = session
@@ -1015,7 +1015,7 @@ final class MuseReaderAppModel {
                     recoverySession.capabilities.supportsEditing,
                     let liveRenderSession = recoverySession.liveRenderSession
                 else {
-                    throw ScoreDocumentServiceError.bridgeFailure("The recovery score could not be validated by the MuseScore engine.")
+                    throw ScoreDocumentServiceError.bridgeFailure(AriaStrings.text("The recovery score could not be validated by the MuseScore engine."))
                 }
 
                 try await saveSession(liveRenderSession, to: sourceURL, clearsRecoverySnapshot: false)
@@ -1025,7 +1025,7 @@ final class MuseReaderAppModel {
                     validatedSession.capabilities.supportsEditing,
                     validatedSession.liveRenderSession != nil
                 else {
-                    throw ScoreDocumentServiceError.bridgeFailure("The recovered score could not be reopened safely.")
+                    throw ScoreDocumentServiceError.bridgeFailure(AriaStrings.text("The recovered score could not be reopened safely."))
                 }
 
                 try recoveryStore.removeSnapshot(pendingSnapshot)
@@ -1038,7 +1038,7 @@ final class MuseReaderAppModel {
 
     func saveMetadata(_ metadata: ScoreEditableMetadata, for session: ScoreSession) async throws {
         guard let liveRenderSession = session.liveRenderSession, session.capabilities.supportsEditing else {
-            throw ScoreDocumentServiceError.bridgeFailure("This score is not editable yet.")
+            throw ScoreDocumentServiceError.bridgeFailure(AriaStrings.text("This score is not editable yet."))
         }
 
         isLoading = true
@@ -1382,7 +1382,7 @@ final class MuseReaderAppModel {
         guard sourceSession.capabilities.supportsEditing,
               let liveRenderSession = sourceSession.liveRenderSession
         else {
-            throw ScoreDocumentServiceError.bridgeFailure("Aria could not convert this replacement into an editable MuseScore document.")
+            throw ScoreDocumentServiceError.bridgeFailure(AriaStrings.text("Aria could not convert this replacement into an editable MuseScore document."))
         }
 
         let preferredName = stagedDocument.canonicalURL.deletingPathExtension().lastPathComponent
@@ -1396,7 +1396,7 @@ final class MuseReaderAppModel {
               packagedSession.capabilities.supportsEditing,
               packagedSession.liveRenderSession != nil
         else {
-            throw ScoreDocumentServiceError.bridgeFailure("Aria converted the replacement but could not reopen it safely.")
+            throw ScoreDocumentServiceError.bridgeFailure(AriaStrings.text("Aria converted the replacement but could not reopen it safely."))
         }
         return packagedDocument
     }
@@ -1696,7 +1696,7 @@ final class MuseReaderAppModel {
             sourceSession.capabilities.supportsEditing,
             let liveRenderSession = sourceSession.liveRenderSession
         else {
-            throw ScoreDocumentServiceError.bridgeFailure("Aria imported this score but could not convert it into an editable MuseScore document.")
+            throw ScoreDocumentServiceError.bridgeFailure(AriaStrings.text("Aria imported this score but could not convert it into an editable MuseScore document."))
         }
 
         let preferredName = sourceDocument.canonicalURL.deletingPathExtension().lastPathComponent
@@ -1711,7 +1711,7 @@ final class MuseReaderAppModel {
                 packagedSession.capabilities.supportsEditing,
                 packagedSession.liveRenderSession != nil
             else {
-                throw ScoreDocumentServiceError.bridgeFailure("Aria created the converted score but could not reopen it safely.")
+                throw ScoreDocumentServiceError.bridgeFailure(AriaStrings.text("Aria created the converted score but could not reopen it safely."))
             }
             // An import with problems (irregular bars from another program) opens anyway, like
             // desktop; the imported file is kept in Aria Backups so it can be imported again.

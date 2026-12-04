@@ -300,7 +300,7 @@ extension ScoreReaderState {
             ? ScorePlaybackState(isAvailable: true, status: .stopped, positionSeconds: 0, durationSeconds: 0)
             : .unavailable
         playbackErrorMessage = nil
-        playbackPreparationMessage = session.capabilities.supportsPlayback ? "Preparing part..." : nil
+        playbackPreparationMessage = session.capabilities.supportsPlayback ? AriaStrings.text("Preparing part…") : nil
 
         let selectionTask = Task { @MainActor [weak self] in
             do {

@@ -31,7 +31,7 @@ enum LibraryPaywallContext: Equatable, Sendable {
     var title: String {
         switch self {
         case .createScore, .importScore:
-            return "You’ve Reached Your Free Library Limit"
+            return AriaStrings.text("You’ve Reached Your Free Library Limit")
         case .settings:
             return "Aria Pro"
         }

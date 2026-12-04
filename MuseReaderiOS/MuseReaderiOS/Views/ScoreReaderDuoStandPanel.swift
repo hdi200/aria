@@ -88,7 +88,7 @@ struct ScoreReaderDuoStandPanel: View {
                         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(twoPageEnabled ? "Use single-page view" : "Use two-page view")
+                .accessibilityLabel(twoPageEnabled ? AriaStrings.text("Use single-page view") : AriaStrings.text("Use two-page view"))
             }
 
             if let keyControl {
@@ -132,7 +132,7 @@ struct ScoreReaderDuoStandPanel: View {
                 currentIndex: activeMeasureRegion?.measureIndex ?? 0,
                 showsTicks: true,
                 accentColor: Self.accentColor,
-                accessibilityName: "Measure",
+                accessibilityName: AriaStrings.text("Measure"),
                 markLabel: { "\($0 + 1)" },
                 bubbleLabel: { "m. \($0 + 1)" },
                 positionLabel: { "\($0 + 1) / \(axis.measureCount)" },
@@ -149,7 +149,7 @@ struct ScoreReaderDuoStandPanel: View {
                 currentIndex: currentPageIndex,
                 showsTicks: false,
                 accentColor: Self.accentColor,
-                accessibilityName: "Page",
+                accessibilityName: AriaStrings.text("Page"),
                 markLabel: { "\($0 + 1)" },
                 bubbleLabel: { pageBubbleLabel(for: $0) },
                 positionLabel: { "\($0 + 1) / \(pageCount)" },
@@ -160,10 +160,10 @@ struct ScoreReaderDuoStandPanel: View {
 
     private func pageBubbleLabel(for pageIndex: Int) -> String {
         guard usesTwoPageSpread else {
-            return "p. \(pageIndex + 1)"
+            return AriaStrings.text("p. {0}", String(pageIndex + 1))
         }
         let start = pageIndex - pageIndex % 2
-        return start + 1 < pageCount ? "p. \(start + 1)–\(start + 2)" : "p. \(start + 1)"
+        return start + 1 < pageCount ? AriaStrings.text("p. {0}", "\(start + 1)–\(start + 2)") : AriaStrings.text("p. {0}", String(start + 1))
     }
 
     private var showsMeasureSelector: Bool {
@@ -223,7 +223,7 @@ struct ScoreReaderDuoStandPanel: View {
         .buttonStyle(.plain)
         .disabled(!supportsPlayback || !playbackState.isAvailable || isPlaybackBusy)
         .opacity(supportsPlayback && playbackState.isAvailable ? 1 : 0.45)
-        .accessibilityLabel(playbackState.isPlaying ? "Pause playback" : "Play playback")
+        .accessibilityLabel(playbackState.isPlaying ? AriaStrings.text("Pause playback") : AriaStrings.text("Play playback"))
     }
 
     private var stopButton: some View {
@@ -252,7 +252,7 @@ struct ScoreReaderDuoStandPanel: View {
         .buttonStyle(.plain)
         .disabled(!supportsPlayback)
         .accessibilityLabel(AriaStrings.text("Mixer"))
-        .accessibilityValue(isMixerPresented ? "Open" : "Closed")
+        .accessibilityValue(isMixerPresented ? AriaStrings.text("Open") : AriaStrings.text("Closed"))
     }
 
     private func pageTurnButton(title: String, systemImage: String, isEnabled: Bool,
@@ -288,7 +288,7 @@ struct ScoreReaderDuoStandPanel: View {
                     Text(title)
                         .font(.system(size: 18, weight: .semibold))
                         .foregroundStyle(isOn ? Self.accentColor : Color.black.opacity(0.88))
-                    Text(isOn ? "On" : "Off")
+                    Text(isOn ? AriaStrings.text("On") : AriaStrings.text("Off"))
                         .font(.system(size: 15, weight: .medium))
                         .foregroundStyle(isOn ? Self.accentColor : Color.black.opacity(0.48))
                 }
@@ -308,7 +308,7 @@ struct ScoreReaderDuoStandPanel: View {
         .disabled(!playbackState.isAvailable || isPlaybackBusy)
         .opacity(playbackState.isAvailable ? 1 : 0.45)
         .accessibilityLabel(title)
-        .accessibilityValue(isOn ? "On" : "Off")
+        .accessibilityValue(isOn ? AriaStrings.text("On") : AriaStrings.text("Off"))
     }
 
     /// Rounded at the top only: the bottom corners run past the screen's edge.
@@ -379,7 +379,7 @@ struct ScoreReaderDuoMeasureCard: View {
         .shadow(color: Color.black.opacity(0.08), radius: 10, y: 3)
         .accessibilityElement()
         .accessibilityLabel(AriaStrings.text("Measure"))
-        .accessibilityValue("\(shownMeasure + 1) of \(measureCount)")
+        .accessibilityValue(AriaStrings.text("{0} of {1}", String(shownMeasure + 1), String(measureCount)))
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment:
@@ -498,7 +498,7 @@ struct ScoreReaderDuoPlaybackStrip: View {
                 circleButton(systemImage: playbackState.isPlaying ? "pause.fill" : "play.fill",
                              size: 48, isProminent: true, isActive: false,
                              isEnabled: supportsPlayback && playbackState.isAvailable && !isPlaybackBusy,
-                             label: playbackState.isPlaying ? "Pause playback" : "Play playback",
+                             label: playbackState.isPlaying ? AriaStrings.text("Pause playback") : AriaStrings.text("Play playback"),
                              action: togglePlaybackAction)
                 circleButton(systemImage: "stop.fill", size: 40, isProminent: false, isActive: false,
                              isEnabled: playbackState.isAvailable && playbackState.status != .stopped && !isPlaybackBusy,
@@ -507,7 +507,7 @@ struct ScoreReaderDuoPlaybackStrip: View {
                              isActive: metronomeEnabled,
                              isEnabled: playbackState.isAvailable && !isPlaybackBusy,
                              label: AriaStrings.text("Metronome"), action: toggleMetronomeAction)
-                    .accessibilityValue(metronomeEnabled ? "On" : "Off")
+                    .accessibilityValue(metronomeEnabled ? AriaStrings.text("On") : AriaStrings.text("Off"))
                 circleButton(systemImage: "slider.vertical.3", size: 40, isProminent: false,
                              isActive: isMixerPresented, isEnabled: supportsPlayback,
                              label: AriaStrings.text("Mixer"), action: toggleMixerAction)
@@ -529,7 +529,7 @@ struct ScoreReaderDuoPlaybackStrip: View {
                     currentIndex: currentMeasure,
                     showsTicks: true,
                     accentColor: Self.accentColor,
-                    accessibilityName: "Measure",
+                    accessibilityName: AriaStrings.text("Measure"),
                     markLabel: { "\($0 + 1)" },
                     bubbleLabel: { "m. \($0 + 1)" },
                     positionLabel: { "\($0 + 1) / \(measureCount)" },

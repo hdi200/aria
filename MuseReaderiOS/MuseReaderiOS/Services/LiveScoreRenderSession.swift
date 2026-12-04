@@ -16,9 +16,9 @@ enum LiveScoreRenderSessionError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .missingEditState:
-            return "The MuseScore render core repaired the score but did not return an editing state."
+            return AriaStrings.text("The MuseScore render core repaired the score but did not return an editing state.")
         case .unsupportedTimeSignatureDenominator(let denominator):
-            return "Time signature denominator \(denominator) is unsupported. Use 1, 2, 4, 8, or 16."
+            return AriaStrings.text("Time signature denominator {0} is unsupported. Use 1, 2, 4, 8, or 16.", String(denominator))
         }
     }
 }
@@ -57,7 +57,7 @@ actor LiveScoreRenderSession {
     private static func makeScoreParts(from bridgeParts: [MSRScorePartInfo]) -> [ScorePart] {
         bridgeParts.map { part in
             let name = part.name.trimmingCharacters(in: .whitespacesAndNewlines)
-            let displayName = name.isEmpty ? "Part \(part.index + 1)" : name
+            let displayName = name.isEmpty ? AriaStrings.text("Part {0}", String(part.index + 1)) : name
             return ScorePart(
                 id: part.partID,
                 index: part.index,
@@ -109,7 +109,7 @@ actor LiveScoreRenderSession {
 
         return ScorePage(
             index: renderedPage.pageIndex,
-            title: "Page \(renderedPage.pageIndex + 1)",
+            title: AriaStrings.text("Page {0}", String(renderedPage.pageIndex + 1)),
             sourcePath: "render://page-\(renderedPage.pageIndex + 1)",
             source: .liveMuseScoreRenderer,
             imageData: renderedPage.imageData.isEmpty ? nil : renderedPage.imageData,
@@ -1419,7 +1419,7 @@ actor LiveScoreRenderSession {
     func moveInstrument(_ move: ScoreInstrumentMove) throws -> ScoreEditingState {
         let currentParts = Self.makeScoreParts(from: bridgeSession.scoreParts)
         guard let indices = move.indices(in: currentParts.map(\.id)) else {
-            throw ScoreDocumentServiceError.bridgeFailure("The instruments changed before the move could be applied.")
+            throw ScoreDocumentServiceError.bridgeFailure(AriaStrings.text("The instruments changed before the move could be applied."))
         }
         return try moveInstrument(from: indices.source, to: indices.destination)
     }
@@ -1510,7 +1510,7 @@ actor LiveScoreRenderSession {
     @discardableResult
     func updateMetadata(_ metadata: ScoreEditableMetadata) throws -> ScoreEditingState {
         guard supportsEditing else {
-            throw ScoreDocumentServiceError.bridgeFailure("This score session does not support editing yet.")
+            throw ScoreDocumentServiceError.bridgeFailure(AriaStrings.text("This score session does not support editing yet."))
         }
 
         try bridgeSession.updateMetadata(
@@ -1553,7 +1553,7 @@ actor LiveScoreRenderSession {
 
     func updateInitialKeySignature(_ keyValue: Int) throws {
         guard supportsEditing else {
-            throw ScoreDocumentServiceError.bridgeFailure("This score session does not support editing yet.")
+            throw ScoreDocumentServiceError.bridgeFailure(AriaStrings.text("This score session does not support editing yet."))
         }
 
         try bridgeSession.updateInitialKeySignature(keyValue)
@@ -1562,7 +1562,7 @@ actor LiveScoreRenderSession {
 
     func save(to url: URL) throws {
         guard supportsEditing else {
-            throw ScoreDocumentServiceError.bridgeFailure("This score session does not support saving yet.")
+            throw ScoreDocumentServiceError.bridgeFailure(AriaStrings.text("This score session does not support saving yet."))
         }
 
         try RenderCoreWorkGate.sync {
@@ -1579,7 +1579,7 @@ actor LiveScoreRenderSession {
 
     private func makeEditingState(from editState: MSREditState, refreshScope: ScoreEditRefreshScope = .local) throws -> ScoreEditingState {
         guard let duration = ScoreNoteDuration(rawValue: editState.durationCode) else {
-            throw ScoreDocumentServiceError.bridgeFailure("Aria received an unsupported note duration from the score engine.")
+            throw ScoreDocumentServiceError.bridgeFailure(AriaStrings.text("Aria received an unsupported note duration from the score engine."))
         }
 
         let selection: ScoreSelectedElement?

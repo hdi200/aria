@@ -124,8 +124,8 @@ struct ScoreTimeSignatureValue: Equatable, Identifiable {
     var title: String {
         switch style {
         case .normal: return "\(numerator)/\(denominator)"
-        case .commonTime: return "Common Time"
-        case .cutTime: return "Cut Time"
+        case .commonTime: return AriaStrings.text("Common Time")
+        case .cutTime: return AriaStrings.text("Cut Time")
         }
     }
 }
@@ -146,8 +146,8 @@ enum ScoreSignatureApplyScope: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .fromSelectedMeasure: return "From Selected"
-        case .fromStart: return "From Start"
+        case .fromSelectedMeasure: return AriaStrings.text("From Selected")
+        case .fromStart: return AriaStrings.text("From Start")
         }
     }
 }
