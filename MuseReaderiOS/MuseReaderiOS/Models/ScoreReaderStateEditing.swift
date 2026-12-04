@@ -680,7 +680,7 @@ extension ScoreReaderState {
                     self?.hasContinuousNoteInputCursor = false
                     self?.lastKeyboardInputCanReceiveAccidental = false
                     self?.applyEditingState(newState)
-                    self?.auditionSelectedChordSymbol(in: newState)
+                    self?.auditionTappedSelection(in: newState)
                     #if !os(Android)
                     // Bring a tapped bar out from under the bottom panel or top chrome.
                     if newState.selection != nil {
@@ -2650,6 +2650,26 @@ extension ScoreReaderState {
             playbackProgram: editingState.selection?.playbackProgram,
             playbackSetupData: editingState.selection?.playbackSetupData
         )
+    }
+
+    /// A tap that selects a note plays that note with its instrument's sound, as desktop
+    /// MuseScore does when a note is clicked; a tapped chord symbol plays its chord. Nothing
+    /// plays while the score is playing, and the score is not changed.
+    func auditionTappedSelection(in editingState: ScoreEditingState) {
+        guard playbackState.status != .playing, !isPlaybackActionInFlight,
+              let selection = editingState.selection else {
+            return
+        }
+        switch selection.kind {
+        case .note:
+            if let midiPitch = selection.midiPitch {
+                auditionMIDIPitch(midiPitch, in: editingState)
+            }
+        case .chordText:
+            auditionSelectedChordSymbol(in: editingState)
+        default:
+            break
+        }
     }
 
     func auditionSelectedChordSymbol(in editingState: ScoreEditingState) {

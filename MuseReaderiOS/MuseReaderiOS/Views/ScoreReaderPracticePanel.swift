@@ -2,7 +2,8 @@ import SwiftUI
 import UIKit
 
 /// Playback & Practice: opened by tapping the metronome button. Metronome, practice speed
-/// (per score, relative to the written tempo) and count-in. Changes apply as they are made.
+/// (per score, relative to the written tempo), swing (per score) and count-in. Changes apply
+/// as they are made.
 struct ScoreReaderPracticePanel: View {
     let metronomeEnabled: Bool
     let practiceSpeed: Double
@@ -13,6 +14,12 @@ struct ScoreReaderPracticePanel: View {
     let setMetronomeEnabledAction: (Bool) -> Void
     let setPracticeSpeedAction: (Double) -> Void
     let setCountInBarsAction: (Int) -> Void
+    var swing: ScorePlaybackSwing = .asWritten
+    /// The score has its own swing: Swing plays it, and starts selected.
+    var scoreHasSwing = false
+    var setSwingAction: (ScorePlaybackSwing) -> Void = { _ in }
+    /// Called when the panel opens, to learn whether the score (perhaps just edited) swings.
+    var refreshSwingAction: () -> Void = {}
     let resetAction: () -> Void
 
     @State var draftSpeed: Double?
@@ -77,6 +84,12 @@ struct ScoreReaderPracticePanel: View {
 
             Divider().padding(.horizontal, 18)
 
+            swingSection
+                .padding(.horizontal, 18)
+                .padding(.vertical, 12)
+
+            Divider().padding(.horizontal, 18)
+
             HStack {
                 Button(action: resetAction) {
                     Label(AriaStrings.text("Reset"), systemImage: "arrow.counterclockwise")
@@ -88,7 +101,7 @@ struct ScoreReaderPracticePanel: View {
                         .background(Color.black.opacity(0.05), in: RoundedRectangle(cornerRadius: 9))
                 }
                 .buttonStyle(.plain)
-                .accessibilityHint(AriaStrings.text("Metronome off, written tempo, no count-in"))
+                .accessibilityHint(AriaStrings.text("Metronome off, written tempo, swing as written, no count-in"))
                 Spacer(minLength: 8)
                 Text(AriaStrings.text("Changes apply automatically"))
                     .font(.system(size: 12))
@@ -213,6 +226,96 @@ struct ScoreReaderPracticePanel: View {
             )
             #endif
         }
+    }
+
+    /// Straight or Swing. Swing plays the score's own swing, or desktop's default (eighths at
+    /// 60%) when it has none; holding Swing picks another feel, as desktop's swing settings.
+    private var swingSection: some View {
+        let isSwinging = swing.isSwinging(scoreHasSwing: scoreHasSwing)
+        let width = optionWidth(count: 2, spacing: 6)
+        return VStack(alignment: .leading, spacing: 8) {
+            Text(AriaStrings.text("Swing"))
+                .font(sectionFont)
+
+            HStack(spacing: 6) {
+                Button {
+                    setSwingAction(.straight)
+                } label: {
+                    swingOptionLabel(title: AriaStrings.text("Straight"), detail: nil, isSelected: !isSwinging, width: width)
+                }
+                .buttonStyle(.plain)
+                .accessibilitySelected(!isSwinging)
+
+                Button {
+                    // Tapping Swing keeps a feel chosen before.
+                    if !isSwinging || swing == .asWritten { setSwingAction(.swing) }
+                } label: {
+                    swingOptionLabel(title: AriaStrings.text("Swing"),
+                                     detail: swingDetail,
+                                     isSelected: isSwinging, width: width)
+                }
+                .buttonStyle(.plain)
+                .accessibilitySelected(isSwinging)
+                .accessibilityHint(AriaStrings.text("Touch and hold to choose the swing"))
+                .contextMenu { swingFeelMenu }
+            }
+        }
+        .onAppear(perform: refreshSwingAction)
+    }
+
+    /// The feel under "Swing" when it isn't the score's own or the default one.
+    private var swingDetail: String? {
+        guard case .custom(let feel) = swing, feel != .standard || scoreHasSwing else { return nil }
+        return "\(feel.unitTitle) · \(feel.ratio)%"
+    }
+
+    @ViewBuilder
+    private var swingFeelMenu: some View {
+        let current = swing.uniformFeel(scoreHasSwing: scoreHasSwing)
+        let swinging = swing.isSwinging(scoreHasSwing: scoreHasSwing)
+        if scoreHasSwing {
+            Button {
+                setSwingAction(.swing)
+            } label: {
+                menuLabel(AriaStrings.text("Score's swing"), checked: swinging && current == nil)
+            }
+            Divider()
+        }
+        ForEach(ScoreSwingFeel.choices, id: \.self) { feel in
+            Button {
+                setSwingAction(!scoreHasSwing && feel == .standard ? .swing : .custom(feel))
+            } label: {
+                menuLabel(feel.title, checked: swinging && current == feel)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func menuLabel(_ title: String, checked: Bool) -> some View {
+        if checked {
+            Label(title, systemImage: "checkmark")
+        } else {
+            Text(title)
+        }
+    }
+
+    private func swingOptionLabel(title: String, detail: String?, isSelected: Bool, width: CGFloat?) -> some View {
+        VStack(spacing: 0) {
+            Text(title)
+                .font(optionFont)
+            if let detail {
+                Text(detail)
+                    .font(.system(size: 10, weight: .medium))
+                    .opacity(0.85)
+            }
+        }
+        .lineLimit(1)
+        .frame(width: width)
+        .frame(maxWidth: width == nil ? .infinity : nil, minHeight: 36)
+        .foregroundStyle(isSelected ? Color.white : Color.primary)
+        .background(isSelected ? Color.blue : Color.black.opacity(0.05),
+                    in: RoundedRectangle(cornerRadius: 9))
+        .contentShape(RoundedRectangle(cornerRadius: 9))
     }
 
     private var countInSection: some View {

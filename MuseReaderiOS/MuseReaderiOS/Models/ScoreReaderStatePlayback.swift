@@ -3,6 +3,102 @@ import Foundation
 import CoreGraphics
 #endif
 
+/// A swing feel, as desktop MuseScore's swing settings: eighths or sixteenths, and the share
+/// of each pair the first note takes (50–75%; desktop's default is 60%).
+nonisolated struct ScoreSwingFeel: Hashable, Sendable {
+    var unit: Int
+    var ratio: Int
+
+    static let standard = ScoreSwingFeel(unit: 8, ratio: 60)
+    /// The feels offered by holding Swing.
+    static let choices: [ScoreSwingFeel] = [8, 16].flatMap { unit in
+        [55, 60, 66, 75].map { ScoreSwingFeel(unit: unit, ratio: $0) }
+    }
+
+    var unitTitle: String { unit == 16 ? AriaStrings.text("16ths") : AriaStrings.text("8ths") }
+
+    var title: String {
+        let base = unit == 16 ? AriaStrings.text("Sixteenths {0}%", "\(ratio)")
+                              : AriaStrings.text("Eighths {0}%", "\(ratio)")
+        if ratio == 66 { return AriaStrings.text("{0} (triplet)", base) }
+        if self == .standard { return AriaStrings.text("{0} (default)", base) }
+        return base
+    }
+}
+
+/// Swing for playback, chosen in Playback & Practice and remembered per score. Playback only:
+/// the score and its saved file keep their own markings.
+nonisolated enum ScorePlaybackSwing: Hashable, Sendable {
+    /// Nothing chosen: the score as written.
+    case asWritten
+    case straight
+    /// The score's own swing, or the default feel when the score has none.
+    case swing
+    /// A feel chosen by holding Swing, everywhere in the score.
+    case custom(ScoreSwingFeel)
+
+    /// Render-core mode, unit and ratio (msr::render::kPlaybackSwing*).
+    var engineSettings: (mode: Int, unit: Int, ratio: Int) {
+        switch self {
+        case .asWritten: return (0, 8, 60)
+        case .straight: return (1, 8, 60)
+        case .swing: return (3, 8, 60)
+        case .custom(let feel): return (2, feel.unit, feel.ratio)
+        }
+    }
+
+    func isSwinging(scoreHasSwing: Bool) -> Bool {
+        switch self {
+        case .asWritten: return scoreHasSwing
+        case .straight: return false
+        case .swing, .custom: return true
+        }
+    }
+
+    /// The feel that plays everywhere, or nil when the score's own swing (or straight) plays.
+    func uniformFeel(scoreHasSwing: Bool) -> ScoreSwingFeel? {
+        switch self {
+        case .custom(let feel): return feel
+        case .swing: return scoreHasSwing ? nil : .standard
+        case .asWritten, .straight: return nil
+        }
+    }
+
+    /// Whether playback sounds different from the score as written.
+    func changesScore(scoreHasSwing: Bool) -> Bool {
+        switch self {
+        case .asWritten: return false
+        case .straight: return scoreHasSwing
+        case .swing: return !scoreHasSwing
+        case .custom: return true
+        }
+    }
+
+    /// One string per score in UserDefaults (Android's has no dictionaries).
+    var storedValue: String {
+        switch self {
+        case .asWritten: return ""
+        case .straight: return "straight"
+        case .swing: return "swing"
+        case .custom(let feel): return "swing:\(feel.unit):\(feel.ratio)"
+        }
+    }
+
+    init(storedValue: String) {
+        let fields = storedValue.split(separator: ":").map(String.init)
+        switch fields.first {
+        case "straight": self = .straight
+        case "swing":
+            if fields.count == 3, let unit = Int(fields[1]), let ratio = Int(fields[2]), unit == 8 || unit == 16 {
+                self = .custom(ScoreSwingFeel(unit: unit, ratio: min(max(ratio, 50), 75)))
+            } else {
+                self = .swing
+            }
+        default: self = .asWritten
+        }
+    }
+}
+
 /// One request per visible reader; ending an export must not release another reader's playback.
 struct ScoreScreenAwakeRequests {
     private var owners: Set<UUID> = []
@@ -456,13 +552,67 @@ extension ScoreReaderState {
         }
     }
 
-    /// The panel's Reset: metronome off, written tempo, no count-in.
+    /// The panel's Reset: metronome off, written tempo, no count-in, swing as written.
     func resetPracticeSettings() {
         setMetronomeEnabled(false)
         setCountInBars(0)
         countInBars = 1
         UserDefaults.standard.set(1, forKey: "ScoreReader.countInBars")
         setPracticeSpeed(1)
+        setPlaybackSwing(.asWritten)
+    }
+
+    private var playbackSwingKey: String {
+        "ScoreReader.playbackSwing." + session.document.fileReference
+    }
+
+    /// Playback swing for this score; remembered per score, never written to the file.
+    func setPlaybackSwing(_ swing: ScorePlaybackSwing) {
+        guard session.capabilities.supportsPlayback, swing != playbackSwing else { return }
+        playbackSwing = swing
+        UserDefaults.standard.set(swing.storedValue, forKey: playbackSwingKey)
+        Task { @MainActor [weak self] in
+            await self?.applyPlaybackSwing(swing)
+        }
+    }
+
+    /// The swing remembered for this score, applied when it opens.
+    func applyStoredPlaybackSwing() async {
+        await refreshScoreHasSwing()
+        let stored = ScorePlaybackSwing(storedValue: UserDefaults.standard.string(forKey: playbackSwingKey) ?? "")
+        guard stored != .asWritten else { return }
+        playbackSwing = stored
+        await applyPlaybackSwing(stored)
+    }
+
+    /// Whether the score has its own swing; Swing then plays it, and starts selected.
+    func refreshScoreHasSwing() async {
+        guard let liveRenderSession = session.liveRenderSession else { return }
+        let hasSwing = await liveRenderSession.scoreHasSwing()
+        if hasSwing != scoreHasSwing { scoreHasSwing = hasSwing }
+    }
+
+    private func applyPlaybackSwing(_ swing: ScorePlaybackSwing) async {
+        guard let liveRenderSession = session.liveRenderSession else { return }
+        do {
+            try await liveRenderSession.setPlaybackSwing(swing)
+        } catch {
+            playbackErrorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            return
+        }
+        invalidatePlaybackAfterScoreMutation(startWarmup: true)
+    }
+
+    /// Exports play the score as written; returns the swing to restore afterwards.
+    func suspendPlaybackSwingForExport() async -> ScorePlaybackSwing? {
+        guard playbackSwing != .asWritten, let liveRenderSession = session.liveRenderSession else { return nil }
+        try? await liveRenderSession.setPlaybackSwing(.asWritten)
+        return playbackSwing
+    }
+
+    func restorePlaybackSwingAfterExport(_ swing: ScorePlaybackSwing?) async {
+        guard let swing, let liveRenderSession = session.liveRenderSession else { return }
+        try? await liveRenderSession.setPlaybackSwing(swing)
     }
 
     private func playWithOptionalCountIn(
@@ -1270,10 +1420,44 @@ extension ScoreReaderState {
 }
 
 extension ScoreReaderState {
+    /// The open part's ID, whose mix the mixer shows; nil on the full score.
+    var activeMixerPartID: String? {
+        activeScorePartIndex.flatMap { index in scoreParts.first { $0.index == index }?.id }
+    }
+
+    private var mixerSettingsScopeID: String {
+        ScoreMixerSettingsStore.scopeID(scoreID: session.document.id, partID: activeMixerPartID)
+    }
+
     func updateMixer(_ settings: ScoreMixerSettings) {
         mixerSettings = settings
         playbackController?.setMixerSettings(settings)
-        ScoreMixerSettingsStore().save(settings, scoreID: session.document.id)
+        ScoreMixerSettingsStore().save(settings, scoreID: mixerSettingsScopeID)
+    }
+
+    /// The mixer's Reset: the full score back to its defaults; an open part back to playing
+    /// alone (the other parts muted).
+    func resetMixer() {
+        if let partID = activeMixerPartID {
+            updateMixer(ScoreMixerSettingsStore.partDefault(partID: partID, allPartIDs: scoreParts.map(\.id)))
+        } else {
+            updateMixer(ScoreMixerSettings())
+        }
+    }
+
+    /// Opening a part plays the whole score with the part's own mix (the other parts muted
+    /// until changed); going back to the full score restores its mix.
+    func reloadMixerForActiveView() {
+        let store = ScoreMixerSettingsStore()
+        let settings: ScoreMixerSettings
+        if let partID = activeMixerPartID {
+            settings = store.loadIfSaved(scoreID: mixerSettingsScopeID)
+                ?? ScoreMixerSettingsStore.partDefault(partID: partID, allPartIDs: scoreParts.map(\.id))
+        } else {
+            settings = store.load(scoreID: session.document.id)
+        }
+        mixerSettings = settings
+        playbackController?.setMixerSettings(settings)
     }
 
     func setMixerMeteringEnabled(_ enabled: Bool) {

@@ -191,6 +191,7 @@ struct ScoreReaderFloatingToolPalette: View {
         ScoreReaderPaletteButton(textSymbol: "\u{E047}", title: "Segno", usesMusicFont: true, isSelected: false, isEnabled: hasSelection, action: { addRepeatJumpAction("Segno") })
         ScoreReaderPaletteButton(textSymbol: "To Coda", title: AriaStrings.text("To Coda"), isSelected: false, isEnabled: hasSelection, action: { addRepeatJumpAction("To Coda") })
         ScoreReaderPaletteButton(textSymbol: "\u{E048}", title: "Coda", usesMusicFont: true, isSelected: false, isEnabled: hasSelection, action: { addRepeatJumpAction("Coda") })
+        ScoreReaderPaletteButton(textSymbol: "Fine", title: "Fine", isSelected: false, isEnabled: hasSelection, action: { addRepeatJumpAction("Fine") })
     }
 
     @ViewBuilder

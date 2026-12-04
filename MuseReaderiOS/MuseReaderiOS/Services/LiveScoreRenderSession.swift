@@ -242,6 +242,19 @@ actor LiveScoreRenderSession {
         invalidateCachedPlaybackArtifacts()
     }
 
+    /// Playback swing (as written, straight, swing or a chosen feel). Playback only; the score
+    /// is unchanged.
+    func setPlaybackSwing(_ swing: ScorePlaybackSwing) throws {
+        let settings = swing.engineSettings
+        try bridgeSession.setPlaybackSwing(mode: settings.mode, unit: settings.unit, ratio: settings.ratio)
+        invalidateCachedPlaybackArtifacts()
+    }
+
+    /// Whether the score swings anywhere (a swing text or the style's swing).
+    func scoreHasSwing() -> Bool {
+        bridgeSession.scoreHasSwing()
+    }
+
     /// Written tempo (quarter notes per minute) at a playback measure index; 0 if unknown.
     func writtenTempoBpm(measureIndex: Int) -> Double {
         bridgeSession.writtenTempoBpm(measureIndex: measureIndex)
