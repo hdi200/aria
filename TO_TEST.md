@@ -12,6 +12,15 @@ individual fixture below. Physical Android camera quality, physical iPad/stylus,
 release legal-screen access and billing/account checks remain unverified.
 
 
+## Localization of the score workflow (IOS-065)
+
+- [ ] In Aria’s Settings, open Language and select a language different from the system language. Verify that Settings stays open, the labels update immediately, and the selection survives relaunch. Return to System Default and confirm that Aria follows the system’s preferred app language. Repeat on phone and tablet for both platforms.
+- [ ] On iPhone, iPad, Android phone and Android tablet, set Aria's preferred language in system settings and reopen Aria. Repeat for Polish, German, French, Spanish (Spain), Italian, Dutch, Swedish, Czech, Japanese, Korean and Russian. Check that French works with France, Belgium and Canada region settings and Dutch works with Belgium. Put an unsupported language first and a supported one second, then test with no supported languages. Verify the preferred supported language and the English fallback.
+- [ ] From an empty library, import and open a score. Enter a note, undo it, play the score, and export PDF and editable MuseScore. Confirm the same notation, note names, titles, lyrics, playback and score contents when reopening the same material in English.
+- [ ] With a non-English language selected, import one score and then several scores. Check the progress label for both paths. In What's New, check Next, Continue and Skip in the same language.
+- [ ] With a free library, check the import review, capacity messages, localized store price, one-time unlock and Restore Purchases. Use the appropriate store sandbox. Verify a supported purchase and the empty-restore path where a sandbox account is available.
+- [ ] Check VoiceOver and TalkBack labels, longer buttons and menus in compact layouts and at larger text sizes, and Cyrillic, Japanese and Korean glyphs. Include the score repair count and import slot counts to exercise plural forms.
+
 ## Android lyrics with a hardware keyboard (November 28, BUG-019)
 
 Android's keyboard-shortcut hook no longer takes keys while a text field is being edited

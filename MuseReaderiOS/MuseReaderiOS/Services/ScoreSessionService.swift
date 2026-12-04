@@ -144,7 +144,7 @@ struct MuseScoreSessionService: ScoreSessionService {
         previews.enumerated().map { index, preview in
             ScorePage(
                 index: index,
-                title: previews.count == 1 ? "Embedded Preview" : "Preview \(index + 1)",
+                title: previews.count == 1 ? AriaStrings.text("Embedded Preview") : AriaStrings.text("Preview {0}", String(index + 1)),
                 sourcePath: preview.path,
                 source: .embeddedPackagePreview,
                 imageData: preview.imageData,

@@ -36,8 +36,8 @@ struct ScoreDetailView: View {
         contentView
             .sheet(item: $exportedMIDIFile, content: shareSheet)
             .sheet(isPresented: $isEditingMetadataPresented, content: metadataEditorSheet)
-            .alert("Playback Export Error", isPresented: exportErrorIsPresented, actions: exportErrorActions, message: exportErrorMessageView)
-            .alert("Could Not Save Score Info", isPresented: metadataSaveErrorIsPresented, actions: metadataSaveErrorActions, message: metadataSaveErrorMessageView)
+            .alert(AriaStrings.text("Playback Export Error"), isPresented: exportErrorIsPresented, actions: exportErrorActions, message: exportErrorMessageView)
+            .alert(AriaStrings.text("Could Not Save Score Info"), isPresented: metadataSaveErrorIsPresented, actions: metadataSaveErrorActions, message: metadataSaveErrorMessageView)
     }
 
     private var contentView: some View {
@@ -210,28 +210,28 @@ struct ScoreDetailView: View {
     private func metadataEditorSheet() -> some View {
         NavigationStack {
             Form {
-                Section("Title Page") {
-                    TextField("Title", text: $editableMetadata.title)
-                    TextField("Subtitle", text: $editableMetadata.subtitle)
+                Section(AriaStrings.text("Title Page")) {
+                    TextField(AriaStrings.text("Title"), text: $editableMetadata.title)
+                    TextField(AriaStrings.text("Subtitle"), text: $editableMetadata.subtitle)
                 }
 
-                Section("Credits") {
-                    TextField("Composer", text: $editableMetadata.composer)
-                    TextField("Arranger", text: $editableMetadata.arranger)
-                    TextField("Lyricist", text: $editableMetadata.lyricist)
+                Section(AriaStrings.text("Credits")) {
+                    TextField(AriaStrings.text("Composer"), text: $editableMetadata.composer)
+                    TextField(AriaStrings.text("Arranger"), text: $editableMetadata.arranger)
+                    TextField(AriaStrings.text("Lyricist"), text: $editableMetadata.lyricist)
                 }
 
                 Section {
-                    Text("These changes save back to Aria’s imported library copy and reopen the live score session.")
+                    Text(AriaStrings.text("These changes save back to Aria’s imported library copy and reopen the live score session."))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
             }
-            .navigationTitle("Edit Score Info")
+            .navigationTitle(AriaStrings.text("Edit Score Info"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") {
+                    Button(AriaStrings.text("Cancel")) {
                         isEditingMetadataPresented = false
                     }
                     .disabled(isSavingMetadata)
@@ -324,13 +324,13 @@ struct ScoreHeroSection: View {
                 HStack(spacing: 16) {
                     ScoreHeroMetric(value: "\(session.pageCount)", label: session.pageCount == 1 ? "page" : "pages")
                     ScoreHeroMetric(value: "\(session.document.partCount)", label: session.document.partCount == 1 ? "part" : "parts")
-                    ScoreHeroMetric(value: session.capabilities.supportsLivePageRendering ? "Live" : "Preview", label: "render path")
+                    ScoreHeroMetric(value: session.capabilities.supportsLivePageRendering ? "Live" : "Preview", label: AriaStrings.text("render path"))
                 }
 
                 if openReaderAction != nil || editInfoAction != nil || exportMIDIAction != nil {
                     HStack(spacing: 12) {
                         if let openReaderAction {
-                            Button("Open Reader", systemImage: "arrow.up.left.and.arrow.down.right", action: openReaderAction)
+                            Button(AriaStrings.text("Open Reader"), systemImage: "arrow.up.left.and.arrow.down.right", action: openReaderAction)
                                 .buttonStyle(.borderedProminent)
                                 .tint(ScoreDetailPalette.accent)
                         }
@@ -338,9 +338,9 @@ struct ScoreHeroSection: View {
                         if let editInfoAction {
                             Button(action: editInfoAction) {
                                 if isSavingMetadata {
-                                    Label("Saving Info", systemImage: "square.and.pencil")
+                                    Label(AriaStrings.text("Saving Info"), systemImage: "square.and.pencil")
                                 } else {
-                                    Label("Edit Info", systemImage: "square.and.pencil")
+                                    Label(AriaStrings.text("Edit Info"), systemImage: "square.and.pencil")
                                 }
                             }
                             .buttonStyle(.bordered)
@@ -351,9 +351,9 @@ struct ScoreHeroSection: View {
                         if let exportMIDIAction {
                             Button(action: exportMIDIAction) {
                                 if isPreparingMIDIExport {
-                                    Label("Preparing MIDI", systemImage: "arrow.down.circle")
+                                    Label(AriaStrings.text("Preparing MIDI"), systemImage: "arrow.down.circle")
                                 } else {
-                                    Label("Export MIDI", systemImage: "square.and.arrow.up")
+                                    Label(AriaStrings.text("Export MIDI"), systemImage: "square.and.arrow.up")
                                 }
                             }
                             .buttonStyle(.bordered)
@@ -488,7 +488,7 @@ struct ScorePreviewStripSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            SectionHeadingView(title: "Session Pages")
+            SectionHeadingView(title: AriaStrings.text("Session Pages"))
 
             if session.previewPages.isEmpty {
                 LiveRenderingCallout(
@@ -546,7 +546,7 @@ struct ScorePreviewCard: View {
                             }
                     }
 
-                    Text("Page \(page.index + 1)")
+                    Text(AriaStrings.text("Page {0}", String(describing: page.index + 1)))
                         .font(.caption.weight(.bold))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 8)
@@ -564,7 +564,7 @@ struct ScorePreviewCard: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(ScoreDetailPalette.ink)
 
-                    Text("Open this page in the reader")
+                    Text(AriaStrings.text("Open this page in the reader"))
                         .font(.caption.weight(.medium))
                         .foregroundStyle(.secondary)
                 }
@@ -617,17 +617,17 @@ struct ScoreCapabilitiesSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeadingView(title: "Session Capabilities")
+            SectionHeadingView(title: AriaStrings.text("Session Capabilities"))
 
             LazyVGrid(columns: columns, spacing: 16) {
                 CapabilityCard(
-                    title: "Package Inspection",
+                    title: AriaStrings.text("Package Inspection"),
                     isAvailable: session.capabilities.supportsPackageInspection,
-                    detail: "Aria reads MuseScore archives and XML directly, including metadata, root score selection, package entries, and embedded previews."
+                    detail: AriaStrings.text("Aria reads MuseScore archives and XML directly, including metadata, root score selection, package entries, and embedded previews.")
                 )
 
                 CapabilityCard(
-                    title: "Live Page Rendering",
+                    title: AriaStrings.text("Live Page Rendering"),
                     isAvailable: session.capabilities.supportsLivePageRendering,
                     detail: session.capabilities.supportsLivePageRendering
                         ? "Pages are rendered on demand from the reusable MuseScore engraving core instead of being fully materialized up front."
@@ -635,7 +635,7 @@ struct ScoreCapabilitiesSection: View {
                 )
 
                 CapabilityCard(
-                    title: "Playback",
+                    title: AriaStrings.text("Playback"),
                     isAvailable: session.capabilities.supportsPlayback,
                     detail: session.capabilities.supportsPlayback
                         ? "Playback is available from this same live score session through MuseScore playback events and the native iPad audio stream."
@@ -643,7 +643,7 @@ struct ScoreCapabilitiesSection: View {
                 )
 
                 CapabilityCard(
-                    title: "Editing",
+                    title: AriaStrings.text("Editing"),
                     isAvailable: session.capabilities.supportsEditing,
                     detail: session.capabilities.supportsEditing
                         ? "Aria can now update core score information and save it back through the same live MuseScore session."
@@ -665,26 +665,26 @@ struct ScoreMetadataSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .center) {
-                SectionHeadingView(title: "Score Summary")
+                SectionHeadingView(title: AriaStrings.text("Score Summary"))
 
                 Spacer(minLength: 0)
 
                 if let editInfoAction {
-                    Button("Edit Info", systemImage: "square.and.pencil", action: editInfoAction)
+                    Button(AriaStrings.text("Edit Info"), systemImage: "square.and.pencil", action: editInfoAction)
                         .buttonStyle(.bordered)
                         .tint(ScoreDetailPalette.accent)
                 }
             }
 
             LazyVGrid(columns: columns, spacing: 16) {
-                MetadataCard(title: "Composer", value: document.composer)
-                MetadataCard(title: "Lyricist", value: document.lyricist)
-                MetadataCard(title: "Arranger", value: document.arranger)
-                MetadataCard(title: "Parts", value: "\(document.partCount)")
-                MetadataCard(title: "Root Score File", value: document.rootFilePath)
-                MetadataCard(title: "File Size", value: formattedFileSize)
-                MetadataCard(title: "Last Modified", value: formattedDate)
-                MetadataCard(title: "Package Entries", value: "\(document.packageEntries.count)")
+                MetadataCard(title: AriaStrings.text("Composer"), value: document.composer)
+                MetadataCard(title: AriaStrings.text("Lyricist"), value: document.lyricist)
+                MetadataCard(title: AriaStrings.text("Arranger"), value: document.arranger)
+                MetadataCard(title: AriaStrings.text("Parts"), value: "\(document.partCount)")
+                MetadataCard(title: AriaStrings.text("Root Score File"), value: document.rootFilePath)
+                MetadataCard(title: AriaStrings.text("File Size"), value: formattedFileSize)
+                MetadataCard(title: AriaStrings.text("Last Modified"), value: formattedDate)
+                MetadataCard(title: AriaStrings.text("Package Entries"), value: "\(document.packageEntries.count)")
             }
         }
     }
@@ -711,7 +711,7 @@ struct ScorePackageContentsSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeadingView(title: "Package Contents")
+            SectionHeadingView(title: AriaStrings.text("Package Contents"))
 
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(entries.prefix(30), id: \.self) { entry in
@@ -721,7 +721,7 @@ struct ScorePackageContentsSection: View {
                 }
 
                 if entries.count > 30 {
-                    Text("+ \(entries.count - 30) more")
+                    Text(AriaStrings.text("+ {0} more", String(describing: entries.count - 30)))
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(.secondary)
                 }
@@ -738,7 +738,7 @@ struct ScoreSourceSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeadingView(title: "XML Excerpt")
+            SectionHeadingView(title: AriaStrings.text("XML Excerpt"))
 
             Text(excerpt)
                 .font(.system(.body, design: .monospaced))

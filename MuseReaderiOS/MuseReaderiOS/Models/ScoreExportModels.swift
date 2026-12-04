@@ -33,30 +33,30 @@ enum ScoreReaderExportFormat: String, CaseIterable, Identifiable {
         case .midi:
             return "MIDI"
         case .audio:
-            return "Audio"
+            return AriaStrings.text("Audio")
         case .images:
-            return "Images"
+            return AriaStrings.text("Images")
         case .video:
-            return "Video"
+            return AriaStrings.text("Video")
         }
     }
 
     var subtitle: String {
         switch self {
         case .museScore:
-            return "Native MuseScore file"
+            return AriaStrings.text("Native MuseScore file")
         case .pdf:
-            return "Best for sharing & printing"
+            return AriaStrings.text("Best for sharing & printing")
         case .musicXML:
-            return ".musicxml or .xml"
+            return AriaStrings.text(".musicxml or .xml")
         case .midi:
-            return ".mid for playback / DAW"
+            return AriaStrings.text(".mid for playback / DAW")
         case .audio:
             return ".wav"
         case .images:
-            return "PNG pages"
+            return AriaStrings.text("PNG pages")
         case .video:
-            return "Scrolling score or piano"
+            return AriaStrings.text("Scrolling score or piano")
         }
     }
 
@@ -157,15 +157,15 @@ enum ScoreReaderExportError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .unsupportedFormat(let format):
-            return "\(format) export is not available in the current render bridge."
+            return AriaStrings.text("{0} export is not available in the current render bridge.", format)
         case .noContentSelected:
-            return "Choose at least one export target."
+            return AriaStrings.text("Choose at least one export target.")
         case .noPages:
-            return "There are no rendered pages to export."
+            return AriaStrings.text("There are no rendered pages to export.")
         case .noAudio:
-            return "There is no playback audio to export."
+            return AriaStrings.text("There is no playback audio to export.")
         case .imageEncodingFailed:
-            return "Aria could not encode one of the score pages."
+            return AriaStrings.text("Aria could not encode one of the score pages.")
         }
     }
 }
@@ -187,21 +187,23 @@ struct ScoreVideoBackgroundPhoto: Identifiable, Sendable {
     let id: String
     let name: String
 
-    static let all: [ScoreVideoBackgroundPhoto] = [
-        ScoreVideoBackgroundPhoto(id: "mount-fuji", name: "Mount Fuji"),
-        ScoreVideoBackgroundPhoto(id: "grand-canyon", name: "Grand Canyon"),
-        ScoreVideoBackgroundPhoto(id: "moonlit-fjord", name: "Moonlit fjord"),
-        ScoreVideoBackgroundPhoto(id: "spruce-forest", name: "Spruce forest"),
-        ScoreVideoBackgroundPhoto(id: "misty-mountains", name: "Misty mountains"),
-        ScoreVideoBackgroundPhoto(id: "northern-lights", name: "Northern lights"),
-        ScoreVideoBackgroundPhoto(id: "mountain-sunset", name: "Mountain sunset"),
-        ScoreVideoBackgroundPhoto(id: "snowy-peaks", name: "Snowy peaks"),
-        ScoreVideoBackgroundPhoto(id: "pink-bay", name: "Pink bay"),
-        ScoreVideoBackgroundPhoto(id: "beach-sunset", name: "Beach sunset"),
-        ScoreVideoBackgroundPhoto(id: "forest-river", name: "Forest river"),
-        ScoreVideoBackgroundPhoto(id: "beech-ferns", name: "Beech and ferns"),
-        ScoreVideoBackgroundPhoto(id: "blue-sky", name: "Blue sky")
-    ]
+    static var all: [ScoreVideoBackgroundPhoto] {
+        [
+            ScoreVideoBackgroundPhoto(id: "mount-fuji", name: AriaStrings.text("Mount Fuji")),
+            ScoreVideoBackgroundPhoto(id: "grand-canyon", name: AriaStrings.text("Grand Canyon")),
+            ScoreVideoBackgroundPhoto(id: "moonlit-fjord", name: AriaStrings.text("Moonlit fjord")),
+            ScoreVideoBackgroundPhoto(id: "spruce-forest", name: AriaStrings.text("Spruce forest")),
+            ScoreVideoBackgroundPhoto(id: "misty-mountains", name: AriaStrings.text("Misty mountains")),
+            ScoreVideoBackgroundPhoto(id: "northern-lights", name: AriaStrings.text("Northern lights")),
+            ScoreVideoBackgroundPhoto(id: "mountain-sunset", name: AriaStrings.text("Mountain sunset")),
+            ScoreVideoBackgroundPhoto(id: "snowy-peaks", name: AriaStrings.text("Snowy peaks")),
+            ScoreVideoBackgroundPhoto(id: "pink-bay", name: AriaStrings.text("Pink bay")),
+            ScoreVideoBackgroundPhoto(id: "beach-sunset", name: AriaStrings.text("Beach sunset")),
+            ScoreVideoBackgroundPhoto(id: "forest-river", name: AriaStrings.text("Forest river")),
+            ScoreVideoBackgroundPhoto(id: "beech-ferns", name: AriaStrings.text("Beech and ferns")),
+        ScoreVideoBackgroundPhoto(id: "blue-sky", name: AriaStrings.text("Blue sky"))
+        ]
+    }
 
     var url: URL? {
         AppResources.url(forResource: id, withExtension: "jpg")
@@ -256,15 +258,15 @@ enum SetlistShareError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .emptySetlist:
-            return "Add scores to this setlist before sharing it."
+            return AriaStrings.text("Add scores to this setlist before sharing it.")
         case .unsupportedFormat(let format):
-            return "\(format) is not available for setlist sharing."
+            return AriaStrings.text("{0} is not available for setlist sharing.", format)
         case .unavailableScore(let scoreTitle):
-            return "Aria could not open “\(scoreTitle)”. Open it once in the reader and try again."
+            return AriaStrings.text("Aria could not open “{0}”. Open it once in the reader and try again.", scoreTitle)
         case .pdfMergeFailed:
-            return "Aria could not combine these scores into one PDF."
+            return AriaStrings.text("Aria could not combine these scores into one PDF.")
         case .noSharableScores(let reason):
-            let summary = "Aria could not prepare any of the scores in this setlist."
+            let summary = AriaStrings.text("Aria could not prepare any of the scores in this setlist.")
             guard let reason else {
                 return summary
             }

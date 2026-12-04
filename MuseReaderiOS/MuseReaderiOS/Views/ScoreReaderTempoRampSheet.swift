@@ -51,7 +51,7 @@ struct ScoreReaderTempoRampSheet: View {
     private var controls: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text("Tempo Ramp")
+                Text(AriaStrings.text("Tempo Ramp"))
                     .font(.title3.weight(.bold))
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
@@ -64,23 +64,23 @@ struct ScoreReaderTempoRampSheet: View {
                         .background(Color.primary.opacity(0.06), in: Circle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Close")
+                .accessibilityLabel(AriaStrings.text("Close"))
             }
 
             VStack(spacing: 0) {
-                settingRow("Starting tempo") {
+                settingRow(AriaStrings.text("Starting tempo")) {
                     percentStepper(value: $startSpeed, range: Self.speedRange, increment: 0.05,
-                                   accessibilityName: "starting speed")
+                                   accessibilityName: AriaStrings.text("starting speed"))
                 }
                 Divider()
-                settingRow("Target tempo") {
+                settingRow(AriaStrings.text("Target tempo")) {
                     percentStepper(value: $targetSpeed, range: Self.speedRange, increment: 0.05,
-                                   accessibilityName: "target speed")
+                                   accessibilityName: AriaStrings.text("target speed"))
                 }
                 Divider()
-                settingRow("Increase tempo by") { increaseStepper }
+                settingRow(AriaStrings.text("Increase tempo by")) { increaseStepper }
                 Divider()
-                settingRow("After") { repeatStepper }
+                settingRow(AriaStrings.text("After")) { repeatStepper }
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 3)
@@ -94,7 +94,7 @@ struct ScoreReaderTempoRampSheet: View {
                     .padding(12)
                     .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 12))
             } else if ramp == nil {
-                Text("Set a target above the starting tempo.")
+                Text(AriaStrings.text("Set a target above the starting tempo."))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     #if os(Android)
@@ -106,7 +106,7 @@ struct ScoreReaderTempoRampSheet: View {
                 startAction(startSpeed, targetSpeed, step, repeatsPerStep)
                 dismiss()
             } label: {
-                Text("Start Ramp")
+                Text(AriaStrings.text("Start Ramp"))
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, minHeight: 50)
@@ -152,7 +152,7 @@ struct ScoreReaderTempoRampSheet: View {
     }
 
     private var loopingFootnote: some View {
-        Text("Playback keeps looping at \(Self.percent(targetSpeed)) until you stop.")
+        Text(AriaStrings.text("Playback keeps looping at {0} until you stop.", String(describing: Self.percent(targetSpeed))))
             .font(.footnote)
             .foregroundStyle(.secondary)
             .multilineTextAlignment(.center)
@@ -169,24 +169,26 @@ struct ScoreReaderTempoRampSheet: View {
         let estimate = ramp.timeToTarget(writtenLoopDuration: writtenLoopDuration)
         guard estimate > 0, estimate.isFinite else { return nil }
         let (minutes, seconds) = Int(estimate.rounded(.up)).quotientAndRemainder(dividingBy: 60)
-        let time = minutes == 0 ? "\(seconds) sec" : seconds == 0 ? "\(minutes) min" : "\(minutes) min \(seconds) sec"
+        let time = minutes == 0 ? AriaStrings.text("{0} sec", String(seconds))
+            : seconds == 0 ? AriaStrings.text("{0} min", String(minutes))
+            : AriaStrings.text("{0} min {1} sec", String(minutes), String(seconds))
         // "84 → 120 BPM over about 1 min 14 sec" when the written tempo is known.
         guard writtenTempoBpm > 0 else {
-            return "Reaches \(Self.percent(ramp.targetSpeed)) in about \(time)"
+            return AriaStrings.text("Reaches {0} in about {1}", Self.percent(ramp.targetSpeed), time)
         }
         let start = Int((writtenTempoBpm * ramp.startSpeed).rounded())
         let target = Int((writtenTempoBpm * ramp.targetSpeed).rounded())
-        return "\(start) → \(target) BPM over about \(time)"
+        return AriaStrings.text("{0} → {1} BPM over about {2}", String(start), String(target), time)
     }
 
     private var increaseStepper: some View {
         percentStepper(value: $step, range: Self.stepRange, increment: 0.01,
-                       accessibilityName: "tempo increase", prefix: "+")
+                       accessibilityName: AriaStrings.text("tempo increase"), prefix: "+")
     }
 
     private var repeatStepper: some View {
-        stepper(value: repeatsPerStep == 1 ? "1 loop" : "\(repeatsPerStep) loops",
-                accessibilityName: "loops per increase",
+        stepper(value: AriaStrings.count("tempoRamp.loops", repeatsPerStep),
+                accessibilityName: AriaStrings.text("loops per increase"),
                 decrease: { repeatsPerStep = max(1, repeatsPerStep - 1) },
                 increase: { repeatsPerStep += 1 })
     }
@@ -215,13 +217,13 @@ struct ScoreReaderTempoRampSheet: View {
     private func stepper(value: String, accessibilityName: String,
                          decrease: @escaping () -> Void, increase: @escaping () -> Void) -> some View {
         HStack(spacing: 4) {
-            stepButton("minus", label: "Lower \(accessibilityName)", action: decrease)
+            stepButton("minus", label: AriaStrings.text("Lower {0}", String(describing: accessibilityName)), action: decrease)
             Text(value)
                 .font(.subheadline.weight(.semibold))
                 .monospacedDigit()
                 .fixedSize(horizontal: true, vertical: false)
                 .frame(minWidth: 66)
-            stepButton("plus", label: "Raise \(accessibilityName)", action: increase)
+            stepButton("plus", label: AriaStrings.text("Raise {0}", String(describing: accessibilityName)), action: increase)
         }
     }
 

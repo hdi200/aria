@@ -100,11 +100,11 @@ struct ScoreReaderVideoExportSheet: View {
     }
 
     private var styleSummary: String {
-        let aspect = draft.videoVertical ? "9:16 • Reels & TikTok" : "16:9"
+        let aspect = draft.videoVertical ? AriaStrings.text("9:16 • Reels & TikTok") : "16:9"
         switch draft.videoStyle.layout {
-        case .scrolling: return "\(aspect) • Scrolling"
-        case .pages: return "\(aspect) • Pages"
-        case .piano: return "\(aspect) • Piano"
+        case .scrolling: return "\(aspect) • " + AriaStrings.text("Scrolling")
+        case .pages: return "\(aspect) • " + AriaStrings.text("Pages")
+        case .piano: return "\(aspect) • " + AriaStrings.text("instrument.piano")
         }
     }
 
@@ -227,7 +227,7 @@ struct ScoreReaderVideoExportSheet: View {
 
     private var header: some View {
         ZStack {
-            Text(completedVideos.isEmpty ? "Video export" : "Video ready")
+            Text(completedVideos.isEmpty ? AriaStrings.text("Video export") : AriaStrings.text("Video ready"))
                 .font(.title2.weight(.bold))
             HStack {
                 if !completedVideos.isEmpty {
@@ -235,10 +235,10 @@ struct ScoreReaderVideoExportSheet: View {
                         player.pause()
                         resetResultsAction()
                     } label: {
-                        Label("Settings", systemImage: "chevron.left")
+                        Label(AriaStrings.text("Settings"), systemImage: "chevron.left")
                             .font(.body.weight(.medium))
                     }
-                    .accessibilityLabel("Back to video settings")
+                    .accessibilityLabel(AriaStrings.text("Back to video settings"))
                 }
                 Spacer()
                 Button {
@@ -253,7 +253,7 @@ struct ScoreReaderVideoExportSheet: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Close video export")
+                .accessibilityLabel(AriaStrings.text("Close video export"))
                 .disabled(isPreparingExport)
             }
         }
@@ -273,12 +273,12 @@ struct ScoreReaderVideoExportSheet: View {
                         Button {
                             isFullScreen = true
                         } label: {
-                            Label("Full screen", systemImage: "arrow.up.left.and.arrow.down.right")
+                            Label(AriaStrings.text("Full screen"), systemImage: "arrow.up.left.and.arrow.down.right")
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(ScoreReaderVideoButtonStyle(isPrimary: false))
                         ScoreReaderVideoShareLink(items: completedVideos) {
-                            Label(completedVideos.count > 1 ? "Share all" : "Share", systemImage: "square.and.arrow.up")
+                            Label(completedVideos.count > 1 ? AriaStrings.text("Share all") : AriaStrings.text("Share"), systemImage: "square.and.arrow.up")
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(ScoreReaderVideoButtonStyle(isPrimary: true))
@@ -287,7 +287,7 @@ struct ScoreReaderVideoExportSheet: View {
                     let progress = exportProgress.map { min(max($0, 0), 1) }
                     VStack(spacing: 10) {
                         HStack {
-                            Text(progress == nil ? "Preparing…" : "Rendering")
+                            Text(progress == nil ? AriaStrings.text("Preparing…") : AriaStrings.text("Rendering"))
                             Spacer()
                             if let progress {
                                 Text("\(Int((progress * 100).rounded()))%").monospacedDigit()
@@ -295,11 +295,11 @@ struct ScoreReaderVideoExportSheet: View {
                         }
                         .font(.subheadline.weight(.medium))
                         ProgressView(value: progress ?? 0)
-                        Text("Keep Aria open while rendering.")
+                        Text(AriaStrings.text("Keep Aria open while rendering."))
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                         Button(action: cancelAction) {
-                            Text("Cancel").frame(maxWidth: .infinity)
+                            Text(AriaStrings.text("Cancel")).frame(maxWidth: .infinity)
                         }
                         .buttonStyle(ScoreReaderVideoButtonStyle(isPrimary: false))
                     }
@@ -311,7 +311,7 @@ struct ScoreReaderVideoExportSheet: View {
                                 .foregroundStyle(.red)
                                 .multilineTextAlignment(.center)
                         }
-                        Text("Keep Aria open while rendering.")
+                        Text(AriaStrings.text("Keep Aria open while rendering."))
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                         Button {
@@ -322,7 +322,7 @@ struct ScoreReaderVideoExportSheet: View {
                                 exportAction()
                             }
                         } label: {
-                            Text(needsPhoto ? "Choose photo" : "Render video").frame(maxWidth: .infinity)
+                            Text(needsPhoto ? AriaStrings.text("Choose photo") : AriaStrings.text("Render video")).frame(maxWidth: .infinity)
                         }
                         .buttonStyle(ScoreReaderVideoButtonStyle(isPrimary: true))
                         // The preview briefly switches the score's layout; wait for it.
@@ -346,17 +346,17 @@ struct ScoreReaderVideoExportSheet: View {
 
             VStack(alignment: .leading, spacing: compact ? 16 : 24) {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("Format").font(.headline)
+                    Text(AriaStrings.text("Format")).font(.headline)
                     HStack(spacing: 14) {
-                        formatCard(vertical: false, title: "Landscape · 16:9", subtitle: "YouTube", compact: compact)
-                        formatCard(vertical: true, title: "Vertical · 9:16", subtitle: "Reels & TikTok", compact: compact)
+                        formatCard(vertical: false, title: AriaStrings.text("Landscape · 16:9"), subtitle: AriaStrings.text("YouTube"), compact: compact)
+                        formatCard(vertical: true, title: AriaStrings.text("Vertical · 9:16"), subtitle: AriaStrings.text("Reels & TikTok"), compact: compact)
                     }
                 }
 
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("Layout").font(.headline)
+                    Text(AriaStrings.text("Layout")).font(.headline)
                     ScoreReaderVideoSegmentedControl(
-                        options: [("Scrolling", ScoreVideoStyle.Layout.scrolling), ("Pages", .pages), ("Piano", .piano)],
+                        options: [(AriaStrings.text("Scrolling"), ScoreVideoStyle.Layout.scrolling), (AriaStrings.text("Pages"), .pages), (AriaStrings.text("instrument.piano"), .piano)],
                         selection: Binding(get: { draft.videoStyle.layout }, set: { layout in
                             guard layout != draft.videoStyle.layout else { return }
                             // Each layout remembers its own style while another is shown.
@@ -374,9 +374,9 @@ struct ScoreReaderVideoExportSheet: View {
                     )
                     Group {
                         switch draft.videoStyle.layout {
-                        case .scrolling: Text("A continuous score moves smoothly past the playhead.")
-                        case .pages: Text("The camera follows the playing measure through the pages.")
-                        case .piano: Text("Notes fall onto a piano keyboard and light each key as it plays.")
+                        case .scrolling: Text(AriaStrings.text("A continuous score moves smoothly past the playhead."))
+                        case .pages: Text(AriaStrings.text("The camera follows the playing measure through the pages."))
+                        case .piano: Text(AriaStrings.text("Notes fall onto a piano keyboard and light each key as it plays."))
                         }
                     }
                     .font(.footnote)
@@ -386,7 +386,7 @@ struct ScoreReaderVideoExportSheet: View {
                 if isScrolling || isPiano {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack(alignment: .firstTextBaseline, spacing: 14) {
-                            Text("Appearance").font(.headline)
+                            Text(AriaStrings.text("Appearance")).font(.headline)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                             if isLoadingBackground {
                                 ProgressView()
@@ -394,7 +394,7 @@ struct ScoreReaderVideoExportSheet: View {
                         }
                         HStack(alignment: .top, spacing: 14) {
                             if isPiano {
-                                appearanceCard(title: "Dark", selected: draft.videoStyle == .piano,
+                                appearanceCard(title: AriaStrings.text("Dark"), selected: draft.videoStyle == .piano,
                                                height: compact ? 72 : nil) {
                                     draft.videoStyle = .piano
                                 } content: {
@@ -404,7 +404,7 @@ struct ScoreReaderVideoExportSheet: View {
                                         Color.black
                                     }
                                 }
-                                appearanceCard(title: "Light", selected: draft.videoStyle == .pianoLight,
+                                appearanceCard(title: AriaStrings.text("Light"), selected: draft.videoStyle == .pianoLight,
                                                height: compact ? 72 : nil) {
                                     draft.videoStyle = .pianoLight
                                 } content: {
@@ -415,7 +415,7 @@ struct ScoreReaderVideoExportSheet: View {
                                     }
                                 }
                             } else {
-                                appearanceCard(title: "Score only", selected: draft.videoStyle == .scrolling,
+                                appearanceCard(title: AriaStrings.text("Score only"), selected: draft.videoStyle == .scrolling,
                                                height: compact ? 72 : nil) {
                                     draft.videoStyle = .scrolling
                                 } content: {
@@ -426,7 +426,7 @@ struct ScoreReaderVideoExportSheet: View {
                                     }
                                 }
                             }
-                            appearanceCard(title: "Photo", selected: draft.videoStyle.usesPhoto,
+                            appearanceCard(title: AriaStrings.text("Photo"), selected: draft.videoStyle.usesPhoto,
                                            height: compact ? 72 : nil) {
                                 draft.videoStyle = isPiano ? .pianoPhoto : .scrollingPhoto
                                 // Start from the first built-in photo; the row below offers the rest.
@@ -439,7 +439,7 @@ struct ScoreReaderVideoExportSheet: View {
                                 } else {
                                     VStack(spacing: 6) {
                                         Image(systemName: "photo.on.rectangle").font(.title2)
-                                        Text("Choose a photo").font(.footnote)
+                                        Text(AriaStrings.text("Choose a photo")).font(.footnote)
                                     }
                                     .foregroundStyle(.secondary)
                                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -501,13 +501,13 @@ struct ScoreReaderVideoExportSheet: View {
                 } label: {
                     VStack(spacing: 8) {
                         Image(systemName: "photo.on.rectangle").font(.title2)
-                        Text("Choose a background photo").font(.subheadline)
+                        Text(AriaStrings.text("Choose a background photo")).font(.subheadline)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .disabled(isPreparingExport || isLoadingBackground)
             } else if !isLoadingPreview {
-                Label("Preview unavailable", systemImage: "doc.richtext")
+                Label(AriaStrings.text("Preview unavailable"), systemImage: "doc.richtext")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
@@ -527,7 +527,7 @@ struct ScoreReaderVideoExportSheet: View {
         .frame(maxWidth: .infinity, minHeight: 100)
         .opacity(isPreparingExport ? 0.6 : 1)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Video preview, \(styleSummary)")
+        .accessibilityLabel(AriaStrings.text("Video preview, {0}", String(describing: styleSummary)))
     }
 
     /// A format choice: an outline of the frame's shape, its name and where it fits.
@@ -681,12 +681,12 @@ struct ScoreReaderVideoExportSheet: View {
             HStack(spacing: 10) {
                 // Tapping it again while selected chooses a different photo.
                 let customSelected = draft.videoBackgroundPhotoID == nil && draft.videoBackgroundImageData != nil
-                photoTile(selected: customSelected, size: size, label: "Your photo") {
+                photoTile(selected: customSelected, size: size, label: AriaStrings.text("Your photo")) {
                     if customSelected || draft.videoCustomBackgroundData == nil {
                         isChoosingPhoto = true
                     } else if let data = draft.videoCustomBackgroundData {
                         draft.videoBackgroundImageData = data
-                        draft.videoBackgroundImageName = "Photo from library"
+                        draft.videoBackgroundImageName = AriaStrings.text("Photo from library")
                         draft.videoBackgroundPhotoID = nil
                         previewRevision += 1
                     }
@@ -697,7 +697,7 @@ struct ScoreReaderVideoExportSheet: View {
                         VStack(spacing: 2) {
                             Image(systemName: "photo.badge.plus").font(compact ? .footnote : .title3)
                             if !compact {
-                                Text("Your photo").font(.caption2.weight(.medium))
+                                Text(AriaStrings.text("Your photo")).font(.caption2.weight(.medium))
                             }
                         }
                         .foregroundStyle(Color.accentColor)
@@ -775,7 +775,7 @@ struct ScoreReaderVideoExportSheet: View {
                 draft.videoStyle = isPiano ? .pianoPhoto : .scrollingPhoto
                 previewRevision += 1
             } catch {
-                backgroundError = "That photo couldn't be loaded."
+                backgroundError = AriaStrings.text("That photo couldn't be loaded.")
             }
         }
     }
@@ -805,7 +805,7 @@ struct ScoreReaderVideoExportSheet: View {
                     ScoreReaderVideoThumbnail.make(from: data, maximumPixelSize: 240)
                 }.value
             } catch {
-                backgroundError = "That image couldn't be opened. Try another one."
+                backgroundError = AriaStrings.text("That image couldn't be opened. Try another one.")
             }
         }
     }
@@ -881,7 +881,7 @@ struct ScoreReaderFullScreenVideo: View {
                     .frame(width: 36, height: 36)
                     .background(.black.opacity(0.5), in: Circle())
             }
-            .accessibilityLabel("Exit full screen")
+            .accessibilityLabel(AriaStrings.text("Exit full screen"))
             .padding(16)
         }
         .statusBarHidden()

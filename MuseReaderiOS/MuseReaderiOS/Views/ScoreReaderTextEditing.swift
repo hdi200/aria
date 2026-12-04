@@ -25,7 +25,7 @@ struct ScoreReaderTextEditorDraft: Identifiable {
 
     init(selection: ScoreSelectedElement) {
         selectionID = selection.textEditorID
-        title = selection.kind == .chordText ? "Chord Text" : (selection.textKind ?? "Text")
+        title = selection.kind == .chordText ? AriaStrings.text("Chord Text") : (selection.textKind ?? AriaStrings.text("Text"))
         text = selection.textContent ?? ""
         isChordText = selection.kind == .chordText
         isLyrics = selection.textKind == "Lyrics"
@@ -33,7 +33,7 @@ struct ScoreReaderTextEditorDraft: Identifiable {
 
     init(lyricsText: String = "") {
         selectionID = "lyrics-\(UUID().uuidString)"
-        title = "Lyrics"
+        title = AriaStrings.text("Lyrics")
         text = lyricsText
         isChordText = false
         isLyrics = true
@@ -76,14 +76,14 @@ struct ScoreReaderTextEditSheet: View {
                     } else if draft.isLyrics {
                         ScoreReaderLyricsTextInputField(
                             text: $text,
-                            placeholder: "Lyrics",
+                            placeholder: AriaStrings.text("Lyrics"),
                             isFirstResponder: true,
                             commitAction: commit,
                             spaceAction: commitAndAdvance
                         )
                         .frame(height: 44)
                     } else {
-                        TextField("Text", text: $text, axis: .vertical)
+                        TextField(AriaStrings.text("Text"), text: $text, axis: .vertical)
                             .textInputAutocapitalization(.sentences)
                             .autocorrectionDisabled(false)
                             .focused($isTextFieldFocused)
@@ -96,13 +96,13 @@ struct ScoreReaderTextEditSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") {
+                    Button(AriaStrings.text("Cancel")) {
                         dismiss()
                     }
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done", action: commit)
+                    Button(AriaStrings.text("Done"), action: commit)
                         .disabled(isBusy || text.trimmedToNil == nil)
                 }
             }

@@ -226,24 +226,24 @@ final class LibraryAccessController {
         }
 
         guard let product else {
-            return .failed("Aria Pro is temporarily unavailable. Please try again.")
+            return .failed(AriaStrings.text("Aria Pro is temporarily unavailable. Please try again."))
         }
 
         do {
             switch try await product.purchase() {
             case .success(let verification):
                 guard case .verified(let transaction) = verification else {
-                    return .failed("Aria could not verify this purchase.")
+                    return .failed(AriaStrings.text("Aria could not verify this purchase."))
                 }
                 await transaction.finish()
                 await refreshEntitlements()
-                return status.hasUnlimitedScores ? .purchased : .failed("The purchase completed, but access could not be verified yet.")
+                return status.hasUnlimitedScores ? .purchased : .failed(AriaStrings.text("The purchase completed, but access could not be verified yet."))
             case .pending:
                 return .pending
             case .userCancelled:
                 return .cancelled
             @unknown default:
-                return .failed("The App Store returned an unknown purchase result.")
+                return .failed(AriaStrings.text("The App Store returned an unknown purchase result."))
             }
         } catch {
             return .failed(error.localizedDescription)
@@ -259,7 +259,7 @@ final class LibraryAccessController {
             await refreshEntitlements()
             return status.hasUnlimitedScores
                 ? .restored
-                : .failed("No Aria Pro purchase was found for this Apple ID.")
+                : .failed(AriaStrings.text("No Aria Pro purchase was found for this Apple ID."))
         } catch {
             return .failed(error.localizedDescription)
         }

@@ -16,11 +16,11 @@ enum UnlimitedScoresReason: String, Codable, Equatable, Sendable {
     var settingsTitle: String {
         switch self {
         case .earlySupporter:
-            return "Early Supporter"
+            return AriaStrings.text("Early Supporter")
         case .purchased:
-            return "Purchased"
+            return AriaStrings.text("Purchased")
         case .familyShared:
-            return "Family Access"
+            return AriaStrings.text("Family Access")
         }
     }
 }

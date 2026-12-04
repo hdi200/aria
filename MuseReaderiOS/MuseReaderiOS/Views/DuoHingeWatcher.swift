@@ -177,7 +177,7 @@ struct DuoFakePoseOverlay: View {
     private var poseSwitch: some View {
         Button(action: monitor.cycleSimulatedPose) {
             VStack(spacing: 2) {
-                Text("DUO")
+                Text(AriaStrings.text("DUO"))
                     .font(.system(size: 9, weight: .heavy))
                 Text(monitor.pose.title)
                     .font(.system(size: 11, weight: .semibold))
@@ -189,7 +189,7 @@ struct DuoFakePoseOverlay: View {
             .shadow(color: .black.opacity(0.18), radius: 6, y: 2)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Simulated Duo pose: \(monitor.pose.title)")
-        .accessibilityHint("Switches to the next pose")
+        .accessibilityLabel(AriaStrings.text("Simulated Duo pose: {0}", String(describing: monitor.pose.title)))
+        .accessibilityHint(AriaStrings.text("Switches to the next pose"))
     }
 }

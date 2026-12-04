@@ -34,6 +34,7 @@ struct LibraryView: View {
     @State var renameSetlistName = ""
     @State var scorePendingFolderSelection: ReaderRecentDocument?
     @State var isOpenSourceLegalPresented = false
+    @State var interfaceLanguage = AriaStrings.languagePreference
     @AppStorage("LibraryScoreSortOrder") var scoreSortOrder = LibraryScoreSortOrder.recentlyOpened
     @AppStorage("LibraryDashboardScoreLayout") var dashboardScoreLayout = LibraryScoreLayout.medium
     @AppStorage("LibraryPhoneScoreLayout") var phoneScoreLayout = LibraryScoreLayout.list
@@ -107,6 +108,13 @@ struct LibraryView: View {
         model.supportsScanning ? { model.startScan(from: $0) } : nil
     }
 
+    private var languageSelection: Binding<String> {
+        Binding(get: { interfaceLanguage }, set: { language in
+            AriaStrings.languagePreference = language
+            interfaceLanguage = AriaStrings.languagePreference
+        })
+    }
+
     var body: some View {
         GeometryReader { geometry in
             if isPhoneInterface {
@@ -150,6 +158,7 @@ struct LibraryView: View {
                     openSourceAction: {
                         isOpenSourceLegalPresented = true
                     },
+                    interfaceLanguage: languageSelection,
                     accessStatus: accessController.status,
                     accessDisplayPrice: accessController.displayPrice,
                     managedScoreCount: model.managedScoreCount,
@@ -162,7 +171,7 @@ struct LibraryView: View {
                         Color.black.opacity(0.05)
                             .ignoresSafeArea()
 
-                        ProgressView(model.importProgress?.message ?? "Importing score…")
+                        ProgressView(model.importProgress?.message ?? AriaStrings.text("Importing score…"))
                             .padding(.horizontal, 22)
                             .padding(.vertical, 16)
                             .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
@@ -175,7 +184,7 @@ struct LibraryView: View {
                     folders: model.setlistFolders,
                     importAction: model.startImport,
                     isLoading: model.isLoading,
-                    loadingMessage: model.importProgress?.message ?? "Importing score…",
+                    loadingMessage: model.importProgress?.message ?? AriaStrings.text("Importing score…"),
                     createFolderAction: {
                         newSetlistName = ""
                         isNewSetlistPresented = true
@@ -231,6 +240,7 @@ struct LibraryView: View {
                     openSourceAction: {
                         isOpenSourceLegalPresented = true
                     },
+                    interfaceLanguage: languageSelection,
                     accessStatus: accessController.status,
                     accessDisplayPrice: accessController.displayPrice,
                     managedScoreCount: model.managedScoreCount,
@@ -243,6 +253,8 @@ struct LibraryView: View {
                 .background(LibraryPalette.mainBackground.ignoresSafeArea())
             }
         }
+        // Refresh the library labels while retaining this view’s selection and presentation state.
+        .id(interfaceLanguage)
         .fileImporter(
             isPresented: $model.isImportingPresented,
             allowedContentTypes: model.supportedContentTypes,
@@ -280,7 +292,7 @@ struct LibraryView: View {
                             VStack(spacing: 12) {
                                 Image(systemName: "doc.badge.plus")
                                     .font(.system(size: 38, weight: .semibold))
-                                Text("Drop scores to import")
+                                Text(AriaStrings.text("Drop scores to import"))
                                     .font(.headline)
                             }
                             .foregroundStyle(LibraryPalette.accent)
@@ -308,6 +320,7 @@ struct LibraryView: View {
             guard phase == .active else {
                 return
             }
+            interfaceLanguage = AriaStrings.languagePreference
             Task {
                 await accessController.refreshEntitlements()
                 await model.refreshVisibleLibrary()
@@ -337,52 +350,52 @@ struct LibraryView: View {
         }
         // Capture alert data: Android dismisses (and clears the pending target)
         // before invoking the button action.
-        .alert("Delete Score?", isPresented: deleteConfirmationIsPresented, presenting: scorePendingDeletion) { score in
-            Button("Cancel", role: .cancel) {
+        .alert(AriaStrings.text("Delete Score?"), isPresented: deleteConfirmationIsPresented, presenting: scorePendingDeletion) { score in
+            Button(AriaStrings.text("Cancel"), role: .cancel) {
                 scorePendingDeletion = nil
             }
-            Button("Delete", role: .destructive) {
+            Button(AriaStrings.text("Delete"), role: .destructive) {
                 model.deleteScore(score)
                 scorePendingDeletion = nil
             }
         } message: { _ in
-            Text("This removes the score from your library.")
+            Text(AriaStrings.text("This removes the score from your library."))
         }
-        .alert("Delete Setlist?", isPresented: setlistDeleteConfirmationIsPresented, presenting: folderPendingDeletion) { folder in
-            Button("Cancel", role: .cancel) {
+        .alert(AriaStrings.text("Delete Setlist?"), isPresented: setlistDeleteConfirmationIsPresented, presenting: folderPendingDeletion) { folder in
+            Button(AriaStrings.text("Cancel"), role: .cancel) {
                 folderPendingDeletion = nil
             }
-            Button("Delete", role: .destructive) {
+            Button(AriaStrings.text("Delete"), role: .destructive) {
                 deleteSetlist(folder)
                 folderPendingDeletion = nil
             }
         } message: { _ in
-            Text("This deletes the setlist but keeps all of its scores in your library.")
+            Text(AriaStrings.text("This deletes the setlist but keeps all of its scores in your library."))
         }
-        .alert("Could Not Save Score Info", isPresented: scoreInfoSaveErrorIsPresented) {
-            Button("OK", role: .cancel) {}
+        .alert(AriaStrings.text("Could Not Save Score Info"), isPresented: scoreInfoSaveErrorIsPresented) {
+            Button(AriaStrings.text("OK"), role: .cancel) {}
         } message: {
-            Text(scoreInfoSaveErrorMessage ?? "Aria could not save these score details.")
+            Text(scoreInfoSaveErrorMessage ?? AriaStrings.text("Aria could not save these score details."))
         }
-        .alert("New Setlist", isPresented: $isNewSetlistPresented) {
-            TextField("Setlist name", text: $newSetlistName)
-            Button("Cancel", role: .cancel) {
+        .alert(AriaStrings.text("New Setlist"), isPresented: $isNewSetlistPresented) {
+            TextField(AriaStrings.text("Setlist name"), text: $newSetlistName)
+            Button(AriaStrings.text("Cancel"), role: .cancel) {
                 newSetlistName = ""
             }
-            Button("Create") {
+            Button(AriaStrings.text("Create")) {
                 model.createSetlistFolder(named: newSetlistName)
                 newSetlistName = ""
             }
         } message: {
-            Text("Create a setlist for organizing scores in performance order.")
+            Text(AriaStrings.text("Create a setlist for organizing scores in performance order."))
         }
-        .alert("Rename Setlist", isPresented: renameConfirmationIsPresented, presenting: folderPendingRename) { folder in
-            TextField("Setlist name", text: $renameSetlistName)
-            Button("Cancel", role: .cancel) {
+        .alert(AriaStrings.text("Rename Setlist"), isPresented: renameConfirmationIsPresented, presenting: folderPendingRename) { folder in
+            TextField(AriaStrings.text("Setlist name"), text: $renameSetlistName)
+            Button(AriaStrings.text("Cancel"), role: .cancel) {
                 folderPendingRename = nil
                 renameSetlistName = ""
             }
-            Button("Rename") {
+            Button(AriaStrings.text("Rename")) {
                 // Read the field when Rename is tapped. A copy taken when the alert was built
                 // still held the old name, so renaming did nothing (BUG-039).
                 model.renameSetlistFolder(folder, to: renameSetlistName)
@@ -499,7 +512,7 @@ struct LibraryView: View {
                     }
                 )
             } else {
-                Text("This setlist is no longer available.")
+                Text(AriaStrings.text("This setlist is no longer available."))
                     .padding()
             }
         }
@@ -861,13 +874,13 @@ enum LibraryCategory: Equatable {
     var title: String {
         switch self {
         case .allScores:
-            return "All Scores"
+            return AriaStrings.text("All Scores")
         case .setlists:
-            return "Setlists"
+            return AriaStrings.text("Setlists")
         case .setlist(_):
-            return "Setlist"
+            return AriaStrings.text("Setlist")
         case .settings:
-            return "Settings"
+            return AriaStrings.text("Settings")
         }
     }
 }
@@ -883,22 +896,22 @@ enum LibraryScoreSortOrder: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .setlistOrder:
-            return "Custom Order"
+            return AriaStrings.text("Custom Order")
         case .recentlyOpened:
-            return "Recently Opened"
+            return AriaStrings.text("Recently Opened")
         case .titleAscending:
-            return "Title A–Z"
+            return AriaStrings.text("Title A–Z")
         case .titleDescending:
-            return "Title Z–A"
+            return AriaStrings.text("Title Z–A")
         }
     }
 
     var compactTitle: String {
         switch self {
         case .setlistOrder:
-            return "Custom"
+            return AriaStrings.text("Custom")
         case .recentlyOpened:
-            return "Recent"
+            return AriaStrings.text("Recent")
         case .titleAscending:
             return "A–Z"
         case .titleDescending:
@@ -988,17 +1001,17 @@ enum LibraryScoreLayout: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .list: return "List"
-        case .small: return "Small Icons"
-        case .medium: return "Medium Icons"
-        case .large: return "Large Icons"
-        case .extraLarge: return "Extra Large Icons"
+        case .list: return AriaStrings.text("List")
+        case .small: return AriaStrings.text("Small Icons")
+        case .medium: return AriaStrings.text("Medium Icons")
+        case .large: return AriaStrings.text("Large Icons")
+        case .extraLarge: return AriaStrings.text("Extra Large Icons")
         }
     }
 
     var compactTitle: String {
         switch self {
-        case .list: return "List"
+        case .list: return AriaStrings.text("List")
         case .small: return "S"
         case .medium: return "M"
         case .large: return "L"
@@ -1113,7 +1126,7 @@ struct ReorderSetlistsSheet: View {
                 ForEach(setlists) { setlist in
                     Label(setlist.name, systemImage: "music.note.list")
                         .font(.system(size: 16, weight: .medium))
-                        .accessibilityLabel("Setlist, \(setlist.name)")
+                        .accessibilityLabel(AriaStrings.text("Setlist, {0}", String(describing: setlist.name)))
                 }
                 .onMove { source, destination in
                     setlists.move(fromOffsets: source, toOffset: destination)
@@ -1121,14 +1134,14 @@ struct ReorderSetlistsSheet: View {
             }
             .listStyle(.insetGrouped)
             .environment(\.editMode, .constant(.active))
-            .navigationTitle("Reorder Setlists")
+            .navigationTitle(AriaStrings.text("Reorder Setlists"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(AriaStrings.text("Cancel")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
+                    Button(AriaStrings.text("Done")) {
                         saveAction(setlists.map(\.id))
                         dismiss()
                     }
@@ -1190,10 +1203,10 @@ struct LibrarySidebar: View {
 
                 VStack(alignment: .leading, spacing: 28) {
                     VStack(alignment: .leading, spacing: 10) {
-                        SidebarSectionTitle("LIBRARY")
+                        SidebarSectionTitle(AriaStrings.text("Library").uppercased())
 
                         SidebarNavButton(
-                            title: "All Scores",
+                            title: AriaStrings.text("All Scores"),
                             systemImage: "square.grid.2x2",
                             isSelected: selectedCategory == .allScores
                         ) {
@@ -1203,7 +1216,7 @@ struct LibrarySidebar: View {
 
                     VStack(alignment: .leading, spacing: 10) {
                         HStack {
-                            SidebarSectionTitle("SETLISTS")
+                            SidebarSectionTitle(AriaStrings.text("Setlists").uppercased())
                             Spacer()
                             HStack(spacing: 12) {
                                 Button(action: reorderSetlistsAction) {
@@ -1213,7 +1226,7 @@ struct LibrarySidebar: View {
                                 }
                                 .buttonStyle(.plain)
                                 .disabled(folders.count < 2)
-                                .accessibilityLabel("Reorder Setlists")
+                                .accessibilityLabel(AriaStrings.text("Reorder Setlists"))
 
                                 Button(action: createFolderAction) {
                                     Image(systemName: "plus")
@@ -1221,7 +1234,7 @@ struct LibrarySidebar: View {
                                         .foregroundStyle(LibraryPalette.subtle)
                                 }
                                 .buttonStyle(.plain)
-                                .accessibilityLabel("New Setlist")
+                                .accessibilityLabel(AriaStrings.text("New Setlist"))
                             }
                         }
 
@@ -1261,7 +1274,7 @@ struct LibrarySidebar: View {
                         HStack(spacing: 12) {
                             Image(systemName: "gearshape")
                                 .font(.system(size: 20, weight: .regular))
-                            Text("Settings")
+                            Text(AriaStrings.text("Settings"))
                                 .font(.system(size: 17, weight: .medium))
                         }
                         .foregroundStyle(LibraryPalette.mutedInk)
@@ -1385,14 +1398,14 @@ struct SidebarSetlistButton: View {
         .buttonStyle(.plain)
         .contextMenu {
             Button(action: shareAction) {
-                Label("Share Setlist", systemImage: "square.and.arrow.up")
+                Label(AriaStrings.text("Share Setlist"), systemImage: "square.and.arrow.up")
             }
             .disabled(folder.scoreKeys.isEmpty)
             Button(action: renameAction) {
-                Label("Rename Setlist", systemImage: "pencil")
+                Label(AriaStrings.text("Rename Setlist"), systemImage: "pencil")
             }
             Button(role: .destructive, action: deleteAction) {
-                Label("Delete Setlist", systemImage: "trash")
+                Label(AriaStrings.text("Delete Setlist"), systemImage: "trash")
             }
         }
         .onDrop(of: [UTType.plainText], isTargeted: $isDropTargeted) { providers in
@@ -1423,9 +1436,9 @@ enum PhoneTab: Int, CaseIterable {
 
     var title: String {
         switch self {
-        case .all: return "All Scores"
-        case .setlists: return "Setlists"
-        case .settings: return "Settings"
+        case .all: return AriaStrings.text("All Scores")
+        case .setlists: return AriaStrings.text("Setlists")
+        case .settings: return AriaStrings.text("Settings")
         }
     }
 
@@ -1468,6 +1481,7 @@ struct PhoneLibraryView: View {
     let shareFolderAction: (LibrarySetlistFolder) -> Void
     let reorderSetlistsAction: () -> Void
     let openSourceAction: () -> Void
+    @Binding var interfaceLanguage: String
     let accessStatus: LibraryAccessStatus
     let accessDisplayPrice: String?
     let managedScoreCount: Int
@@ -1515,7 +1529,7 @@ struct PhoneLibraryView: View {
                                 HStack(spacing: 6) {
                                     Image(systemName: "doc.viewfinder")
                                         .font(.system(size: 15, weight: .semibold))
-                                    Text("Scan")
+                                    Text(AriaStrings.text("Scan"))
                                         .font(.system(size: 15, weight: .semibold))
                                         .fixedSize()
                                 }
@@ -1524,7 +1538,7 @@ struct PhoneLibraryView: View {
                                 .frame(height: 36)
                                 .background(LibraryPalette.accent, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                             }
-                            .accessibilityLabel("Scan Score")
+                            .accessibilityLabel(AriaStrings.text("Scan Score"))
                         }
 
                         Button(action: importAction) {
@@ -1544,7 +1558,7 @@ struct PhoneLibraryView: View {
                                 }
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("Import Score")
+                        .accessibilityLabel(AriaStrings.text("Import Score"))
 
                         Button(action: createAction) {
                             Image(systemName: "plus")
@@ -1558,7 +1572,7 @@ struct PhoneLibraryView: View {
                                 }
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("New Score")
+                        .accessibilityLabel(AriaStrings.text("New Score"))
                     }
                 }
 
@@ -1587,6 +1601,7 @@ struct PhoneLibraryView: View {
                     )
                 } else if activeTab == .settings {
                     PhoneSettingsContent(
+                        interfaceLanguage: $interfaceLanguage,
                         accessStatus: accessStatus,
                         accessDisplayPrice: accessDisplayPrice,
                         unlockAction: unlockAction,
@@ -1604,7 +1619,7 @@ struct PhoneLibraryView: View {
                                     .frame(width: 32, height: 32)
                             }
                             .buttonStyle(.plain)
-                            .accessibilityLabel("Back to Setlists")
+                            .accessibilityLabel(AriaStrings.text("Back to Setlists"))
 
                             Text(title)
                                 .font(.system(size: 28, weight: .bold))
@@ -1618,7 +1633,7 @@ struct PhoneLibraryView: View {
                             } label: {
                                 HStack(spacing: 5) {
                                     Image(systemName: "plus")
-                                    Text("Add")
+                                    Text(AriaStrings.text("Add"))
                                 }
                                 .font(.system(size: 14, weight: .semibold))
                                 .foregroundStyle(LibraryPalette.accent)
@@ -1632,7 +1647,7 @@ struct PhoneLibraryView: View {
                             }
                             .buttonStyle(.plain)
                             .disabled(isEditingSetlist)
-                            .accessibilityLabel("Add Scores to Setlist")
+                            .accessibilityLabel(AriaStrings.text("Add Scores to Setlist"))
 
                             Button {
                                 if !isEditingSetlist {
@@ -1640,7 +1655,7 @@ struct PhoneLibraryView: View {
                                 }
                                 isEditingSetlist.toggle()
                             } label: {
-                                Text(isEditingSetlist ? "Done" : "Edit")
+                                Text(isEditingSetlist ? AriaStrings.text("Done") : AriaStrings.text("Edit"))
                                     .font(.system(size: 14, weight: .semibold))
                                     .foregroundStyle(LibraryPalette.accent)
                                     .padding(.horizontal, 11)
@@ -1653,7 +1668,7 @@ struct PhoneLibraryView: View {
                             }
                             .buttonStyle(.plain)
                             .disabled(activeSetlistOrderedScores.isEmpty)
-                            .accessibilityLabel(isEditingSetlist ? "Done Editing Setlist" : "Edit Setlist")
+                            .accessibilityLabel(isEditingSetlist ? AriaStrings.text("Done Editing Setlist") : AriaStrings.text("Edit Setlist"))
 
                             Button {
                                 shareFolderAction(activeFolder)
@@ -1670,18 +1685,18 @@ struct PhoneLibraryView: View {
                             }
                             .buttonStyle(.plain)
                             .disabled(activeSetlistOrderedScores.isEmpty || isEditingSetlist)
-                            .accessibilityLabel("Share Setlist")
+                            .accessibilityLabel(AriaStrings.text("Share Setlist"))
 
                             Menu {
                                 Button {
                                     renameFolderAction(activeFolder)
                                 } label: {
-                                    Label("Rename Setlist", systemImage: "pencil")
+                                    Label(AriaStrings.text("Rename Setlist"), systemImage: "pencil")
                                 }
                                 Button(role: .destructive) {
                                     deleteFolderAction(activeFolder)
                                 } label: {
-                                    Label("Delete Setlist", systemImage: "trash")
+                                    Label(AriaStrings.text("Delete Setlist"), systemImage: "trash")
                                 }
                             } label: {
                                 Image(systemName: "ellipsis")
@@ -1695,7 +1710,7 @@ struct PhoneLibraryView: View {
                                     }
                             }
                             .disabled(isEditingSetlist)
-                            .accessibilityLabel("More Setlist Actions")
+                            .accessibilityLabel(AriaStrings.text("More Setlist Actions"))
                         }
                     }
                     if !isEditingSetlist {
@@ -1733,10 +1748,10 @@ struct PhoneLibraryView: View {
                             Image(systemName: "text.badge.plus")
                                 .font(.system(size: 34, weight: .light))
                                 .foregroundStyle(LibraryPalette.subtle)
-                            Text("No scores in this setlist")
+                            Text(AriaStrings.text("No scores in this setlist"))
                                 .font(.system(size: 16, weight: .semibold))
                                 .foregroundStyle(LibraryPalette.mutedInk)
-                            Text("Tap Add to choose scores from your library.")
+                            Text(AriaStrings.text("Tap Add to choose scores from your library."))
                                 .font(.system(size: 14, weight: .regular))
                                 .foregroundStyle(LibraryPalette.subtle)
                                 .multilineTextAlignment(.center)
@@ -1800,7 +1815,7 @@ struct PhoneSearchField: View {
                 .font(.system(size: 17, weight: .medium))
                 .foregroundStyle(LibraryPalette.subtle)
 
-            TextField("Search library...", text: $text)
+            TextField(AriaStrings.text("Search library..."), text: $text)
                 .textFieldStyle(.plain)
                 .font(.system(size: 16, weight: .medium))
                 .foregroundStyle(LibraryPalette.ink)
@@ -1877,7 +1892,7 @@ struct PhoneSetlistContent: View {
         VStack(spacing: 0) {
             // Header row with New Folder button
             HStack {
-                Text("Setlists")
+                Text(AriaStrings.text("Setlists"))
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(LibraryPalette.subtle)
                     .tracking(0.5)
@@ -1886,7 +1901,7 @@ struct PhoneSetlistContent: View {
                     Button(action: reorderSetlistsAction) {
                         HStack(spacing: 4) {
                             Image(systemName: "arrow.up.arrow.down")
-                            Text("Reorder")
+                            Text(AriaStrings.text("Reorder"))
                         }
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(LibraryPalette.accent)
@@ -1897,7 +1912,7 @@ struct PhoneSetlistContent: View {
                     Button(action: createFolderAction) {
                         HStack(spacing: 4) {
                             Image(systemName: "plus")
-                            Text("New Setlist")
+                            Text(AriaStrings.text("New Setlist"))
                         }
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(LibraryPalette.accent)
@@ -1913,7 +1928,7 @@ struct PhoneSetlistContent: View {
                     Image(systemName: "text.badge.plus")
                         .font(.system(size: 36, weight: .light))
                         .foregroundStyle(LibraryPalette.subtle)
-                    Text("No setlists yet")
+                    Text(AriaStrings.text("No setlists yet"))
                         .font(.system(size: 15, weight: .medium))
                         .foregroundStyle(LibraryPalette.subtle)
                 }
@@ -1947,16 +1962,16 @@ struct PhoneSetlistContent: View {
                         .buttonStyle(.plain)
                         .contextMenu {
                             Button { shareFolderAction(folder) } label: {
-                                Label("Share Setlist", systemImage: "square.and.arrow.up")
+                                Label(AriaStrings.text("Share Setlist"), systemImage: "square.and.arrow.up")
                             }
                             .disabled(folder.scoreKeys.isEmpty)
                             Button { renameFolderAction(folder) } label: {
-                                Label("Rename Setlist", systemImage: "pencil")
+                                Label(AriaStrings.text("Rename Setlist"), systemImage: "pencil")
                             }
                             Button(role: .destructive) {
                                 deleteFolderAction(folder)
                             } label: {
-                                Label("Delete Setlist", systemImage: "trash")
+                                Label(AriaStrings.text("Delete Setlist"), systemImage: "trash")
                             }
                         }
 
@@ -2076,7 +2091,7 @@ struct PhoneScoreListRow: View {
                         .foregroundStyle(LibraryPalette.ink)
                         .lineLimit(1)
 
-                    Text(score.secondaryLine ?? "Unknown Composer")
+                    Text(score.secondaryLine ?? AriaStrings.text("Unknown Composer"))
                         .font(.system(size: 13, weight: .regular))
                         .foregroundStyle(LibraryPalette.mutedInk)
                         .lineLimit(1)
@@ -2103,23 +2118,23 @@ struct PhoneScoreListRow: View {
         .buttonStyle(.plain)
         .contextMenu {
             Button(action: editInfoAction) {
-                Label("Edit Info", systemImage: "square.and.pencil")
+                Label(AriaStrings.text("Edit Info"), systemImage: "square.and.pencil")
             }
             Button(action: duplicateAction) {
-                Label("Duplicate", systemImage: "doc.on.doc")
+                Label(AriaStrings.text("Duplicate"), systemImage: "doc.on.doc")
             }
             Button(action: addToFolderAction) {
-                Label("Add to Setlist", systemImage: "text.badge.plus")
+                Label(AriaStrings.text("Add to Setlist"), systemImage: "text.badge.plus")
             }
             if let activeFolder {
                 Button {
                     removeFromFolderAction(activeFolder)
                 } label: {
-                    Label("Remove from Setlist", systemImage: "text.badge.minus")
+                    Label(AriaStrings.text("Remove from Setlist"), systemImage: "text.badge.minus")
                 }
             }
             Button(role: .destructive, action: deleteAction) {
-                Label("Delete Score", systemImage: "trash")
+                Label(AriaStrings.text("Delete Score"), systemImage: "trash")
             }
         }
     }
@@ -2146,7 +2161,7 @@ struct FolderScorePickerSheet: View {
                         Image(systemName: "music.note")
                             .font(.system(size: 38, weight: .light))
                             .foregroundStyle(LibraryPalette.subtle)
-                        Text("There are no scores in your library yet.")
+                        Text(AriaStrings.text("There are no scores in your library yet."))
                             .font(.system(size: 16, weight: .medium))
                             .foregroundStyle(LibraryPalette.mutedInk)
                             .multilineTextAlignment(.center)
@@ -2169,7 +2184,7 @@ struct FolderScorePickerSheet: View {
                                         .foregroundStyle(LibraryPalette.ink)
                                         .lineLimit(1)
 
-                                    Text(score.secondaryLine ?? "Unknown Composer")
+                                    Text(score.secondaryLine ?? AriaStrings.text("Unknown Composer"))
                                         .font(.system(size: 13, weight: .regular))
                                         .foregroundStyle(LibraryPalette.mutedInk)
                                         .lineLimit(1)
@@ -2187,7 +2202,7 @@ struct FolderScorePickerSheet: View {
                         .buttonStyle(.plain)
                         .disabled(isAdded)
                         .accessibilityLabel(score.primaryTitle)
-                        .accessibilityValue(isAdded ? "Added" : "Not added")
+                        .accessibilityValue(isAdded ? AriaStrings.text("Added") : AriaStrings.text("Not added"))
                     }
                     .listStyle(.insetGrouped)
                 }
@@ -2195,13 +2210,13 @@ struct FolderScorePickerSheet: View {
             .searchable(
                 text: $searchText,
                 placement: .navigationBarDrawer(displayMode: .always),
-                prompt: "Search scores"
+                prompt: AriaStrings.text("Search scores")
             )
-            .navigationTitle("Add to \(folderName)")
+            .navigationTitle(AriaStrings.text("Add to {0}", String(describing: folderName)))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") {
+                    Button(AriaStrings.text("Done")) {
                         dismiss()
                     }
                 }
@@ -2232,7 +2247,7 @@ struct ScoreSetlistPickerSheet: View {
                             .font(.system(size: 38, weight: .light))
                             .foregroundStyle(LibraryPalette.subtle)
                         Text(
-                            "Create a setlist before adding this score."
+                            AriaStrings.text("Create a setlist before adding this score.")
                         )
                             .font(.system(size: 16, weight: .medium))
                             .foregroundStyle(LibraryPalette.mutedInk)
@@ -2272,7 +2287,7 @@ struct ScoreSetlistPickerSheet: View {
                         .buttonStyle(.plain)
                         .disabled(isAdded)
                         .accessibilityLabel(setlist.name)
-                        .accessibilityValue(isAdded ? "Added" : "Not added")
+                        .accessibilityValue(isAdded ? AriaStrings.text("Added") : AriaStrings.text("Not added"))
                     }
                     .listStyle(.insetGrouped)
                 }
@@ -2280,13 +2295,13 @@ struct ScoreSetlistPickerSheet: View {
             .searchable(
                 text: $searchText,
                 placement: .navigationBarDrawer(displayMode: .always),
-                prompt: "Search setlists"
+                prompt: AriaStrings.text("Search setlists")
             )
-            .navigationTitle("Add \(scoreTitle) to Setlist")
+            .navigationTitle(AriaStrings.text("Add {0} to Setlist", String(describing: scoreTitle)))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") {
+                    Button(AriaStrings.text("Done")) {
                         dismiss()
                     }
                 }
@@ -2298,6 +2313,7 @@ struct ScoreSetlistPickerSheet: View {
 }
 
 struct PhoneSettingsContent: View {
+    @Binding var interfaceLanguage: String
     let accessStatus: LibraryAccessStatus
     let accessDisplayPrice: String?
     let unlockAction: () -> Void
@@ -2305,9 +2321,11 @@ struct PhoneSettingsContent: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Settings")
+            Text(AriaStrings.text("Settings"))
                 .font(.system(size: 28, weight: .bold))
                 .foregroundStyle(LibraryPalette.ink)
+
+            LibraryLanguageSetting(selection: $interfaceLanguage)
 
             if accessStatus.showsMonetizationUI {
                 LibraryAccessSettingsCard(
@@ -2323,7 +2341,7 @@ struct PhoneSettingsContent: View {
                         .font(.system(size: 20, weight: .regular))
                         .frame(width: 28)
 
-                    Text("Open Source Licenses")
+                    Text(AriaStrings.text("Open Source Licenses"))
                         .font(.system(size: 17, weight: .medium))
 
                     Spacer(minLength: 0)
@@ -2370,6 +2388,7 @@ struct LibraryDashboardView: View {
     let reorderScoresAction: (LibrarySetlistFolder, [ReaderRecentDocument.ID]) -> Void
     let removeFromSetlistAction: (ReaderRecentDocument, LibrarySetlistFolder) -> Void
     let openSourceAction: () -> Void
+    @Binding var interfaceLanguage: String
     let accessStatus: LibraryAccessStatus
     let accessDisplayPrice: String?
     let managedScoreCount: Int
@@ -2431,6 +2450,7 @@ struct LibraryDashboardView: View {
                 ScrollView {
                 if selectedCategory == .settings {
                     LibrarySettingsContent(
+                        interfaceLanguage: $interfaceLanguage,
                         accessStatus: accessStatus,
                         accessDisplayPrice: accessDisplayPrice,
                         unlockAction: unlockAction,
@@ -2497,14 +2517,14 @@ struct LibraryScoreDisplayBar: View {
     var includesSetlistOrder = false
 
     private var scoreCountLabel: String {
-        "\(scoreCount) \(scoreCount == 1 ? "score" : "scores")"
+        AriaStrings.count("library.scoreCount", scoreCount)
     }
 
     private var freeUsageLabel: String? {
         guard let freeScoreUsage else {
             return nil
         }
-        return "Free plan · \(min(freeScoreUsage, freeScoreLimit))/\(freeScoreLimit) slots used"
+        return AriaStrings.text("Free plan · {0}/{1} slots used", String(min(freeScoreUsage, freeScoreLimit)), String(freeScoreLimit))
     }
 
     var body: some View {
@@ -2540,7 +2560,7 @@ struct LibraryScoreDisplayBar: View {
                     }
                 }
                 #else
-                Picker("Sort Order", selection: $sortOrder) {
+                Picker(AriaStrings.text("Sort Order"), selection: $sortOrder) {
                     ForEach(LibraryScoreSortOrder.allCases.filter { includesSetlistOrder || $0 != .setlistOrder }) { option in
                         Label(option.title, systemImage: option.systemImage)
                             .tag(option)
@@ -2551,7 +2571,7 @@ struct LibraryScoreDisplayBar: View {
                 LibraryDisplayMenuLabel(
                     systemImage: "arrow.up.arrow.down",
                     title: isCompact ? sortOrder.compactTitle : sortOrder.title,
-                    accessibilityLabel: "Sort: \(sortOrder.title)",
+                    accessibilityLabel: AriaStrings.text("Sort: {0}", String(describing: sortOrder.title)),
                     isCompact: isCompact
                 )
             }
@@ -2566,7 +2586,7 @@ struct LibraryScoreDisplayBar: View {
                     }
                 }
                 #else
-                Picker("View", selection: $scoreLayout) {
+                Picker(AriaStrings.text("View"), selection: $scoreLayout) {
                     ForEach(LibraryScoreLayout.allCases) { option in
                         Label(option.title, systemImage: option.systemImage)
                             .tag(option)
@@ -2577,7 +2597,7 @@ struct LibraryScoreDisplayBar: View {
                 LibraryDisplayMenuLabel(
                     systemImage: scoreLayout.systemImage,
                     title: isCompact ? scoreLayout.compactTitle : scoreLayout.title,
-                    accessibilityLabel: "View: \(scoreLayout.title)",
+                    accessibilityLabel: AriaStrings.text("View: {0}", String(describing: scoreLayout.title)),
                     isCompact: isCompact
                 )
             }
@@ -2666,7 +2686,7 @@ struct SetlistScoreEditingList: View {
         .scrollContentBackground(.hidden)
         .background(LibraryPalette.mainBackground)
         .environment(\.editMode, .constant(.active))
-        .accessibilityLabel("Edit Setlist Scores")
+        .accessibilityLabel(AriaStrings.text("Edit Setlist Scores"))
     }
 }
 
@@ -2750,18 +2770,18 @@ struct LibraryScoreListRow: View {
         .buttonStyle(.plain)
         .contextMenu {
             Button(action: editInfoAction) {
-                Label("Edit Info", systemImage: "square.and.pencil")
+                Label(AriaStrings.text("Edit Info"), systemImage: "square.and.pencil")
             }
             Button(action: duplicateAction) {
-                Label("Duplicate", systemImage: "doc.on.doc")
+                Label(AriaStrings.text("Duplicate"), systemImage: "doc.on.doc")
             }
             if let removeFromSetlistAction {
                 Button(action: removeFromSetlistAction) {
-                    Label("Remove from Setlist", systemImage: "text.badge.minus")
+                    Label(AriaStrings.text("Remove from Setlist"), systemImage: "text.badge.minus")
                 }
             }
             Button(role: .destructive, action: deleteAction) {
-                Label("Delete Score", systemImage: "trash")
+                Label(AriaStrings.text("Delete Score"), systemImage: "trash")
             }
         }
         .onDrag {
@@ -2771,6 +2791,7 @@ struct LibraryScoreListRow: View {
 }
 
 struct LibrarySettingsContent: View {
+    @Binding var interfaceLanguage: String
     let accessStatus: LibraryAccessStatus
     let accessDisplayPrice: String?
     let unlockAction: () -> Void
@@ -2778,6 +2799,9 @@ struct LibrarySettingsContent: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
+            LibraryLanguageSetting(selection: $interfaceLanguage)
+                .frame(maxWidth: 420)
+
             if accessStatus.showsMonetizationUI {
                 LibraryAccessSettingsCard(
                     status: accessStatus,
@@ -2795,10 +2819,10 @@ struct LibrarySettingsContent: View {
                         .frame(width: 30)
 
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Open Source Licenses")
+                        Text(AriaStrings.text("Open Source Licenses"))
                             .font(.system(size: 18, weight: .semibold))
                             .foregroundStyle(LibraryPalette.ink)
-                        Text("View GPLv3 and bundled third-party notices.")
+                        Text(AriaStrings.text("View GPLv3 and bundled third-party notices."))
                             .font(.system(size: 14.5, weight: .medium))
                             .foregroundStyle(LibraryPalette.mutedInk)
                     }
@@ -2820,6 +2844,71 @@ struct LibrarySettingsContent: View {
             .buttonStyle(.plain)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+struct LibraryLanguageSetting: View {
+    @Binding var selection: String
+
+    private var systemDefaultTitle: String { AriaStrings.text("System Default") }
+
+    private var selectedTitle: String {
+        AriaStrings.languageOptions.first { $0.code == selection }?.name ?? systemDefaultTitle
+    }
+
+    var body: some View {
+        Menu {
+            option("", title: systemDefaultTitle)
+            Divider()
+            ForEach(AriaStrings.languages, id: \.self) { code in
+                if let language = AriaStrings.languageOptions.first(where: { $0.code == code }) {
+                    option(code, title: language.name)
+                }
+            }
+        } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "globe")
+                    .font(.system(size: 20, weight: .medium))
+                    .foregroundStyle(LibraryPalette.accent)
+                    .frame(width: 30)
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(AriaStrings.text("Language"))
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(LibraryPalette.ink)
+                    Text(selectedTitle)
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(LibraryPalette.mutedInk)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(LibraryPalette.subtle)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .frame(minHeight: 56)
+            .background(Color.white, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .stroke(LibraryPalette.cardBorder, lineWidth: 1)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(AriaStrings.text("Language"))
+        .accessibilityValue(selectedTitle)
+    }
+
+    private func option(_ code: String, title: String) -> some View {
+        Button {
+            selection = code
+        } label: {
+            if selection == code {
+                Label(title, systemImage: "checkmark")
+            } else {
+                Text(title)
+            }
+        }
     }
 }
 
@@ -2947,7 +3036,7 @@ struct LibraryDashboardHeader: View {
             Button {
                 showAddScoresAction(activeSetlist)
             } label: {
-                Label("Add", systemImage: "plus")
+                Label(AriaStrings.text("Add"), systemImage: "plus")
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(LibraryPalette.accent)
                     .frame(width: 76, height: 48)
@@ -2959,12 +3048,12 @@ struct LibraryDashboardHeader: View {
             }
             .buttonStyle(.plain)
             .disabled(isEditingSetlist)
-            .accessibilityLabel("Add Scores to Setlist")
+            .accessibilityLabel(AriaStrings.text("Add Scores to Setlist"))
 
             Button {
                 isEditingSetlist.toggle()
             } label: {
-                Text(isEditingSetlist ? "Done" : "Edit")
+                Text(isEditingSetlist ? AriaStrings.text("Done") : AriaStrings.text("Edit"))
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(LibraryPalette.accent)
                     .frame(width: 68, height: 48)
@@ -2976,7 +3065,7 @@ struct LibraryDashboardHeader: View {
             }
             .buttonStyle(.plain)
             .disabled(!canEditSetlist)
-            .accessibilityLabel(isEditingSetlist ? "Done Editing Setlist" : "Edit Setlist")
+            .accessibilityLabel(isEditingSetlist ? AriaStrings.text("Done Editing Setlist") : AriaStrings.text("Edit Setlist"))
 
             Button {
                 shareSetlistAction(activeSetlist)
@@ -2993,26 +3082,26 @@ struct LibraryDashboardHeader: View {
             }
             .buttonStyle(.plain)
             .disabled(!canEditSetlist || isEditingSetlist)
-            .accessibilityLabel("Share Setlist")
+            .accessibilityLabel(AriaStrings.text("Share Setlist"))
 
             Menu {
                 if let scanAction {
                     Menu {
                         ScoreScanMenuItems(action: scanAction)
                     } label: {
-                        Label("Scan Score", systemImage: "doc.viewfinder")
+                        Label(AriaStrings.text("Scan Score"), systemImage: "doc.viewfinder")
                     }
                 }
                 Button(action: importAction) {
-                    Label("Import Score", systemImage: "doc.badge.plus")
+                    Label(AriaStrings.text("Import Score"), systemImage: "doc.badge.plus")
                 }
                 Button(action: createAction) {
-                    Label("New Score", systemImage: "plus")
+                    Label(AriaStrings.text("New Score"), systemImage: "plus")
                 }
                 Button(role: .destructive) {
                     deleteSetlistAction(activeSetlist)
                 } label: {
-                    Label("Delete Setlist", systemImage: "trash")
+                    Label(AriaStrings.text("Delete Setlist"), systemImage: "trash")
                 }
             } label: {
                 Image(systemName: "ellipsis")
@@ -3025,33 +3114,33 @@ struct LibraryDashboardHeader: View {
                             .stroke(LibraryPalette.cardBorder, lineWidth: 1)
                     }
             }
-            .accessibilityLabel("More Library Actions")
+            .accessibilityLabel(AriaStrings.text("More Library Actions"))
         } else if let scanAction {
             // Scan leads (filled); Import and New Score follow as white buttons.
             ScoreScanMenu(action: scanAction) {
                 LibraryHeaderButtonLabel(
-                    title: "Scan",
+                    title: AriaStrings.text("Scan"),
                     systemImage: "doc.viewfinder",
                     isProminent: true
                 )
             }
-            .accessibilityLabel("Scan Score")
+            .accessibilityLabel(AriaStrings.text("Scan Score"))
 
             Button(action: importAction) {
                 LibraryHeaderButtonLabel(
-                    title: showsButtonLabels ? "Import" : nil,
+                    title: showsButtonLabels ? AriaStrings.text("Import") : nil,
                     systemImage: "doc.badge.plus",
                     isProminent: false
                 )
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Import Score")
+            .accessibilityLabel(AriaStrings.text("Import Score"))
 
             Button(action: createAction) {
                 LibraryHeaderButtonLabel(title: nil, systemImage: "plus", isProminent: false)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("New Score")
+            .accessibilityLabel(AriaStrings.text("New Score"))
         } else {
             Button(action: importAction) {
                 Image(systemName: "doc.badge.plus")
@@ -3159,14 +3248,14 @@ struct ScoreScanMenu<MenuLabel: View>: View {
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
-        .accessibilityValue("Beta")
+        .accessibilityValue(AriaStrings.text("Beta"))
     }
 }
 
 /// An overlay so the beta label does not change the Scan button's size or hit target.
 struct ScoreScanBetaBadge: View {
     var body: some View {
-        Text("BETA")
+        Text(AriaStrings.text("BETA"))
             .font(.system(size: 8, weight: .semibold))
             .tracking(0.25)
             .foregroundStyle(LibraryPalette.accent)
@@ -3190,7 +3279,7 @@ struct SearchField: View {
                 .font(.system(size: 17, weight: .medium))
                 .foregroundStyle(LibraryPalette.subtle)
 
-            TextField("Search library...", text: $text)
+            TextField(AriaStrings.text("Search library..."), text: $text)
                 .textFieldStyle(.plain)
                 .font(.system(size: 17, weight: .medium))
                 .foregroundStyle(LibraryPalette.ink)
@@ -3278,7 +3367,7 @@ struct LibraryScoreCard: View {
                                 .foregroundStyle(LibraryPalette.ink)
                                 .lineLimit(1)
 
-                            Text(score.secondaryLine ?? "Unknown Composer")
+                            Text(score.secondaryLine ?? AriaStrings.text("Unknown Composer"))
                                 .font(.system(size: 14.5, weight: .medium))
                                 .foregroundStyle(LibraryPalette.mutedInk)
                                 .lineLimit(1)
@@ -3292,23 +3381,23 @@ struct LibraryScoreCard: View {
             .buttonStyle(.plain)
             .contextMenu {
                 Button(action: editInfoAction) {
-                    Label("Edit Info", systemImage: "square.and.pencil")
+                    Label(AriaStrings.text("Edit Info"), systemImage: "square.and.pencil")
                 }
                 Button(action: duplicateAction) {
-                    Label("Duplicate", systemImage: "doc.on.doc")
+                    Label(AriaStrings.text("Duplicate"), systemImage: "doc.on.doc")
                 }
                 if let addToFolderAction {
                     Button(action: addToFolderAction) {
-                        Label("Add to Setlist", systemImage: "text.badge.plus")
+                        Label(AriaStrings.text("Add to Setlist"), systemImage: "text.badge.plus")
                     }
                 }
                 if let removeFromFolderAction {
                     Button(action: removeFromFolderAction) {
-                        Label("Remove from Setlist", systemImage: "text.badge.minus")
+                        Label(AriaStrings.text("Remove from Setlist"), systemImage: "text.badge.minus")
                     }
                 }
                 Button(role: .destructive, action: deleteAction) {
-                    Label("Delete Score", systemImage: "trash")
+                    Label(AriaStrings.text("Delete Score"), systemImage: "trash")
                 }
             }
             .onDrag {
@@ -3452,15 +3541,15 @@ struct ScoreCardInfoPopover: View {
             }
 
             VStack(alignment: .leading, spacing: 12) {
-                ScoreInfoRow(label: "Composer", value: score.composer ?? "Unknown")
+                ScoreInfoRow(label: AriaStrings.text("Composer"), value: score.composer ?? AriaStrings.text("Unknown"))
 
                 if let subtitle = score.subtitle?.trimmedToNil {
-                    ScoreInfoRow(label: "Subtitle", value: subtitle)
+                    ScoreInfoRow(label: AriaStrings.text("Subtitle"), value: subtitle)
                 }
 
-                ScoreInfoRow(label: "Format", value: score.format.displayName)
-                ScoreInfoRow(label: "Imported", value: score.importedAt.formatted(date: .abbreviated, time: .omitted))
-                ScoreInfoRow(label: "Storage", value: score.isStoredInLibrary ? "Aria Library" : "External File")
+                ScoreInfoRow(label: AriaStrings.text("Format"), value: score.format.displayName)
+                ScoreInfoRow(label: AriaStrings.text("Imported"), value: score.importedAt.formatted(date: .abbreviated, time: .omitted))
+                ScoreInfoRow(label: AriaStrings.text("Storage"), value: score.isStoredInLibrary ? AriaStrings.text("Aria Library") : AriaStrings.text("External File"))
 
                 if let version = score.museScoreVersion?.trimmedToNil {
                     ScoreInfoRow(label: "MuseScore", value: version)
@@ -3506,33 +3595,33 @@ struct LibraryScoreInfoEditorSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Title Page") {
-                    TextField("Title", text: $metadata.title)
-                    TextField("Subtitle", text: $metadata.subtitle)
+                Section(AriaStrings.text("Title Page")) {
+                    TextField(AriaStrings.text("Title"), text: $metadata.title)
+                    TextField(AriaStrings.text("Subtitle"), text: $metadata.subtitle)
                 }
 
-                Section("Credits") {
-                    TextField("Composer", text: $metadata.composer)
-                    TextField("Arranger", text: $metadata.arranger)
-                    TextField("Lyricist", text: $metadata.lyricist)
+                Section(AriaStrings.text("Credits")) {
+                    TextField(AriaStrings.text("Composer"), text: $metadata.composer)
+                    TextField(AriaStrings.text("Arranger"), text: $metadata.arranger)
+                    TextField(AriaStrings.text("Lyricist"), text: $metadata.lyricist)
                 }
 
                 Section {
-                    Text("Changes save back to this score in your Aria library.")
+                    Text(AriaStrings.text("Changes save back to this score in your Aria library."))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
             }
-            .navigationTitle("Edit Score Info")
+            .navigationTitle(AriaStrings.text("Edit Score Info"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", action: cancelAction)
+                    Button(AriaStrings.text("Cancel"), action: cancelAction)
                         .disabled(isSaving)
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(isSaving ? "Saving..." : "Save", action: saveAction)
+                    Button(isSaving ? AriaStrings.text("Saving...") : AriaStrings.text("Save"), action: saveAction)
                         .disabled(isSaving)
                 }
             }
@@ -3552,16 +3641,16 @@ struct LibraryEmptyState: View {
                 .font(.system(size: 40, weight: .medium))
                 .foregroundStyle(LibraryPalette.accent)
 
-            Text(isSetlist ? "No scores in this setlist" : "No scores in your library yet")
+            Text(isSetlist ? AriaStrings.text("No scores in this setlist") : AriaStrings.text("No scores in your library yet"))
                 .font(.system(size: 26, weight: .bold))
                 .foregroundStyle(LibraryPalette.ink)
 
             Text(
                 isSetlist
-                    ? "Use Add Scores above to choose scores from your library."
+                    ? AriaStrings.text("Use Add Scores above to choose scores from your library.")
                     : scanAction == nil
-                        ? "Create a new score or import a MuseScore file. It will appear here, ready to open in the reader."
-                        : "Create a new score, import a MuseScore file, or scan printed music. It will appear here, ready to open in the reader."
+                        ? AriaStrings.text("Create a new score or import a MuseScore file. It will appear here, ready to open in the reader.")
+                        : AriaStrings.text("Create a new score, import a MuseScore file, or scan printed music. It will appear here, ready to open in the reader.")
             )
                 .font(.system(size: 17, weight: .medium))
                 .foregroundStyle(LibraryPalette.mutedInk)
@@ -3573,7 +3662,7 @@ struct LibraryEmptyState: View {
                 Button(action: createAction) {
                     HStack(spacing: 10) {
                         Image(systemName: "plus")
-                        Text("New Score")
+                        Text(AriaStrings.text("New Score"))
                     }
                     .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(.white)
@@ -3589,7 +3678,7 @@ struct LibraryEmptyState: View {
                 Button(action: importAction) {
                     HStack(spacing: 10) {
                         Image(systemName: "doc.badge.plus")
-                        Text("Import")
+                        Text(AriaStrings.text("Import"))
                     }
                     .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(LibraryPalette.accent)
@@ -3610,7 +3699,7 @@ struct LibraryEmptyState: View {
                     ScoreScanMenu(action: scanAction) {
                         HStack(spacing: 10) {
                             Image(systemName: "doc.viewfinder")
-                            Text("Scan")
+                            Text(AriaStrings.text("Scan"))
                         }
                         .font(.system(size: 18, weight: .semibold))
                         .foregroundStyle(LibraryPalette.accent)
@@ -3625,7 +3714,7 @@ struct LibraryEmptyState: View {
                                 .stroke(LibraryPalette.cardBorder, lineWidth: 1)
                         }
                     }
-                    .accessibilityLabel("Scan Score")
+                    .accessibilityLabel(AriaStrings.text("Scan Score"))
                 }
                 }
             }
@@ -3740,7 +3829,7 @@ struct SetlistScoreReaderHost: View {
                 HStack(spacing: 10) {
                     ProgressView()
                         .controlSize(.small)
-                    Text("Opening \(retryLoadingTitle)…")
+                    Text(AriaStrings.text("Opening {0}…", String(describing: retryLoadingTitle)))
                         .font(.system(size: 14, weight: .semibold))
                 }
                 .foregroundStyle(Color.black.opacity(0.82))
@@ -3749,13 +3838,13 @@ struct SetlistScoreReaderHost: View {
                 .background(.ultraThinMaterial, in: Capsule())
             }
         }
-        .alert("Couldn’t Open Score", isPresented: transitionErrorIsPresented) {
-            Button("Cancel", role: .cancel) {}
-            Button("Try Again") {
+        .alert(AriaStrings.text("Couldn’t Open Score"), isPresented: transitionErrorIsPresented) {
+            Button(AriaStrings.text("Cancel"), role: .cancel) {}
+            Button(AriaStrings.text("Try Again")) {
                 retryFailedTransition()
             }
         } message: {
-            Text(transitionErrorMessage ?? "Aria could not open the selected score.")
+            Text(transitionErrorMessage ?? AriaStrings.text("Aria could not open the selected score."))
         }
         .onDisappear {
             cancelNextScorePreload()
@@ -3778,7 +3867,7 @@ struct SetlistScoreReaderHost: View {
         return ScoreReaderSetlistNavigation(
             previousScoreTitle: previousTitle,
             nextScoreTitle: nextTitle,
-            positionLabel: "Score \(nextPosition) of \(sequence.scores.count)",
+            positionLabel: AriaStrings.text("Score {0} of {1}", nextPosition.formatted(), sequence.scores.count.formatted()),
             transition: { direction, readingStyle in
                 await transition(direction: direction, readingStyle: readingStyle)
             }

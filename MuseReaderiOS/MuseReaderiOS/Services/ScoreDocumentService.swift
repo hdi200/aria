@@ -22,7 +22,7 @@ enum ScoreDocumentServiceError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidFormat(let pathExtension):
-            return "The file extension \(pathExtension) is not supported yet."
+            return AriaStrings.text("The file extension {0} is not supported yet.", pathExtension)
         case .bridgeFailure(let message):
             return message
         }

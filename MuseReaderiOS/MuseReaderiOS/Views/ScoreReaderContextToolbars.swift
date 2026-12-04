@@ -9,27 +9,27 @@ struct ScoreReaderDynamicTool: Identifiable {
 
 enum ScoreReaderDynamicTools {
     static let primary: [ScoreReaderDynamicTool] = [
-        ScoreReaderDynamicTool(token: "f", title: "Forte"),
-        ScoreReaderDynamicTool(token: "mf", title: "Mezzo Forte"),
-        ScoreReaderDynamicTool(token: "p", title: "Piano"),
-        ScoreReaderDynamicTool(token: "mp", title: "Mezzo Piano")
+        ScoreReaderDynamicTool(token: "f", title: AriaStrings.text("Forte")),
+        ScoreReaderDynamicTool(token: "mf", title: AriaStrings.text("Mezzo Forte")),
+        ScoreReaderDynamicTool(token: "p", title: AriaStrings.text("Piano")),
+        ScoreReaderDynamicTool(token: "mp", title: AriaStrings.text("Mezzo Piano"))
     ]
 
     static let additional: [ScoreReaderDynamicTool] = [
-        ScoreReaderDynamicTool(token: "ppp", title: "Pianississimo"),
-        ScoreReaderDynamicTool(token: "pp", title: "Pianissimo"),
-        ScoreReaderDynamicTool(token: "ff", title: "Fortissimo"),
-        ScoreReaderDynamicTool(token: "fff", title: "Fortississimo"),
-        ScoreReaderDynamicTool(token: "fp", title: "Forte Piano"),
-        ScoreReaderDynamicTool(token: "pf", title: "Piano Forte"),
-        ScoreReaderDynamicTool(token: "sf", title: "Sforzando"),
-        ScoreReaderDynamicTool(token: "sfz", title: "Sforzato"),
-        ScoreReaderDynamicTool(token: "sff", title: "Sforzando Fortissimo"),
-        ScoreReaderDynamicTool(token: "sffz", title: "Sforzando Fortissimo Z"),
-        ScoreReaderDynamicTool(token: "sfp", title: "Sforzando Piano"),
-        ScoreReaderDynamicTool(token: "rfz", title: "Rinforzando"),
-        ScoreReaderDynamicTool(token: "rf", title: "Rinforzando Forte"),
-        ScoreReaderDynamicTool(token: "fz", title: "Forzando")
+        ScoreReaderDynamicTool(token: "ppp", title: AriaStrings.text("Pianississimo")),
+        ScoreReaderDynamicTool(token: "pp", title: AriaStrings.text("Pianissimo")),
+        ScoreReaderDynamicTool(token: "ff", title: AriaStrings.text("Fortissimo")),
+        ScoreReaderDynamicTool(token: "fff", title: AriaStrings.text("Fortississimo")),
+        ScoreReaderDynamicTool(token: "fp", title: AriaStrings.text("Forte Piano")),
+        ScoreReaderDynamicTool(token: "pf", title: AriaStrings.text("Piano Forte")),
+        ScoreReaderDynamicTool(token: "sf", title: AriaStrings.text("Sforzando")),
+        ScoreReaderDynamicTool(token: "sfz", title: AriaStrings.text("Sforzato")),
+        ScoreReaderDynamicTool(token: "sff", title: AriaStrings.text("Sforzando Fortissimo")),
+        ScoreReaderDynamicTool(token: "sffz", title: AriaStrings.text("Sforzando Fortissimo Z")),
+        ScoreReaderDynamicTool(token: "sfp", title: AriaStrings.text("Sforzando Piano")),
+        ScoreReaderDynamicTool(token: "rfz", title: AriaStrings.text("Rinforzando")),
+        ScoreReaderDynamicTool(token: "rf", title: AriaStrings.text("Rinforzando Forte")),
+        ScoreReaderDynamicTool(token: "fz", title: AriaStrings.text("Forzando"))
     ]
 
     static let all = primary + additional
@@ -47,21 +47,21 @@ struct ScoreReaderArticulationTool: Identifiable {
 
 enum ScoreReaderArticulationTools {
     private static let common: [ScoreReaderArticulationTool] = [
-        ScoreReaderArticulationTool(token: "Accent", title: "Accent", symbol: ">"),
-        ScoreReaderArticulationTool(token: "Marcato", title: "Marcato", symbol: "^"),
-        ScoreReaderArticulationTool(token: "Tenuto", title: "Tenuto", symbol: "-"),
-        ScoreReaderArticulationTool(token: "Staccato", title: "Staccato", symbol: ".")
+        ScoreReaderArticulationTool(token: "Accent", title: AriaStrings.text("Accent"), symbol: ">"),
+        ScoreReaderArticulationTool(token: "Marcato", title: AriaStrings.text("Marcato"), symbol: "^"),
+        ScoreReaderArticulationTool(token: "Tenuto", title: AriaStrings.text("Tenuto"), symbol: "-"),
+        ScoreReaderArticulationTool(token: "Staccato", title: AriaStrings.text("Staccato"), symbol: ".")
     ]
 
     /// Its own button, ahead of Articulations, as in MuseScore's separate Fermatas palette:
     /// it also goes on rests, which the note-only articulations don't.
     static let fermata = ScoreReaderArticulationTool(
-        token: "Fermata", title: "Fermata", symbol: "\u{E4C0}", musicGlyph: "\u{E4C0}"
+        token: "Fermata", title: AriaStrings.text("Fermata"), symbol: "\u{E4C0}", musicGlyph: "\u{E4C0}"
     )
 
     private static let bowing: [ScoreReaderArticulationTool] = [
-        ScoreReaderArticulationTool(token: "String Up", title: "String Up", symbol: "∨"),
-        ScoreReaderArticulationTool(token: "String Down", title: "String Down", symbol: "П")
+        ScoreReaderArticulationTool(token: "String Up", title: AriaStrings.text("String Up"), symbol: "∨"),
+        ScoreReaderArticulationTool(token: "String Down", title: AriaStrings.text("String Down"), symbol: "П")
     ]
 
     static func tools(supportsBowingArticulations: Bool) -> [ScoreReaderArticulationTool] {
@@ -88,7 +88,7 @@ struct ScoreReaderArticulationMenuButton: View {
                 Text(">")
                     .font(.system(size: 21, weight: .medium))
                     .frame(height: 22)
-                Text("Articulations")
+                Text(AriaStrings.text("Articulations"))
                     .font(.system(size: 9, weight: .medium))
                     .lineLimit(2)
                     .multilineTextAlignment(.center)
@@ -115,13 +115,13 @@ struct ScoreReaderLineTool: Identifiable {
 
 enum ScoreReaderLineTools {
     static let primary: [ScoreReaderLineTool] = [
-        ScoreReaderLineTool(token: "Slur", title: "Slur", symbol: "⌒"),
-        ScoreReaderLineTool(token: "Crescendo", title: "Crescendo", symbol: "<"),
-        ScoreReaderLineTool(token: "Decrescendo", title: "Decrescendo", symbol: ">")
+        ScoreReaderLineTool(token: "Slur", title: AriaStrings.text("Slur"), symbol: "⌒"),
+        ScoreReaderLineTool(token: "Crescendo", title: AriaStrings.text("Crescendo"), symbol: "<"),
+        ScoreReaderLineTool(token: "Decrescendo", title: AriaStrings.text("Decrescendo"), symbol: ">")
     ]
 
     static let all: [ScoreReaderLineTool] = [
-        ScoreReaderLineTool(token: "Pedal", title: "Pedal", symbol: "Ped."),
+        ScoreReaderLineTool(token: "Pedal", title: AriaStrings.text("Pedal"), symbol: "Ped."),
         ScoreReaderLineTool(token: "8va", title: "8va", symbol: "8va"),
         ScoreReaderLineTool(token: "8vb", title: "8vb", symbol: "8vb")
     ]
@@ -145,7 +145,7 @@ struct ScoreReaderLinesMenuButton: View {
                 Text("8va")
                     .font(.system(size: 17, weight: .semibold))
                     .frame(height: 22)
-                Text("Lines")
+                Text(AriaStrings.text("Lines"))
                     .font(.system(size: 9, weight: .medium))
                     .lineLimit(2)
                     .multilineTextAlignment(.center)
@@ -252,31 +252,31 @@ struct ScoreReaderKeyboardContextToolbar: View {
         // Column by column over the main row below: 32nd and 64th over the eighth and 16th,
         // double dot over the dot.
         return [
-            ScoreReaderMoreNotesItem(id: "beam", glyph: "\u{266B}", title: "Beam", isEnabled: canChangeBeams,
+            ScoreReaderMoreNotesItem(id: "beam", glyph: "\u{266B}", title: AriaStrings.text("Beam"), isEnabled: canChangeBeams,
                                      menu: ScoreReaderMoreNotesOption.beamModes),
-            ScoreReaderMoreNotesItem(id: "trem", glyph: "\u{E222}", title: "Tremolo", isEnabled: note,
+            ScoreReaderMoreNotesItem(id: "trem", glyph: "\u{E222}", title: AriaStrings.text("Tremolo"), isEnabled: note,
                                      menu: ScoreReaderMoreNotesOption.tremolos, glyphOffset: -6),
-            ScoreReaderMoreNotesItem(id: "acc", glyph: "\u{E560}", title: "Acciaccatura", isEnabled: note,
+            ScoreReaderMoreNotesItem(id: "acc", glyph: "\u{E560}", title: AriaStrings.text("Acciaccatura"), isEnabled: note,
                                      tool: .grace(.acciaccatura)),
-            ScoreReaderMoreNotesItem(id: "app", glyph: "\u{E562}", title: "Appoggiatura", isEnabled: note,
+            ScoreReaderMoreNotesItem(id: "app", glyph: "\u{E562}", title: AriaStrings.text("Appoggiatura"), isEnabled: note,
                                      tool: .grace(.appoggiatura)),
-            ScoreReaderMoreNotesItem(id: "32", glyph: ScoreNoteDuration.thirtySecond.bravuraTextGlyph, title: "32nd",
+            ScoreReaderMoreNotesItem(id: "32", glyph: ScoreNoteDuration.thirtySecond.bravuraTextGlyph, title: AriaStrings.text("32nd"),
                                      isSelected: selectedDuration == .thirtySecond, isEnabled: rhythm,
                                      tool: .duration(.thirtySecond)),
-            ScoreReaderMoreNotesItem(id: "64", glyph: ScoreNoteDuration.sixtyFourth.bravuraTextGlyph, title: "64th",
+            ScoreReaderMoreNotesItem(id: "64", glyph: ScoreNoteDuration.sixtyFourth.bravuraTextGlyph, title: AriaStrings.text("64th"),
                                      isSelected: selectedDuration == .sixtyFourth, isEnabled: rhythm,
                                      tool: .duration(.sixtyFourth)),
-            ScoreReaderMoreNotesItem(id: "dd", glyph: "\u{1D15F}..", title: "Double Dot",
+            ScoreReaderMoreNotesItem(id: "dd", glyph: "\u{1D15F}..", title: AriaStrings.text("Double Dot"),
                                      isSelected: selectedIsDoubleDotted, isEnabled: rhythm, tool: .doubleDot),
-            ScoreReaderMoreNotesItem(id: "tr", glyph: "\u{E566}", title: "Trill", isEnabled: note, tool: .ornament("trill")),
-            ScoreReaderMoreNotesItem(id: "mor", glyph: "\u{E56C}", title: "Mordent", isEnabled: note,
+            ScoreReaderMoreNotesItem(id: "tr", glyph: "\u{E566}", title: AriaStrings.text("Trill"), isEnabled: note, tool: .ornament("trill")),
+            ScoreReaderMoreNotesItem(id: "mor", glyph: "\u{E56C}", title: AriaStrings.text("Mordent"), isEnabled: note,
                                      tool: .ornament("mordent")),
-            ScoreReaderMoreNotesItem(id: "turn", glyph: "\u{E567}", title: "Turn", isEnabled: note, tool: .ornament("turn")),
-            ScoreReaderMoreNotesItem(id: "arp", glyph: "\u{E63C}", title: "Arpeggio", isEnabled: note,
+            ScoreReaderMoreNotesItem(id: "turn", glyph: "\u{E567}", title: AriaStrings.text("Turn"), isEnabled: note, tool: .ornament("turn")),
+            ScoreReaderMoreNotesItem(id: "arp", glyph: "\u{E63C}", title: AriaStrings.text("Arpeggio"), isEnabled: note,
                                      tool: .ornament("arpeggio"), glyphScale: 0.8),
-            ScoreReaderMoreNotesItem(id: "bb", glyph: "\u{E264}", title: "Double Flat", isEnabled: canChangeDoubleAccidental,
+            ScoreReaderMoreNotesItem(id: "bb", glyph: "\u{E264}", title: AriaStrings.text("Double Flat"), isEnabled: canChangeDoubleAccidental,
                                      tool: .doubleAccidental(sharp: false), glyphScale: 1.1, glyphOffset: 6),
-            ScoreReaderMoreNotesItem(id: "x", glyph: "\u{E263}", title: "Double Sharp", isEnabled: canChangeDoubleAccidental,
+            ScoreReaderMoreNotesItem(id: "x", glyph: "\u{E263}", title: AriaStrings.text("Double Sharp"), isEnabled: canChangeDoubleAccidental,
                                      tool: .doubleAccidental(sharp: true), glyphScale: 1.6, glyphOffset: 3)
         ]
     }
@@ -330,16 +330,16 @@ struct ScoreReaderKeyboardContextToolbar: View {
                     action(voice)
                 } label: {
                     if voice == editingState.currentVoice {
-                        Label("Voice \(voice + 1)", systemImage: "checkmark")
+                        Label(AriaStrings.text("Voice {0}", String(describing: voice + 1)), systemImage: "checkmark")
                     } else {
-                        Text("Voice \(voice + 1)")
+                        Text(AriaStrings.text("Voice {0}", String(describing: voice + 1)))
                     }
                 }
                 .accessibilityIdentifier("note-entry-voice-\(voice + 1)")
             }
         } label: {
             VStack(spacing: 2) {
-                Text("V\(editingState.currentVoice + 1)")
+                Text(AriaStrings.text("V{0}", String(describing: editingState.currentVoice + 1)))
                     .font(.system(size: 17, weight: .semibold))
                     .monospacedDigit()
                     .frame(width: 28, height: 24)
@@ -351,7 +351,7 @@ struct ScoreReaderKeyboardContextToolbar: View {
                             .offset(x: 10)
                             .allowsHitTesting(false)
                     }
-                Text("Voice")
+                Text(AriaStrings.text("Voice"))
                     .font(.system(size: 8, weight: .medium))
             }
             .foregroundStyle(Color.black.opacity(0.82))
@@ -363,8 +363,8 @@ struct ScoreReaderKeyboardContextToolbar: View {
         .disabled(!canUseRhythmTools)
         .opacity(canUseRhythmTools ? 1 : 0.42)
         .accessibilityIdentifier("note-entry-voice-picker")
-        .accessibilityLabel("Voice \(editingState.currentVoice + 1)")
-        .accessibilityHint("Choose the voice for note entry")
+        .accessibilityLabel(AriaStrings.text("Voice {0}", String(describing: editingState.currentVoice + 1)))
+        .accessibilityHint(AriaStrings.text("Choose the voice for note entry"))
     }
 
     private func performMoreNotesTool(_ tool: ScoreReaderMoreNoteTool) {
@@ -378,7 +378,7 @@ struct ScoreReaderKeyboardContextToolbar: View {
             isEnabled: true,
             action: toggleMoreNotes
         )
-        .accessibilityLabel(moreNotesExpanded ? "Hide more note options" : "More note options")
+        .accessibilityLabel(moreNotesExpanded ? AriaStrings.text("Hide more note options") : AriaStrings.text("More note options"))
     }
 
     private func toggleMoreNotes() {
@@ -438,7 +438,7 @@ struct ScoreReaderKeyboardContextToolbar: View {
 
             ScoreReaderPaletteButton(
                 textSymbol: "\u{1D15F}.",
-                title: "Dot",
+                title: AriaStrings.text("Dot"),
                 usesMusicFont: true,
                 titledWidth: Self.columnButtonWidth,
                 isSelected: selectedIsDotted,
@@ -451,7 +451,7 @@ struct ScoreReaderKeyboardContextToolbar: View {
 
             ScoreReaderPaletteButton(
                 textSymbol: "\u{1D13D}",
-                title: "Rest",
+                title: AriaStrings.text("Rest"),
                 usesMusicFont: true,
                 glyphBaselineOffset: 7,
                 titledWidth: Self.columnButtonWidth,
@@ -465,7 +465,7 @@ struct ScoreReaderKeyboardContextToolbar: View {
 
             ScoreReaderPaletteButton(
                 textSymbol: "⌒",
-                title: "Tie",
+                title: AriaStrings.text("Tie"),
                 titledWidth: Self.columnButtonWidth,
                 isSelected: editingState.selection?.isTiedForward == true,
                 isEnabled: editingState.selection?.kind == .note && !isBusy,
@@ -507,13 +507,13 @@ struct ScoreReaderKeyboardContextToolbar: View {
     private var compactBody: some View {
         VStack(alignment: .leading, spacing: 8) {
             if moreNotesExpanded, moreNoteToolAction != nil, compactSections != .optionsOnly {
-                compactSectionTitle("More Notes")
+                compactSectionTitle(AriaStrings.text("More Notes"))
                     .padding(.leading, 4)
                 compactMoreNotesStrip
             }
 
             if compactSections != .optionsOnly {
-                compactSectionTitle("Duration")
+                compactSectionTitle(AriaStrings.text("Duration"))
                     .padding(.leading, 4)
 
                 MobileHintingHorizontalScrollView(hintHeight: 46) {
@@ -538,7 +538,7 @@ struct ScoreReaderKeyboardContextToolbar: View {
                             isEnabled: canUseRhythmTools,
                             action: toggleDotAction
                         )
-                        .accessibilityLabel(selectedIsDotted ? "Remove dot" : "Add dot")
+                        .accessibilityLabel(selectedIsDotted ? AriaStrings.text("Remove dot") : AriaStrings.text("Add dot"))
 
                         ScoreReaderCompactGroupedDivider()
 
@@ -559,7 +559,7 @@ struct ScoreReaderKeyboardContextToolbar: View {
             }
 
             if compactSections != .durationOnly {
-                compactSectionTitle(drumAddMode == nil ? "Accidentals & Options" : "Options")
+                compactSectionTitle(drumAddMode == nil ? AriaStrings.text("Accidentals & Options") : AriaStrings.text("Options"))
                     .padding(.top, compactSections == .all ? 2 : 0)
                     .padding(.leading, 4)
 
@@ -584,7 +584,7 @@ struct ScoreReaderKeyboardContextToolbar: View {
                             glyphBaselineOffset: 10,
                             isSelected: selectedIsRest,
                             isEnabled: canUseRhythmTools,
-                            accessibilityLabel: selectedIsRest ? "Note entry" : "Rest entry",
+                            accessibilityLabel: selectedIsRest ? AriaStrings.text("Note entry") : AriaStrings.text("Rest entry"),
                             action: toggleRestAction
                         )
                         ScoreReaderCompactGroupedDivider()
@@ -592,7 +592,7 @@ struct ScoreReaderKeyboardContextToolbar: View {
                             systemImage: "trash",
                             isSelected: false,
                             isEnabled: editingState.canDeleteSelection && !isBusy,
-                            accessibilityLabel: "Delete selection",
+                            accessibilityLabel: AriaStrings.text("Delete selection"),
                             action: deleteSelectionAction
                         )
                         ScoreReaderCompactGroupedDivider()
@@ -600,7 +600,7 @@ struct ScoreReaderKeyboardContextToolbar: View {
                             textSymbol: "⌒",
                             isSelected: editingState.selection?.isTiedForward == true,
                             isEnabled: editingState.selection?.kind == .note && !isBusy,
-                            accessibilityLabel: "Tie",
+                            accessibilityLabel: AriaStrings.text("Tie"),
                             action: toggleTieAction
                         )
                         if drumAddMode == nil {
@@ -609,7 +609,7 @@ struct ScoreReaderKeyboardContextToolbar: View {
                                 stackedChordIcon: true,
                                 isSelected: stackedChordInputEnabled,
                                 isEnabled: canUseStackedChordInput,
-                                accessibilityLabel: stackedChordInputEnabled ? "Single note entry" : "Build chord",
+                                accessibilityLabel: stackedChordInputEnabled ? AriaStrings.text("Single note entry") : AriaStrings.text("Build chord"),
                                 action: toggleStackedChordInputAction
                             )
                         }
@@ -621,7 +621,7 @@ struct ScoreReaderKeyboardContextToolbar: View {
                                 systemImage: moreNotesExpanded ? "chevron.down" : "chevron.up",
                                 isSelected: moreNotesExpanded,
                                 isEnabled: true,
-                                accessibilityLabel: moreNotesExpanded ? "Hide more note options" : "More note options",
+                                accessibilityLabel: moreNotesExpanded ? AriaStrings.text("Hide more note options") : AriaStrings.text("More note options"),
                                 action: toggleMoreNotes
                             )
                         }
@@ -655,7 +655,7 @@ struct ScoreReaderKeyboardContextToolbar: View {
                     textSymbol: "·",
                     isSelected: selectedIsDotted,
                     isEnabled: canUseRhythmTools,
-                    accessibilityLabel: selectedIsDotted ? "Remove dot" : "Add dot",
+                    accessibilityLabel: selectedIsDotted ? AriaStrings.text("Remove dot") : AriaStrings.text("Add dot"),
                     action: toggleDotAction
                 )
 
@@ -665,7 +665,7 @@ struct ScoreReaderKeyboardContextToolbar: View {
                         systemImage: moreNotesExpanded ? "chevron.down" : "chevron.up",
                         isSelected: moreNotesExpanded,
                         isEnabled: true,
-                        accessibilityLabel: moreNotesExpanded ? "Hide more note options" : "More note options",
+                        accessibilityLabel: moreNotesExpanded ? AriaStrings.text("Hide more note options") : AriaStrings.text("More note options"),
                         action: toggleMoreNotes
                     )
                 } else {
@@ -703,7 +703,7 @@ struct ScoreReaderKeyboardContextToolbar: View {
                         stackedChordIcon: true,
                         isSelected: stackedChordInputEnabled,
                         isEnabled: canUseStackedChordInput,
-                        accessibilityLabel: stackedChordInputEnabled ? "Single note entry" : "Build chord",
+                        accessibilityLabel: stackedChordInputEnabled ? AriaStrings.text("Single note entry") : AriaStrings.text("Build chord"),
                         action: toggleStackedChordInputAction
                     )
 
@@ -723,7 +723,7 @@ struct ScoreReaderKeyboardContextToolbar: View {
             textSymbol: "⌒",
             isSelected: editingState.selection?.isTiedForward == true,
             isEnabled: editingState.selection?.kind == .note && !isBusy,
-            accessibilityLabel: "Tie",
+            accessibilityLabel: AriaStrings.text("Tie"),
             action: toggleTieAction
         )
 
@@ -735,7 +735,7 @@ struct ScoreReaderKeyboardContextToolbar: View {
             glyphVerticalOffset: -3,
             isSelected: selectedIsRest,
             isEnabled: canUseRhythmTools,
-            accessibilityLabel: selectedIsRest ? "Note entry" : "Rest entry",
+            accessibilityLabel: selectedIsRest ? AriaStrings.text("Note entry") : AriaStrings.text("Rest entry"),
             action: toggleRestAction
         )
 
@@ -750,7 +750,7 @@ struct ScoreReaderKeyboardContextToolbar: View {
             systemImage: "trash",
             isSelected: false,
             isEnabled: editingState.canDeleteSelection && !isBusy,
-            accessibilityLabel: "Delete selection",
+            accessibilityLabel: AriaStrings.text("Delete selection"),
             action: deleteSelectionAction
         )
     }
@@ -926,11 +926,11 @@ struct ScoreReaderKeyboardContextToolbar: View {
     private func title(for accidentalKind: ScoreAccidentalKind) -> String {
         switch accidentalKind {
         case .flat:
-            return "Flat"
+            return AriaStrings.text("Flat")
         case .natural:
-            return "Natural"
+            return AriaStrings.text("Natural")
         case .sharp:
-            return "Sharp"
+            return AriaStrings.text("Sharp")
         }
     }
 }
@@ -953,17 +953,17 @@ struct ScoreReaderMoreNotesOption: Identifiable {
 
     /// Desktop's beam modes for the selected notes.
     static let beamModes = [
-        ScoreReaderMoreNotesOption(title: "Auto", key: "beamauto"),
-        ScoreReaderMoreNotesOption(title: "Break Beam", key: "beambreak"),
-        ScoreReaderMoreNotesOption(title: "Join Beams", key: "beamjoin"),
-        ScoreReaderMoreNotesOption(title: "No Beam", key: "beamnone")
+        ScoreReaderMoreNotesOption(title: AriaStrings.text("Auto"), key: "beamauto"),
+        ScoreReaderMoreNotesOption(title: AriaStrings.text("Break Beam"), key: "beambreak"),
+        ScoreReaderMoreNotesOption(title: AriaStrings.text("Join Beams"), key: "beamjoin"),
+        ScoreReaderMoreNotesOption(title: AriaStrings.text("No Beam"), key: "beamnone")
     ]
 
     /// Single-note tremolos; choosing the one already on the note removes it.
     static let tremolos = [
-        ScoreReaderMoreNotesOption(title: "1 Slash", key: "tremolo1"),
-        ScoreReaderMoreNotesOption(title: "2 Slashes", key: "tremolo2"),
-        ScoreReaderMoreNotesOption(title: "3 Slashes", key: "tremolo3")
+        ScoreReaderMoreNotesOption(title: AriaStrings.text("1 Slash"), key: "tremolo1"),
+        ScoreReaderMoreNotesOption(title: AriaStrings.text("2 Slashes"), key: "tremolo2"),
+        ScoreReaderMoreNotesOption(title: AriaStrings.text("3 Slashes"), key: "tremolo3")
     ]
 }
 
@@ -1068,7 +1068,7 @@ struct ScoreReaderTupletMenuButton: View {
                     .font(.system(size: 20, weight: .semibold))
                     .frame(height: 22)
 
-                Text("Tuplet")
+                Text(AriaStrings.text("Tuplet"))
                     .font(.system(size: 9, weight: .medium))
                     .lineLimit(1)
                     .minimumScaleFactor(0.78)
@@ -1082,7 +1082,7 @@ struct ScoreReaderTupletMenuButton: View {
         .buttonStyle(.plain)
         .disabled(!isEnabled)
         .opacity(isEnabled ? 1 : 0.42)
-        .accessibilityLabel("Tuplet")
+        .accessibilityLabel(AriaStrings.text("Tuplet"))
     }
 }
 
@@ -1367,7 +1367,7 @@ struct ScoreReaderCompactGridTupletMenuButton: View {
         .frame(maxWidth: .infinity)
         .disabled(!isEnabled)
         .opacity(isEnabled ? 1 : 0.42)
-        .accessibilityLabel("Tuplet")
+        .accessibilityLabel(AriaStrings.text("Tuplet"))
     }
 }
 
@@ -1404,7 +1404,7 @@ struct ScoreReaderCompactTupletMenuButton: View {
         .buttonStyle(.plain)
         .disabled(!isEnabled)
         .opacity(isEnabled ? 1 : 0.42)
-        .accessibilityLabel("Tuplet")
+        .accessibilityLabel(AriaStrings.text("Tuplet"))
     }
 }
 
@@ -1423,14 +1423,14 @@ enum ScoreReaderTupletPreset: Int, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .duplet: return "Duplet"
-        case .triplet: return "Triplet"
-        case .quadruplet: return "Quadruplet"
-        case .quintuplet: return "Quintuplet"
-        case .sextuplet: return "Sextuplet"
-        case .septuplet: return "Septuplet"
-        case .octuplet: return "Octuplet"
-        case .nonuplet: return "Nonuplet"
+        case .duplet: return AriaStrings.text("Duplet")
+        case .triplet: return AriaStrings.text("Triplet")
+        case .quadruplet: return AriaStrings.text("Quadruplet")
+        case .quintuplet: return AriaStrings.text("Quintuplet")
+        case .sextuplet: return AriaStrings.text("Sextuplet")
+        case .septuplet: return AriaStrings.text("Septuplet")
+        case .octuplet: return AriaStrings.text("Octuplet")
+        case .nonuplet: return AriaStrings.text("Nonuplet")
         }
     }
 }
@@ -1441,13 +1441,13 @@ struct ScoreReaderRepeatContextToolbar: View {
 
     var body: some View {
         ScoreReaderHorizontalContextToolbar {
-            ScoreReaderPaletteButton(textSymbol: "1.", title: "First ending", isSelected: false, isEnabled: isEnabled, action: { addRepeatJumpAction("First ending") })
+            ScoreReaderPaletteButton(textSymbol: "1.", title: AriaStrings.text("First ending"), isSelected: false, isEnabled: isEnabled, action: { addRepeatJumpAction("First ending") })
             ScoreReaderContextDivider()
-            ScoreReaderPaletteButton(textSymbol: "2.", title: "Second ending", isSelected: false, isEnabled: isEnabled, action: { addRepeatJumpAction("Second ending") })
+            ScoreReaderPaletteButton(textSymbol: "2.", title: AriaStrings.text("Second ending"), isSelected: false, isEnabled: isEnabled, action: { addRepeatJumpAction("Second ending") })
             ScoreReaderContextDivider()
-            ScoreReaderPaletteButton(textSymbol: "||:", title: "Start repeat", isSelected: false, isEnabled: isEnabled, action: { addRepeatJumpAction("Start repeat") })
+            ScoreReaderPaletteButton(textSymbol: "||:", title: AriaStrings.text("Start repeat"), isSelected: false, isEnabled: isEnabled, action: { addRepeatJumpAction("Start repeat") })
             ScoreReaderContextDivider()
-            ScoreReaderPaletteButton(textSymbol: ":||", title: "End repeat", isSelected: false, isEnabled: isEnabled, action: { addRepeatJumpAction("End repeat") })
+            ScoreReaderPaletteButton(textSymbol: ":||", title: AriaStrings.text("End repeat"), isSelected: false, isEnabled: isEnabled, action: { addRepeatJumpAction("End repeat") })
             ScoreReaderContextDivider()
             ScoreReaderPaletteButton(textSymbol: "D.S.", title: "D.S. al Coda", isSelected: false, isEnabled: isEnabled, action: { addRepeatJumpAction("D.S. al Coda") })
             ScoreReaderContextDivider()
@@ -1459,7 +1459,7 @@ struct ScoreReaderRepeatContextToolbar: View {
             ScoreReaderContextDivider()
             ScoreReaderPaletteButton(textSymbol: "\u{E047}", title: "Segno", usesMusicFont: true, isSelected: false, isEnabled: isEnabled, action: { addRepeatJumpAction("Segno") })
             ScoreReaderContextDivider()
-            ScoreReaderPaletteButton(textSymbol: "To Coda", title: "To Coda", isSelected: false, isEnabled: isEnabled, action: { addRepeatJumpAction("To Coda") })
+            ScoreReaderPaletteButton(textSymbol: "To Coda", title: AriaStrings.text("To Coda"), isSelected: false, isEnabled: isEnabled, action: { addRepeatJumpAction("To Coda") })
             ScoreReaderContextDivider()
             ScoreReaderPaletteButton(textSymbol: "\u{E048}", title: "Coda", usesMusicFont: true, isSelected: false, isEnabled: isEnabled, action: { addRepeatJumpAction("Coda") })
         }
@@ -1477,19 +1477,19 @@ struct ScoreReaderTextContextToolbar: View {
 
     var body: some View {
         ScoreReaderHorizontalContextToolbar {
-            ScoreReaderPaletteButton(systemImage: "text.alignleft", title: "Staff Text", isSelected: false, isEnabled: isEnabled, action: { addTextAction("Staff Text") })
+            ScoreReaderPaletteButton(systemImage: "text.alignleft", title: AriaStrings.text("Staff Text"), isSelected: false, isEnabled: isEnabled, action: { addTextAction("Staff Text") })
             ScoreReaderContextDivider()
-            ScoreReaderPaletteButton(systemImage: "text.badge.plus", title: "System Text", isSelected: false, isEnabled: isEnabled, action: { addTextAction("System Text") })
+            ScoreReaderPaletteButton(systemImage: "text.badge.plus", title: AriaStrings.text("System Text"), isSelected: false, isEnabled: isEnabled, action: { addTextAction("System Text") })
             ScoreReaderContextDivider()
-            ScoreReaderPaletteButton(textSymbol: "A", title: "Rehearsal Mark", isSelected: false, isEnabled: isEnabled, action: { addTextAction("Rehearsal Mark") })
+            ScoreReaderPaletteButton(textSymbol: "A", title: AriaStrings.text("Rehearsal Mark"), isSelected: false, isEnabled: isEnabled, action: { addTextAction("Rehearsal Mark") })
             ScoreReaderContextDivider()
-            ScoreReaderPaletteButton(textSymbol: "C7", title: "Chord Text", isSelected: false, isEnabled: isEnabled, action: openChordEntryAction)
+            ScoreReaderPaletteButton(textSymbol: "C7", title: AriaStrings.text("Chord Text"), isSelected: false, isEnabled: isEnabled, action: openChordEntryAction)
             ScoreReaderContextDivider()
-            ScoreReaderPaletteButton(textSymbol: "Ly", title: "Lyrics", isSelected: false, isEnabled: isEnabled, action: openLyricsEntryAction)
+            ScoreReaderPaletteButton(textSymbol: "Ly", title: AriaStrings.text("Lyrics"), isSelected: false, isEnabled: isEnabled, action: openLyricsEntryAction)
             ScoreReaderContextDivider()
             ScoreReaderPaletteButton.fingering(isEnabled: fingeringEnabled, action: openFingeringAction)
             ScoreReaderContextDivider()
-            ScoreReaderPaletteButton(systemImage: "metronome", title: "Tempo", isSelected: false, isEnabled: isEnabled, action: openTempoEditorAction)
+            ScoreReaderPaletteButton(systemImage: "metronome", title: AriaStrings.text("Tempo"), isSelected: false, isEnabled: isEnabled, action: openTempoEditorAction)
         }
     }
 }
@@ -1507,7 +1507,7 @@ struct ScoreReaderFingeringPanel: View {
         VStack(spacing: isCompact ? 14 : 24) {
             HStack {
                 Button(action: backAction) {
-                    Label("Text", systemImage: "chevron.left")
+                    Label(AriaStrings.text("Text"), systemImage: "chevron.left")
                         .font(.system(size: 14, weight: .semibold))
                 }
                 .buttonStyle(.plain)
@@ -1528,7 +1528,7 @@ struct ScoreReaderFingeringPanel: View {
             .frame(maxWidth: 720)
 
             if !isEnabled {
-                Text("Select a note to add or remove fingering.")
+                Text(AriaStrings.text("Select a note to add or remove fingering."))
                     .font(.caption)
                     .foregroundStyle(Color.secondary)
             }
@@ -1563,7 +1563,7 @@ struct ScoreReaderFingeringPanel: View {
         .buttonStyle(.plain)
         .disabled(!isEnabled)
         .opacity(isEnabled ? 1 : 0.4)
-        .accessibilityLabel(finger == 0 ? "Remove fingering" : "Fingering \(finger)")
+        .accessibilityLabel(finger == 0 ? AriaStrings.text("Remove fingering") : AriaStrings.text("Fingering {0}", String(finger)))
     }
 }
 
@@ -1583,7 +1583,7 @@ struct ScoreReaderExpressionContextToolbar: View {
             }
             ScoreReaderContextDivider()
             Menu {
-                Button("Laissez vibrer") {
+                Button(AriaStrings.text("Laissez vibrer")) {
                     addExpressionAction("LaissezVib")
                 }
 
@@ -1597,7 +1597,7 @@ struct ScoreReaderExpressionContextToolbar: View {
                     Image(systemName: "ellipsis")
                         .font(.system(size: 19, weight: .semibold))
                         .frame(height: 22)
-                    Text("More")
+                    Text(AriaStrings.text("More"))
                         .font(.system(size: 9, weight: .medium))
                         .lineLimit(2)
                         .multilineTextAlignment(.center)
@@ -1650,33 +1650,33 @@ struct ScoreReaderLayoutContextToolbar: View {
 
     var body: some View {
         ScoreReaderHorizontalContextToolbar {
-            ScoreReaderPaletteButton(textSymbol: "----", title: "System Break", isSelected: false, isEnabled: isEnabled, action: { addLayoutBreakAction("System Break") })
+            ScoreReaderPaletteButton(textSymbol: "----", title: AriaStrings.text("System Break"), isSelected: false, isEnabled: isEnabled, action: { addLayoutBreakAction("System Break") })
             ScoreReaderContextDivider()
-            ScoreReaderPaletteButton(systemImage: "line.3.horizontal", title: "Page Break", isSelected: false, isEnabled: isEnabled, action: { addLayoutBreakAction("Page Break") })
+            ScoreReaderPaletteButton(systemImage: "line.3.horizontal", title: AriaStrings.text("Page Break"), isSelected: false, isEnabled: isEnabled, action: { addLayoutBreakAction("Page Break") })
             ScoreReaderContextDivider()
-            ScoreReaderPaletteButton(systemImage: "link", title: "Keep Bars Together", isSelected: false, isEnabled: isEnabled, action: { addLayoutBreakAction("Keep Bars Together") })
+            ScoreReaderPaletteButton(systemImage: "link", title: AriaStrings.text("Keep Bars Together"), isSelected: false, isEnabled: isEnabled, action: { addLayoutBreakAction("Keep Bars Together") })
             ScoreReaderContextDivider()
-            ScoreReaderPaletteButton(systemImage: "lock.rectangle.stack", title: "Auto Breaks", isSelected: false, isEnabled: canOpenAutoBreaks, action: openAutoBreaksAction)
+            ScoreReaderPaletteButton(systemImage: "lock.rectangle.stack", title: AriaStrings.text("Auto Breaks"), isSelected: false, isEnabled: canOpenAutoBreaks, action: openAutoBreaksAction)
             ScoreReaderContextDivider()
-            ScoreReaderPaletteButton(textSymbol: "M", title: "Multi Rest", isSelected: createMultiMeasureRests, isEnabled: canOpenAutoBreaks, action: {
+            ScoreReaderPaletteButton(textSymbol: "M", title: AriaStrings.text("Multi Rest"), isSelected: createMultiMeasureRests, isEnabled: canOpenAutoBreaks, action: {
                 updateLayoutOptionsAction(ScoreLayoutOptionsValue(
                     createMultiMeasureRests: !createMultiMeasureRests,
                     hideEmptyStaves: hideEmptyStaves
                 ))
             })
             ScoreReaderContextDivider()
-            ScoreReaderPaletteButton(systemImage: "eye.slash", title: "Hide Empty", isSelected: hideEmptyStaves, isEnabled: canOpenAutoBreaks, action: {
+            ScoreReaderPaletteButton(systemImage: "eye.slash", title: AriaStrings.text("Hide Empty"), isSelected: hideEmptyStaves, isEnabled: canOpenAutoBreaks, action: {
                 updateLayoutOptionsAction(ScoreLayoutOptionsValue(
                     createMultiMeasureRests: createMultiMeasureRests,
                     hideEmptyStaves: !hideEmptyStaves
                 ))
             })
             ScoreReaderContextDivider()
-            ScoreReaderPaletteButton(systemImage: "list.bullet", title: "Instrument Layout", isSelected: false, isEnabled: canOpenGlobalLayoutSettings, action: openInstrumentLayoutAction)
+            ScoreReaderPaletteButton(systemImage: "list.bullet", title: AriaStrings.text("Instrument Layout"), isSelected: false, isEnabled: canOpenGlobalLayoutSettings, action: openInstrumentLayoutAction)
             ScoreReaderContextDivider()
-            ScoreReaderPaletteButton(systemImage: "doc", title: "Page Settings", isSelected: false, isEnabled: canOpenGlobalLayoutSettings, action: openPageSettingsAction)
+            ScoreReaderPaletteButton(systemImage: "doc", title: AriaStrings.text("Page Settings"), isSelected: false, isEnabled: canOpenGlobalLayoutSettings, action: openPageSettingsAction)
             ScoreReaderContextDivider()
-            ScoreReaderPaletteButton(textSymbol: "--x--", title: "Remove Break", isSelected: false, isEnabled: isEnabled, action: removeLayoutBreakAction)
+            ScoreReaderPaletteButton(textSymbol: "--x--", title: AriaStrings.text("Remove Break"), isSelected: false, isEnabled: isEnabled, action: removeLayoutBreakAction)
                 .foregroundStyle(Color.red)
         }
     }
@@ -1703,29 +1703,29 @@ struct ScoreReaderMoreContextToolbar: View {
 
     var body: some View {
         ScoreReaderHorizontalContextToolbar {
-            ScoreReaderPaletteButton(systemImage: "slider.horizontal.3", title: "Score Setup", isSelected: false, isEnabled: isEnabled, action: openScoreSetupAction)
+            ScoreReaderPaletteButton(systemImage: "slider.horizontal.3", title: AriaStrings.text("Score Setup"), isSelected: false, isEnabled: isEnabled, action: openScoreSetupAction)
             ScoreReaderContextDivider()
-            ScoreReaderPaletteButton(systemImage: "music.note.list", title: "Add/Remove Instrument", isSelected: false, isEnabled: isEnabled, action: openAddInstrumentAction)
+            ScoreReaderPaletteButton(systemImage: "music.note.list", title: AriaStrings.text("Add/Remove Instrument"), isSelected: false, isEnabled: isEnabled, action: openAddInstrumentAction)
             ScoreReaderContextDivider()
-            ScoreReaderPaletteButton(systemImage: "arrow.up.arrow.down", title: "Transpose Score", isSelected: false, isEnabled: isEnabled, action: openTransposeScoreAction)
+            ScoreReaderPaletteButton(systemImage: "arrow.up.arrow.down", title: AriaStrings.text("Transpose Score"), isSelected: false, isEnabled: isEnabled, action: openTransposeScoreAction)
             if showsConcertPitchControl {
                 ScoreReaderContextDivider()
-                ScoreReaderPaletteButton(systemImage: "music.quarternote.3", title: "Concert Pitch", isSelected: concertPitchEnabled, isEnabled: isEnabled, action: toggleConcertPitchAction)
+                ScoreReaderPaletteButton(systemImage: "music.quarternote.3", title: AriaStrings.text("Concert Pitch"), isSelected: concertPitchEnabled, isEnabled: isEnabled, action: toggleConcertPitchAction)
             }
             ScoreReaderContextDivider()
-            ScoreReaderPaletteButton(textSymbol: "𝄞", title: "Change Clef", isSelected: false, isEnabled: isEnabled, action: openClefEditorAction)
+            ScoreReaderPaletteButton(textSymbol: "𝄞", title: AriaStrings.text("Change Clef"), isSelected: false, isEnabled: isEnabled, action: openClefEditorAction)
             ScoreReaderContextDivider()
-            ScoreReaderPaletteButton(textSymbol: "♯♭", title: "Key Signature", isSelected: false, isEnabled: isEnabled, action: openKeySignatureAction)
+            ScoreReaderPaletteButton(textSymbol: "♯♭", title: AriaStrings.text("Key Signature"), isSelected: false, isEnabled: isEnabled, action: openKeySignatureAction)
             ScoreReaderContextDivider()
-            ScoreReaderPaletteButton(textSymbol: "4⁄4", title: "Time Signature", isSelected: false, isEnabled: isEnabled, action: openTimeSignatureAction)
+            ScoreReaderPaletteButton(textSymbol: "4⁄4", title: AriaStrings.text("Time Signature"), isSelected: false, isEnabled: isEnabled, action: openTimeSignatureAction)
             ScoreReaderContextDivider()
-            ScoreReaderPaletteButton(systemImage: "metronome", title: "Tempo", isSelected: false, isEnabled: isEnabled, action: openTempoEditorAction)
+            ScoreReaderPaletteButton(systemImage: "metronome", title: AriaStrings.text("Tempo"), isSelected: false, isEnabled: isEnabled, action: openTempoEditorAction)
             ScoreReaderContextDivider()
-            ScoreReaderPaletteButton(systemImage: "forward.end", title: "Create Pickup", isSelected: false, isEnabled: isEnabled, action: openPickupMeasureAction)
+            ScoreReaderPaletteButton(systemImage: "forward.end", title: AriaStrings.text("Create Pickup"), isSelected: false, isEnabled: isEnabled, action: openPickupMeasureAction)
             ScoreReaderContextDivider()
-            ScoreReaderPaletteButton(textSymbol: "////", title: "Fill with Slashes", isSelected: false, isEnabled: canFillWithSlashes, action: fillSelectionWithSlashesAction)
+            ScoreReaderPaletteButton(textSymbol: "////", title: AriaStrings.text("Fill with Slashes"), isSelected: false, isEnabled: canFillWithSlashes, action: fillSelectionWithSlashesAction)
             ScoreReaderContextDivider()
-            ScoreReaderPaletteButton(textSymbol: "/ /", title: "Rhythmic Notation", isSelected: false, isEnabled: canReplaceWithRhythmicSlashes, action: replaceSelectionWithRhythmicSlashesAction)
+            ScoreReaderPaletteButton(textSymbol: "/ /", title: AriaStrings.text("Rhythmic Notation"), isSelected: false, isEnabled: canReplaceWithRhythmicSlashes, action: replaceSelectionWithRhythmicSlashesAction)
         }
     }
 }

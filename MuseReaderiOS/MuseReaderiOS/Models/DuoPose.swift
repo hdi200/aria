@@ -39,15 +39,15 @@ enum DuoPose: String, CaseIterable {
     var title: String {
         switch self {
         case .notDuo:
-            return "Not a Duo"
+            return AriaStrings.text("Not a Duo")
         case .closed:
-            return "Closed"
+            return AriaStrings.text("Closed")
         case .open:
-            return "Open"
+            return AriaStrings.text("Open")
         case .book:
-            return "Book"
+            return AriaStrings.text("Book")
         case .stand:
-            return "Stand"
+            return AriaStrings.text("Stand")
         }
     }
 }

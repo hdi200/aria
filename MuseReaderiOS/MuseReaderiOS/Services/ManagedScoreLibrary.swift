@@ -22,17 +22,17 @@ enum ManagedScoreLibraryError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidLocation:
-            return "Aria could not access that file location."
+            return AriaStrings.text("Aria could not access that file location.")
         case .unsupportedFormat(let pathExtension):
-            return "Aria cannot import .\(pathExtension) into its score library yet."
+            return AriaStrings.text("Aria cannot import .{0} into its score library yet.", pathExtension)
         case .missingDocument:
-            return "Aria could not find that score in its score library."
+            return AriaStrings.text("Aria could not find that score in its score library.")
         case .couldNotCreateStorage:
-            return "Aria could not create its internal score library."
+            return AriaStrings.text("Aria could not create its internal score library.")
         case .missingTemplate(let name):
-            return "Aria could not find the \(name) score template."
+            return AriaStrings.text("Aria could not find the {0} score template.", name)
         case .replacementFailed:
-            return "Aria could not safely replace the existing score."
+            return AriaStrings.text("Aria could not safely replace the existing score.")
         }
     }
 }

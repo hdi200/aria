@@ -3093,15 +3093,15 @@ private extension ScoreLayoutMarkerKind {
     var accessibilityLabel: String {
         switch self {
         case .system:
-            return "System break"
+            return AriaStrings.text("System break")
         case .systemLock:
-            return "Locked system break"
+            return AriaStrings.text("Locked system break")
         case .page:
-            return "Page break"
+            return AriaStrings.text("Page break")
         case .section:
-            return "Section break"
+            return AriaStrings.text("Section break")
         case .noBreak:
-            return "Keep bars together"
+            return AriaStrings.text("Keep bars together")
         }
     }
 }

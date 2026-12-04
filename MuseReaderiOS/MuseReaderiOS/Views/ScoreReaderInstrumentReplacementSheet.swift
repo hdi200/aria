@@ -38,18 +38,18 @@ struct ScoreReaderInstrumentReplacementSheet: View {
             List {
                 Section {
                     if context.tick != nil, let measureIndex = context.measureIndex {
-                        Picker("Change for", selection: $scope) {
-                            Text("Entire score").tag(InstrumentReplacementScope.entireScore)
-                            Text("From measure \(measureIndex + 1)").tag(InstrumentReplacementScope.fromMeasure)
+                        Picker(AriaStrings.text("Change for"), selection: $scope) {
+                            Text(AriaStrings.text("Entire score")).tag(InstrumentReplacementScope.entireScore)
+                            Text(AriaStrings.text("From measure {0}", String(describing: measureIndex + 1))).tag(InstrumentReplacementScope.fromMeasure)
                         }
                         .pickerStyle(.segmented)
                         .labelsHidden()
                     } else {
-                        Label("Entire score", systemImage: "checkmark.circle.fill")
+                        Label(AriaStrings.text("Entire score"), systemImage: "checkmark.circle.fill")
                             .foregroundStyle(.primary)
                     }
                 } header: {
-                    Text("Change for")
+                    Text(AriaStrings.text("Change for"))
                 } footer: {
                     Text(scopeDescription)
                 }
@@ -87,16 +87,16 @@ struct ScoreReaderInstrumentReplacementSheet: View {
                         .disabled(isBusy)
                     }
                 } header: {
-                    Text("Instrument")
+                    Text(AriaStrings.text("Instrument"))
                 }
             }
             .listStyle(.insetGrouped)
-            .navigationTitle("Change \(context.currentInstrumentName)")
+            .navigationTitle(AriaStrings.text("Change {0}", String(describing: context.currentInstrumentName)))
             .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $searchText, prompt: "Search instruments")
+            .searchable(text: $searchText, prompt: AriaStrings.text("Search instruments"))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(AriaStrings.text("Cancel")) { dismiss() }
                 }
             }
         }
@@ -107,12 +107,12 @@ struct ScoreReaderInstrumentReplacementSheet: View {
     private var scopeDescription: String {
         switch scope {
         case .entireScore:
-            return "Replaces this part's main instrument while preserving its music."
+            return AriaStrings.text("Replaces this part's main instrument while preserving its music.")
         case .fromMeasure:
             guard let measureIndex = context.measureIndex else {
-                return "Select a measure to make an instrument change."
+                return AriaStrings.text("Select a measure to make an instrument change.")
             }
-            return "Creates or updates an instrument change beginning at measure \(measureIndex + 1)."
+            return AriaStrings.text("Creates or updates an instrument change beginning at measure {0}.", String(measureIndex + 1))
         }
     }
 }

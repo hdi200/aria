@@ -98,7 +98,7 @@ struct ScoreReaderPickupEditorSheet: View {
                     cancelAction?()
                     dismiss()
                 } label: {
-                    Text("Cancel")
+                    Text(AriaStrings.text("Cancel"))
                         .font(.system(size: 16, weight: .semibold))
                         .frame(maxWidth: .infinity, minHeight: isPhoneLandscape ? 46 : 52)
                         .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
@@ -113,7 +113,7 @@ struct ScoreReaderPickupEditorSheet: View {
                     applyAction(count, denominator)
                     dismiss()
                 } label: {
-                    Text(context.isExistingPickup ? "Change" : "Add")
+                    Text(context.isExistingPickup ? AriaStrings.text("Change") : AriaStrings.text("Add"))
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity, minHeight: isPhoneLandscape ? 46 : 52)
@@ -149,14 +149,14 @@ struct ScoreReaderPickupEditorSheet: View {
                         .frame(width: 36, height: 36)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Close")
+                .accessibilityLabel(AriaStrings.text("Close"))
             }
         }
     }
 
     private var summaryCard: some View {
         HStack(spacing: 0) {
-            Text("Current:  \(currentLabel)")
+            Text(AriaStrings.text("Current:  {0}", String(describing: currentLabel)))
                 .font(.system(size: 16, weight: .semibold))
                 .frame(maxWidth: .infinity)
 
@@ -164,7 +164,7 @@ struct ScoreReaderPickupEditorSheet: View {
                 .fill(Color(.separator))
                 .frame(width: 1, height: 34)
 
-            Text("New:  \(newLabel)")
+            Text(AriaStrings.text("New:  {0}", String(describing: newLabel)))
                 .font(.system(size: 16, weight: .semibold))
                 .frame(maxWidth: .infinity)
         }
@@ -178,7 +178,7 @@ struct ScoreReaderPickupEditorSheet: View {
 
     private var customControlsRow: some View {
         HStack(alignment: .top, spacing: 14) {
-            customControlGroup(title: "Beats in pickup") {
+            customControlGroup(title: AriaStrings.text("Beats in pickup")) {
                 pickupStepper(value: $count, range: 1...max(1, maxCount(for: denominator)))
             }
 
@@ -189,7 +189,7 @@ struct ScoreReaderPickupEditorSheet: View {
                     .padding(.top, 28)
             }
 
-            customControlGroup(title: "Note value") {
+            customControlGroup(title: AriaStrings.text("Note value")) {
                 pickupDenominatorPicker
             }
         }
@@ -197,7 +197,7 @@ struct ScoreReaderPickupEditorSheet: View {
 
     private var commonPickupSection: some View {
         VStack(alignment: .leading, spacing: isPhoneLandscape ? 10 : 14) {
-            Text("Common")
+            Text(AriaStrings.text("Common"))
                 .font(.system(size: 16, weight: .bold))
 
             AriaGrid(columns: commonGridColumns, spacing: isPhoneLandscape ? 10 : 12, items: presets) { preset in
@@ -212,7 +212,7 @@ struct ScoreReaderPickupEditorSheet: View {
 
     private func customPickupSection(showDescription: Bool, showRemoveAction: Bool) -> some View {
         VStack(alignment: .leading, spacing: isPhoneLandscape ? 10 : 14) {
-            Text("Custom")
+            Text(AriaStrings.text("Custom"))
                 .font(.system(size: 16, weight: .bold))
 
             customControlsRow
@@ -232,7 +232,7 @@ struct ScoreReaderPickupEditorSheet: View {
     private var validationMessage: some View {
         Group {
             if !isValid {
-                Text("Pickup must be shorter than one full \(context.nominalNumerator)/\(context.nominalDenominator) measure.")
+                Text(AriaStrings.text("Pickup must be shorter than one full {0}/{1} measure.", String(describing: context.nominalNumerator), String(describing: context.nominalDenominator)))
                     .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(.orange)
             } else {
@@ -248,7 +248,7 @@ struct ScoreReaderPickupEditorSheet: View {
             removeAction()
             dismiss()
         } label: {
-            Text("Remove Pickup Measure")
+            Text(AriaStrings.text("Remove Pickup Measure"))
                 .font(.system(size: 15, weight: .semibold))
                 .frame(maxWidth: .infinity)
                 .frame(height: isPhoneLandscape ? 40 : 44)
@@ -385,7 +385,7 @@ struct ScoreReaderPickupEditorSheet: View {
     }
 
     private var lengthDescription: String {
-        "Pickup length: \(count) \(noteValueName(for: denominator)) beat\(count == 1 ? "" : "s")"
+        AriaStrings.text("Pickup length: {0} × {1}", String(count), noteValueName(for: denominator))
     }
 
     private var isValid: Bool {
@@ -416,12 +416,12 @@ struct ScoreReaderPickupEditorSheet: View {
 
     private func noteValueName(for denominator: Int) -> String {
         switch denominator {
-        case 1: return "whole-note"
-        case 2: return "half-note"
-        case 4: return "quarter-note"
-        case 8: return "eighth-note"
-        case 16: return "sixteenth-note"
-        default: return "1/\(denominator)-note"
+        case 1: return AriaStrings.text("Whole note")
+        case 2: return AriaStrings.text("Half note")
+        case 4: return AriaStrings.text("Quarter note")
+        case 8: return AriaStrings.text("Eighth note")
+        case 16: return AriaStrings.text("Sixteenth note")
+        default: return "1/\(denominator)"
         }
     }
 

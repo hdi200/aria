@@ -23,7 +23,7 @@ struct ScoreReaderEditorRail: View {
                 systemImage: "cursorarrow",
                 isEnabled: !isBusy,
                 isActive: !editingState.noteInputEnabled,
-                accessibilityLabel: "Selection mode",
+                accessibilityLabel: AriaStrings.text("Selection mode"),
                 action: selectModeAction
             )
 
@@ -31,7 +31,7 @@ struct ScoreReaderEditorRail: View {
                 systemImage: "pencil.tip.crop.circle.badge.plus",
                 isEnabled: !isBusy,
                 isActive: editingState.noteInputEnabled,
-                accessibilityLabel: "Note input mode",
+                accessibilityLabel: AriaStrings.text("Note input mode"),
                 action: noteInputModeAction
             )
 
@@ -52,14 +52,14 @@ struct ScoreReaderEditorRail: View {
                 systemImage: editingState.noteInputInsertsRests ? "pause.rectangle.fill" : "music.note",
                 isEnabled: !isBusy,
                 isActive: editingState.noteInputInsertsRests,
-                accessibilityLabel: editingState.noteInputInsertsRests ? "Rest mode enabled" : "Note mode enabled",
+                accessibilityLabel: editingState.noteInputInsertsRests ? AriaStrings.text("Rest mode enabled") : AriaStrings.text("Note mode enabled"),
                 action: toggleRestAction
             )
 
             ScoreReaderEditorRailButton(
                 systemImage: "trash",
                 isEnabled: editingState.canDeleteSelection && !isBusy,
-                accessibilityLabel: "Delete selection",
+                accessibilityLabel: AriaStrings.text("Delete selection"),
                 action: deleteSelectionAction
             )
 
@@ -68,14 +68,14 @@ struct ScoreReaderEditorRail: View {
             ScoreReaderEditorRailButton(
                 systemImage: "arrow.uturn.backward",
                 isEnabled: editingState.canUndo && !isBusy,
-                accessibilityLabel: "Undo",
+                accessibilityLabel: AriaStrings.text("Undo"),
                 action: undoAction
             )
 
             ScoreReaderEditorRailButton(
                 systemImage: "arrow.uturn.forward",
                 isEnabled: editingState.canRedo && !isBusy,
-                accessibilityLabel: "Redo",
+                accessibilityLabel: AriaStrings.text("Redo"),
                 action: redoAction
             )
 
@@ -84,7 +84,7 @@ struct ScoreReaderEditorRail: View {
             ScoreReaderEditorRailButton(
                 systemImage: "square.and.arrow.down",
                 isEnabled: !isBusy,
-                accessibilityLabel: "Save score",
+                accessibilityLabel: AriaStrings.text("Save score"),
                 action: saveAction
             )
         }
@@ -144,18 +144,18 @@ struct ScoreReaderEditingDeck: View {
                     } else if editingState.noteInputEnabled {
                         ScoreReaderEditorStatusBadge(
                             title: pitchLabel(for: pendingPitchClass),
-                            subtitle: editingState.noteInputInsertsRests ? "Rest entry" : "Next note"
+                            subtitle: editingState.noteInputInsertsRests ? AriaStrings.text("Rest entry") : AriaStrings.text("Next note")
                         )
                     } else {
                         ScoreReaderEditorStatusBadge(
-                            title: keyboardEnabled ? "Keyboard Ready" : "Pitch Locked",
-                            subtitle: keyboardEnabled ? "Selected note active" : "Select a pitched note"
+                            title: keyboardEnabled ? AriaStrings.text("Keyboard Ready") : AriaStrings.text("Pitch Locked"),
+                            subtitle: keyboardEnabled ? AriaStrings.text("Selected note active") : AriaStrings.text("Select a pitched note")
                         )
                     }
                 }
 
                 HStack(alignment: .top, spacing: 14) {
-                    ScoreReaderEditorControlGroup(title: "Spelling") {
+                    ScoreReaderEditorControlGroup(title: AriaStrings.text("Spelling")) {
                         HStack(spacing: 8) {
                             ScoreReaderEditorPillToggle(
                                 title: "♯",
@@ -173,33 +173,33 @@ struct ScoreReaderEditingDeck: View {
                         }
                     }
 
-                    ScoreReaderEditorControlGroup(title: "Shift") {
+                    ScoreReaderEditorControlGroup(title: AriaStrings.text("Shift")) {
                         HStack(spacing: 10) {
                             ScoreReaderEditorRoundButton(
                                 systemImage: "arrow.down",
                                 isEnabled: pitchEditEnabled && !isBusy,
-                                accessibilityLabel: "Lower pitch by semitone",
+                                accessibilityLabel: AriaStrings.text("Lower pitch by semitone"),
                                 action: { semitoneShiftAction(-1) }
                             )
 
                             ScoreReaderEditorRoundButton(
                                 systemImage: "arrow.up",
                                 isEnabled: pitchEditEnabled && !isBusy,
-                                accessibilityLabel: "Raise pitch by semitone",
+                                accessibilityLabel: AriaStrings.text("Raise pitch by semitone"),
                                 action: { semitoneShiftAction(1) }
                             )
 
                             ScoreReaderEditorRoundButton(
                                 systemImage: "chevron.down.2",
                                 isEnabled: pitchEditEnabled && !isBusy,
-                                accessibilityLabel: "Lower pitch by octave",
+                                accessibilityLabel: AriaStrings.text("Lower pitch by octave"),
                                 action: { octaveShiftAction(-1) }
                             )
 
                             ScoreReaderEditorRoundButton(
                                 systemImage: "chevron.up.2",
                                 isEnabled: pitchEditEnabled && !isBusy,
-                                accessibilityLabel: "Raise pitch by octave",
+                                accessibilityLabel: AriaStrings.text("Raise pitch by octave"),
                                 action: { octaveShiftAction(1) }
                             )
                         }
@@ -231,26 +231,26 @@ struct ScoreReaderEditingDeck: View {
 
     private var deckTitle: String {
         if editingState.noteInputEnabled {
-            return "Continuous Note Input"
+            return AriaStrings.text("Continuous Note Input")
         }
 
         if editingState.selection?.canChangePitch == true {
-            return "Pitch Keyboard"
+            return AriaStrings.text("Pitch Keyboard")
         }
 
-        return editingState.noteInputEnabled ? "Note Input Active" : "Pitch Keyboard"
+        return editingState.noteInputEnabled ? AriaStrings.text("Note Input Active") : AriaStrings.text("Pitch Keyboard")
     }
 
     private var deckSubtitle: String {
         if editingState.noteInputEnabled {
-            return "Tap the staff once to place the cursor, then keep entering notes from the keyboard."
+            return AriaStrings.text("Tap the staff once to place the cursor, then keep entering notes from the keyboard.")
         }
 
         if editingState.selection?.canChangePitch == true {
-            return "Retune the selected note from the keyboard, or nudge it by semitone and octave."
+            return AriaStrings.text("Retune the selected note from the keyboard, or nudge it by semitone and octave.")
         }
 
-        return "Select a pitched note to activate the bottom keyboard."
+        return AriaStrings.text("Select a pitched note to activate the bottom keyboard.")
     }
 
     private var keyboardEnabled: Bool {
@@ -271,7 +271,7 @@ struct ScoreReaderEditingDeck: View {
 
     private func pitchLabel(for pitchClass: Int?) -> String {
         guard let pitchClass else {
-            return "Choose Pitch"
+            return AriaStrings.text("Choose Pitch")
         }
 
         return ScoreReaderPitchKeyboard.label(for: pitchClass, useFlats: preferFlats)
@@ -517,39 +517,39 @@ extension ScoreSelectedElementKind {
     var displayName: String {
         switch self {
         case .note:
-            return "Note"
+            return AriaStrings.text("Note")
         case .rest:
-            return "Rest"
+            return AriaStrings.text("Rest")
         case .bar:
-            return "Bar"
+            return AriaStrings.text("Bar")
         case .measure:
-            return "Measure"
+            return AriaStrings.text("Measure")
         case .timeSignature:
-            return "Time Signature"
+            return AriaStrings.text("Time Signature")
         case .keySignature:
-            return "Key Signature"
+            return AriaStrings.text("Key Signature")
         case .tempo:
-            return "Tempo"
+            return AriaStrings.text("Tempo")
         case .layoutBreak:
-            return "Layout Break"
+            return AriaStrings.text("Layout Break")
         case .dynamic:
-            return "Dynamic"
+            return AriaStrings.text("Dynamic")
         case .marker:
-            return "Marker"
+            return AriaStrings.text("Marker")
         case .instrumentName:
-            return "Instrument"
+            return AriaStrings.text("Instrument")
         case .instrumentChange:
-            return "Instrument Change"
+            return AriaStrings.text("Instrument Change")
         case .text:
-            return "Text"
+            return AriaStrings.text("Text")
         case .chordText:
-            return "Chord Text"
+            return AriaStrings.text("Chord Text")
         case .expressionSpanner:
-            return "Expression"
+            return AriaStrings.text("Expression")
         case .tie:
-            return "Tie"
+            return AriaStrings.text("Tie")
         case .other:
-            return "Selection"
+            return AriaStrings.text("Selection")
         }
     }
 }

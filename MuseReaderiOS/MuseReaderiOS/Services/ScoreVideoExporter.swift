@@ -213,12 +213,12 @@ enum ScoreVideoExporter {
         ])
         audioInput.expectsMediaDataInRealTime = false
         guard writer.canAdd(videoInput), writer.canAdd(audioInput) else {
-            throw ScoreVideoExportError.writerFailed("Unsupported video settings.")
+            throw ScoreVideoExportError.writerFailed(AriaStrings.text("Unsupported video settings."))
         }
         writer.add(videoInput)
         writer.add(audioInput)
         guard writer.startWriting() else {
-            throw ScoreVideoExportError.writerFailed(writer.error?.localizedDescription ?? "The writer did not start.")
+            throw ScoreVideoExportError.writerFailed(writer.error?.localizedDescription ?? AriaStrings.text("The writer did not start."))
         }
         writer.startSession(atSourceTime: .zero)
 
@@ -239,12 +239,12 @@ enum ScoreVideoExporter {
             while frameIndex < totalFrames || !audioFinished {
                 try Task.checkCancellation()
                 if writer.status == .failed {
-                    throw ScoreVideoExportError.writerFailed(writer.error?.localizedDescription ?? "Unknown error.")
+                    throw ScoreVideoExportError.writerFailed(writer.error?.localizedDescription ?? AriaStrings.text("Unknown error."))
                 }
                 if needsAudio, let chunk = try await prefetch.takeIfReady() {
                     guard chunk.sampleRate == pendingAudio.sampleRate,
                           chunk.channelCount == pendingAudio.channelCount else {
-                        throw ScoreVideoExportError.writerFailed("The audio format changed during export.")
+                        throw ScoreVideoExportError.writerFailed(AriaStrings.text("The audio format changed during export."))
                     }
                     pendingAudio = chunk
                     needsAudio = false
@@ -304,7 +304,7 @@ enum ScoreVideoExporter {
             await prefetch.stop()
             await writer.finishWriting()
             guard writer.status == .completed else {
-                throw ScoreVideoExportError.writerFailed(writer.error?.localizedDescription ?? "The video did not finish.")
+                throw ScoreVideoExportError.writerFailed(writer.error?.localizedDescription ?? AriaStrings.text("The video did not finish."))
             }
             progress(1)
         } catch {
@@ -321,7 +321,7 @@ enum ScoreVideoExporter {
                                     input: AVAssetWriterInput, writer: AVAssetWriter) throws {
         let sampleBuffer = try chunk.sampleBuffer(frameCount: frames, startFrame: startFrame)
         guard input.append(sampleBuffer) else {
-            throw ScoreVideoExportError.writerFailed(writer.error?.localizedDescription ?? "Audio was rejected.")
+            throw ScoreVideoExportError.writerFailed(writer.error?.localizedDescription ?? AriaStrings.text("Audio was rejected."))
         }
     }
 
@@ -329,15 +329,15 @@ enum ScoreVideoExporter {
                                         writer: AVAssetWriter, index: Int, time: TimeInterval,
                                         frameRate: Int32) throws {
         guard let pool = adaptor.pixelBufferPool else {
-            throw ScoreVideoExportError.writerFailed("No pixel buffer pool.")
+            throw ScoreVideoExportError.writerFailed(AriaStrings.text("No pixel buffer pool."))
         }
         var pixelBuffer: CVPixelBuffer?
         CVPixelBufferPoolCreatePixelBuffer(nil, pool, &pixelBuffer)
-        guard let pixelBuffer else { throw ScoreVideoExportError.writerFailed("No pixel buffer.") }
+        guard let pixelBuffer else { throw ScoreVideoExportError.writerFailed(AriaStrings.text("No pixel buffer.")) }
         autoreleasepool { painter.draw(into: pixelBuffer, at: time, frameDuration: 1 / Double(frameRate)) }
         let presentationTime = CMTime(value: CMTimeValue(index), timescale: frameRate)
         guard adaptor.append(pixelBuffer, withPresentationTime: presentationTime) else {
-            throw ScoreVideoExportError.writerFailed(writer.error?.localizedDescription ?? "A frame was rejected.")
+            throw ScoreVideoExportError.writerFailed(writer.error?.localizedDescription ?? AriaStrings.text("A frame was rejected."))
         }
     }
 }
@@ -1766,7 +1766,7 @@ nonisolated struct ScoreVideoAudioChunk: Sendable {
             )
         }
         guard status == noErr, let sampleBuffer else {
-            throw ScoreVideoExportError.writerFailed("Audio could not be prepared (\(status)).")
+            throw ScoreVideoExportError.writerFailed(AriaStrings.text("Audio could not be prepared ({0}).", String(status)))
         }
         return sampleBuffer
     }

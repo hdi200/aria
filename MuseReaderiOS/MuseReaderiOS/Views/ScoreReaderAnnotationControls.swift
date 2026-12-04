@@ -37,13 +37,13 @@ struct ScoreReaderAnnotationPalette: View {
             sectionSpacer
             paletteButton(
                 systemImage: annotationsVisible ? "eye" : "eye.slash",
-                label: annotationsVisible ? "Hide annotations" : "Show annotations",
+                label: annotationsVisible ? AriaStrings.text("Hide annotations") : AriaStrings.text("Show annotations"),
                 isEnabled: true,
                 action: toggleVisibilityAction
             )
             paletteButton(
                 systemImage: "trash",
-                label: "Delete selected annotations",
+                label: AriaStrings.text("Delete selected annotations"),
                 isEnabled: hasSelection,
                 action: deleteSelectionAction
             )
@@ -78,7 +78,7 @@ struct ScoreReaderAnnotationPalette: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(candidate.title)
-                .accessibilityValue(tool == candidate ? "Selected" : "")
+                .accessibilityValue(tool == candidate ? AriaStrings.text("Selected") : "")
             }
         }
     }
@@ -110,29 +110,29 @@ struct ScoreReaderAnnotationPalette: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(candidate.accessibilityName)
-                .accessibilityValue(color == candidate ? "Selected" : "")
+                .accessibilityValue(color == candidate ? AriaStrings.text("Selected") : "")
             }
         }
     }
 
     private var widthControls: some View {
         HStack(spacing: 2) {
-            widthButton(value: 2, diameter: 5, label: "Thin")
-            widthButton(value: 4, diameter: 9, label: "Medium")
-            widthButton(value: 7, diameter: 13, label: "Thick")
+            widthButton(value: 2, diameter: 5, label: AriaStrings.text("Thin"))
+            widthButton(value: 4, diameter: 9, label: AriaStrings.text("Medium"))
+            widthButton(value: 7, diameter: 13, label: AriaStrings.text("Thick"))
         }
     }
 
     private var historyControls: some View {
         HStack(spacing: 2) {
-            paletteButton(systemImage: "arrow.uturn.backward", label: "Undo annotation", isEnabled: canUndo, action: undoAction)
-            paletteButton(systemImage: "arrow.uturn.forward", label: "Redo annotation", isEnabled: canRedo, action: redoAction)
+            paletteButton(systemImage: "arrow.uturn.backward", label: AriaStrings.text("Undo annotation"), isEnabled: canUndo, action: undoAction)
+            paletteButton(systemImage: "arrow.uturn.forward", label: AriaStrings.text("Redo annotation"), isEnabled: canRedo, action: redoAction)
         }
     }
 
     private var doneButton: some View {
         Button(action: doneAction) {
-            Text("Done")
+            Text(AriaStrings.text("Done"))
                 .font(.system(size: 14, weight: .bold))
                 .foregroundStyle(Color.white)
                 .padding(.horizontal, 16)
@@ -141,7 +141,7 @@ struct ScoreReaderAnnotationPalette: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Finish annotating")
+        .accessibilityLabel(AriaStrings.text("Finish annotating"))
     }
 
     private var paletteDivider: some View {
@@ -192,8 +192,8 @@ struct ScoreReaderAnnotationPalette: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(label) stroke")
-        .accessibilityValue(width == value ? "Selected" : "")
+        .accessibilityLabel(AriaStrings.text("{0} stroke", String(describing: label)))
+        .accessibilityValue(width == value ? AriaStrings.text("Selected") : "")
     }
 
     private func toolIcon(_ candidate: ScoreAnnotationTool) -> some View {
@@ -211,15 +211,15 @@ struct ScoreReaderAnnotationPageNavigator: View {
 
     var body: some View {
         HStack(spacing: 2) {
-            pageButton(systemImage: "chevron.left", label: "Previous page", isEnabled: currentPageIndex > 0, action: previousAction)
+            pageButton(systemImage: "chevron.left", label: AriaStrings.text("Previous page"), isEnabled: currentPageIndex > 0, action: previousAction)
 
-            Text("\(currentPageIndex + 1) of \(pageCount)")
+            Text(AriaStrings.text("{0} of {1}", String(describing: currentPageIndex + 1), String(describing: pageCount)))
                 .font(.system(size: 12, weight: .semibold))
                 .monospacedDigit()
                 .foregroundStyle(Color.black.opacity(0.70))
                 .frame(minWidth: 62)
 
-            pageButton(systemImage: "chevron.right", label: "Next page", isEnabled: currentPageIndex + 1 < pageCount, action: nextAction)
+            pageButton(systemImage: "chevron.right", label: AriaStrings.text("Next page"), isEnabled: currentPageIndex + 1 < pageCount, action: nextAction)
         }
         .padding(5)
         .background(.regularMaterial, in: Capsule())
@@ -251,11 +251,11 @@ struct ScoreReaderAnnotationPageNavigator: View {
 private extension ScoreAnnotationColor {
     var accessibilityName: String {
         switch self {
-        case .red: return "Red"
-        case .blue: return "Blue"
-        case .green: return "Green"
-        case .yellow: return "Yellow"
-        case .black: return "Black"
+        case .red: return AriaStrings.text("Red")
+        case .blue: return AriaStrings.text("Blue")
+        case .green: return AriaStrings.text("Green")
+        case .yellow: return AriaStrings.text("Yellow")
+        case .black: return AriaStrings.text("Black")
         }
     }
 

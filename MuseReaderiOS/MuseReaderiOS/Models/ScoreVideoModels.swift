@@ -49,19 +49,19 @@ nonisolated enum ScoreVideoStyle: String, CaseIterable, Identifiable, Sendable {
     var title: String {
         switch self {
         case .scrolling:
-            return "Scrolling"
+            return AriaStrings.text("Scrolling")
         case .scrollingPhoto:
-            return "Photo"
+            return AriaStrings.text("Photo")
         case .pagesLandscape:
-            return "Pages 16:9"
+            return AriaStrings.text("Pages 16:9")
         case .pagesPortrait:
-            return "Pages 9:16"
+            return AriaStrings.text("Pages 9:16")
         case .piano:
-            return "Piano"
+            return AriaStrings.text("instrument.piano")
         case .pianoLight:
-            return "Piano light"
+            return AriaStrings.text("Piano light")
         case .pianoPhoto:
-            return "Piano photo"
+            return AriaStrings.text("Piano photo")
         }
     }
 
@@ -347,15 +347,15 @@ nonisolated enum ScoreVideoExportError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .noPlayback:
-            return "This score has no playback to put in a video."
+            return AriaStrings.text("This score has no playback to put in a video.")
         case .noPages:
-            return "The score has no pages to put in a video."
+            return AriaStrings.text("The score has no pages to put in a video.")
         case .writerFailed(let message):
-            return "The video could not be written: \(message)"
+            return AriaStrings.text("The video could not be written: {0}", message)
         case .missingBackgroundImage:
-            return "Choose a background photo for this video."
+            return AriaStrings.text("Choose a background photo for this video.")
         case .noPianoNotes:
-            return "This score has no pitched notes to show on a piano."
+            return AriaStrings.text("This score has no pitched notes to show on a piano.")
         }
     }
 }

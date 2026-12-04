@@ -18,7 +18,7 @@ struct ScoreScreenAwakeRequests {
     }
 }
 
-private let playbackPreparationStartingMessage = "Preparing playback..."
+private var playbackPreparationStartingMessage: String { AriaStrings.text("Preparing playback…") }
 private let playbackVisualSyncTrimSeconds: TimeInterval = 0.05
 
 @MainActor
@@ -703,7 +703,7 @@ extension ScoreReaderState {
 
     func waitForPendingPartSelection() async throws {
         if let partSelectionTask {
-            playbackPreparationMessage = "Preparing part..."
+            playbackPreparationMessage = AriaStrings.text("Preparing part…")
             await partSelectionTask.value
         }
 

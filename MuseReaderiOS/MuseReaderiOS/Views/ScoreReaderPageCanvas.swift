@@ -948,12 +948,12 @@ struct ScoreReaderSelectedSignatureActions: View {
         GeometryReader { geometry in
             HStack(spacing: 6) {
                 Button(action: editAction) {
-                    Label("Edit", systemImage: "pencil")
+                    Label(AriaStrings.text("Edit"), systemImage: "pencil")
                 }
 
                 if let deleteAction {
                     Button(action: deleteAction) {
-                        Label("Remove", systemImage: "trash")
+                        Label(AriaStrings.text("Remove"), systemImage: "trash")
                     }
                 }
             }
@@ -1011,11 +1011,11 @@ struct ScoreReaderSelectedTextActions: View {
             HStack(spacing: 8) {
                 HStack(spacing: 6) {
                     Button(action: editAction) {
-                        Label("Edit", systemImage: "pencil")
+                        Label(AriaStrings.text("Edit"), systemImage: "pencil")
                     }
 
                     Button(action: deleteAction) {
-                        Label("Remove", systemImage: "trash")
+                        Label(AriaStrings.text("Remove"), systemImage: "trash")
                     }
                 }
                 .font(.caption.weight(.semibold))
@@ -1102,9 +1102,9 @@ struct ScoreReaderSelectedDynamicActions: View {
     @ViewBuilder
     private var actionLabel: some View {
         if selectedElement.kind == .layoutBreak {
-            Text("Remove")
+            Text(AriaStrings.text("Remove"))
         } else {
-            Label("Remove", systemImage: "trash")
+            Label(AriaStrings.text("Remove"), systemImage: "trash")
         }
     }
 
@@ -1163,7 +1163,7 @@ struct ScoreReaderPlayFromHereOverlay: View {
 
                 HStack(spacing: 6) {
                     Button(action: playAction) {
-                        Label("Play from here", systemImage: "play.fill")
+                        Label(AriaStrings.text("Play from here"), systemImage: "play.fill")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.white)
                             .padding(.horizontal, 11)
@@ -1173,7 +1173,7 @@ struct ScoreReaderPlayFromHereOverlay: View {
                     .buttonStyle(.plain)
 
                     Button(action: loopAction) {
-                        Label("Loop measure", systemImage: "repeat")
+                        Label(AriaStrings.text("Loop measure"), systemImage: "repeat")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(Self.accent)
                             .padding(.horizontal, 11)
@@ -1259,7 +1259,7 @@ struct ScoreReaderPlaybackLoopOverlay: View {
                     HStack(spacing: 6) {
                         Button(action: toggleAction) {
                             Label(
-                                isActive ? (tempoRampStatus.map { "End ramp · \($0)" } ?? "End loop") : "Loop range",
+                                isActive ? (tempoRampStatus.map { AriaStrings.text("End ramp · {0}", $0) } ?? AriaStrings.text("End loop")) : AriaStrings.text("Loop range"),
                                 systemImage: isActive ? "repeat.circle.fill" : "repeat"
                             )
                             .font(.caption.weight(.semibold))
@@ -1269,11 +1269,11 @@ struct ScoreReaderPlaybackLoopOverlay: View {
                             .background(Self.accent, in: Capsule())
                         }
                         .buttonStyle(.plain)
-                        .accessibilityValue("\(range.measureCount) \(range.measureCount == 1 ? "measure" : "measures")")
+                        .accessibilityValue(AriaStrings.count("canvas.measureCount", range.measureCount))
 
                         if !isActive {
                             Button(action: tempoRampAction) {
-                                Label("Tempo ramp", systemImage: Self.tempoRampSymbol)
+                                Label(AriaStrings.text("Tempo ramp"), systemImage: Self.tempoRampSymbol)
                                     .font(.caption.weight(.semibold))
                                     .foregroundStyle(Self.accent)
                                     .padding(.horizontal, 12)
@@ -1281,7 +1281,7 @@ struct ScoreReaderPlaybackLoopOverlay: View {
                                     .background(.regularMaterial, in: Capsule())
                             }
                             .buttonStyle(.plain)
-                            .accessibilityLabel("Tempo ramp on the selected measures")
+                            .accessibilityLabel(AriaStrings.text("Tempo ramp on the selected measures"))
                         }
                     }
                     .shadow(color: Color.black.opacity(0.18), radius: 8, y: 3)
@@ -1610,7 +1610,7 @@ struct ScoreReaderSelectionCommandOverlay: View {
                         .frame(width: 34, height: 34)
                         .background(Color(red: 0.12, green: 0.36, blue: 0.88), in: Circle())
                         .shadow(color: Color.black.opacity(0.16), radius: 8, y: 3)
-                        .accessibilityLabel(isInstrumentSelection ? "Instrument options" : (isBarLineSelection ? "Bar line options" : (isNoteRestSelection || isTextSelection ? "Selection options" : "Measure options")))
+                        .accessibilityLabel(isInstrumentSelection ? AriaStrings.text("Instrument options") : (isBarLineSelection ? AriaStrings.text("Bar line options") : (isNoteRestSelection || isTextSelection ? AriaStrings.text("Selection options") : AriaStrings.text("Measure options"))))
                 }
                 .buttonStyle(.plain)
                 #if os(Android)
@@ -1630,7 +1630,7 @@ struct ScoreReaderSelectionCommandOverlay: View {
         if isInstrumentSelection {
             VStack(spacing: 0) {
                 ScoreReaderMeasureCommandRow(
-                    title: "Change Instrument",
+                    title: AriaStrings.text("Change Instrument"),
                     systemImage: "music.note.list",
                     action: perform(changeInstrumentAction)
                 )
@@ -1889,28 +1889,28 @@ struct ScoreReaderNoteRestCommandMenu: View {
     var body: some View {
         VStack(spacing: 0) {
             ScoreReaderMeasureCommandRow(
-                title: "Copy",
+                title: AriaStrings.text("Copy"),
                 systemImage: "doc.on.doc",
                 shortcut: "⌘C",
                 action: copyAction
             )
 
             ScoreReaderMeasureCommandRow(
-                title: "Cut",
+                title: AriaStrings.text("Cut"),
                 systemImage: "scissors",
                 shortcut: "⌘X",
                 action: cutAction
             )
 
             ScoreReaderMeasureCommandRow(
-                title: "Paste",
+                title: AriaStrings.text("Paste"),
                 systemImage: "doc.on.clipboard",
                 shortcut: "⌘V",
                 action: pasteAction
             )
 
             ScoreReaderMeasureCommandRow(
-                title: "Transpose",
+                title: AriaStrings.text("Transpose"),
                 systemImage: "arrow.up.arrow.down",
                 action: transposeAction
             )
@@ -1922,7 +1922,7 @@ struct ScoreReaderNoteRestCommandMenu: View {
 
             if showsEnharmonicAction {
                 ScoreReaderMeasureCommandRow(
-                    title: "Respell",
+                    title: AriaStrings.text("Respell"),
                     symbolText: "#♭",
                     action: changeEnharmonicAction
                 )
@@ -1932,7 +1932,7 @@ struct ScoreReaderNoteRestCommandMenu: View {
             // command and only appears for notes and chords.
             if isNoteSelection {
                 ScoreReaderMeasureCommandRow(
-                    title: "Flip Stem",
+                    title: AriaStrings.text("Flip Stem"),
                     systemImage: "music.note",
                     action: flipStemAction
                 )
@@ -1956,7 +1956,7 @@ struct ScoreReaderNoteRestCommandMenu: View {
             }
 
             ScoreReaderMeasureCommandRow(
-                title: "Delete",
+                title: AriaStrings.text("Delete"),
                 systemImage: "trash",
                 role: .destructive,
                 action: deleteAction
@@ -1979,11 +1979,11 @@ struct ScoreReaderExtendSelectionBanner: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Text("Extend selection: tap the last bar")
+            Text(AriaStrings.text("Extend selection: tap the last bar"))
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(.white)
 
-            Button("Cancel", action: cancelAction)
+            Button(AriaStrings.text("Cancel"), action: cancelAction)
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(.white.opacity(0.85))
                 .buttonStyle(.plain)
@@ -2003,7 +2003,7 @@ struct ScoreReaderSelectSimilarRows: View {
     var body: some View {
         VStack(spacing: 0) {
             ScoreReaderMeasureCommandRow(
-                title: "Select Similar",
+                title: AriaStrings.text("Select Similar"),
                 systemImage: "lasso",
                 trailingSystemImage: isExpanded ? "chevron.up" : "chevron.down",
                 action: {
@@ -2016,13 +2016,13 @@ struct ScoreReaderSelectSimilarRows: View {
             if isExpanded {
                 VStack(spacing: 0) {
                     ScoreReaderMeasureCommandRow(
-                        title: "Whole Score",
+                        title: AriaStrings.text("Whole Score"),
                         leadingIndent: 30,
                         action: { selectSimilarAction(false) }
                     )
 
                     ScoreReaderMeasureCommandRow(
-                        title: "This Staff",
+                        title: AriaStrings.text("This Staff"),
                         leadingIndent: 30,
                         action: { selectSimilarAction(true) }
                     )
@@ -2048,7 +2048,7 @@ struct ScoreReaderTextCommandMenu: View {
             )
 
             ScoreReaderMeasureCommandRow(
-                title: "Copy",
+                title: AriaStrings.text("Copy"),
                 systemImage: "doc.on.doc",
                 shortcut: "⌘C",
                 action: copyAction
@@ -2057,7 +2057,7 @@ struct ScoreReaderTextCommandMenu: View {
             ScoreReaderMeasureCommandDivider()
 
             ScoreReaderMeasureCommandRow(
-                title: "Delete",
+                title: AriaStrings.text("Delete"),
                 systemImage: "trash",
                 role: .destructive,
                 action: deleteAction
@@ -2086,14 +2086,14 @@ struct ScoreReaderBarLineCommandMenu: View {
     }
 
     static let barLineTypes = [
-        BarLineType(kind: "Normal barline", title: "Single", musicGlyph: "\u{E030}"),
-        BarLineType(kind: "Double barline", title: "Double", musicGlyph: "\u{E031}"),
-        BarLineType(kind: "Final barline", title: "Final", musicGlyph: "\u{E032}"),
-        BarLineType(kind: "Reverse final barline", title: "Reverse Final", musicGlyph: "\u{E033}"),
-        BarLineType(kind: "Heavy barline", title: "Heavy", musicGlyph: "\u{E034}"),
-        BarLineType(kind: "Heavy double barline", title: "Heavy Double", musicGlyph: "\u{E035}"),
-        BarLineType(kind: "Dashed barline", title: "Dashed", musicGlyph: "\u{E036}"),
-        BarLineType(kind: "Dotted barline", title: "Dotted", musicGlyph: "\u{E037}")
+        BarLineType(kind: "Normal barline", title: AriaStrings.text("Single"), musicGlyph: "\u{E030}"),
+        BarLineType(kind: "Double barline", title: AriaStrings.text("Double"), musicGlyph: "\u{E031}"),
+        BarLineType(kind: "Final barline", title: AriaStrings.text("Final"), musicGlyph: "\u{E032}"),
+        BarLineType(kind: "Reverse final barline", title: AriaStrings.text("Reverse Final"), musicGlyph: "\u{E033}"),
+        BarLineType(kind: "Heavy barline", title: AriaStrings.text("Heavy"), musicGlyph: "\u{E034}"),
+        BarLineType(kind: "Heavy double barline", title: AriaStrings.text("Heavy Double"), musicGlyph: "\u{E035}"),
+        BarLineType(kind: "Dashed barline", title: AriaStrings.text("Dashed"), musicGlyph: "\u{E036}"),
+        BarLineType(kind: "Dotted barline", title: AriaStrings.text("Dotted"), musicGlyph: "\u{E037}")
     ]
 
     let barLineAction: (String) -> Void
@@ -2213,28 +2213,28 @@ struct ScoreReaderMeasureCommandMenu: View {
     var body: some View {
         VStack(spacing: 0) {
             ScoreReaderMeasureCommandRow(
-                title: "Copy",
+                title: AriaStrings.text("Copy"),
                 systemImage: "doc.on.doc",
                 shortcut: "⌘C",
                 action: copyAction
             )
 
             ScoreReaderMeasureCommandRow(
-                title: "Cut",
+                title: AriaStrings.text("Cut"),
                 systemImage: "scissors",
                 shortcut: "⌘X",
                 action: cutAction
             )
 
             ScoreReaderMeasureCommandRow(
-                title: "Paste",
+                title: AriaStrings.text("Paste"),
                 systemImage: "doc.on.clipboard",
                 shortcut: "⌘V",
                 action: pasteAction
             )
 
             ScoreReaderMeasureCommandRow(
-                title: "Extend Selection...",
+                title: AriaStrings.text("Extend Selection..."),
                 systemImage: "arrow.right",
                 action: extendSelectionAction
             )
@@ -2242,20 +2242,20 @@ struct ScoreReaderMeasureCommandMenu: View {
             ScoreReaderMeasureCommandDivider()
 
             ScoreReaderMeasureCommandRow(
-                title: "Add Measure",
+                title: AriaStrings.text("Add Measure"),
                 systemImage: "pause",
                 action: addMeasureAction
             )
 
             ScoreReaderMeasureCommandRow(
-                title: "Add Multiple Measures...",
+                title: AriaStrings.text("Add Multiple Measures..."),
                 systemImage: "rectangle.grid.1x2",
                 action: addMultipleMeasuresAction
             )
 
             if isFirstMeasure {
                 ScoreReaderMeasureCommandRow(
-                    title: isPickupMeasure ? "Edit Pickup Measure..." : "Convert to Pickup Measure",
+                    title: isPickupMeasure ? AriaStrings.text("Edit Pickup Measure...") : AriaStrings.text("Convert to Pickup Measure"),
                     systemImage: "forward.end",
                     action: pickupMeasureAction
                 )
@@ -2264,26 +2264,26 @@ struct ScoreReaderMeasureCommandMenu: View {
             ScoreReaderMeasureCommandDivider()
 
             ScoreReaderMeasureCommandRow(
-                title: "Transpose",
+                title: AriaStrings.text("Transpose"),
                 systemImage: "arrow.up.arrow.down",
                 action: transposeAction
             )
 
             if showsSingleMeasureCommands {
                 ScoreReaderMeasureCommandRow(
-                    title: "Key Signature",
+                    title: AriaStrings.text("Key Signature"),
                     symbolText: "#♭",
                     action: keySignatureAction
                 )
 
                 ScoreReaderMeasureCommandRow(
-                    title: "Time Signature",
+                    title: AriaStrings.text("Time Signature"),
                     symbolText: "4\n4",
                     action: timeSignatureAction
                 )
 
                 ScoreReaderMeasureCommandRow(
-                    title: "Change Instrument",
+                    title: AriaStrings.text("Change Instrument"),
                     systemImage: "music.note.list",
                     action: changeInstrumentAction
                 )
@@ -2291,7 +2291,7 @@ struct ScoreReaderMeasureCommandMenu: View {
             }
 
             ScoreReaderMeasureCommandRow(
-                title: "Tempo",
+                title: AriaStrings.text("Tempo"),
                 systemImage: "music.note",
                 action: tempoAction
             )
@@ -2299,14 +2299,14 @@ struct ScoreReaderMeasureCommandMenu: View {
             ScoreReaderMeasureCommandDivider()
 
             ScoreReaderMeasureCommandRow(
-                title: "Delete Measure",
+                title: AriaStrings.text("Delete Measure"),
                 systemImage: "trash",
                 role: .destructive,
                 action: removeAction
             )
 
             ScoreReaderMeasureCommandRow(
-                title: "Clear Measure",
+                title: AriaStrings.text("Clear Measure"),
                 systemImage: "eraser",
                 action: clearAction
             )
@@ -2413,7 +2413,7 @@ struct ScoreReaderTransposePanel: View {
 
     init(
         currentKey: Int,
-        title: String = "Transpose",
+        title: String = AriaStrings.text("Transpose"),
         isSheetStyle: Bool = false,
         cancelAction: @escaping () -> Void,
         applyAction: @escaping (ScoreTransposeRequest) -> Void
@@ -2452,7 +2452,7 @@ struct ScoreReaderTransposePanel: View {
             }
 
             VStack(alignment: .leading, spacing: 9) {
-                Text("Direction")
+                Text(AriaStrings.text("Direction"))
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(Color.black.opacity(0.48))
 
@@ -2461,7 +2461,7 @@ struct ScoreReaderTransposePanel: View {
 
             HStack(spacing: 16) {
                 Button(action: cancelAction) {
-                    Text("Cancel")
+                    Text(AriaStrings.text("Cancel"))
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(ScoreReaderTransposePanelButtonStyle(kind: .secondary))
@@ -2469,7 +2469,7 @@ struct ScoreReaderTransposePanel: View {
                 Button {
                     applyAction(request)
                 } label: {
-                    Text("Apply")
+                    Text(AriaStrings.text("Apply"))
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(ScoreReaderTransposePanelButtonStyle(kind: .primary))
@@ -2496,11 +2496,11 @@ struct ScoreReaderTransposePanel: View {
     private var sectionTitle: String {
         switch mode {
         case .diatonic:
-            return "Diatonic steps"
+            return AriaStrings.text("Diatonic steps")
         case .interval:
-            return "Interval"
+            return AriaStrings.text("Interval")
         case .byKey:
-            return "Target key"
+            return AriaStrings.text("Target key")
         }
     }
 
@@ -2692,7 +2692,7 @@ struct ScoreReaderPagePlaceholder: View {
                 .font(.system(size: 42, weight: .light))
                 .foregroundStyle(Color.black.opacity(0.65))
 
-            Text("Page \(pageIndex + 1)")
+            Text(AriaStrings.text("Page {0}", String(describing: pageIndex + 1)))
                 .font(.title3.weight(.bold))
                 .foregroundStyle(.black)
 
@@ -2716,8 +2716,8 @@ struct ScoreReaderPagePlaceholder: View {
         }
 
         return isLoading
-            ? "Aria is rendering this page from the live score session."
-            : "This page has not been rendered yet."
+            ? AriaStrings.text("Aria is rendering this page from the live score session.")
+            : AriaStrings.text("This page has not been rendered yet.")
     }
 }
 
@@ -2829,7 +2829,7 @@ struct ScoreReaderUnavailableView: View {
                 .font(.system(size: 44, weight: .light))
                 .foregroundStyle(.white.opacity(0.82))
 
-            Text("Full-screen reader is not available for this score yet.")
+            Text(AriaStrings.text("Full-screen reader is not available for this score yet."))
                 .font(.title3.weight(.bold))
                 .foregroundStyle(.white)
 

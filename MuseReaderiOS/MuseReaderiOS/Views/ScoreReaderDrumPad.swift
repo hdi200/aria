@@ -51,7 +51,7 @@ struct ScoreReaderDrumPad: View {
         }
         .opacity(isEnabled ? 1 : 0.4)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Drum pad")
+        .accessibilityLabel(AriaStrings.text("Drum pad"))
     }
 
     // MARK: Standard kits: Essential Drums and Additional Percussion
@@ -67,14 +67,14 @@ struct ScoreReaderDrumPad: View {
             let isTall = rowHeight >= tallPadMinimumHeight
             let showsDetail = size.width >= headingDetailMinimumWidth
             VStack(alignment: .leading, spacing: 0) {
-                sectionHeading("Essential Drums",
-                               detail: showsDetail ? "Most used in rock, pop and modern styles" : nil)
+                sectionHeading(AriaStrings.text("Essential Drums"),
+                               detail: showsDetail ? AriaStrings.text("Most used in rock, pop and modern styles") : nil)
                     .padding(.bottom, headingGap)
                 drumRow(arrangement.essentials, width: size.width, height: rowHeight, isTall: isTall,
                         targetWidth: isTall ? tallPadWidth ?? targetPadWidth : targetPadWidth)
                 sectionHeading(
-                    "Additional Percussion",
-                    detail: showsDetail ? "Cymbals, toms, cowbell and other drums" : nil,
+                    AriaStrings.text("Additional Percussion"),
+                    detail: showsDetail ? AriaStrings.text("Cymbals, toms, cowbell and other drums") : nil,
                     toggle: arrangement.extras.isEmpty ? nil : showsExtras
                 )
                 .padding(.top, sectionGap)
@@ -124,7 +124,7 @@ struct ScoreReaderDrumPad: View {
                     HStack(spacing: 4) {
                         Image(systemName: isOpen ? "chevron.up" : "chevron.down")
                             .font(.system(size: 9, weight: .bold))
-                        Text(isOpen ? "Show less" : "Show more")
+                        Text(isOpen ? AriaStrings.text("Show less") : AriaStrings.text("Show more"))
                             .font(.system(size: 11, weight: .semibold))
                     }
                     .foregroundStyle(Color.black.opacity(0.62))
@@ -178,7 +178,7 @@ struct ScoreReaderDrumPad: View {
             VStack(spacing: 3) {
                 Image(systemName: showsAdditional ? "chevron.up" : "ellipsis")
                     .font(.system(size: 12, weight: .bold))
-                Text(showsAdditional ? "Less" : "More")
+                Text(showsAdditional ? AriaStrings.text("Less") : AriaStrings.text("More"))
                     .font(.system(size: 9.5, weight: .semibold))
             }
             .foregroundStyle(Color.black.opacity(0.55))
@@ -186,7 +186,7 @@ struct ScoreReaderDrumPad: View {
             .background(Color.black.opacity(0.05), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(showsAdditional ? "Show fewer drums" : "Show more drums")
+        .accessibilityLabel(showsAdditional ? AriaStrings.text("Show fewer drums") : AriaStrings.text("Show more drums"))
     }
 
     // MARK: Other percussion: desktop's order
@@ -817,7 +817,7 @@ struct ScoreReaderDrumAddKey: View {
                     VStack(spacing: 3) {
                         Image(systemName: symbolName)
                             .font(.system(size: 20, weight: .semibold))
-                        Text("Add to beat")
+                        Text(AriaStrings.text("Add to beat"))
                             .font(.system(size: 11, weight: .medium))
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
@@ -826,7 +826,7 @@ struct ScoreReaderDrumAddKey: View {
                     HStack(spacing: 7) {
                         Image(systemName: symbolName)
                             .font(.system(size: 18, weight: .semibold))
-                        Text(mode == .locked ? "Adding" : "Add to beat")
+                        Text(mode == .locked ? AriaStrings.text("Adding") : AriaStrings.text("Add to beat"))
                             .font(.system(size: 15, weight: .semibold))
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
@@ -852,8 +852,8 @@ struct ScoreReaderDrumAddKey: View {
         }
         .buttonStyle(.plain)
         .frame(maxWidth: .infinity)
-        .accessibilityLabel("Add to beat")
-        .accessibilityValue(mode == .off ? "Off" : mode == .once ? "Next drum" : "Locked")
-        .accessibilityHint("The next drum goes on the current beat. Double-tap quickly to keep adding.")
+        .accessibilityLabel(AriaStrings.text("Add to beat"))
+        .accessibilityValue(mode == .off ? AriaStrings.text("Off") : mode == .once ? AriaStrings.text("Next drum") : AriaStrings.text("Locked"))
+        .accessibilityHint(AriaStrings.text("The next drum goes on the current beat. Double-tap quickly to keep adding."))
     }
 }

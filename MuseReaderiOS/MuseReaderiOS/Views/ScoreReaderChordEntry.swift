@@ -142,7 +142,7 @@ struct ScoreReaderChordEntryPanel: View {
                     .background(keyFill, in: RoundedRectangle(cornerRadius: 10))
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Back to Text")
+            .accessibilityLabel(AriaStrings.text("Back to Text"))
             .frame(minWidth: doneButtonWidth, alignment: .leading)
             Spacer(minLength: 4)
             #if os(Android)
@@ -155,7 +155,7 @@ struct ScoreReaderChordEntryPanel: View {
                 if hasChanges { insertAction(draft.text) } else if removesChord { removeAction(nil) }
                 doneAction()
             } label: {
-                Text("Done")
+                Text(AriaStrings.text("Done"))
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(Color.white)
                     .frame(minWidth: doneButtonWidth, minHeight: 44)
@@ -209,7 +209,9 @@ struct ScoreReaderChordEntryPanel: View {
         }
     }
 
-    private static let spokenQualityNames = ["°": "Diminished", "ø": "Half-diminished", "+": "Augmented"]
+    private static var spokenQualityNames: [String: String] {
+        ["°": AriaStrings.text("Diminished"), "ø": AriaStrings.text("Half-diminished"), "+": AriaStrings.text("Augmented")]
+    }
 
     /// Every key but the note letters needs a root to follow.
     private func typingKey(_ title: String, token: String, fontSize: CGFloat? = nil,
@@ -228,7 +230,7 @@ struct ScoreReaderChordEntryPanel: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Erase chord character")
+        .accessibilityLabel(AriaStrings.text("Erase chord character"))
         .onLongPressGesture { updateDraft { $0.clear() } }
     }
 
@@ -256,7 +258,7 @@ struct ScoreReaderChordEntryPanel: View {
         .buttonStyle(.plain)
         .disabled(!enabled)
         .opacity(enabled ? 1 : 0.4)
-        .accessibilityLabel(accessibilityName ?? (title == "♭" ? "Chord flat" : title == "#" ? "Chord sharp" : title))
+        .accessibilityLabel(accessibilityName ?? (title == "♭" ? AriaStrings.text("Chord flat") : title == "#" ? AriaStrings.text("Chord sharp") : title))
     }
 
     private var navigation: some View {
@@ -264,12 +266,12 @@ struct ScoreReaderChordEntryPanel: View {
             Button {
                 if hasChanges { insertAndGoBackAction(draft.text) } else if removesChord { removeAction(false) } else { previousAction() }
             } label: {
-                Label("Previous", systemImage: "chevron.left")
+                Label(AriaStrings.text("Previous"), systemImage: "chevron.left")
                     .frame(minHeight: 44)
                     .padding(.horizontal, isCompact ? 10 : 20)
                     .background(Color.black.opacity(0.04), in: RoundedRectangle(cornerRadius: 10))
             }
-            .accessibilityLabel("Previous chord position")
+            .accessibilityLabel(AriaStrings.text("Previous chord position"))
             .disabled(hasIncompleteDraft)
             Spacer(minLength: 4)
             Text(positionText)
@@ -281,7 +283,7 @@ struct ScoreReaderChordEntryPanel: View {
                 if hasChanges { insertAndAdvanceAction(draft.text) } else if removesChord { removeAction(true) } else { nextAction() }
             } label: {
                 HStack {
-                    Text("Enter")
+                    Text(AriaStrings.text("Enter"))
                     Image(systemName: "chevron.right")
                 }
                 .foregroundStyle(Color.white)
@@ -289,7 +291,7 @@ struct ScoreReaderChordEntryPanel: View {
                 .padding(.horizontal, isCompact ? 16 : 32)
                 .background(Color.blue, in: RoundedRectangle(cornerRadius: 10))
             }
-            .accessibilityLabel("Enter chord and advance")
+            .accessibilityLabel(AriaStrings.text("Enter chord and advance"))
             .disabled(hasIncompleteDraft)
         }
         .font(.system(size: isCompact ? 14 : 16, weight: .semibold))
@@ -329,7 +331,7 @@ struct ScoreReaderChordPreview: View {
                 .frame(height: 1)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Chord preview")
+        .accessibilityLabel(AriaStrings.text("Chord preview"))
         .accessibilityValue(text)
         .accessibilityHidden(text.isEmpty)
     }
@@ -456,7 +458,7 @@ struct ScoreReaderLyricsEntryPanel: View {
                 extensionButton
             }
 
-            Text("Space: next note • - joins syllables • _ extends")
+            Text(AriaStrings.text("Space: next note • - joins syllables • _ extends"))
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(Color.black.opacity(0.48))
                 .fixedSize(horizontal: false, vertical: true)
@@ -467,7 +469,7 @@ struct ScoreReaderLyricsEntryPanel: View {
     private var textField: some View {
         ScoreReaderLyricsTextInputField(
             text: $lyricsText,
-            placeholder: "Type lyrics…",
+            placeholder: AriaStrings.text("Type lyrics…"),
             isFirstResponder: true,
             commitAction: commit,
             spaceAction: commitAndAdvance,
@@ -496,7 +498,7 @@ struct ScoreReaderLyricsEntryPanel: View {
             VStack(spacing: 1) {
                 Text("_")
                     .font(.system(size: 20, weight: .semibold, design: .rounded))
-                Text("Extend")
+                Text(AriaStrings.text("Extend"))
                     .font(.system(size: 9, weight: .semibold))
             }
             .foregroundStyle(Color.black.opacity(isInsertEnabled ? 0.72 : 0.30))
@@ -505,7 +507,7 @@ struct ScoreReaderLyricsEntryPanel: View {
         }
         .buttonStyle(.plain)
         .disabled(!isInsertEnabled)
-        .accessibilityLabel("Extend lyric syllable")
+        .accessibilityLabel(AriaStrings.text("Extend lyric syllable"))
     }
 
     private var dismissButton: some View {
