@@ -2130,6 +2130,20 @@ void testLyricsVerses(const std::filesystem::path& root)
     expect(state.lyricsVerse == 1, "The verse should stay on verse 2 after tapping a note");
     expect(session->addLyricsText("tres", false, state, error), "tres failed: " + error);
 
+    // Tapping a note in lyrics entry fills the field with its lyric on the chosen verse.
+    selectPitch(62);
+    expect(session->selectAttachedLyrics(state, error), "Tapping dos's note failed: " + error);
+    expect(state.lyricsVerse == 1 && state.selection.textContent == "dos", "A tapped note should show its verse-2 lyric");
+    expect(session->selectLyricsVerse(0, state, error), "Moving up to verse 1 failed: " + error);
+    expect(state.selection.textContent == "two", "Verse 1 on that note should show two");
+    selectPitch(60);
+    expect(session->selectAttachedLyrics(state, error), "Tapping one's note failed: " + error);
+    expect(state.lyricsVerse == 0 && state.selection.textContent == "one", "The next tapped note should stay on verse 1");
+    expect(session->selectLyricsVerse(1, state, error), "Moving down to verse 2 failed: " + error);
+    selectPitch(64);
+    expect(session->selectAttachedLyrics(state, error), "Tapping tres's note failed: " + error);
+    expect(state.lyricsVerse == 1 && state.selection.textContent == "tres", "A tapped note should show tres on verse 2");
+
     // Back up to verse 1 on that note, then leave without typing: no empty lyric is kept.
     expect(session->selectLyricsVerse(0, state, error), "Moving back to verse 1 failed: " + error);
     expect(state.lyricsVerse == 0, "The verse should be verse 1 again");

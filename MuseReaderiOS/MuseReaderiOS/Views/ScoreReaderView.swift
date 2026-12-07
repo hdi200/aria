@@ -2465,6 +2465,11 @@ struct ScoreReaderView: View {
                         } else if selectedToolCategory == .chord, let selection, selection.kind != .chordText {
                             // Chord Entry edits the tapped note's chord symbol, as Next and Previous do.
                             readerState.prepareChordTextEntry()
+                        } else if selectedToolCategory == .lyrics, let selection,
+                                  selection.kind == .note || selection.kind == .rest || selection.textKind == "Lyrics" {
+                            // Lyrics entry edits the tapped note's lyric on the chosen verse; a
+                            // tapped lyric makes its own verse the chosen one.
+                            readerState.prepareLyricsEntry()
                         }
                     }
                 } else if isPageTurn {
