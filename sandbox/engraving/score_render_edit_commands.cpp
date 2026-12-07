@@ -611,6 +611,8 @@
         mu::engraving::Score* score = activeScore();
         mu::engraving::EngravingItem* selectedItem = currentSelectedItem(score);
         if (selectedItem && selectedItem->isLyrics()) {
+            // Opening lyrics on a lyric continues its verse.
+            m_lyricsVerse = mu::engraving::toLyrics(selectedItem)->verse();
             output = makeEditState(score);
             return true;
         }
@@ -621,28 +623,105 @@
             return true;
         }
 
-        mu::engraving::EngravingItem* destinationItem = noteOrRestSelectionItem(chordRest);
-        if (!destinationItem) {
+        if (!noteOrRestSelectionItem(chordRest)) {
             errorMessage = "Select a note before adding lyrics.";
             return false;
         }
 
-        score->startCmd(muse::TranslatableString::untranslatable("MuseReader add lyrics verse"));
-        removeEmptyLyrics(score, nullptr);
-        mu::engraving::TextBase* text = score->addText(mu::engraving::TextStyleType::LYRICS_ODD, destinationItem);
-        if (!text || !text->isLyrics()) {
-            score->endCmd(true);
+        // The note's lyric on the verse being entered: its existing one, or a new empty one.
+        if (!selectLyricsVerseOn(score, chordRest, m_lyricsVerse, nullptr)) {
             errorMessage = "MuseReader could not add lyrics at the current selection.";
             return false;
         }
-        score->endCmd();
-        refreshAfterEdit();
-
-        mu::engraving::Lyrics* lyrics = mu::engraving::toLyrics(text);
-        score->select(lyrics, mu::engraving::SelectType::SINGLE, lyrics->staffIdx());
         output = makeEditState(score);
         return true;
     }
+
+    // Selects `chordRest`'s lyric for `verse`, adding an empty one on a chord without it, and
+    // removes lyrics left empty elsewhere (the one being left). `source` is the lyric entry
+    // leaves, whose placement and font style a new verse keeps, as desktop's verse navigation.
+    bool selectLyricsVerseOn(mu::engraving::Score* score,
+                             mu::engraving::ChordRest* chordRest,
+                             const int verse,
+                             const mu::engraving::Lyrics* source)
+    {
+        // Read before the source lyric is removed for being empty.
+        LyricsEntryContext context;
+        context.verse = verse;
+        context.placement = source ? source->placement() : mu::engraving::PlacementV::BELOW;
+        if (source) {
+            context.placementFlags = source->propertyFlags(mu::engraving::Pid::PLACEMENT);
+            context.fontStyle = source->fontStyle();
+            context.fontStyleFlags = source->propertyFlags(mu::engraving::Pid::FONT_STYLE);
+        }
+        const mu::engraving::PlacementV placement = context.placement;
+        mu::engraving::Lyrics* target = chordRest->lyrics(verse, placement);
+        if (!target && !chordRest->isChord()) {
+            // A rest takes no new lyric: stay on it, empty lyrics already left are removed.
+            score->startCmd(muse::TranslatableString::untranslatable("MuseReader remove empty lyrics"));
+            const bool removed = removeEmptyLyrics(score, nullptr);
+            score->endCmd(!removed);
+            if (removed) {
+                refreshAfterEdit();
+            }
+            if (mu::engraving::EngravingItem* rest = noteOrRestSelectionItem(chordRest)) {
+                score->select(rest, mu::engraving::SelectType::SINGLE, rest->staffIdx());
+            }
+            return true;
+        }
+
+        score->startCmd(muse::TranslatableString::untranslatable("MuseReader change lyrics verse"));
+        bool changed = removeEmptyLyrics(score, target);
+        if (!target) {
+            // The text style follows the verse (odd or even lines), so it is not written to the
+            // file as an override.
+            target = createLyricsLike(chordRest, context, mu::engraving::LyricsSyllabic::SINGLE);
+            if (source) {
+                target->setFontStyle(context.fontStyle);
+                target->setPropertyFlags(mu::engraving::Pid::FONT_STYLE, context.fontStyleFlags);
+            }
+            score->undoAddElement(target);
+            changed = true;
+        }
+        score->endCmd(!changed);
+        if (changed) {
+            refreshAfterEdit();
+        }
+        if (!target->explicitParent()) {
+            return false;
+        }
+        score->select(target, mu::engraving::SelectType::SINGLE, target->staffIdx());
+        return true;
+    }
+
+    bool selectLyricsVerse(const int verse,
+                           msr::render::ScoreEditState& output,
+                           std::string& errorMessage)
+    {
+        if (!supportsEditing()) {
+            errorMessage = "Editing is unavailable for this score session.";
+            return false;
+        }
+        if (verse < 0 || verse >= kMaxLyricsVerses) {
+            errorMessage = "That lyrics verse is out of range.";
+            return false;
+        }
+
+        m_lyricsVerse = verse;
+        mu::engraving::Score* score = activeScore();
+        mu::engraving::EngravingItem* selectedItem = currentSelectedItem(score);
+        const mu::engraving::Lyrics* source = selectedItem && selectedItem->isLyrics() ? mu::engraving::toLyrics(selectedItem) : nullptr;
+        mu::engraving::ChordRest* chordRest = source ? source->chordRest() : selectedChordRest(score);
+        if (chordRest && !selectLyricsVerseOn(score, chordRest, verse, source)) {
+            errorMessage = "MuseReader could not add lyrics at the current selection.";
+            return false;
+        }
+        output = makeEditState(score);
+        return true;
+    }
+
+    // Verse numbers the app offers; desktop has no limit, but more do not fit under a staff.
+    static constexpr int kMaxLyricsVerses = 20;
 
     bool setSelectedText(const std::string& text,
                          msr::render::ScoreEditState& output,
@@ -779,7 +858,11 @@
             return false;
         }
 
-        context.verse = selectedLyrics ? selectedLyrics->verse() : 0;
+        // A selected lyric sets the verse; on a note, entry stays on the verse chosen last.
+        if (selectedLyrics) {
+            m_lyricsVerse = selectedLyrics->verse();
+        }
+        context.verse = m_lyricsVerse;
         context.placement = selectedLyrics ? selectedLyrics->placement() : mu::engraving::PlacementV::BELOW;
         mu::engraving::Lyrics* lyrics = selectedLyrics ? selectedLyrics : context.chordRest->lyrics(context.verse, context.placement);
         if (lyrics) {

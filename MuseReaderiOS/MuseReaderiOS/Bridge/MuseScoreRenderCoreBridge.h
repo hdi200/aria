@@ -577,6 +577,10 @@ isEditableText:(BOOL)isEditableText
 @property (nonatomic, copy) NSArray<MSRDrumPad *> *drumPads;
 /// The drum a staff tap enters, or the selected drum note's pitch; -1 when none.
 @property (nonatomic) NSInteger activeDrumPitch;
+/// The lyrics verse being entered (0 = verse 1).
+@property (nonatomic) NSInteger lyricsVerse;
+/// Verses used on the selection's staff, at least 1.
+@property (nonatomic) NSInteger lyricsVerseCount;
 @property (nonatomic, readonly) BOOL createMultiMeasureRests;
 @property (nonatomic, readonly) BOOL hideEmptyStaves;
 @property (nonatomic, readonly) double pageWidthMillimeters;
@@ -745,6 +749,8 @@ isEditableText:(BOOL)isEditableText
 - (nullable MSREditState *)addLyricsHyphen:(NSString *)text
                                       error:(NSError * _Nullable * _Nullable)error NS_SWIFT_NAME(addLyricsHyphen(_:));
 - (nullable MSREditState *)finishLyricsEntryWithError:(NSError * _Nullable * _Nullable)error NS_SWIFT_NAME(finishLyricsEntry());
+- (nullable MSREditState *)selectLyricsVerse:(NSInteger)verse
+                                       error:(NSError * _Nullable * _Nullable)error NS_SWIFT_NAME(selectLyricsVerse(_:));
 - (nullable MSREditState *)addRepeatJump:(NSString *)repeatJumpKind
                                    error:(NSError * _Nullable * _Nullable)error NS_SWIFT_NAME(addRepeatJump(_:));
 - (nullable MSREditState *)addExpression:(NSString *)expressionKind

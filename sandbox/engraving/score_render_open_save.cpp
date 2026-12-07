@@ -21,7 +21,7 @@ public:
             return nullptr;
         }
 
-        masterScore->setFileInfoProvider(std::make_shared<mu::engraving::LocalFileInfoProvider>(path));
+        masterScore->setFileInfoProvider(std::make_shared<AriaFileInfoProvider>(path));
 
         const int sourceHarmonyCount = sourceHarmonyCountInScoreFile(path);
         const bool savedByOldAriaEngine = scoreFileSavedByOldAriaEngine(path);
@@ -31,6 +31,8 @@ public:
             errorMessage = loadResult.text().empty() ? "Failed to load score contents." : loadResult.text();
             return nullptr;
         }
+        // compat::loadMsczOrMscx sets the engine's LocalFileInfoProvider; see AriaFileInfoProvider.
+        masterScore->setFileInfoProvider(std::make_shared<AriaFileInfoProvider>(path));
 
         std::unordered_map<mu::engraving::Score*, mu::engraving::LayoutMode> persistedLayoutModes;
 

@@ -766,6 +766,7 @@ struct ScoreReaderView: View {
                 addLyricsTextAction: readerState.addLyricsText,
                 addLyricsHyphenAction: readerState.addLyricsHyphen,
                 addLyricsMelismaAction: readerState.addLyricsMelisma,
+                selectLyricsVerseAction: readerState.selectLyricsVerse,
                 addRepeatJumpAction: readerState.addRepeatJump,
                 addExpressionAction: readerState.addExpression,
                 addLayoutBreakAction: requestLayoutBreak,

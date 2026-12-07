@@ -486,6 +486,10 @@ open class MSRRenderSession: NSObject, @unchecked Sendable {
         try edit("The MuseScore render core could not finish lyrics entry.") { $0.pointee.finishLyricsEntry(&$1, &$2) }
     }
 
+    open func selectLyricsVerse(_ verse: Int) throws -> MSREditState {
+        try edit("The MuseScore render core could not change the lyrics verse.") { $0.pointee.selectLyricsVerse(Int32(verse), &$1, &$2) }
+    }
+
     open func addRepeatJump(_ repeatJumpKind: String) throws -> MSREditState {
         try edit("The MuseScore render core could not add that repeat or jump.") {
             $0.pointee.addRepeatJump(std.string(repeatJumpKind), &$1, &$2)

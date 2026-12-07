@@ -162,6 +162,8 @@ private:
     int m_playbackStreamRevision = 0;
     double m_playbackSpeed = 1.0;
     msr::render::PlaybackSwing m_playbackSwing;
+    // The lyrics verse entry goes on when a note (not a lyric) is selected; see selectLyricsVerse.
+    int m_lyricsVerse = 0;
     // 4.7.5 declares the renderer per-context; the render core registers it globally.
     muse::ContextInject<mu::engraving::rendering::IScoreRenderer> m_scoreRenderer { muse::modularity::globalCtx() };
 };

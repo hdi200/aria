@@ -15,6 +15,7 @@ Items with the status `Needs device QA` below, plus reports that need a device t
 - **Android:** Google Drive `.mscz` handoff (IOS-061), whole-score blur (BUG-050), and octave-switch lag (BUG-051).
 - **iPhone:** Verify the screen stays on during playback and locks normally afterward (BUG-021).
 - **Both:** Fine (IOS-007), playback swing (IOS-063), part playback (IOS-064) and tap-to-hear (IOS-039), built December 4.
+- **Both:** Lyrics verses (IOS-067) and the footer last-updated date (BUG-053), built December 6.
 - Scan-to-edit is shipped and under maintenance. Playback & Practice, Mixer Solo, and desktop font fallbacks already exist; track only specific gaps.
 
 ## How to add an item
@@ -76,6 +77,7 @@ Priorities:
 | IOS-057 | Offer a way to discard an editing session | Experiment on a score without committing every change. | Both | Medium | Proposed | [MuseScore Android thread](https://musescore.org/en/comment/1340621). Current workaround given in the thread: duplicate the score before editing. |
 | IOS-058 | Publish a searchable Aria user guide | Look up individual actions without following a full tutorial. | Both | Medium | Proposed | [MuseScore Android thread](https://musescore.org/en/comment/1340621). Start with common tasks that prompted questions, such as changing instruments, soloing, and starting playback from a measure. |
 | IOS-066 | Select System | Select a whole system (every staff across its bars) in one step. | Both | Medium | Proposed | [U.S. App Store review, updated Nov 16](https://apps.apple.com/us/app/aria-music-notation-editor/id6779437781?platform=iphone&see-all=reviews). Same reviewer asked for Select Similar and multi-select; Select Similar (whole score or this staff) and Extend Selection already exist in the “…” menus. |
+| IOS-067 | Lyrics in several verses | Enter verse 2, 3 and later under the same notes, not only verse 1. | Both | Medium | Needs device QA | December 6, 2026: the lyrics bar has a Verse stepper (up/down, as desktop's Ctrl+Up/Down); typing stays on the chosen verse on any note, and down starts a new verse. Engine `selectLyricsVerse`; saved as desktop 4.70 writes verses (`<no>`). Test steps in [TO_TEST.md](../TO_TEST.md). |
 | IOS-019 | Double barline at system start | Show a double barline at the start of a system where appropriate. | Both | Low | Proposed | Needs investigation: check how desktop MuseScore 4.7 handles it. |
 | IOS-028 | Triplet tempo units | Use triplet-based beat units or rhythmic relationships in tempo markings. | Both | Low | Proposed | — |
 | IOS-029 | Dot and triplet tempo modifiers | Apply dot and triplet as modifiers to a tempo note value instead of separate options. | Both | Low | Proposed | Would cover IOS-027 and IOS-028. |
@@ -109,6 +111,7 @@ Priorities:
 | BUG-049 | Tuba playback is barely audible in a brass quintet | A reviewer could barely hear the tuba while playing a brass quintet score. | Both | Medium | Investigating | [Google Play review, Nov 29](https://play.google.com/store/apps/details?gl=us&id=com.hdi200.ariascore). Check the source score, dynamics and relative mixer output before treating this as the same issue as maximum playback volume (IOS-049). |
 | BUG-050 | Whole-score view can remain blurry until rezooming | An Android reviewer said the score stayed blurry until zooming in, out, then in again. | Android | Medium | Investigating | [Google Play review, Nov 29](https://play.google.com/store/apps/details?gl=us&id=com.hdi200.ariascore). Check the current build and compare with BUG-043 before deciding whether the rendering problems share a cause. |
 | BUG-051 | Android note-entry keyboard lags while changing octaves | A reviewer noticed lag switching octaves on the mini piano despite better editing speed on their phone, and still saw lag on their tablet. | Android | Medium | Investigating | [Google Play follow-up, Nov 29](https://play.google.com/store/apps/details?gl=us&id=com.hdi200.ariascore). Device models and build not stated; profile octave changes separately from general tablet editing speed. |
+| BUG-053 | Footer "last updated" date shows a placeholder | A score whose header or footer uses MuseScore's last-modified macros (`$M`, `$m`) showed "YYYY-MM-DD" and "HH:mm:ss" in Aria instead of the file's date. | Both | Medium | Needs device QA | Fixed December 6, 2026: the render core reports opened files as saved, as desktop does, so the footer shows the file's last-modified date (ISO format, as desktop prints it). Native test added; check on a device. |
 
 ## Done and closed
 

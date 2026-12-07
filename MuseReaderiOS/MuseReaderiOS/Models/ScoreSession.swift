@@ -757,6 +757,11 @@ struct ScoreEditingState: Sendable, Equatable {
     var drumPads: [ScoreDrumPad] = []
     /// The drum a staff tap enters, or the selected drum note's pitch.
     var activeDrumPitch: Int?
+    /// The lyrics verse being entered (0 = verse 1): the selected lyric's, or the one typing
+    /// goes on when a note is selected.
+    var lyricsVerse = 0
+    /// Verses with lyrics on the selection's staff (at least 1).
+    var lyricsVerseCount = 1
 
     static let inactive = ScoreEditingState(
         selection: nil,

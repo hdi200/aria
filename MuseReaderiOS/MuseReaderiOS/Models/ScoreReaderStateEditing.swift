@@ -1212,6 +1212,20 @@ extension ScoreReaderState {
         }
     }
 
+    /// Moves lyrics entry to another verse (0 = verse 1) on the same note, as desktop's
+    /// Ctrl+Up/Down. Typing on later notes stays on that verse.
+    func selectLyricsVerse(_ verse: Int) {
+        guard verse >= 0, verse < Self.maxLyricsVerses else {
+            return
+        }
+        enqueueLyricsAction(revealActiveNotation: true) { liveRenderSession in
+            try await liveRenderSession.selectLyricsVerse(verse)
+        }
+    }
+
+    /// The engine's limit (kMaxLyricsVerses).
+    static let maxLyricsVerses = 20
+
     /// Runs a lyric command after the previous one and after any other edit in flight (such as
     /// leaving note input when the lyrics panel closes), instead of dropping it.
     private func enqueueLyricsAction(

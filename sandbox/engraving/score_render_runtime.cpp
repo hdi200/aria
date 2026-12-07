@@ -1,4 +1,21 @@
 namespace {
+// Header and footer macros $M and $m print the score file's last-modified date and time. Desktop
+// gets them from its project (ProjectFileInfoProvider), which reports an opened file as not newly
+// created; the engine's LocalFileInfoProvider, written for the converter, reports every score as
+// newly created, so Aria printed the placeholders "YYYY-MM-DD" and "HH:mm:ss" instead. Here a
+// score is new only until its file exists, as on desktop, and the date is the file's own
+// modification time (local time, ISO format, as desktop prints it).
+class AriaFileInfoProvider final : public mu::engraving::LocalFileInfoProvider
+{
+public:
+    using LocalFileInfoProvider::LocalFileInfoProvider;
+
+    bool isNewlyCreated() const override
+    {
+        return !muse::io::FileInfo::exists(path());
+    }
+};
+
 
 using muse::IApplication;
 
