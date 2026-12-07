@@ -12,6 +12,17 @@ individual fixture below. Physical Android camera quality, physical iPad/stylus,
 release legal-screen access and billing/account checks remain unverified.
 
 
+## What's New for December 8 (notice version 8)
+
+To force it on a test install, set `UpdateNotice.seenVersion` to 7 and `UpdateNotice.v8.isExistingInstall` to true in the app's defaults (add `UpdateNotice.v8.showsPercussion` and `UpdateNotice.v8.showsScanner` true for those pages), then open a score.
+
+- [ ] **iPhone and iPad:** opening a score shows What's New once. Page 1 is the languages page: badge, headline, four rows of three language names with the current one in blue, and the three icons (12 languages, MuseScore's music terms, Change it in Settings) fit without clipping in portrait and landscape.
+- [ ] **In other languages:** set Settings > Language to German, Japanese and Russian in turn and reopen the notice: the page is translated, that language is the highlighted name, and the headline and icon labels don't clip.
+- [ ] **Missed pages:** with `showsPercussion` true the percussion page follows; with `showsScanner` true the scanning page follows that. With both false (anyone who saw the November 27 notice) only the languages page and the list show.
+- [ ] **Also in this update:** six items (Parts play the whole score, Straight or swing, Hear notes as you tap, Lyric verses, Fine, Brass band instruments), then Fixes. Android adds "Crackle in the last measure"; iOS doesn't show it.
+- [ ] **Android phone and tablet:** the languages page fits above Next on a 780-dp-tall Galaxy (compact layout), and the globe, music note, sliders, tap, lines and repeat icons draw (no missing-icon warnings in logcat).
+- [ ] **Audience:** an install made on or after December 8, 12:00 AM Eastern doesn't see the notice.
+
 ## MuseScore 4.7.8 engine (December 7)
 
 Engine change: rebuild the iOS render core and the Android engine before testing.

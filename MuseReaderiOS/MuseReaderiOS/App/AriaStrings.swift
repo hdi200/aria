@@ -47,6 +47,9 @@ enum AriaStrings {
     nonisolated private static let languageLock = NSLock()
     nonisolated(unsafe) private static var cachedLanguage: String?
 
+    /// The language the interface is shown in, after the preference and the system languages.
+    nonisolated static var resolvedLanguage: String { currentLanguage }
+
     nonisolated private static var currentLanguage: String {
         languageLock.lock()
         let cached = cachedLanguage

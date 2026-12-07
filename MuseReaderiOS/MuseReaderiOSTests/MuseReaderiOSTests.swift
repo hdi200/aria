@@ -29,9 +29,19 @@ struct MuseReaderiOSTests {
         #expect(UpdateNoticeStore.isExistingInstall(originalPurchaseDate: beforeRelease))
         #expect(!UpdateNoticeStore.isExistingInstall(originalPurchaseDate: atRelease))
         #expect(!UpdateNoticeStore.isExistingInstall(originalPurchaseDate: afterRelease))
-        // November 27, 2026, 12:00 AM Eastern (EST, UTC-5): installs on November 26 or earlier see it.
-        #expect(UpdateNoticeStore.releaseDate == ISO8601DateFormatter().date(from: "2026-11-27T05:00:00Z"))
+        // December 8, 2026, 12:00 AM Eastern (EST, UTC-5): installs on December 7 or earlier see it.
+        #expect(UpdateNoticeStore.releaseDate == ISO8601DateFormatter().date(from: "2026-12-08T05:00:00Z"))
+        #expect(UpdateNoticeStore.percussionReleaseDate == ISO8601DateFormatter().date(from: "2026-11-27T05:00:00Z"))
         #expect(UpdateNoticeStore.scannerReleaseDate == ISO8601DateFormatter().date(from: "2026-11-18T05:00:00Z"))
+    }
+
+    @Test
+    func updateNoticeAddsPercussionOnlyForMissedNotice() {
+        let early = UpdateNoticeStore.percussionReleaseDate.addingTimeInterval(-1)
+        let late = UpdateNoticeStore.percussionReleaseDate
+        #expect(UpdateNoticeStore.missedPercussionNotice(originalPurchaseDate: early, seenVersion: 6))
+        #expect(!UpdateNoticeStore.missedPercussionNotice(originalPurchaseDate: early, seenVersion: 7))
+        #expect(!UpdateNoticeStore.missedPercussionNotice(originalPurchaseDate: late, seenVersion: 0))
     }
 
     @Test

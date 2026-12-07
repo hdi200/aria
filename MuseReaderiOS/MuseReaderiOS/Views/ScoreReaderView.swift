@@ -1210,7 +1210,8 @@ struct ScoreReaderView: View {
             }
         }
         .scoreReaderSheet(isPresented: $isUpdateNoticePresented) {
-            UpdateNoticeSheet(showsScannerFeature: updateNoticeStore.showsScannerFeature, openLibraryAction: {
+            UpdateNoticeSheet(showsPercussionFeature: updateNoticeStore.showsPercussionFeature,
+                              showsScannerFeature: updateNoticeStore.showsScannerFeature, openLibraryAction: {
                 isUpdateNoticePresented = false
                 closeReader()
             })

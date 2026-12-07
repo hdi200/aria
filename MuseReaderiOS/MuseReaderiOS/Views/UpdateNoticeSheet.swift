@@ -9,14 +9,19 @@ import SwiftUI
 /// Versioned so a later release can show a new notice by bumping `currentVersion`
 /// and `releaseDate`.
 struct UpdateNoticeStore {
-    static let currentVersion = 7
+    static let currentVersion = 8
 
-    // Anyone who got the app before November 27, 2026 (12:00 AM Eastern) sees the
+    // Anyone who got the app before December 8, 2026 (12:00 AM Eastern) sees the
     // notice once, as soon as they have this update.
     // AppTransaction supplies Apple's signed date for when this customer first
     // acquired the app, which survives the update itself (on Android, the first install
     // time on the device).
-    static let releaseDate = Date(timeIntervalSince1970: 1_795_755_600)
+    static let releaseDate = Date(timeIntervalSince1970: 1_796_706_000)
+
+    /// The percussion release (version 7, November 27, 2026 12:00 AM Eastern). Customers
+    /// who had the app before then but never saw that notice still get its percussion page.
+    static let percussionVersion = 7
+    static let percussionReleaseDate = Date(timeIntervalSince1970: 1_795_755_600)
 
     /// The scanning release (version 6, November 18, 2026 12:00 AM Eastern). Customers
     /// who had the app before then but never saw that notice still get its scanning page.
@@ -26,6 +31,9 @@ struct UpdateNoticeStore {
     private let defaultsKey = "UpdateNotice.seenVersion"
     private var audienceKey: String {
         "UpdateNotice.v\(Self.currentVersion).isExistingInstall"
+    }
+    private var percussionKey: String {
+        "UpdateNotice.v\(Self.currentVersion).showsPercussion"
     }
     private var scannerKey: String {
         "UpdateNotice.v\(Self.currentVersion).showsScanner"
@@ -40,8 +48,17 @@ struct UpdateNoticeStore {
         originalPurchaseDate < releaseDate
     }
 
+    static func missedPercussionNotice(originalPurchaseDate: Date, seenVersion: Int) -> Bool {
+        seenVersion < percussionVersion && originalPurchaseDate < percussionReleaseDate
+    }
+
     static func missedScannerNotice(originalPurchaseDate: Date, seenVersion: Int) -> Bool {
         seenVersion < scannerVersion && originalPurchaseDate < scannerReleaseDate
+    }
+
+    /// Whether this notice also shows the percussion page, decided with the audience.
+    var showsPercussionFeature: Bool {
+        userDefaults.bool(forKey: percussionKey)
     }
 
     /// Whether this notice also shows the scanning page, decided with the audience.
@@ -73,6 +90,10 @@ struct UpdateNoticeStore {
 
         let isExistingInstall = Self.isExistingInstall(originalPurchaseDate: originalPurchaseDate)
         userDefaults.set(
+            Self.missedPercussionNotice(originalPurchaseDate: originalPurchaseDate, seenVersion: seenVersion),
+            forKey: percussionKey
+        )
+        userDefaults.set(
             Self.missedScannerNotice(originalPurchaseDate: originalPurchaseDate, seenVersion: seenVersion),
             forKey: scannerKey
         )
@@ -99,6 +120,8 @@ struct UpdateNoticeStore {
 struct UpdateNoticeSheet: View {
     @Environment(\.dismiss) var dismiss
     @State var page = 0
+    /// Adds the percussion page for customers who never saw the percussion release's notice.
+    var showsPercussionFeature = false
     /// Adds the scanning page for customers who never saw the scanning release's notice.
     var showsScannerFeature = false
     var openLibraryAction: (() -> Void)? = nil
@@ -126,6 +149,7 @@ struct UpdateNoticeSheet: View {
         var fixes: [Item] = []
         var isScannerFeature = false
         var isDrumFeature = false
+        var isLanguageFeature = false
     }
 
     struct Item: Identifiable {
@@ -139,72 +163,70 @@ struct UpdateNoticeSheet: View {
     }
 
     // Android shows only the SF Symbols Skip maps to Material icons (anything else is a "missing icon" warning):
-    // generate-symbols.py lists them; textformat, checkmark.circle and the percussion page's drum,
-    // shift and waveform are on it.
+    // generate-symbols.py lists them; every symbol below and on the language, percussion and
+    // scanning pages is on it.
     private static var fixes: [Item] {
         let shared = [
             Item(
                 systemImage: "checkmark.circle",
-                title: AriaStrings.text("Editing crashes"),
-                detail: AriaStrings.text("Fixed crashes when editing tuplets, changing time signatures, deleting bars and undoing after opening a part.")
+                title: AriaStrings.text("MuseScore Studio 4.7.8"),
+                detail: AriaStrings.text("Aria now uses the engine from the latest MuseScore Studio, with its fix for a crash when editing hairpins and other lines in scores with parts.")
             ),
             Item(
                 systemImage: "checkmark.circle",
-                title: AriaStrings.text("Selection when zoomed in"),
-                detail: AriaStrings.text("The selection stays on its note after an edit, and the page no longer shows notes doubled while it redraws.")
+                title: AriaStrings.text("Lowercase chord symbols"),
+                detail: AriaStrings.text("Chord symbols saved in lowercase, like c7, can now be edited.")
             ),
             Item(
                 systemImage: "checkmark.circle",
-                title: AriaStrings.text("Score fixes"),
-                detail: AriaStrings.text("A hyphen in a lyric no longer brings up Review Score Fixes, and fixes you skipped aren't offered again.")
-            ),
-            Item(
-                systemImage: "checkmark.circle",
-                title: AriaStrings.text("Renaming setlists"),
-                detail: AriaStrings.text("Setlists now keep their new name.")
+                title: AriaStrings.text("Dates in headers and footers"),
+                detail: AriaStrings.text("Headers and footers that show when a score was saved now show its real date and time.")
             ),
         ]
         #if os(Android)
         return shared + [
             Item(
                 systemImage: "checkmark.circle",
-                title: AriaStrings.text("Importing scores"),
-                detail: AriaStrings.text("Import works when another file manager is your default, as on Galaxy tablets, and tells you when a file can't be read.")
-            ),
-            Item(
-                systemImage: "checkmark.circle",
-                title: AriaStrings.text("Scanning with the camera"),
-                detail: AriaStrings.text("If the document scanner doesn't open, Aria uses your camera app instead.")
-            ),
-            Item(
-                systemImage: "checkmark.circle",
-                title: AriaStrings.text("Instruments and templates"),
-                detail: AriaStrings.text("Close and Done stay on screen when the keyboard is up.")
-            ),
-            Item(
-                systemImage: "checkmark.circle",
-                title: AriaStrings.text("Library on tablets"),
-                detail: AriaStrings.text("Scan and Import have room again in landscape.")
+                title: AriaStrings.text("Crackle in the last measure"),
+                detail: AriaStrings.text("Playback no longer crackles as a score's last measure plays.")
             ),
         ]
         #else
-        return [
-            Item(
-                systemImage: "checkmark.circle",
-                title: AriaStrings.text("Apple Pencil"),
-                detail: AriaStrings.text("Fixed a crash when turning on editing or annotations with Apple Pencil."),
-                isPadOnly: true
-            ),
-        ] + shared
+        return shared
         #endif
     }
 
     private static var items: [Item] {
         [
             Item(
-                systemImage: "textformat",
-                title: AriaStrings.text("Fonts from other computers"),
-                detail: AriaStrings.text("Scores set in Arial, Times New Roman, Calibri and other common fonts keep their spacing and line breaks, even when your device doesn't have the font.")
+                systemImage: "slider.horizontal.3",
+                title: AriaStrings.text("Parts play the whole score"),
+                detail: AriaStrings.text("An open part plays the full score, with the other parts muted to start. Bring them back in the mixer to play along. Each part keeps its own mix.")
+            ),
+            Item(
+                systemImage: "music.quarternote.3",
+                title: AriaStrings.text("Straight or swing"),
+                detail: AriaStrings.text("Choose Straight or Swing in Playback & Practice. Hold Swing to pick eighths or sixteenths and how much they swing. Only playback changes, never your score.")
+            ),
+            Item(
+                systemImage: "hand.tap",
+                title: AriaStrings.text("Hear notes as you tap"),
+                detail: AriaStrings.text("While editing, tapping a note plays it with its instrument's sound.")
+            ),
+            Item(
+                systemImage: "text.alignleft",
+                title: AriaStrings.text("Lyric verses"),
+                detail: AriaStrings.text("Switch verses in the lyrics bar, or go past the last verse to start a new one. Tap a note to see its lyric on that verse.")
+            ),
+            Item(
+                systemImage: "repeat",
+                title: AriaStrings.text("Fine"),
+                detail: AriaStrings.text("Repeats has a Fine marker, so D.C. al Fine and D.S. al Fine stop in the right place.")
+            ),
+            Item(
+                systemImage: "music.note",
+                title: AriaStrings.text("Brass band instruments"),
+                detail: AriaStrings.text("Tenor horn, baritone horn, tenor trombone and tubas in E♭ and B♭, in bass clef or as treble clef parts.")
             ),
         ]
     }
@@ -213,12 +235,21 @@ struct UpdateNoticeSheet: View {
         var pages = [
             Page(
                 clip: nil,
+                systemImage: "globe",
+                title: AriaStrings.text("12 languages"),
+                message: "",
+                isLanguageFeature: true
+            ),
+        ]
+        if showsPercussionFeature {
+            pages.append(Page(
+                clip: nil,
                 systemImage: "sparkles",
                 title: AriaStrings.text("Percussion editing"),
                 message: "",
                 isDrumFeature: true
-            ),
-        ]
+            ))
+        }
         if showsScannerFeature {
             pages.append(Page(
                 clip: nil,
@@ -322,7 +353,16 @@ struct UpdateNoticeSheet: View {
 
     @ViewBuilder
     private func pageView(_ page: Page) -> some View {
-        if page.isDrumFeature {
+        if page.isLanguageFeature {
+            GeometryReader { geometry in
+                let isCompact = Self.usesCompactDrumFeature(pageHeight: geometry.size.height)
+                ScrollView {
+                    LanguageUpdateFeature(contentWidth: max(1, geometry.size.width - 48), isCompact: isCompact)
+                        .padding(.horizontal, 24)
+                        .padding(.vertical, isCompact ? 10 : 20)
+                }
+            }
+        } else if page.isDrumFeature {
             GeometryReader { geometry in
                 let isCompact = Self.usesCompactDrumFeature(pageHeight: geometry.size.height)
                 ScrollView {
@@ -719,6 +759,127 @@ struct DrumPadUpdateFeature: View {
         .padding(isCompact ? 8 : 10)
         .background(Color.black.opacity(0.04), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .allowsHitTesting(false)
+        .frame(maxWidth: .infinity)
+    }
+
+    private func benefit(_ title: String, symbol: String) -> some View {
+        VStack(spacing: isCompact ? 4 : 8) {
+            Image(systemName: symbol)
+                .font(.system(size: 22, weight: .medium))
+                .foregroundStyle(blue)
+                .frame(height: isCompact ? 22 : 26)
+                .accessibilityHidden(true)
+            Text(title)
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(minHeight: 28, alignment: .top)
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+/// The languages page: every interface language by its own name, the one in use highlighted.
+struct LanguageUpdateFeature: View {
+    var contentWidth: CGFloat = 342
+    /// Tighter spacing and headline for short screens (see usesCompactDrumFeature).
+    var isCompact = false
+    /// The language the interface is in; highlighted among the others.
+    var currentLanguage = AriaStrings.resolvedLanguage
+    private let blue = Color(red: 0.0, green: 0.478, blue: 1.0)
+
+    /// Language codes, three to a row.
+    private static var rows: [[String]] {
+        let codes = AriaStrings.languages
+        return stride(from: 0, to: codes.count, by: 3).map { Array(codes[$0..<min($0 + 3, codes.count)]) }
+    }
+
+    /// The language's own name, without the region ("Español (España)" fits as "Español").
+    private static func name(_ code: String) -> String {
+        let name = AriaStrings.languageOptions.first { $0.code == code }?.name ?? code
+        return name.components(separatedBy: " (").first ?? name
+    }
+
+    var body: some View {
+        VStack(spacing: isCompact ? 6 : 8) {
+            Text(AriaStrings.text("NEW · 12 LANGUAGES"))
+                .font(.system(size: 11, weight: .bold))
+                .tracking(1.5)
+                .foregroundStyle(blue)
+                .padding(.horizontal, 13)
+                .padding(.vertical, 7)
+                .background(blue.opacity(0.08), in: Capsule())
+
+            VStack(spacing: isCompact ? 8 : 12) {
+                Text(AriaStrings.text("Aria speaks\nyour language."))
+                    .font(.system(size: isCompact ? 30 : 36, weight: .bold))
+                    .tracking(-1.1)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                Text(AriaStrings.text("Every screen, from your library to the editor, now comes in 12 languages, with MuseScore's own names for instruments and music terms."))
+                    .font(.system(size: 16))
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            illustration
+                .padding(.vertical, isCompact ? 4 : 10)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(AriaStrings.text("Aria's 12 languages, with the one you're using highlighted"))
+
+            Divider()
+
+            HStack(alignment: .top, spacing: 8) {
+                benefit(AriaStrings.text("12 languages"), symbol: "globe")
+                benefit(AriaStrings.text("MuseScore's\nmusic terms"), symbol: "music.note")
+                benefit(AriaStrings.text("Change it\nin Settings"), symbol: "slider.horizontal.3")
+            }
+            .padding(.vertical, 3)
+
+            Divider()
+
+            Text(AriaStrings.text("Aria follows your device's language. To pick another, open Settings in your library and choose Language."))
+                .font(.system(size: 12))
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private var illustration: some View {
+        let width = min(contentWidth, 480)
+        let spacing: CGFloat = 6
+        let chipWidth = (width - 20 - spacing * 2) / 3
+        let chipHeight: CGFloat = isCompact ? 32 : 36
+        return VStack(spacing: spacing) {
+            ForEach(Self.rows.indices, id: \.self) { row in
+                HStack(spacing: spacing) {
+                    ForEach(Self.rows[row], id: \.self) { code in
+                        let isCurrent = code == currentLanguage
+                        Text(Self.name(code))
+                            .font(.system(size: 14, weight: isCurrent ? .semibold : .medium))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                            .foregroundStyle(isCurrent ? Color.white : Color.primary)
+                            .padding(.horizontal, 6)
+                            .frame(width: chipWidth, height: chipHeight)
+                            .background(isCurrent ? blue : Color.white,
+                                        in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .stroke(isCurrent ? blue : Color.black.opacity(0.08), lineWidth: 1)
+                            }
+                    }
+                }
+            }
+        }
+        .padding(isCompact ? 8 : 10)
+        .background(Color.black.opacity(0.04), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .frame(maxWidth: .infinity)
     }
 
