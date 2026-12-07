@@ -160,6 +160,7 @@ public:
     void setActiveTrack(track_idx_t v) { m_activeTrack = v; }
     bool canCopy() const;
     void updateSelectedElements();
+    void removeUnplacedElements(); // Aria patch: drop selected items no longer in the score
     bool measureRange(Measure** m1, Measure** m2) const;
     void extendRangeSelection(ChordRest* cr);
     void extendRangeSelection(Segment* seg, Segment* segAfter, staff_idx_t staffIdx, const Fraction& tick, const Fraction& etick);

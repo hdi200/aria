@@ -158,9 +158,12 @@ open class MainActivity: AppCompatActivity {
     // Aria: touch-to-screen latency marker. Only while a system trace is recording, each
     // finger-down leaves a trace slice saying how long ago the touch happened, so a trace can
     // measure finger-down → new frame on screen (see AndroidTraceMarker.swift). Costs one
-    // boolean check otherwise.
+    // boolean check otherwise. Trace.isEnabled() exists only from Android 10 (API 29); on
+    // Android 9 calling it threw NoSuchMethodError on every touch, so check the version first.
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
-        if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN && android.os.Trace.isEnabled()) {
+        if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN &&
+            android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q &&
+            android.os.Trace.isEnabled()) {
             val delayMs = android.os.SystemClock.uptimeMillis() - ev.eventTime
             android.os.Trace.beginSection("aria:touch-down delay=$delayMs")
             android.os.Trace.endSection()

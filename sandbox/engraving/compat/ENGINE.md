@@ -70,6 +70,21 @@ Parts and loading:
   closing the score freed it twice (`RemoveElement::cleanup`). Found by the stress test
   (tuplets-7, articulation-11, beams-21); test `a note over a tuplet's only chord keeps the
   tuplet` fails under AddressSanitizer without it.
+- `dom/select.{h,cpp}`, `editing/cmd.cpp`: `Score::update` drops selected items that are no
+  longer in their score (`Selection::removeUnplacedElements`); upstream refreshes only range
+  selections there. An item a command removes stays alive in the undo stack, so the engine's
+  remove-on-destruction doesn't drop it, but layout rebuilds and frees the system it points at;
+  the next `deselectAll` (`Selection::clear` → `canvasPos`) then read freed memory (Play crash
+  on a Galaxy Tab while dragging over bars). The check walks each item up to a measure in the
+  score's list and counts unknown parent relations as placed. The bridge runs it again after
+  its own relayouts, which can replace multi-bar rests. Found by the stress test with
+  `ARIA_FUZZ_SELECTION=1` (time signature, tuplet, cursor pitch, select-all, …).
+- `dom/measure.cpp`, `dom/input.cpp`: `Measure::mmRestFirst()` finds the first replaced measure
+  by tick (`tick2measure`) instead of `prev()->next()`; the same measure when the pointers are
+  current. A multi-measure rest's `prev()` is only reset when layout rebuilds the rest. Play
+  crash (1.5.4, Galaxy A56): `MeasureBase::tick()` on that result in `InputState::moveInputPos`,
+  dragging over bars (`previewMeasureRange`). `moveInputPos` also leaves the position alone when
+  no measure is found. Not reproduced; the stack shows the only `tick()` call there.
 - `editing/edit.cpp`: `deleteMeasures` deselects in every score of the master, not only its own.
   Removing bars while a part is shown runs on the full score, and the part's selection kept
   pointing into the removed bars, so the next edit there (adding text) used a removed measure.

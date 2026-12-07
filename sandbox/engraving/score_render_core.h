@@ -402,6 +402,9 @@ public:
     //! ("page type x y w" in tenths of a staff space, sorted). Two sessions showing the same
     //! score give the same lines, so it compares a live session with its saved file reopened.
     bool layoutFingerprint(std::vector<std::string>& output, std::string& errorMessage) const;
+    //! Test/diagnostic: selected items of the edited score (and of every linked part) that
+    //! are no longer in it. A sound session has none.
+    int staleSelectionItemCount() const;
     bool pdfData(std::vector<std::uint8_t>& output, std::string& errorMessage) const;
     bool playbackMIDIData(std::vector<std::uint8_t>& output, std::string& errorMessage) const;
     bool musicXMLData(std::vector<std::uint8_t>& output, std::string& errorMessage) const;

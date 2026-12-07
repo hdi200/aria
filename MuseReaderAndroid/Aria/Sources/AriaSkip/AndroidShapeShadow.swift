@@ -4,8 +4,8 @@ import SkipFuse
 import SkipBridge
 import SwiftJNI
 
-/// The Android side of `ariaShapeShadow` (CompatibilityViewModifiers.swift): a Compose
-/// `dropShadow` of the view's rounded-rectangle outline (AriaShapeShadow.kt), in place of
+/// The Android side of `ariaShapeShadow` (CompatibilityViewModifiers.swift): a blurred copy
+/// of the view's rounded-rectangle outline drawn behind it (AriaShapeShadow.kt), in place of
 /// skip-ui's `.shadow`, which composes and blurs the whole view a second time.
 ///
 /// Each distinct shadow is one immutable Kotlin object, created once and shared, so a
