@@ -43,6 +43,24 @@ down arrow).
 - [ ] Edit and save in Aria, close and reopen: the footer shows the new save time.
 - [ ] Export PDF: the footer in the PDF shows the same date.
 
+## Translated labels on phones (December 6; branch `ios-065-localization`)
+
+On an iPhone, and on an Android phone:
+
+1. Aria in German: open a score. The top bar shows back, the playback pill and "Bearbeiten"
+   without overlapping. Open a score with parts: Edit shows a pencil instead of the word.
+2. English: the top bar looks as before (pill centered, "Edit").
+3. Czech and Russian: the library's sort and view buttons show whole words, no "…".
+4. Polish and Spanish: the "Recently Opened" sort label fits.
+5. German: Edit → More palette shows "Instrumente ändern"; Repeats shows "Beginn der
+   Wiederholung" / "Ende der Wiederholung" whole.
+6. Metronome or Playback & Practice in German: "Änderungen werden automatisch übernommen"
+   wraps to two lines instead of "…".
+7. German: New Score → the composer field reads "Dein Name" (the translated "Your Name").
+8. Android: Settings → Language shows a globe icon. Open a score from another app (Files →
+   Share → Aria), then change the language: Aria switches language without opening that
+   score again.
+
 ## Localized labels on tablets (December 4; branch `ios-065-localization`)
 
 Switch Aria to German, then French, Italian and Japanese (Aria's Settings → Language).

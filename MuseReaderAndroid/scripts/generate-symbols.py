@@ -26,6 +26,7 @@ OUT_DIR = os.path.join(os.path.dirname(__file__), "..", "Aria", "Android", "app"
 SYMBOLS = {
     "cpu": "memory",
     "folder": "folder",
+    "globe": "language",  # Settings > Language
     # Returned from code (instrument families, sort orders, annotation tools, ...).
     "accordion": "piano",
     "circle": "radio_button_unchecked",
