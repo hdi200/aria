@@ -21,22 +21,49 @@ struct ScoreReaderHeaderLayoutPolicy: Equatable {
 
 struct ScoreReaderPhoneHeaderLayoutPolicy: Equatable {
     let playbackHorizontalOffset: CGFloat
+    /// The Edit button shows a pencil instead of its word when the word would push playback into the back button.
+    let editShowsIcon: Bool
 
-    init(availableWidth: CGFloat, isLandscape: Bool, hasParts: Bool) {
-        guard hasParts else {
-            playbackHorizontalOffset = 0
-            return
-        }
-
+    /// `editLabelWidth` is the width of the Edit button's word; a translation longer than
+    /// the English one widens the button, and playback moves left to stay clear of it.
+    init(availableWidth: CGFloat, isLandscape: Bool, hasParts: Bool, editLabelWidth: CGFloat = 0) {
         let outerHorizontalPadding: CGFloat = isLandscape ? 10 : 12
         let contentWidth = max(availableWidth - (outerHorizontalPadding * 2), 0)
         let compactPlaybackWidth: CGFloat = 126
-        let partsShareAndEditWidth: CGFloat = 168
+        let iconIslandWidth: CGFloat = 50
+        let backIslandWidth: CGFloat = 50
+        let trailingWithShortEditWidth: CGFloat = hasParts ? 168 : 110
         let minimumIslandSpacing: CGFloat = 8
-        let centeredPlaybackRightEdge = (contentWidth + compactPlaybackWidth) / 2
-        let unobstructedRightEdge = contentWidth - partsShareAndEditWidth - minimumIslandSpacing
+        let centeredPlaybackLeftEdge = (contentWidth - compactPlaybackWidth) / 2
+        let centeredPlaybackRightEdge = centeredPlaybackLeftEdge + compactPlaybackWidth
 
-        playbackHorizontalOffset = min(0, unobstructedRightEdge - centeredPlaybackRightEdge)
+        func offset(editExtraWidth: CGFloat) -> CGFloat {
+            let unobstructedRightEdge = contentWidth - trailingWithShortEditWidth - editExtraWidth - minimumIslandSpacing
+            return min(0, unobstructedRightEdge - centeredPlaybackRightEdge)
+        }
+
+        let editExtraWidth = max(0, editLabelWidth + 10 - iconIslandWidth)
+        let offsetWithWord = offset(editExtraWidth: editExtraWidth)
+        let playbackLeftEdgeWithWord = centeredPlaybackLeftEdge + offsetWithWord
+        if editExtraWidth > 0 && playbackLeftEdgeWithWord < backIslandWidth + minimumIslandSpacing {
+            editShowsIcon = true
+            playbackHorizontalOffset = offset(editExtraWidth: 0)
+        } else {
+            editShowsIcon = false
+            playbackHorizontalOffset = offsetWithWord
+        }
+    }
+
+    /// Width of the phone header's Edit word (13 pt semibold).
+    static func editLabelWidth(_ label: String) -> CGFloat {
+        #if !os(Android)
+        let font = UIFont.systemFont(ofSize: 13, weight: .semibold)
+        return ceil((label as NSString).size(withAttributes: [.font: font]).width)
+        #else
+        return label.unicodeScalars.reduce(CGFloat(0)) { width, scalar in
+            width + (scalar.value >= 0x2E80 ? 13 : 7.2)
+        }
+        #endif
     }
 }
 
@@ -528,7 +555,7 @@ struct ScoreReaderChromeBar: View {
         }
     }
 
-    private func editModeIslandButton(iconOnly: Bool) -> some View {
+    private func editModeIslandButton(iconOnly: Bool, pencilInsteadOfWord: Bool = false) -> some View {
         Button(action: editDoneAction) {
             Group {
                 if interactionMode == .leavingEdit {
@@ -537,6 +564,9 @@ struct ScoreReaderChromeBar: View {
                 } else if iconOnly {
                     if interactionMode == .edit {
                         Image(systemName: "checkmark")
+                            .font(.system(size: 17, weight: .semibold))
+                    } else if pencilInsteadOfWord {
+                        Image(systemName: "pencil")
                             .font(.system(size: 17, weight: .semibold))
                     } else {
                         Text(AriaStrings.text("Edit"))
@@ -618,7 +648,10 @@ struct ScoreReaderChromeBar: View {
         let phoneLayout = ScoreReaderPhoneHeaderLayoutPolicy(
             availableWidth: availableWidth,
             isLandscape: isPhoneLandscape,
-            hasParts: hasTrailingExtras
+            hasParts: hasTrailingExtras,
+            editLabelWidth: supportsEditing && interactionMode == .view
+                ? ScoreReaderPhoneHeaderLayoutPolicy.editLabelWidth(AriaStrings.text("Edit"))
+                : 0
         )
 
         return ZStack {
@@ -672,7 +705,7 @@ struct ScoreReaderChromeBar: View {
 
                 if supportsEditing {
                     floatingIsland(horizontalPadding: 5) {
-                        editModeIslandButton(iconOnly: true)
+                        editModeIslandButton(iconOnly: true, pencilInsteadOfWord: phoneLayout.editShowsIcon)
                     }
                     .fixedSize(horizontal: true, vertical: false)
                 }

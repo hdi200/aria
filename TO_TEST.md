@@ -12,6 +12,21 @@ individual fixture below. Physical Android camera quality, physical iPad/stylus,
 release legal-screen access and billing/account checks remain unverified.
 
 
+## Translated labels on phones (December 6; branch `ios-065-localization`)
+
+On an iPhone, and on an Android phone:
+
+1. Aria in German: open a score. The top bar shows back, the playback pill and "Bearbeiten"
+   without overlapping. Open a score with parts: Edit shows a pencil instead of the word.
+2. English: the top bar looks as before (pill centered, "Edit").
+3. Czech and Russian: the library's sort and view buttons show whole words, no "…".
+4. Polish and Spanish: the "Recently Opened" sort label fits.
+5. German: Edit → More palette shows "Instrumente ändern"; Repeats shows "Beginn der
+   Wiederholung" / "Ende der Wiederholung" whole.
+6. Metronome or Playback & Practice in German: "Änderungen werden automatisch übernommen"
+   wraps to two lines instead of "…".
+7. German: New Score → the composer field reads "Dein Name" (the translated "Your Name").
+
 ## Localized labels on tablets (December 4; branch `ios-065-localization`)
 
 Switch Aria to German, then French, Italian and Japanese (Aria's Settings → Language).

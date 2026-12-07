@@ -106,8 +106,9 @@ struct ScoreReaderPracticePanel: View {
                 Text(AriaStrings.text("Changes apply automatically"))
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .multilineTextAlignment(.trailing)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.9)
             }
             .padding(.horizontal, 18)
             .padding(.vertical, 12)
