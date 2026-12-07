@@ -12,6 +12,20 @@ individual fixture below. Physical Android camera quality, physical iPad/stylus,
 release legal-screen access and billing/account checks remain unverified.
 
 
+## Faster pitch edits on Android (December 7; BUG-051)
+
+Shared Swift change, no engine rebuild.
+- [ ] Android tablet or phone, Edit: select a note, tap Octave up/down and Half step up/down a
+      few times. The note, piano highlight and accidental update as before.
+- [ ] Android phone (compact panel) and tablet: palette and row durations, Dot, Rest, Tie, Flat,
+      Natural, Sharp, Undo/Redo, the arrows, More notes, the voice selector and switching tool
+      tabs all light up and act on the selected note, also right after moving the selection.
+- [ ] Android, Note Entry: tap Flat, Natural or Sharp before a note, then on a rest or measure,
+      then after moving the cursor: each enters or changes the pitch as before.
+- [ ] Android with a hardware keyboard, percussion staff selected: the drum shortcut keys still
+      add drums; undo and arrow-key shortcuts work.
+- [ ] iPad with a hardware keyboard: the same drum shortcut check.
+
 ## No crackle in the last measure on Android (December 6; BUG-052)
 
 Engine change: rebuild the Android engine (and the iOS render core) before testing. Needs a
