@@ -515,6 +515,9 @@ open class MSREditState: NSObject, @unchecked Sendable {
     /// The drum pad for a percussion staff: its drum set's drums, and the drum note input enters.
     public var drumPads: [MSRDrumPad] = []
     public var activeDrumPitch = -1
+    /// The lyrics verse being entered (0 = verse 1), and the verses used on the selection's staff.
+    public var lyricsVerse = 0
+    public var lyricsVerseCount = 1
     public let durationCode: Int
     public let currentVoice: Int
     public let canUndo: Bool

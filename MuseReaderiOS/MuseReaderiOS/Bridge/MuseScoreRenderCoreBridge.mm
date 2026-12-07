@@ -324,6 +324,8 @@ MSREditState *MakeEditState(const msr::render::ScoreEditState& editState)
         state.drumPads = pads;
     }
     state.activeDrumPitch = editState.activeDrumPitch;
+    state.lyricsVerse = editState.lyricsVerse;
+    state.lyricsVerseCount = editState.lyricsVerseCount;
     return state;
 }
 #endif
@@ -725,6 +727,8 @@ MSREditState *MakeEditState(const msr::render::ScoreEditState& editState)
         _systemSpacingSpatium = systemSpacingSpatium;
         _drumPads = @[];
         _activeDrumPitch = -1;
+        _lyricsVerse = 0;
+        _lyricsVerseCount = 1;
     }
     return self;
 }
@@ -2593,6 +2597,35 @@ MSREditState *MakeEditState(const msr::render::ScoreEditState& editState)
     if (!_session->finishLyricsEntry(editState, errorMessage)) {
         if (error) {
             *error = FailureError(FailureMessage(errorMessage, @"The MuseScore render core could not finish lyrics entry."));
+        }
+        return nil;
+    }
+
+    return MakeEditState(editState);
+#else
+    if (error) {
+        *error = UnavailableError(@"This build of Aria is not linked to MuseScore editing support yet.");
+    }
+    return nil;
+#endif
+}
+
+- (MSREditState *)selectLyricsVerse:(NSInteger)verse
+                              error:(NSError * _Nullable __autoreleasing *)error
+{
+#if defined(MUSEREADER_USE_SCORE_RENDER_CORE) && MUSEREADER_USE_SCORE_RENDER_CORE
+    if (!_session) {
+        if (error) {
+            *error = FailureError(@"The MuseScore render session is no longer available.");
+        }
+        return nil;
+    }
+
+    msr::render::ScoreEditState editState;
+    std::string errorMessage;
+    if (!_session->selectLyricsVerse(static_cast<int>(verse), editState, errorMessage)) {
+        if (error) {
+            *error = FailureError(FailureMessage(errorMessage, @"The MuseScore render core could not change the lyrics verse."));
         }
         return nil;
     }

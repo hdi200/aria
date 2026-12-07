@@ -1,3 +1,43 @@
+    // Every edit state also reports the lyrics verse: the selected lyric's, or the one entry
+    // goes on (m_lyricsVerse). Members call this instead of the free makeEditState.
+    msr::render::ScoreEditState makeEditState(const mu::engraving::Score* score, const bool includeSelection = true) const
+    {
+        msr::render::ScoreEditState editState = ::makeEditState(score, includeSelection);
+        if (!score) {
+            return editState;
+        }
+        const mu::engraving::EngravingItem* selected = score->selection().element();
+        const mu::engraving::ChordRest* chordRest = nullptr;
+        if (selected && selected->isLyrics()) {
+            editState.lyricsVerse = mu::engraving::toLyrics(selected)->verse();
+            chordRest = mu::engraving::toLyrics(selected)->chordRest();
+        } else {
+            editState.lyricsVerse = m_lyricsVerse;
+            chordRest = selectedChordRest(score);
+        }
+        int verseCount = 1;
+        if (chordRest) {
+            const mu::engraving::track_idx_t startTrack = mu::engraving::staff2track(chordRest->staffIdx());
+            const mu::engraving::track_idx_t endTrack = startTrack + mu::engraving::VOICES;
+            for (const mu::engraving::Segment* segment = score->firstSegment(mu::engraving::SegmentType::ChordRest); segment;
+                 segment = segment->next1(mu::engraving::SegmentType::ChordRest)) {
+                for (mu::engraving::track_idx_t track = startTrack; track < endTrack; ++track) {
+                    const mu::engraving::EngravingItem* item = segment->element(track);
+                    if (!item || !item->isChordRest()) {
+                        continue;
+                    }
+                    for (const mu::engraving::Lyrics* lyrics : mu::engraving::toChordRest(item)->lyrics()) {
+                        if (!lyrics->plainText().trimmed().empty()) {
+                            verseCount = std::max(verseCount, lyrics->verse() + 1);
+                        }
+                    }
+                }
+            }
+        }
+        editState.lyricsVerseCount = verseCount;
+        return editState;
+    }
+
     bool currentEditState(msr::render::ScoreEditState& output, std::string& errorMessage) const
     {
         if (!supportsEditing()) {

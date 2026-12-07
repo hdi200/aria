@@ -726,6 +726,17 @@ actor LiveScoreRenderSession {
         return editState
     }
 
+    /// Moves lyrics entry to `verse` (0 = verse 1) on the selected lyric's or note's chord.
+    func selectLyricsVerse(_ verse: Int) throws -> ScoreEditingState {
+        guard supportsEditing else {
+            return inactiveEditingState()
+        }
+
+        let editState = try makeEditingState(from: bridgeSession.selectLyricsVerse(verse))
+        invalidateCachedPlaybackArtifacts()
+        return editState
+    }
+
     func addRepeatJump(_ repeatJumpKind: String) throws -> ScoreEditingState {
         guard supportsEditing else {
             return inactiveEditingState()
@@ -1771,7 +1782,9 @@ actor LiveScoreRenderSession {
                     panelColumn: Int(pad.panelColumn)
                 )
             },
-            activeDrumPitch: editState.activeDrumPitch >= 0 ? Int(editState.activeDrumPitch) : nil
+            activeDrumPitch: editState.activeDrumPitch >= 0 ? Int(editState.activeDrumPitch) : nil,
+            lyricsVerse: max(0, Int(editState.lyricsVerse)),
+            lyricsVerseCount: max(1, Int(editState.lyricsVerseCount))
         )
     }
 

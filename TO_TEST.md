@@ -12,6 +12,37 @@ individual fixture below. Physical Android camera quality, physical iPad/stylus,
 release legal-screen access and billing/account checks remain unverified.
 
 
+## Lyrics verses and footer date (December 6; IOS-067, BUG-053)
+
+Engine change: rebuild the iOS render core and the Android engine before testing.
+
+**Lyrics verses (IOS-067).** The lyrics bar now starts with a Verse stepper (up arrow, "Verse 1",
+down arrow).
+- [ ] Select the first note of a melody, Text > Lyrics, type "one two three" with spaces. The
+      stepper shows Verse 1; up is greyed out.
+- [ ] Tap the first note again: the panel shows "one" (verse 1's lyric), not an empty new verse.
+- [ ] Tap the down arrow: the stepper shows Verse 2 and the field is empty. Type "uno dos tres":
+      the words go on a second line under the same notes, aligned with verse 1.
+- [ ] Type a syllable without a space and tap the down or up arrow: the syllable stays on the
+      verse it was typed on.
+- [ ] Tap another note of the melody: the stepper stays on Verse 2 and typing goes on line 2.
+- [ ] On a note with only verse 1, down starts Verse 2; on an empty new verse, down is greyed
+      out until something is typed. Up from Verse 2 goes back to verse 1's lyric.
+- [ ] Tap an existing verse-2 word on the page: the panel opens on Verse 2 with that word.
+- [ ] Close the panel on an empty verse: no empty lyric is left (Review Score Fixes stays quiet
+      on reopen). Undo removes the verse-2 words.
+- [ ] iPhone (phone layout) and iPad, and Android phone and tablet: the stepper fits beside the
+      field and the Extend button, in English, German and Japanese.
+- [ ] Save, open in desktop MuseScore 4.7.7 and 4.7.6: verse 2 is on the second line, in the
+      default lyric style, and Ctrl+Down from verse 1 reaches it.
+
+**Footer date (BUG-053).** In desktop MuseScore, give a score a footer with `Last updated $M $m`
+(Format > Style > Header & Footer), save, and copy it to the device.
+- [ ] Open it in Aria: the footer shows the file's date and time (e.g. "2026-12-06 14:05:09"),
+      not "YYYY-MM-DD HH:mm:ss". Same on Android.
+- [ ] Edit and save in Aria, close and reopen: the footer shows the new save time.
+- [ ] Export PDF: the footer in the PDF shows the same date.
+
 ## Localized labels on tablets (December 4; branch `ios-065-localization`)
 
 Switch Aria to German, then French, Italian and Japanese (Aria's Settings → Language).

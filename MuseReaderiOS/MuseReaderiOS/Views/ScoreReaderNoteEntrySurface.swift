@@ -56,6 +56,7 @@ struct ScoreReaderNoteEntrySurface: View {
     let addLyricsTextAction: (String, Bool) -> Void
     let addLyricsHyphenAction: (String) -> Void
     let addLyricsMelismaAction: (String) -> Void
+    let selectLyricsVerseAction: (Int) -> Void
     let addRepeatJumpAction: (String) -> Void
     let addExpressionAction: (String) -> Void
     let addLayoutBreakAction: (String) -> Void
@@ -735,6 +736,9 @@ struct ScoreReaderNoteEntrySurface: View {
                 insertAction: addLyricsTextAction,
                 hyphenAction: addLyricsHyphenAction,
                 melismaAction: addLyricsMelismaAction,
+                verse: editingState.lyricsVerse,
+                verseCount: editingState.lyricsVerseCount,
+                selectVerseAction: selectLyricsVerseAction,
                 cancelAction: {
                     selectedToolCategory = .text
                     selectModeAction()
@@ -913,6 +917,9 @@ struct ScoreReaderNoteEntrySurface: View {
                 insertAction: addLyricsTextAction,
                 hyphenAction: addLyricsHyphenAction,
                 melismaAction: addLyricsMelismaAction,
+                verse: editingState.lyricsVerse,
+                verseCount: editingState.lyricsVerseCount,
+                selectVerseAction: selectLyricsVerseAction,
                 cancelAction: {
                     selectedToolCategory = .text
                     selectModeAction()

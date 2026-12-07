@@ -142,6 +142,7 @@
 #include "global/types/translatablestring.h"
 #include "score_render_application_stub.h"
 #include "io/buffer.h"
+#include "io/fileinfo.h"
 #include "log.h"
 #include "importexport/musicxml/internal/import/importmusicxml.h"
 #include "importexport/midi/internal/midiexport/exportmidi.h"

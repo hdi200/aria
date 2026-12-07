@@ -400,6 +400,13 @@ bool msr::render::ScoreRenderSession::finishLyricsEntry(ScoreEditState& output, 
     return m_impl->finishLyricsEntry(output, errorMessage);
 }
 
+bool msr::render::ScoreRenderSession::selectLyricsVerse(const int verse,
+                                                        ScoreEditState& output,
+                                                        std::string& errorMessage)
+{
+    return m_impl->selectLyricsVerse(verse, output, errorMessage);
+}
+
 bool msr::render::ScoreRenderSession::addRepeatJump(const std::string& repeatJumpKind,
                                                      ScoreEditState& output,
                                                      std::string& errorMessage)

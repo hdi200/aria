@@ -233,6 +233,8 @@ func makeEditState(_ state: msr.render.ScoreEditState) -> MSREditState {
                    stemUp: pad.stemUp, panelRow: Int(pad.panelRow), panelColumn: Int(pad.panelColumn))
     }
     editState.activeDrumPitch = Int(state.activeDrumPitch)
+    editState.lyricsVerse = Int(state.lyricsVerse)
+    editState.lyricsVerseCount = Int(state.lyricsVerseCount)
     return editState
 }
 

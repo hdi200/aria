@@ -381,6 +381,10 @@ struct ScoreReaderLyricsEntryPanel: View {
     let insertAction: (String, Bool) -> Void
     let hyphenAction: (String) -> Void
     let melismaAction: (String) -> Void
+    /// The verse being entered (0 = verse 1) and the verses the staff has.
+    let verse: Int
+    let verseCount: Int
+    let selectVerseAction: (Int) -> Void
     let cancelAction: () -> Void
 
     init(
@@ -390,6 +394,9 @@ struct ScoreReaderLyricsEntryPanel: View {
         insertAction: @escaping (String, Bool) -> Void,
         hyphenAction: @escaping (String) -> Void,
         melismaAction: @escaping (String) -> Void,
+        verse: Int = 0,
+        verseCount: Int = 1,
+        selectVerseAction: @escaping (Int) -> Void = { _ in },
         cancelAction: @escaping () -> Void
     ) {
         self.selectionID = selectionID
@@ -398,6 +405,9 @@ struct ScoreReaderLyricsEntryPanel: View {
         self.insertAction = insertAction
         self.hyphenAction = hyphenAction
         self.melismaAction = melismaAction
+        self.verse = verse
+        self.verseCount = verseCount
+        self.selectVerseAction = selectVerseAction
         self.cancelAction = cancelAction
         _lyricsText = State(initialValue: initialText)
         _activeSelectionID = State(initialValue: selectionID)
@@ -437,6 +447,7 @@ struct ScoreReaderLyricsEntryPanel: View {
 
     private var standardBody: some View {
         HStack(spacing: isPhoneInterface ? 8 : 12) {
+            verseStepper
             textField
             extensionButton
             dismissButton
@@ -452,6 +463,7 @@ struct ScoreReaderLyricsEntryPanel: View {
     private var phoneEmbeddedBody: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
+                verseStepper
                 textField
                     .frame(maxWidth: .infinity)
                     .frame(height: 44)
@@ -508,6 +520,73 @@ struct ScoreReaderLyricsEntryPanel: View {
         .buttonStyle(.plain)
         .disabled(!isInsertEnabled)
         .accessibilityLabel(AriaStrings.text("Extend lyric syllable"))
+    }
+
+    /// Verse 1, 2, 3…: up and down move lyrics entry to the verse line above or below on the
+    /// same note, as desktop's Ctrl+Up/Down. Down goes one past the last verse to start a new one.
+    private var verseStepper: some View {
+        let chevronWidth: CGFloat = isPhoneInterface ? 28 : 32
+        let height: CGFloat = isPhoneInterface ? 44 : 48
+        return HStack(spacing: 0) {
+            Button(action: { changeVerse(to: verse - 1) }) {
+                Image(systemName: "chevron.up")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Color.black.opacity(canSelectPreviousVerse ? 0.72 : 0.22))
+                    .frame(width: chevronWidth, height: height)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(!canSelectPreviousVerse)
+            .accessibilityLabel(AriaStrings.text("Previous verse"))
+
+            VStack(spacing: 0) {
+                Text(AriaStrings.text("Verse"))
+                    .font(.system(size: 9, weight: .semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Text("\(verse + 1)")
+                    .font(.system(size: 18, weight: .semibold, design: .rounded))
+                    .monospacedDigit()
+            }
+            .foregroundStyle(Color.black.opacity(0.72))
+            .frame(width: isPhoneInterface ? 36 : 40, height: height)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(AriaStrings.text("Verse {0}", "\(verse + 1)"))
+
+            Button(action: { changeVerse(to: verse + 1) }) {
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Color.black.opacity(canSelectNextVerse ? 0.72 : 0.22))
+                    .frame(width: chevronWidth, height: height)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(!canSelectNextVerse)
+            .accessibilityLabel(AriaStrings.text("Next verse"))
+        }
+        .background(Color.black.opacity(0.04), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+    }
+
+    private var canSelectPreviousVerse: Bool {
+        isInsertEnabled && verse > 0
+    }
+
+    /// The next verse exists, or this verse has lyrics and the next would be a new one.
+    private var canSelectNextVerse: Bool {
+        isInsertEnabled && verse < verseCount && verse + 1 < ScoreReaderState.maxLyricsVerses
+    }
+
+    private func changeVerse(to newVerse: Int) {
+        guard isInsertEnabled, newVerse >= 0, newVerse != verse else {
+            return
+        }
+        // A syllable typed and not yet entered is kept on this verse, as desktop ends editing
+        // the lyric before moving to the next verse.
+        if let typed = lyricsText.trimmedToNil, typed != initialText.trimmedToNil {
+            insertAction(typed, false)
+        }
+        lyricsText = ""
+        selectVerseAction(newVerse)
     }
 
     private var dismissButton: some View {

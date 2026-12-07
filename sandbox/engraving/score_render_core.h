@@ -227,6 +227,11 @@ struct ScoreEditState {
     std::vector<DrumPadInfo> drumPads;
     //! The drum the next pad-less entry (a staff tap) uses, or the selected drum note's pitch.
     int activeDrumPitch = -1;
+    //! The lyrics verse being entered (0 = verse 1): the selected lyric's, or the verse lyrics
+    //! entry goes on when a note is selected.
+    int lyricsVerse = 0;
+    //! Verses used on the selection's staff (highest verse + 1), at least 1.
+    int lyricsVerseCount = 1;
     bool createMultiMeasureRests = false;
     bool hideEmptyStaves = false;
     double pageWidthMillimeters = 210.0;
@@ -475,6 +480,10 @@ public:
     bool addLyricsMelisma(const std::string& text, ScoreEditState& output, std::string& errorMessage);
     bool addLyricsHyphen(const std::string& text, ScoreEditState& output, std::string& errorMessage);
     bool finishLyricsEntry(ScoreEditState& output, std::string& errorMessage);
+    // Moves lyrics entry to `verse` (0 = verse 1) on the selected lyric's or note's chord,
+    // creating that verse's lyric when it has none, as desktop's Ctrl+Up/Down. Later entry on
+    // other notes stays on this verse.
+    bool selectLyricsVerse(int verse, ScoreEditState& output, std::string& errorMessage);
     bool addRepeatJump(const std::string& repeatJumpKind, ScoreEditState& output, std::string& errorMessage);
     bool addExpression(const std::string& expressionKind, ScoreEditState& output, std::string& errorMessage);
     bool retargetSelectedExpressionEndpoint(bool startEndpoint, int pageIndex, double normalizedX, double normalizedY, ScoreEditState& output, std::string& errorMessage);

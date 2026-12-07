@@ -3,6 +3,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstdlib>
+#include <ctime>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -16,6 +17,7 @@
 #include <stdexcept>
 #include <string>
 #include <system_error>
+#include <utime.h>
 #include <vector>
 
 #include <QFont>
@@ -1853,6 +1855,59 @@ void testViewingKeyWithFileInfoFooter(const std::filesystem::path& root)
     expect(pageCount > 0, "The transposed view has no pages");
 }
 
+// A header or footer with $M/$m shows the file's last-modified date and time, as desktop does.
+// The engine's LocalFileInfoProvider reported every score as newly created, so Aria printed the
+// placeholders "YYYY-MM-DD" and "HH:mm:ss". The page of a score saved on another date must
+// differ; saved on the same date, it must not (the check can tell them apart).
+void testFooterShowsLastModifiedDate(const std::filesystem::path& root)
+{
+    std::string xml = scoreXml(0, { { 60, 14 } }, 2);
+    const size_t scoreTag = xml.find("<Score>");
+    expect(scoreTag != std::string::npos, "Could not add the footer fixture style");
+    xml.insert(scoreTag + std::string("<Score>").size(), R"MSCX(
+    <Style>
+      <showFooter>1</showFooter>
+      <footerFirstPage>1</footerFirstPage>
+      <footerOddEven>0</footerOddEven>
+      <oddFooterC>Last updated $M $m</oddFooterC>
+    </Style>)MSCX");
+
+    auto renderWithModificationDate = [&](const std::string& name, const int year, const int month, const int day) {
+        // The same file name in each folder: the PDF carries the score's title.
+        std::filesystem::create_directories(root / name);
+        const std::filesystem::path scorePath = root / name / "footer-date.mscx";
+        writeFile(scorePath, xml);
+        std::tm date {};
+        date.tm_year = year - 1900;
+        date.tm_mon = month - 1;
+        date.tm_mday = day;
+        date.tm_hour = 23;
+        date.tm_min = 30;
+        date.tm_isdst = -1;
+        const std::time_t time = std::mktime(&date);
+        struct utimbuf times { time, time };
+        expect(utime(scorePath.string().c_str(), &times) == 0, "Could not set the file's modification date");
+
+        std::string error;
+        auto session = msr::render::ScoreRenderSession::open(scorePath.string(), error);
+        expect(session != nullptr, "Could not open " + name + ": " + error);
+        msr::render::RenderedPage page;
+        expect(session->renderPage(0, 72, page, error), "Could not render " + name + ": " + error);
+        const std::vector<std::uint8_t>& bytes = page.pdfData.empty() ? page.pngData : page.pdfData;
+        expect(!bytes.empty(), "The footer page did not render");
+        // The PDF's own dates and random document ID (also in its XMP metadata) change on every render.
+        static const std::regex volatileFields(
+            R"(/(CreationDate|ModDate) \([^)]*\)|/ID \[[^\]]*\]|uuid:[0-9a-f-]+|\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[-+Z][0-9:]*)");
+        return std::regex_replace(std::string(bytes.begin(), bytes.end()), volatileFields, "");
+    };
+
+    const std::string march = renderWithModificationDate("footer-date-march", 2024, 3, 15);
+    const std::string marchAgain = renderWithModificationDate("footer-date-march-again", 2024, 3, 15);
+    const std::string july = renderWithModificationDate("footer-date-july", 2025, 7, 1);
+    expect(march == marchAgain, "The same file date should render the same page");
+    expect(march != july, "The footer should show each file's own last-modified date, not a placeholder");
+}
+
 void testTransposeToKeyStaysInsideTheSelection(const std::filesystem::path& root)
 {
     std::ostringstream xml;
@@ -2034,6 +2089,65 @@ void testLyricsEntryMatchesDesktop(const std::filesystem::path& root)
         expect(session->undo(state, error), "Second undo failed: " + error);
         expect(countOccurrences(saveSnapshot(*session, root, "lyrics-close-undone"), "<Lyrics>") == 0, "Undo should remove the lyrics");
     }
+}
+
+// Verses: entry goes on the chosen verse, on the same notes, and stays there when another note
+// is tapped; verse 2 is saved as <no>1</no> with the even-line style it gets by default, as
+// desktop 4.7 writes it.
+void testLyricsVerses(const std::filesystem::path& root)
+{
+    const std::vector<NoteSpec> fourNotes = { { 60, 14 }, { 62, 16 }, { 64, 18 }, { 65, 13 } };
+    msr::render::ScoreEditState state;
+    std::string error;
+    auto session = openSession(root, "lyrics-verses", scoreXml(0, fourNotes, 1));
+    auto selectPitch = [&](const int pitch) {
+        std::map<int, LocatedItem> notes = locateNotesByPitch(*session);
+        expect(notes.count(pitch), "Could not locate a note");
+        expect(session->selectElement(0, notes[pitch].x, notes[pitch].y, 1.0, state, error), "Could not select a note: " + error);
+    };
+
+    selectPitch(60);
+    expect(session->selectAttachedLyrics(state, error), "Opening lyrics failed: " + error);
+    expect(state.lyricsVerse == 0 && state.lyricsVerseCount == 1, "Lyrics should start on verse 1");
+    expect(session->addLyricsText("one", true, state, error), "one failed: " + error);
+    expect(session->addLyricsText("two", false, state, error), "two failed: " + error);
+    expect(session->finishLyricsEntry(state, error), "Closing lyrics failed: " + error);
+
+    // Reopening lyrics on a note with a verse-1 lyric selects that lyric, not a new verse.
+    selectPitch(60);
+    expect(session->selectAttachedLyrics(state, error), "Reopening lyrics failed: " + error);
+    expect(state.selection.textKind == "Lyrics" && state.selection.textContent == "one", "Reopening should select verse 1's lyric");
+
+    expect(session->selectLyricsVerse(1, state, error), "Moving to verse 2 failed: " + error);
+    expect(state.lyricsVerse == 1 && state.selection.textKind == "Lyrics" && state.selection.textContent.empty(),
+           "Verse 2 should start with an empty lyric on the same note");
+    expect(session->addLyricsText("uno", true, state, error), "uno failed: " + error);
+    expect(session->addLyricsText("dos", false, state, error), "dos failed: " + error);
+    expect(state.lyricsVerse == 1 && state.lyricsVerseCount == 2, "The staff should report two verses");
+
+    // A tapped note continues the verse being entered.
+    selectPitch(64);
+    expect(state.lyricsVerse == 1, "The verse should stay on verse 2 after tapping a note");
+    expect(session->addLyricsText("tres", false, state, error), "tres failed: " + error);
+
+    // Back up to verse 1 on that note, then leave without typing: no empty lyric is kept.
+    expect(session->selectLyricsVerse(0, state, error), "Moving back to verse 1 failed: " + error);
+    expect(state.lyricsVerse == 0, "The verse should be verse 1 again");
+    expect(session->finishLyricsEntry(state, error), "Closing lyrics failed: " + error);
+
+    const std::string saved = saveSnapshot(*session, root, "lyrics-verses");
+    expect(countOccurrences(saved, "<Lyrics>") == 5, "one two / uno dos tres should be the only lyrics");
+    expect(countOccurrences(saved, "<no>1</no>") == 3, "uno, dos and tres should be verse 2");
+    expect(saved.find("<no>2</no>") == std::string::npos, "There should be no third verse");
+    expect(saved.find("lyrics_odd") == std::string::npos && saved.find("lyrics_even") == std::string::npos,
+           "Verse lyrics should use the default odd/even style, not an override");
+    const size_t uno = saved.find("<text>uno</text>");
+    expect(uno != std::string::npos && saved.rfind("<Lyrics>", uno) != std::string::npos
+               && saved.find("<no>1</no>", saved.rfind("<Lyrics>", uno)) < uno,
+           "uno should be saved in verse 2");
+
+    // Out of range verses are refused.
+    expect(!session->selectLyricsVerse(-1, state, error), "A negative verse should be refused");
 }
 
 // Adding instruments follows desktop's NotationParts::insertNewParts: the new staves take the
@@ -3788,6 +3902,8 @@ int main()
     passed &= runTest("drum kit on a pitched staff is offered as a repair",
                       [&] { testDrumKitOnPitchedStaffIsOfferedAsARepair(testDirectory.path); });
     passed &= runTest("lyrics entry matches desktop", [&] { testLyricsEntryMatchesDesktop(testDirectory.path); });
+    passed &= runTest("lyrics verses", [&] { testLyricsVerses(testDirectory.path); });
+    passed &= runTest("footer shows the file's last-modified date", [&] { testFooterShowsLastModifiedDate(testDirectory.path); });
     passed &= runTest("transpose to key moves each selected staff by the same amount",
                       [&] { testTransposeToKeyMovesEachSelectedStaffByTheSameAmount(testDirectory.path); });
     passed &= runTest("measure selections carry instrument context", [&] { testMeasureSelectionCarriesInstrumentContext(testDirectory.path); });
