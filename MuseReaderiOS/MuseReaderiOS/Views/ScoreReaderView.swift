@@ -1439,14 +1439,28 @@ struct ScoreReaderView: View {
         // SwiftUI to re-push preferredStatusBarHidden. Otherwise the bar can stay
         // collapsed after unlock and the library underlaps the status bar.
         .statusBarHidden(scenePhase == .active)
-        .background(
-            ScoreReaderKeyboardShortcutView(
-                isEnabled: keyboardShortcutsAreEnabled,
-                drumShortcuts: keyboardDrumShortcuts,
-                action: handleKeyboardShortcut
-            )
-            .frame(width: 0, height: 0)
+        .background(keyboardShortcutLayer)
+    }
+
+    /// The drum keys read `editingState`, which changes on every edit. On Android that read
+    /// gets its own scope; at the reader's top level it rebuilt the whole screen after each
+    /// note (about 280 ms a frame on a Galaxy Tab A9+).
+    @ViewBuilder
+    private var keyboardShortcutLayer: some View {
+        #if os(Android)
+        AndroidReaderObservationScope { keyboardShortcutView }
+        #else
+        keyboardShortcutView
+        #endif
+    }
+
+    private var keyboardShortcutView: some View {
+        ScoreReaderKeyboardShortcutView(
+            isEnabled: keyboardShortcutsAreEnabled,
+            drumShortcuts: keyboardDrumShortcuts,
+            action: handleKeyboardShortcut
         )
+        .frame(width: 0, height: 0)
     }
 
     /// Closing the fix sheet with issues left unfixed is a decision: those kinds are not
