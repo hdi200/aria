@@ -6809,7 +6809,9 @@ public:
 
     bool canRenderFrom(const int startFrame) const
     {
-        if (m_empty) {
+        // Past the last event (and its tail) render() returns silence without the
+        // synths, so the stream never has to be rebuilt there.
+        if (m_empty || startFrame >= m_lastEventFrame) {
             return true;
         }
         return startFrame + 2 >= m_currentFrame
@@ -6980,6 +6982,10 @@ public:
                     output.partSamples[program.mixerId()].assign(output.interleavedSamples.size(), 0.0f);
                 }
             }
+            // Move past this chunk, so the next tail chunk continues the stream. Otherwise
+            // each one looks like a seek and rebuilds the synths under the FluidSynth lock,
+            // which starves Android's audio callback in the last bars (BUG-052).
+            m_currentFrame = std::max(m_currentFrame, startFrame + requestedFrames);
             std::cout << "MuseReader event playback render: silent tail chunk"
                       << " tracks=" << m_sequence.stats.trackCount
                       << " noteEvents=" << m_sequence.stats.noteEventCount

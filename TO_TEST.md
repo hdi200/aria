@@ -12,6 +12,20 @@ individual fixture below. Physical Android camera quality, physical iPad/stylus,
 release legal-screen access and billing/account checks remain unverified.
 
 
+## No crackle in the last measure on Android (December 6; BUG-052)
+
+Engine change: rebuild the Android engine (and the iOS render core) before testing. Needs a
+real Android phone or a cloud phone: the emulator's 40 ms audio buffer hides the crackle.
+
+- [ ] Galaxy S25 (or another fast phone): play a score that ends on a sustained chord (Maple
+      Leaf Rag, or any piano or string score) to the end. The last measure and the ring-out
+      sound clean, with no crackle or dropouts.
+- [ ] Same score with the Chord Entry or note preview open, if possible: no crackle at the end.
+- [ ] logcat (`adb logcat -s AriaEngine`) while the last measure plays: the "silent tail
+      chunk" lines say `persistent=reuse`, not `persistent=reset`.
+- [ ] Play from here near the end, loop the last two bars, and play again after it finishes:
+      playback restarts normally and the audio matches what was heard before.
+
 ## Lyrics verses and footer date (December 6; IOS-067, BUG-053)
 
 Engine change: rebuild the iOS render core and the Android engine before testing.
