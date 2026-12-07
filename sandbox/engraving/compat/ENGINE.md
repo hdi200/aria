@@ -1,9 +1,24 @@
 # Aria's MuseScore engine
 
 `src/`, `share/`, `buildscripts/`, `thirdparty/`, `fonts/` and the root CMake files are
-MuseScore Studio **4.7.7** (tag `v4.7.7`, commit `b750c43`) plus a small set of Aria
-patches listed below. Aria saves genuine 4.70 files that 4.7.5, 4.7.6 and 4.7.7 open without
-warnings (4.7.7 kept file format 4.70).
+MuseScore Studio **4.7.8** (tag `v4.7.8`, commit `f40e076`) plus a small set of Aria
+patches listed below. Aria saves genuine 4.70 files that 4.7.5 through 4.7.8 open without
+warnings (4.7.8 kept file format 4.70).
+
+December 7, 2026: moved from 4.7.7 to 4.7.8 the same way. The patch (151 files, 79 of them
+translations) applied with no conflicts and no binary changes. What matters to Aria is one
+upstream crash fix: spanners (hairpins, slurs, gradual tempo changes, MEI/Capella/Overture/Guitar
+Pro imports) are now created on the score's dummy rather than on one of its stand-ins (the
+dummy's segment, or a real measure or system), and `EngravingObject::setScore` moves an item
+hanging on the old score's dummy or any of its stand-ins to the new score's dummy. Before, a
+part's linked copy could keep the main score's dummy segment as its parent and be freed with
+the wrong score. Alongside it, `Selection::removeLostWith` and `Score::isLostWith` also drop a
+deleted spanner's segments from a selection (a spanner does not delete its segments). This
+overlaps Aria's `moveToDummy` line in `undoAddElement` (see below), which stays: it also covers
+a spanner whose parent is a real segment of the main score, which `setScore` leaves alone. The rest is desktop-only: a MuseHub launcher and Muse
+Sounds page changes, the welcome and first-launch dialogs, `IInteractive::canOpenApp` becoming
+asynchronous (the old call is `canOpenAppSync`; Aria's bridge uses neither), playback device
+items, braille slurs, and translations. 4.7.8 contains none of the patches below.
 
 November 21, 2026: moved from 4.7.6 to 4.7.7 the same way as the 4.7.6 move below. The patch
 (249 files) applied with no conflicts and no binary changes. What matters to Aria: new
@@ -20,10 +35,10 @@ over unchanged.
 Before September 2026 the engine was an April 2026 snapshot of upstream `main`
 (commit `e280c3b6`, format 5.00) that relabeled its saves as 4.70. That relabel is gone.
 
-## Aria patches on top of 4.7.7
+## Aria patches on top of 4.7.8
 
 They were first made on a branch `aria-475` (based on `v4.7.5`) in a separate MuseScore
-clone. To see the current patch set, diff these folders against a checkout of `v4.7.7`.
+clone. To see the current patch set, diff these folders against a checkout of `v4.7.8`.
 
 Headless editing (Play Console build 23 regressions):
 - `framework/global/internal/interactive.cpp`: synchronous standard dialogs with no UI
@@ -147,7 +162,7 @@ Compiler fixes: `global/api/interactiveapi.cpp` (Qt 6.11 needs `<QMetaEnum>`),
 `fluidsynth_priv.h`, `playback/renderers/bendsrenderer.cpp`.
 
 Bridge-side adaptations (in `sandbox/engraving/`, not the engine):
-- `score_render_application_stub.h` reports version 4.7.7 / revision b750c43, which the
+- `score_render_application_stub.h` reports version 4.7.8 / revision f40e076, which the
   engine writes into `<programVersion>`/`<programRevision>`.
 - Files newer than 4.70 (MuseScore 5) are opened anyway, like desktop's "Open anyway",
   and saved back as 4.70 (`loadScoreForRenderCore`).
@@ -163,12 +178,13 @@ Bridge-side adaptations (in `sandbox/engraving/`, not the engine):
 
 ## Updating to a newer MuseScore release
 
-How the moves to 4.7.6 and 4.7.7 were done (no patch branch needed):
+How the moves to 4.7.6, 4.7.7 and 4.7.8 were done (no patch branch needed):
 
 1. Download the new release's source (`codeload.github.com/musescore/MuseScore/tar.gz/refs/tags/<tag>`)
    and extract the current tag from git (`git archive <tag>`; the 4.7.7 move downloaded both tags instead).
 2. Diff the engine folders (`src share buildscripts thirdparty fonts` and the root CMake files)
-   between the two and apply that patch here with `patch -p1`; resolve any conflict with an
+   between the two and apply that patch here with `patch -p1 -t -i <file>` (`-t`: without it
+   `patch` can stop and wait at a prompt); resolve any conflict with an
    Aria patch by hand and copy changed binary files. The GitHub source archive leaves out
    `buildscripts/ci/crashdumps`, so restore that folder from git afterwards.
 3. Update the version and revision in `sandbox/engraving/score_render_application_stub.h`.

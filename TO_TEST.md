@@ -12,6 +12,20 @@ individual fixture below. Physical Android camera quality, physical iPad/stylus,
 release legal-screen access and billing/account checks remain unverified.
 
 
+## MuseScore 4.7.8 engine (December 7)
+
+Engine change: rebuild the iOS render core and the Android engine before testing.
+
+- [ ] **Hairpins in parts:** in a score with parts, add a crescendo hairpin in the full score,
+  open the part (it's there), then undo, add another hairpin and close the score. No crash.
+- [ ] **Select a hairpin in a part,** switch to the full score, undo the hairpin there, make
+  another edit, and go back to the part. No crash; nothing stale stays selected.
+- [ ] **Import** a MusicXML file with hairpins and a rit./accel. line, show a part, and close
+  the score. No crash.
+- [ ] **Save** a score and open it in desktop MuseScore 4.7.6 and 4.7.7 (and 4.7.8 if installed):
+  no warning.
+- [ ] **Android:** the same checks after rebuilding `libaria_engine.so`.
+
 ## No crackle in the last measure on Android (December 6; BUG-052)
 
 Engine change: rebuild the Android engine (and the iOS render core) before testing. Needs a
