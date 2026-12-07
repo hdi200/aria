@@ -92,4 +92,16 @@ struct ScoreReaderChordBuilderTests {
         #expect(draft.text.isEmpty)
         #expect(!draft.hasChord)
     }
+
+    @Test func aLowercaseChordUnlocksTheKeys() {
+        for saved in ["c", "c7", "eb", "bb7", "f#m", "c/b", "c/bb", "g/e"] {
+            let draft = ScoreReaderChordBuilderDraft(text: saved)
+            #expect(draft.hasChord, "\(saved)")
+            #expect(draft.isComplete, "\(saved)")
+        }
+        #expect(typed(["7", "b", "9"], from: "c").text == "c7b9")
+        #expect(!typed(["7", "b"], from: "c").isComplete)
+        #expect(typed(["min", "maj", "7"], from: "c").text == "cmin(maj7)")
+        #expect(!ScoreReaderChordBuilderDraft(text: "C/b").isComplete)
+    }
 }
