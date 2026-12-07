@@ -13,11 +13,11 @@ public:
     muse::String name() const override { return u"MuseScore Studio"; }
     muse::String title() const override { return u"MuseScore Studio"; }
     bool unstable() const override { return false; }
-    muse::Version version() const override { return muse::Version(4, 7, 7); }
+    muse::Version version() const override { return muse::Version(4, 7, 8); }
     muse::Version fullVersion() const override { return version(); }
 
     muse::String build() const override { return u""; }
-    muse::String revision() const override { return u"b750c43"; }
+    muse::String revision() const override { return u"f40e076"; }
 
     RunMode runMode() const override { return RunMode::ConsoleApp; }
     bool noGui() const override { return true; }

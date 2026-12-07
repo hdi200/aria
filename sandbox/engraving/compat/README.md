@@ -1,8 +1,8 @@
 # MuseScore 4.7.x round-trip check
 
 Aria users move scores between the iPad and desktop MuseScore Studio. The current
-stable desktop release is 4.7.7, which uses file format 4.70 (as 4.7.5 and 4.7.6 do). Aria's engine is
-MuseScore 4.7.7 plus a few Aria patches (see ENGINE.md), and every save has to come
+stable desktop release is 4.7.8, which uses file format 4.70 (as 4.7.5 to 4.7.7 do). Aria's engine is
+MuseScore 4.7.8 plus a few Aria patches (see ENGINE.md), and every save has to come
 back to 4.7.5 intact. This check proves that on a corpus of scores. Run it after any
 engine change or upstream merge.
 
