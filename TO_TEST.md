@@ -12,6 +12,27 @@ individual fixture below. Physical Android camera quality, physical iPad/stylus,
 release legal-screen access and billing/account checks remain unverified.
 
 
+## Chord Entry and tool tabs appear in one step on Android (December 7)
+
+Shared Swift changes (`revealActiveNotation` in `ScoreReaderView`, key rows in
+`ScoreReaderChordEntry`), Android only, no engine rebuild.
+- [ ] Android tablet, Edit: open Chord Entry (Text tab → Chord). The panel and its keys appear
+      at once, with no keys stretching in over about a second. Same when closing it.
+- [ ] Android phone and tablet, portrait and landscape: open Chord Entry, rotate, open it again.
+      All four key rows fill the panel's width with equal keys, the ♭/# divider sits after B,
+      and nothing is clipped or overflows after the rotation (the first open after a rotation
+      re-measures the width).
+- [ ] Android: switch between the tool tabs (Note Entry, Select, Text, Expression, Layout) and
+      turn Note Entry on and off: the panel changes at once and nothing slides or stretches.
+- [ ] Android: after an edit, a tool change, Next/Previous and a selection on another page, the
+      score still scrolls to show the selected bar (it now jumps instead of gliding). Also
+      zoomed in, and with the active-notation focus on.
+- [ ] iPhone/iPad: the same scroll still glides to the selected bar as before (iOS unchanged).
+- [ ] Android tablet, Edit, Layout tab: add a system break on page 2 of a long score (Goldberg).
+      After about half a second a spinner with "Updating layout…" shows under the top bar and
+      goes away when the page updates. Undo it: the same. Quick edits (notes, Octave) never
+      show it. Check one translated language (German) shows its label.
+
 ## Faster pitch edits on Android (December 7; BUG-051)
 
 Shared Swift change, no engine rebuild.
