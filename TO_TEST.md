@@ -12,6 +12,29 @@ individual fixture below. Physical Android camera quality, physical iPad/stylus,
 release legal-screen access and billing/account checks remain unverified.
 
 
+## Android crash fixes from Play vitals (December 7; BUG-056)
+
+Engine and bridge changed: rebuild the render core and engine (`build-render-core.sh`,
+`build-engine.sh`) before building the app.
+- [ ] Android tablet (largest screen available), View and Edit: open a long score and zoom in
+      to the maximum (pinch until it stops). No crash. The page shadow is still soft and blurred
+      around the page edge, as before, at normal zoom and zoomed in.
+- [ ] Android phone: the page shadow and other card shadows (library tiles, panels) look as
+      before: soft, rounded, and offset downward.
+- [ ] Android 9 device or emulator (API 28): open a score and tap, scroll and pinch. No crash on
+      the first touch.
+- [ ] Android, Edit: select a note, change the time signature of its bar, then drag over a few
+      bars. No crash; the dragged bars are highlighted. Repeat after adding a tuplet on a selected
+      rest, and after Undo.
+- [ ] Android, Edit, a part view that shows multi-bar rests:
+      insert or delete bars before a multi-bar rest, then drag over it and over the bars around
+      it. No crash; the selection starts at the first bar of the rest.
+- [ ] Android and iPhone, Edit: select a note, More → Transpose score (by interval, then to a
+      key), with the full score and with a part shown. No crash, the score transposes, and the
+      selection stays on the same bar when it still exists.
+- [ ] iPhone/iPad: the same bar-drag and transpose steps (shared engine). Nothing changes there
+      except that these crashes can't happen.
+
 ## Chord Entry and tool tabs appear in one step on Android (December 7)
 
 Shared Swift changes (`revealActiveNotation` in `ScoreReaderView`, key rows in

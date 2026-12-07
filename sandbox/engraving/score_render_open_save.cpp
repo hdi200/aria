@@ -584,6 +584,7 @@ public:
 
             score->setLayoutAll();
             score->doLayout();
+            score->selection().removeUnplacedElements();
         }
 
         m_masterScore->setPlaylistDirty();
@@ -643,6 +644,7 @@ public:
 
             score->setLayoutAll();
             score->doLayout();
+            score->selection().removeUnplacedElements();
         }
 
         m_masterScore->setPlaylistDirty();
@@ -702,6 +704,8 @@ public:
             }
             score->setLayoutAll();
             score->doLayout();
+            // Layout can replace a part's multi-bar rests while that part keeps them selected.
+            score->selection().removeUnplacedElements();
             ++laidOutScores;
         }
         m_masterScore->cmdState() = commandStateBeforeSave;

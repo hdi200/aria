@@ -120,7 +120,9 @@
         }
 
         mu::engraving::Score* score = activeScore();
-        const mu::engraving::Selection previousSelection = score->selection();
+        // The range goes back by position, not as a Selection copy whose item list would be
+        // put back as it was; nothing is deleted between here and the restore.
+        const SelectionToRestore previousSelection = selectionToRestore(score);
         const mu::engraving::InputState previousInputState = score->inputState();
         const bool selected = selectMeasureRange(
             pageIndex,
@@ -131,7 +133,7 @@
             output,
             errorMessage
         );
-        score->setSelection(previousSelection);
+        restoreSelection(score, previousSelection, false);
         score->setInputState(previousInputState);
         return selected;
     }
