@@ -20,7 +20,10 @@ struct ScoreReaderChordBuilderDraft {
     /// spellings of imported chords.
     static let multiCharacterTokens = ["maj", "min", "sus", "add", "no", "11", "13", "b5", "#5", "dim", "aug"]
 
-    var hasChord: Bool { text.range(of: "^[A-G]", options: .regularExpression) != nil }
+    /// MuseScore keeps a chord's root in the case it was typed, so a saved chord can start
+    /// with a lowercase note (c7, or c for C minor where minor chords are lowercase). It is
+    /// left as saved: capitalizing it could turn a minor chord major.
+    var hasChord: Bool { text.range(of: "^[A-Ga-g]", options: .regularExpression) != nil }
 
     /// A chord still waiting for its bass, added or omitted degree, altered degree, or the
     /// number of a minor-major seventh.
@@ -35,13 +38,17 @@ struct ScoreReaderChordBuilderDraft {
         hasChord && text.range(of: "(min|m|-|°)$", options: .regularExpression) != nil
     }
 
-    /// ♭ or # after a note letter is that note's accidental (Cb, C/Eb); anywhere else it
+    /// ♭ or # after a note letter is that note's accidental (Cb, C/Eb, eb); anywhere else it
     /// alters the degree that follows (C7b9).
     private var endsWithAlteration: Bool {
         guard let accidentals = text.range(of: "[b#♭♯]+$", options: .regularExpression) else { return false }
         let beforeAccidentals = text[..<accidentals.lowerBound]
+        // In a lowercase chord, b after the slash is the bass note B (c/b, c/bb).
+        if text.first?.isLowercase == true, text[accidentals].first == "b", beforeAccidentals.hasSuffix("/") {
+            return false
+        }
         guard let note = beforeAccidentals.last else { return false }
-        return !"ABCDEFG".contains(note)
+        return !"ABCDEFGabcdefg".contains(note)
     }
 
     mutating func type(_ token: String) {
