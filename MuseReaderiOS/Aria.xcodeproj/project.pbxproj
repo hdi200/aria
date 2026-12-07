@@ -435,7 +435,7 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = AriaShare.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 24;
+				CURRENT_PROJECT_VERSION = 25;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "AriaShare-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Aria;
@@ -445,7 +445,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 7.8.2;
+				MARKETING_VERSION = 7.9.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.hdi200.ariascore.share;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -463,7 +463,7 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = AriaShare.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 24;
+				CURRENT_PROJECT_VERSION = 25;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "AriaShare-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Aria;
@@ -473,7 +473,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 7.8.2;
+				MARKETING_VERSION = 7.9.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.hdi200.ariascore.share;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -615,7 +615,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Aria.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 24;
+				CURRENT_PROJECT_VERSION = 25;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				"FRAMEWORK_SEARCH_PATHS[sdk=iphoneos*]" = (
@@ -651,7 +651,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 7.8.2;
+				MARKETING_VERSION = 7.9.0;
 				"MUSEREADER_RENDER_BUILD_DIR[sdk=iphoneos*]" = "/tmp/musescore-score-render-core-ios";
 				"MUSEREADER_RENDER_BUILD_DIR[sdk=iphonesimulator*]" = "/tmp/musescore-score-render-core-simulator";
 				OTHER_LDFLAGS = "$(inherited)";
@@ -798,7 +798,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Aria.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 24;
+				CURRENT_PROJECT_VERSION = 25;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				"FRAMEWORK_SEARCH_PATHS[sdk=iphoneos*]" = (
@@ -834,7 +834,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 7.8.2;
+				MARKETING_VERSION = 7.9.0;
 				"MUSEREADER_RENDER_BUILD_DIR[sdk=iphoneos*]" = "/tmp/musescore-score-render-core-ios";
 				"MUSEREADER_RENDER_BUILD_DIR[sdk=iphonesimulator*]" = "/tmp/musescore-score-render-core-simulator";
 				OTHER_LDFLAGS = "$(inherited)";
