@@ -1128,6 +1128,36 @@ struct ScoreReaderPlaybackPreparationHUD: View {
     }
 }
 
+#if os(Android)
+/// A spinner while an edit runs longer than 0.6 s (`showsEditingProgress`), such as the
+/// re-layout after a system or page break. Its own view, so only it rebuilds when it shows.
+struct ScoreReaderEditingProgressHUD: View {
+    let readerState: ScoreReaderState
+
+    var body: some View {
+        if readerState.showsEditingProgress {
+            HStack(spacing: 10) {
+                ProgressView()
+                    .controlSize(.small)
+                Text(AriaStrings.text("Updating layout…"))
+                    .font(.system(size: 14, weight: .semibold))
+            }
+            .foregroundStyle(Color.black.opacity(0.84))
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .stroke(Color.black.opacity(0.08), lineWidth: 1)
+            }
+            .shadow(color: Color.black.opacity(0.12), radius: 18, y: 8)
+            .allowsHitTesting(false)
+            .accessibilityElement(children: .combine)
+        }
+    }
+}
+#endif
+
 struct ScoreReaderPartsPanel: View {
     let parts: [ScorePart]
     @Binding var selectedPartID: String

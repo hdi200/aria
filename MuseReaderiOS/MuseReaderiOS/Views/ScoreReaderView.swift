@@ -568,6 +568,12 @@ struct ScoreReaderView: View {
                                 .padding(.top, 88)
                         }
                     }
+                    #if os(Android)
+                    .overlay(alignment: .top) {
+                        ScoreReaderEditingProgressHUD(readerState: readerState)
+                            .padding(.top, 88)
+                    }
+                    #endif
                     .overlay(alignment: .top) {
                         if let visibleSaveFailureMessage {
                             HStack(spacing: 12) {
@@ -2652,6 +2658,13 @@ struct ScoreReaderView: View {
             return
         }
         #if os(Android)
+        // No withAnimation around these scrolls on Android. After a withAnimation block, Skip
+        // animates every size and position change in the next frame. This reveal follows
+        // every edit and tool change, so the keys of a panel appearing in that frame (Chord
+        // Entry's 40, a new tool tab) animated their widths: about a second of 100 ms frames
+        // on a Galaxy Tab A9+, and a tail of animation frames after each edit. Skip checks
+        // for an animation before the block sets one, so the scroll itself jumped anyway.
+        //
         // Skip's scrollTo reaches only the page items and ignores the anchor, so the
         // active-notation anchor inside a page never moves the list. A zoomed page fills the
         // viewport and pans itself to the active bar (AndroidZoomableImageView), assuming its
@@ -2659,9 +2672,7 @@ struct ScoreReaderView: View {
         // into the next page that pan pushes the bar off the top of the screen.
         if zoomScale > 1.01 {
             let pageIndex = readerState.editingState.selection?.pageIndex ?? readerState.selectedPageIndex
-            withAnimation(.easeInOut(duration: 0.22)) {
-                proxy.scrollTo(pageIndex, anchor: .top)
-            }
+            proxy.scrollTo(pageIndex, anchor: .top)
             return
         }
         // At normal zoom the list does the placing (as iOS's anchor view does), through
@@ -2688,13 +2699,9 @@ struct ScoreReaderView: View {
                bottomInset: activeNotationBottomInset(isCompactPhoneLayout: isPhoneInterface,
                    isPhoneLandscapeLayout: isPhoneInterface && viewportSize.width > viewportSize.height)
            ) {
-            withAnimation(.easeInOut(duration: 0.22)) {
-                proxy.scrollTo(selection.pageIndex, anchor: anchor)
-            }
+            proxy.scrollTo(selection.pageIndex, anchor: anchor)
         } else {
-            withAnimation(.easeInOut(duration: 0.22)) {
-                proxy.scrollTo(readerState.selectedPageIndex, anchor: .top)
-            }
+            proxy.scrollTo(readerState.selectedPageIndex, anchor: .top)
         }
         return
         #endif
