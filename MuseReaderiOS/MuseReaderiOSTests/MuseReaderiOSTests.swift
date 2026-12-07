@@ -1291,6 +1291,21 @@ struct MuseReaderiOSTests {
     }
 
     @Test
+    func phoneHeaderMakesRoomForALongEditWord() {
+        // "Bearbeiten" is about 70 pt; the English "Edit" fits the 40 pt minimum.
+        let english = ScoreReaderPhoneHeaderLayoutPolicy(availableWidth: 402, isLandscape: false, hasParts: false, editLabelWidth: 28)
+        let german = ScoreReaderPhoneHeaderLayoutPolicy(availableWidth: 402, isLandscape: false, hasParts: false, editLabelWidth: 70)
+        let germanWithParts = ScoreReaderPhoneHeaderLayoutPolicy(availableWidth: 402, isLandscape: false, hasParts: true, editLabelWidth: 70)
+
+        #expect(english.playbackHorizontalOffset == 0)
+        #expect(english.editShowsIcon == false)
+        #expect(german.playbackHorizontalOffset == -22)
+        #expect(german.editShowsIcon == false)
+        #expect(germanWithParts.editShowsIcon == true)
+        #expect(germanWithParts.playbackHorizontalOffset == -50)
+    }
+
+    @Test
     func scoreReaderCannotZoomOutPastTheFittedPage() {
         #expect(ScoreReaderZoomLimits.minimumScale == 1)
     }

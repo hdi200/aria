@@ -2626,9 +2626,11 @@ struct LibraryDisplayMenuLabel: View {
             Image(systemName: systemImage)
                 .font(.system(size: 13, weight: .semibold))
 
+            // Keep the whole word; the score count beside the menus gives way first.
             Text(title)
                 .font(.system(size: isCompact ? 13 : 14, weight: .semibold))
                 .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
 
             Image(systemName: "chevron.down")
                 .font(.system(size: 9, weight: .bold))
