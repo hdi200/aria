@@ -26,6 +26,8 @@ down arrow).
 - [ ] Type a syllable without a space and tap the down or up arrow: the syllable stays on the
       verse it was typed on.
 - [ ] Tap another note of the melody: the stepper stays on Verse 2 and typing goes on line 2.
+- [ ] With the panel open, tap a note that has a verse-2 word: the field shows that word.
+      Switch to Verse 1 and tap another note: the field shows its verse-1 word.
 - [ ] On a note with only verse 1, down starts Verse 2; on an empty new verse, down is greyed
       out until something is typed. Up from Verse 2 goes back to verse 1's lyric.
 - [ ] Tap an existing verse-2 word on the page: the panel opens on Verse 2 with that word.
