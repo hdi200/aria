@@ -91,7 +91,10 @@ open class MainActivity: AppCompatActivity {
             Class.forName("aria.skip.AriaComposeTrace").getMethod("install").invoke(null)
         }
         // Aria: a score opened from another app; Skip's onOpenURL reads this intent.
-        if (savedInstanceState == null) intent = AriaOpenWith.prepare(this, intent)
+        // Recreated (a language change, or restored after the process was killed): Android
+        // hands back the original open-with intent, whose content:// link was already
+        // copied and opened. Don't open it again; Swift can't read that link anyway.
+        intent = if (savedInstanceState == null) AriaOpenWith.prepare(this, intent) else android.content.Intent(android.content.Intent.ACTION_MAIN)
         UIApplication.launch(this)
         enableEdgeToEdge()
 

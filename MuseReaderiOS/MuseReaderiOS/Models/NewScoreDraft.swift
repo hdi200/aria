@@ -24,7 +24,7 @@ struct NewScoreDraft: Sendable, Equatable {
     init(template: NewScoreTemplate = .piano) {
         self.title = template.defaultTitle
         self.subtitle = ""
-        self.composer = "Your Name"
+        self.composer = AriaStrings.text("Your Name")
         self.template = template
         self.keySignature = .cMajor
         self.timeSignature = .fourFour
