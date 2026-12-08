@@ -43,19 +43,31 @@ final class NativeNotePreviewController {
         }
     }
     #else
+    /// One sampler per instrument sound, so moving between parts doesn't reload a sound.
+    private struct PreviewInstrument: Hashable {
+        let program: UInt8
+        let bankMSB: UInt8
+    }
+
     private let noteDurationSeconds: TimeInterval = 0.55
     private let velocity: UInt8 = 96
+    /// Sounds kept loaded at once; the least recently played is let go past this.
+    private let maxLoadedInstruments = 8
+    /// A sound loaded into the running engine drops the notes sent right after it (the first tap
+    /// on another part was silent), so a freshly loaded sound waits this long before playing.
+    private let freshInstrumentSettleMilliseconds = 100
     private var engine: AVAudioEngine?
-    private var sampler: AVAudioUnitSampler?
-    private var loadedSoundBankURL: URL?
-    private var loadedProgram: UInt8?
-    private var loadedBankMSB: UInt8?
-    private var activeStopTasks: [UInt8: Task<Void, Never>] = [:]
+    private var samplers: [PreviewInstrument: AVAudioUnitSampler] = [:]
+    /// Least recently played first.
+    private var instrumentUseOrder: [PreviewInstrument] = []
+    private var soundingNotes: [(sampler: AVAudioUnitSampler, note: UInt8)] = []
+    /// The delayed start and the stop of the latest preview; a new preview cancels it.
+    private var previewTask: Task<Void, Never>?
 
     func play(midiPitches: [Int]?, fallbackMIDIPitch: Int?, playbackBank: Int?, playbackProgram: Int?, playbackSetupData: String?) {
         stopActiveNotes()
         let requestedPitches = midiPitches?.isEmpty == false ? midiPitches ?? [] : fallbackMIDIPitch.map { [$0] } ?? []
-        let validPitches = requestedPitches.filter { (0...127).contains($0) }
+        let validPitches = requestedPitches.filter { (0...127).contains($0) }.map { UInt8($0) }
         guard !validPitches.isEmpty else {
             return
         }
@@ -67,21 +79,20 @@ final class NativeNotePreviewController {
             let bankMSB = (playbackBank ?? 0) >= 128
                 ? UInt8(kAUSampler_DefaultPercussionBankMSB)
                 : UInt8(kAUSampler_DefaultMelodicBankMSB)
-            try prepareIfNeeded(program: program, bankMSB: bankMSB)
+            let (sampler, needsToSettle) = try prepareSampler(for: PreviewInstrument(program: program, bankMSB: bankMSB))
 
-            for midiPitch in validPitches {
-                let note = UInt8(midiPitch)
-                activeStopTasks[note]?.cancel()
-                sampler?.startNote(note, withVelocity: velocity, onChannel: 0)
-                activeStopTasks[note] = Task { @MainActor [weak self] in
-                    let durationSeconds = self?.noteDurationSeconds ?? 0.55
-                    try? await Task.sleep(for: .milliseconds(Int(durationSeconds * 1000)))
-                    self?.sampler?.stopNote(note, onChannel: 0)
-                    self?.activeStopTasks[note] = nil
+            if needsToSettle {
+                let settleMilliseconds = freshInstrumentSettleMilliseconds
+                previewTask = Task { @MainActor [weak self] in
+                    try? await Task.sleep(for: .milliseconds(settleMilliseconds))
+                    guard !Task.isCancelled else { return }
+                    self?.sound(validPitches, on: sampler)
                 }
+            } else {
+                sound(validPitches, on: sampler)
             }
 
-            print("MuseReader note preview: notes=\(validPitches) bank=\(playbackBank ?? 0) program=\(program) setup=\(playbackSetupData ?? "")")
+            print("MuseReader note preview: notes=\(validPitches) bank=\(playbackBank ?? 0) program=\(program) setup=\(playbackSetupData ?? "") settle=\(needsToSettle)")
         } catch {
             print("MuseReader note preview failed: \(error.localizedDescription)")
         }
@@ -91,23 +102,38 @@ final class NativeNotePreviewController {
         stopActiveNotes()
         engine?.stop()
         engine = nil
-        sampler = nil
-        loadedSoundBankURL = nil
-        loadedProgram = nil
-        loadedBankMSB = nil
+        samplers.removeAll()
+        instrumentUseOrder.removeAll()
+    }
+
+    private func sound(_ notes: [UInt8], on sampler: AVAudioUnitSampler) {
+        for note in notes {
+            sampler.startNote(note, withVelocity: velocity, onChannel: 0)
+            soundingNotes.append((sampler, note))
+        }
+        let durationMilliseconds = Int(noteDurationSeconds * 1000)
+        previewTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(durationMilliseconds))
+            guard !Task.isCancelled else { return }
+            self?.stopActiveNotes()
+        }
     }
 
     private func stopActiveNotes() {
-        for note in activeStopTasks.keys {
-            sampler?.stopNote(note, onChannel: 0)
+        previewTask?.cancel()
+        previewTask = nil
+        for (sampler, note) in soundingNotes {
+            sampler.stopNote(note, onChannel: 0)
         }
-        activeStopTasks.values.forEach { $0.cancel() }
-        activeStopTasks.removeAll()
+        soundingNotes.removeAll()
     }
 
-    private func prepareIfNeeded(program: UInt8, bankMSB: UInt8 = UInt8(kAUSampler_DefaultMelodicBankMSB)) throws {
-        if engine != nil, sampler != nil, loadedProgram == program, loadedBankMSB == bankMSB {
-            return
+    /// The sampler holding this sound, loading it if needed. `needsToSettle` is true when the
+    /// sound was just loaded into an engine that was already running.
+    private func prepareSampler(for instrument: PreviewInstrument) throws -> (sampler: AVAudioUnitSampler, needsToSettle: Bool) {
+        if let engine, engine.isRunning, let sampler = samplers[instrument] {
+            markUsed(instrument)
+            return (sampler, false)
         }
 
         guard let soundBankURL = AppResources.url(forResource: "MuseScore_General", withExtension: "sf2")
@@ -121,36 +147,55 @@ final class NativeNotePreviewController {
         try audioSession.setCategory(.playback, mode: .default, options: [.mixWithOthers])
         try audioSession.setActive(true)
 
-        let engine: AVAudioEngine
+        let engine = self.engine ?? AVAudioEngine()
+        self.engine = engine
+        let wasRunning = engine.isRunning
+
         let sampler: AVAudioUnitSampler
-        if let existingEngine = self.engine, let existingSampler = self.sampler {
-            engine = existingEngine
-            sampler = existingSampler
+        var loadedNow = false
+        if let existing = samplers[instrument] {
+            sampler = existing
         } else {
-            engine = AVAudioEngine()
             sampler = AVAudioUnitSampler()
             engine.attach(sampler)
             engine.connect(sampler, to: engine.mainMixerNode, format: nil)
+            do {
+                try sampler.loadSoundBankInstrument(
+                    at: soundBankURL,
+                    program: instrument.program,
+                    bankMSB: instrument.bankMSB,
+                    bankLSB: UInt8(kAUSampler_DefaultBankLSB)
+                )
+            } catch {
+                engine.detach(sampler)
+                throw error
+            }
+            samplers[instrument] = sampler
+            loadedNow = true
+            print("MuseReader note preview ready: soundbank=\(soundBankURL.lastPathComponent) program=\(instrument.program) bank=\(instrument.bankMSB)")
         }
-
-        try sampler.loadSoundBankInstrument(
-            at: soundBankURL,
-            program: program,
-            bankMSB: bankMSB,
-            bankLSB: UInt8(kAUSampler_DefaultBankLSB)
-        )
+        markUsed(instrument)
+        evictUnusedInstruments(in: engine)
 
         if !engine.isRunning {
             engine.prepare()
             try engine.start()
         }
+        return (sampler, loadedNow && wasRunning)
+    }
 
-        self.engine = engine
-        self.sampler = sampler
-        self.loadedSoundBankURL = soundBankURL
-        self.loadedProgram = program
-        self.loadedBankMSB = bankMSB
-        print("MuseReader note preview ready: soundbank=\(soundBankURL.lastPathComponent) program=\(program)")
+    private func markUsed(_ instrument: PreviewInstrument) {
+        instrumentUseOrder.removeAll { $0 == instrument }
+        instrumentUseOrder.append(instrument)
+    }
+
+    private func evictUnusedInstruments(in engine: AVAudioEngine) {
+        while instrumentUseOrder.count > maxLoadedInstruments {
+            let oldest = instrumentUseOrder.removeFirst()
+            if let sampler = samplers.removeValue(forKey: oldest) {
+                engine.detach(sampler)
+            }
+        }
     }
     #endif
 }
