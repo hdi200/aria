@@ -48,6 +48,12 @@ After bundling the stand-in text fonts (`sandbox/engraving/fonts/`): round trip 
 (the same `lyrics-15`/`lyrics-16`) and layout 842/842 pixel-identical, as before. The build
 Mac has Arial, Times New Roman and Arial Black, so stand-ins only apply to fonts it lacks.
 
+## Results with the 4.7.8 engine (December 8, 2026, desktop 4.7.6)
+
+Every per-score result is the same as with the 4.7.7 engine: round trip 890/892 default and
+`--direct` (the same `lyrics-15`/`lyrics-16`), playback 874/892, layout 842/842
+pixel-identical, MusicXML 891/892 (`timesig-3` fails on desktop's reference path).
+
 ## Results with the 4.7.7 engine (November 21, 2026, desktop 4.7.6)
 
 Every per-score result is the same as with the 4.7.6 engine (after the November 17 crash

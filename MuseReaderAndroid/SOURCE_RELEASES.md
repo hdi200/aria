@@ -25,6 +25,7 @@ Source snapshots exclude the same local/marketing material as iOS; see README.md
 | `android-1.5.2-34` (local, not pushed) | 1.5.2 (34), built November 28, 2026: faster Android note entry; ScannerCore 0.1.28; launch-tested on a Galaxy A35; live on Play November 28, 2026 (100%) | `ce3a8a04b7c86f160caf7807a3b0cf45eac426d4` | `5c3346b6bd917ce47bb3e48021b0341934665efa22c5823822f91af13711c32e` |
 | `android-1.5.3-35` (local, not pushed) | 1.5.3 (35), built November 28, 2026: 1.5.2 plus drum shortcut keys and the iPad library header fix; ScannerCore 0.1.28; live on Play November 28, 2026 | `16bee39930f2a9d55ce3217ab9781485c4ed0248` | `041d8435fdc12c75ce8aa3a745a2f485ba5ff1e04ebdddee3af2600e68e160a4` |
 | `android-1.5.4-36` (local, not pushed) | 1.5.4 (36), built November 29, 2026: 1.5.3 with ScannerCore 0.1.30; not run on a device | `905a01ced4abba63f4ad609fe50a0dfdd875596a` | `860ac14f4793e0eef5555cafdc78e3934f84e65b6eeaad574c54a82a1913fe3d` |
+| `android-1.6.0-37` (local, not pushed) | 1.6.0 (37), built December 8, 2026: Aria in 12 languages, MuseScore 4.7.8 engine, part playback, swing, tap-to-hear, lyric verses, Fine, brass band instruments, last-measure crackle fix, playback on a normal audio stream (BUG-055); ScannerCore 0.1.30; launch-tested on the Medium_Tablet emulator | `0f588eec11` | `78fa75e3d7f3e11f5d5d2fa9c6eddf047d83b579ea18dc8068a7e6e95b947960` |
 
 November 21 handoff: 1.4.1 (29) carries the MuseScore 4.7.7 engine and ScannerCore 0.1.26
 (`28b7315be0b4b0ca6a21356b2edd2a01dab28c3d`). 1.4.0 (28) was live in production by then.
