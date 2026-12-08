@@ -630,8 +630,16 @@ final class NativePlaybackController {
         let audioSession = AVAudioSession.sharedInstance()
         let sessionLatency = audioSession.outputLatency + audioSession.ioBufferDuration
         let outputLatency = engine?.outputNode.presentationLatency ?? 0
-        return min(max(max(sessionLatency, outputLatency), 0), 0.12)
+        return min(max(max(sessionLatency, outputLatency), 0), Self.maximumOutputLatencySeconds)
     }
+
+    /// Android plays scores on a normal stream (with the device's speaker processing),
+    /// whose measured latency can pass iOS's.
+    #if os(Android)
+    private static let maximumOutputLatencySeconds: TimeInterval = 0.4
+    #else
+    private static let maximumOutputLatencySeconds: TimeInterval = 0.12
+    #endif
 
     func setMetronomeEnabled(_ enabled: Bool) {
         metronomeEnabled = enabled

@@ -189,7 +189,7 @@ std::int64_t aria::hostTimeNanos()
     return static_cast<std::int64_t>(time.tv_sec) * 1000000000LL + time.tv_nsec;
 }
 
-void* aria::audioOutputCreate(double sampleRate, int playerCount, std::string& errorMessage)
+void* aria::audioOutputCreate(double sampleRate, int playerCount, bool lowLatency, std::string& errorMessage)
 {
     AAudioStreamBuilder* builder = nullptr;
     aaudio_result_t result = AAudio_createStreamBuilder(&builder);
@@ -205,9 +205,15 @@ void* aria::audioOutputCreate(double sampleRate, int playerCount, std::string& e
     if (sampleRate > 0) {
         AAudioStreamBuilder_setSampleRate(builder, static_cast<int32_t>(std::lround(sampleRate)));
     }
-    AAudioStreamBuilder_setPerformanceMode(builder, AAUDIO_PERFORMANCE_MODE_LOW_LATENCY);
+    AAudioStreamBuilder_setPerformanceMode(builder, lowLatency ? AAUDIO_PERFORMANCE_MODE_LOW_LATENCY
+                                                               : AAUDIO_PERFORMANCE_MODE_NONE);
     AAudioStreamBuilder_setUsage(builder, AAUDIO_USAGE_MEDIA);
     AAudioStreamBuilder_setContentType(builder, AAUDIO_CONTENT_TYPE_MUSIC);
+    if (!lowLatency) {
+        // Without an audio session the device's effects can't attach: on a Galaxy Tab,
+        // Samsung's speaker effect ("MySpace") joins only streams that have one.
+        AAudioStreamBuilder_setSessionId(builder, AAUDIO_SESSION_ID_ALLOCATE);
+    }
     AAudioStreamBuilder_setDataCallback(builder, renderAudio, output);
     AAudioStreamBuilder_setErrorCallback(builder, streamError, output);
     result = AAudioStreamBuilder_openStream(builder, &output->stream);
@@ -227,8 +233,11 @@ void* aria::audioOutputCreate(double sampleRate, int playerCount, std::string& e
         delete output;
         return nullptr;
     }
-    // Double buffering: low latency without glitches when the device is busy.
-    AAudioStream_setBufferSizeInFrames(output->stream, AAudioStream_getFramesPerBurst(output->stream) * 2);
+    // Double buffering: low latency without glitches when the device is busy. A normal
+    // stream keeps the system's buffer.
+    if (lowLatency) {
+        AAudioStream_setBufferSizeInFrames(output->stream, AAudioStream_getFramesPerBurst(output->stream) * 2);
+    }
     if (!audioOutputStart(output, errorMessage)) {
         AAudioStream_close(output->stream);
         delete output;
