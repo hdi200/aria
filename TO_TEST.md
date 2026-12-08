@@ -61,6 +61,23 @@ iOS only, Swift-only change: no render-core rebuild needed.
 - [ ] **Quick taps** across parts don't leave a note hanging, and pressing Play right after a
   tap starts playback normally.
 
+## Louder playback on Android tablets (December 8; BUG-055)
+
+Engine change: rebuild the Android engine before testing. Needs a real Samsung phone or
+tablet: the emulator has no speaker processing.
+
+- [ ] Galaxy tablet, same volume step: play a score in Aria, then the same music (or any song)
+      in another app. Aria is about as loud and full as the other app, not thinner and quieter.
+- [ ] While Aria plays, `adb shell dumpsys media.audio_flinger`: Aria's track is on the
+      `AudioOut_` deep-buffer output, not an `AudioMmapOut` thread, and `dumpsys audio` lists
+      Aria's AAudio player with a session id, not `sessionId:-1`. (Both confirmed on a cloud Galaxy
+      Tab A9+ on December 8. Samsung's "MySpace" effect still doesn't attach to Aria: known.)
+- [ ] The playback cursor stays in time with the sound, including the count-in and after
+      pausing and resuming.
+- [ ] Tap-to-hear while editing still sounds at once, and playback right after tapping notes
+      still sounds normal.
+- [ ] Bluetooth headphones: playback and the cursor stay in sync.
+
 ## No crackle in the last measure on Android (December 6; BUG-052)
 
 Engine change: rebuild the Android engine (and the iOS render core) before testing. Needs a

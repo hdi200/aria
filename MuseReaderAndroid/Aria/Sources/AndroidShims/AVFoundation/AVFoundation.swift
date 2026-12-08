@@ -486,7 +486,7 @@ public final class AVAudioEngine: @unchecked Sendable {
     public func prewarmSamplers() throws {
         guard players.isEmpty, !samplers.isEmpty else { throw AVAudioEngineError.noPlayers }
         guard output == nil else { return }
-        let prepared = try AriaAudioOutput(sampleRate: connectedSampleRate, playerCount: 0)
+        let prepared = try AriaAudioOutput(sampleRate: connectedSampleRate, playerCount: 0, lowLatency: true)
         prepared.stop()
         output = prepared
         applyMaster()
@@ -507,7 +507,9 @@ public final class AVAudioEngine: @unchecked Sendable {
             try output.start()
         } else {
             guard !players.isEmpty || !samplers.isEmpty else { throw AVAudioEngineError.noPlayers }
-            let output = try AriaAudioOutput(sampleRate: connectedSampleRate, playerCount: players.count)
+            // Only an instrument-only engine (note preview) needs a low-latency stream.
+            let output = try AriaAudioOutput(sampleRate: connectedSampleRate, playerCount: players.count,
+                                             lowLatency: players.isEmpty)
             self.output = output
             applyMaster()
             for player in players {
@@ -517,7 +519,11 @@ public final class AVAudioEngine: @unchecked Sendable {
                 try sampler.loadIfRunning()
             }
         }
-        AVAudioSession.activeOutput = output
+        // The session's latency is score playback's: the note preview's low-latency
+        // stream must not stand in for it.
+        if !players.isEmpty {
+            AVAudioSession.activeOutput = output
+        }
     }
 
     public func stop() {

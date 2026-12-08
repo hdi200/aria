@@ -11,10 +11,11 @@ public final class AriaAudioOutput: @unchecked Sendable {
     public let sampleRate: Double
 
     /// Opens and starts a stereo output with `playerCount` players; `sampleRate` nil: the
-    /// device's rate.
-    public init(sampleRate: Double?, playerCount: Int) throws {
+    /// device's rate. `lowLatency` for the live instrument only: score playback on a
+    /// low-latency stream misses the device's speaker processing and sounds quieter.
+    public init(sampleRate: Double?, playerCount: Int, lowLatency: Bool) throws {
         var errorMessage = std.string()
-        guard let output = aria.audioOutputCreate(sampleRate ?? 0, Int32(playerCount), &errorMessage) else {
+        guard let output = aria.audioOutputCreate(sampleRate ?? 0, Int32(playerCount), lowLatency, &errorMessage) else {
             throw NSError(domain: "Aria.AudioOutput", code: 1, userInfo: [
                 NSLocalizedDescriptionKey: String(errorMessage).isEmpty ? "The audio output could not be opened." : String(errorMessage)
             ])

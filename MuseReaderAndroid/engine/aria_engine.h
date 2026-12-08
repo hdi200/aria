@@ -91,8 +91,10 @@ inline bool zipExtract(const msr::ZipArchive& archive, const std::string& path, 
 std::int64_t hostTimeNanos();
 
 //! Opens and starts the output, or returns null and sets errorMessage. sampleRate 0: the
-//! device's rate.
-void* audioOutputCreate(double sampleRate, int playerCount, std::string& errorMessage);
+//! device's rate. lowLatency: for the live instrument, which must sound at once. Score
+//! playback uses a normal stream: low-latency streams (MMAP) skip the device's speaker
+//! processing, such as Samsung's sound effects, so they sound quieter than other apps.
+void* audioOutputCreate(double sampleRate, int playerCount, bool lowLatency, std::string& errorMessage);
 double audioOutputSampleRate(void* output);
 void audioOutputDestroy(void* output);
 bool audioOutputStart(void* output, std::string& errorMessage);
