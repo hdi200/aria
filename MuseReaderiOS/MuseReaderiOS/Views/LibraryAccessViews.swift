@@ -106,8 +106,7 @@ struct LibraryPaywallView: View {
                     }
 
                     VStack(alignment: .leading, spacing: 16) {
-                        PaywallBenefitRow(systemImage: "music.note.list", title: AriaStrings.text("Unlimited score library"))
-                        PaywallBenefitRow(systemImage: "sparkles", title: AriaStrings.text("Every feature Aria offers today"))
+                        PaywallBenefitRow(systemImage: "music.note.list", title: AriaStrings.text("Scan, edit and play back all your scores without limit"))
                         #if os(Android)
                         PaywallBenefitRow(systemImage: "laptopcomputer.and.iphone", title: AriaStrings.text("Works on your Android phones and tablets"))
                         PaywallBenefitRow(systemImage: "person.2", title: AriaStrings.text("Restores with your Google account"))
