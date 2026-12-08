@@ -277,8 +277,6 @@ struct ScoreReaderView: View {
     #endif
     @State var selectedToolCategory: ScoreReaderToolCategory
     @State var textEditorDraft: ScoreReaderTextEditorDraft?
-    @State var legacyRepairPrompt: ScoreLegacyRepairPrompt?
-    @State var presentedLegacyRepairKinds: Set<String> = []
     @State var isPartsPanelPresented = false
     @State var isMixerPresented = false
     @State var isUpdateNoticePresented = false
@@ -291,7 +289,7 @@ struct ScoreReaderView: View {
         #endif
         guard readerState.pageCount > 0, !isClosingScore, !isTransitioningScore, !Task.isCancelled else { return }
         guard await updateNoticeStore.shouldPresentNotice() else { return }
-        guard !Task.isCancelled, !isClosingScore, !isTransitioningScore, legacyRepairPrompt == nil else { return }
+        guard !Task.isCancelled, !isClosingScore, !isTransitioningScore else { return }
         isUpdateNoticePresented = true
     }
 
@@ -1066,24 +1064,7 @@ struct ScoreReaderView: View {
             await readerState.prepareAnnotationMeasureRegionsIfNeeded()
             await readerState.prepareInitialInteractionMode()
             await reportReaderReadyWhenAvailable()
-            if readerState.supportsEditing, let liveRenderSession = session.liveRenderSession {
-                do {
-                    let dismissedKinds = ScoreLegacyRepairDismissals().dismissedKinds(for: session.id)
-                    let issues = try await liveRenderSession.legacyRepairIssues()
-                        .filter { !dismissedKinds.contains($0.kind) }
-                    if !issues.isEmpty {
-                        legacyRepairPrompt = ScoreLegacyRepairPrompt(issues: issues)
-                        presentedLegacyRepairKinds = Set(issues.map(\.kind))
-                    } else {
-                        await presentReaderIntroductionIfNeeded()
-                    }
-                } catch {
-                    // An inspection failure must never prevent the score from opening.
-                    await presentReaderIntroductionIfNeeded()
-                }
-            } else {
-                await presentReaderIntroductionIfNeeded()
-            }
+            await presentReaderIntroductionIfNeeded()
         }
         .onDisappear {
             readerIsVisible = false
@@ -1199,16 +1180,6 @@ struct ScoreReaderView: View {
 
     private var readerSheetsBody: some View {
         readerLifecycleBody
-        .scoreReaderSheet(item: $legacyRepairPrompt, onDismiss: {
-            Task {
-                await rememberUnfixedLegacyRepairs()
-                await presentReaderIntroductionIfNeeded()
-            }
-        }) { prompt in
-            ScoreLegacyRepairSheet(issues: prompt.issues) { selectedIndexes in
-                try await applyLegacyRepairs(selectedIndexes, from: prompt)
-            }
-        }
         .scoreReaderSheet(isPresented: $isUpdateNoticePresented) {
             UpdateNoticeSheet(showsPercussionFeature: updateNoticeStore.showsPercussionFeature,
                               showsScannerFeature: updateNoticeStore.showsScannerFeature, openLibraryAction: {
@@ -1448,54 +1419,6 @@ struct ScoreReaderView: View {
             )
             .frame(width: 0, height: 0)
         )
-    }
-
-    /// Closing the fix sheet with issues left unfixed is a decision: those kinds are not
-    /// offered again for this score.
-    @MainActor
-    private func rememberUnfixedLegacyRepairs() async {
-        let shownKinds = presentedLegacyRepairKinds
-        presentedLegacyRepairKinds = []
-        guard !shownKinds.isEmpty else {
-            return
-        }
-        var unfixedKinds = shownKinds
-        if let liveRenderSession = session.liveRenderSession,
-           let remaining = try? await liveRenderSession.legacyRepairIssues() {
-            unfixedKinds = shownKinds.intersection(remaining.map(\.kind))
-        }
-        ScoreLegacyRepairDismissals().dismiss(unfixedKinds, for: session.id)
-    }
-
-    @MainActor
-    private func applyLegacyRepairs(_ indexes: [Int], from prompt: ScoreLegacyRepairPrompt) async throws {
-        guard let liveRenderSession = session.liveRenderSession, !indexes.isEmpty else {
-            throw ScoreDocumentServiceError.bridgeFailure(AriaStrings.text("No score fixes were selected."))
-        }
-        guard await readerState.savePendingChanges() else {
-            throw ScoreDocumentServiceError.bridgeFailure(readerState.editingErrorMessage ?? AriaStrings.text("Aria could not save current edits before making a backup."))
-        }
-        let currentIssues = try await liveRenderSession.legacyRepairIssues()
-        // The sheet may show fewer issues than the score has (kinds skipped before); each
-        // shown issue must still be there, unchanged, so its index still selects it.
-        guard prompt.issues.allSatisfy(currentIssues.contains) else {
-            throw ScoreDocumentServiceError.bridgeFailure(AriaStrings.text("The score changed. Close and reopen it to review the fixes again."))
-        }
-
-        let scoreURL = session.document.url
-        _ = try await Task.detached(priority: .userInitiated) {
-            try ScoreLegacyRepairBackup.createUntouchedCopy(of: scoreURL)
-        }.value
-
-        let editingState = try await liveRenderSession.applyLegacyRepairs(indexes)
-        let remaining = try await liveRenderSession.legacyRepairIssues()
-        guard remaining.count == currentIssues.count - indexes.count else {
-            throw ScoreDocumentServiceError.bridgeFailure(AriaStrings.text("Aria made a repair, but could not verify every selected issue. The untouched backup is in Aria Backups."))
-        }
-        readerState.refreshAfterScoreMutation(with: editingState)
-        guard await readerState.savePendingChanges() else {
-            throw ScoreDocumentServiceError.bridgeFailure(AriaStrings.text("The fixes could not be saved. The untouched backup is in Aria Backups."))
-        }
     }
 
     private var floatingToolCategory: ScoreReaderToolCategory? {

@@ -180,7 +180,7 @@ struct UpdateNoticeSheet: View {
             Item(
                 systemImage: "checkmark.circle",
                 title: AriaStrings.text("Dates in headers and footers"),
-                detail: AriaStrings.text("Headers and footers that show when a score was saved now show its real date and time.")
+                detail: AriaStrings.text("Headers and footers with a score's save date now show the correct date and time.")
             ),
         ]
         #if os(Android)
@@ -188,7 +188,7 @@ struct UpdateNoticeSheet: View {
             Item(
                 systemImage: "checkmark.circle",
                 title: AriaStrings.text("Crackle in the last measure"),
-                detail: AriaStrings.text("Playback no longer crackles as a score's last measure plays.")
+                detail: AriaStrings.text("Playback no longer crackles during a score's last measure.")
             ),
         ]
         #else
@@ -200,13 +200,13 @@ struct UpdateNoticeSheet: View {
         [
             Item(
                 systemImage: "slider.horizontal.3",
-                title: AriaStrings.text("Parts play the whole score"),
-                detail: AriaStrings.text("An open part plays the full score, with the other parts muted to start. Bring them back in the mixer to play along. Each part keeps its own mix.")
+                title: AriaStrings.text("Parts play the full score"),
+                detail: AriaStrings.text("An open part plays the full score, with the other parts muted to start. Unmute them in the mixer to play along. Each part keeps its own mix.")
             ),
             Item(
                 systemImage: "music.quarternote.3",
-                title: AriaStrings.text("Straight or swing"),
-                detail: AriaStrings.text("Choose Straight or Swing in Playback & Practice. Hold Swing to pick eighths or sixteenths and how much they swing. Only playback changes, never your score.")
+                title: AriaStrings.text("Swing playback"),
+                detail: AriaStrings.text("Tap the metronome button and choose Swing to hear the score swung. Touch and hold Swing to choose eighths or sixteenths and how much they swing. Only playback changes; your score stays as written.")
             ),
             Item(
                 systemImage: "hand.tap",
@@ -216,17 +216,17 @@ struct UpdateNoticeSheet: View {
             Item(
                 systemImage: "text.alignleft",
                 title: AriaStrings.text("Lyric verses"),
-                detail: AriaStrings.text("Switch verses in the lyrics bar, or go past the last verse to start a new one. Tap a note to see its lyric on that verse.")
+                detail: AriaStrings.text("Switch verses in the lyrics bar, or go past the last verse to start a new one. Tap a note to see its lyric in that verse.")
             ),
             Item(
                 systemImage: "repeat",
                 title: AriaStrings.text("Fine"),
-                detail: AriaStrings.text("Repeats has a Fine marker, so D.C. al Fine and D.S. al Fine stop in the right place.")
+                detail: AriaStrings.text("The Repeats palette now has a Fine marker, so D.C. al Fine and D.S. al Fine stop in the right place.")
             ),
             Item(
                 systemImage: "music.note",
                 title: AriaStrings.text("Brass band instruments"),
-                detail: AriaStrings.text("Tenor horn, baritone horn, tenor trombone and tubas in E♭ and B♭, in bass clef or as treble clef parts.")
+                detail: AriaStrings.text("E♭ and B♭ tubas, tenor horn, baritone horn and tenor trombone, in bass clef or as treble-clef parts.")
             ),
         ]
     }

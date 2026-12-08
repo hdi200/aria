@@ -895,37 +895,6 @@ struct ScoreCorruptionReport: Sendable, Equatable {
     nonisolated static let clean = ScoreCorruptionReport(isCorrupted: false, details: "", issues: [])
 }
 
-struct ScoreLegacyRepairIssue: Identifiable, Sendable, Equatable {
-    let index: Int
-    let measureNumber: Int
-    let staffIndex: Int
-    let kind: String
-    let location: String
-    let message: String
-
-    var id: Int { index }
-    var title: String {
-        switch kind {
-        case "partName":
-            return "\(AriaStrings.text("Part Name")) · \(location)"
-        case "missingRepeat":
-            return "\(AriaStrings.text("Repeat Sign")) · \(location) · \(AriaStrings.text("Measure {0}", String(measureNumber)))"
-        case "missingTempo":
-            return "\(AriaStrings.text("Tempo")) · \(location) · \(AriaStrings.text("Measure {0}", String(measureNumber)))"
-        case "tempo":
-            return "\(AriaStrings.text("Tempo")) · \(location) · \(AriaStrings.text("Measure {0}", String(measureNumber))) · \(AriaStrings.text("Staff {0}", String(staffIndex + 1)))"
-        case "strayClef":
-            return "\(AriaStrings.text("Extra Clef")) · \(location) · \(AriaStrings.text("Measure {0}", String(measureNumber))) · \(AriaStrings.text("Staff {0}", String(staffIndex + 1)))"
-        case "emptyLyrics":
-            return "\(AriaStrings.text("Empty Lyrics")) · \(location) · \(AriaStrings.text("From measure {0}", String(measureNumber)))"
-        case "drumStaff":
-            return "\(AriaStrings.text("Drum Staff")) · \(location) · \(AriaStrings.text("Staff {0}", String(staffIndex + 1)))"
-        default:
-            return "\(AriaStrings.text("Dynamic")) · \(location) · \(AriaStrings.text("Measure {0}", String(measureNumber))) · \(AriaStrings.text("Staff {0}", String(staffIndex + 1)))"
-        }
-    }
-}
-
 struct ScoreSession: Identifiable, Sendable {
     let document: ScoreDocument
     let previewPages: [ScorePage]

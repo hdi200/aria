@@ -19,7 +19,7 @@ To force it on a test install, set `UpdateNotice.seenVersion` to 7 and `UpdateNo
 - [ ] **iPhone and iPad:** opening a score shows What's New once. Page 1 is the languages page: badge, headline, four rows of three language names with the current one in blue, and the three icons (12 languages, MuseScore's music terms, Change it in Settings) fit without clipping in portrait and landscape.
 - [ ] **In other languages:** set Settings > Language to German, Japanese and Russian in turn and reopen the notice: the page is translated, that language is the highlighted name, and the headline and icon labels don't clip.
 - [ ] **Missed pages:** with `showsPercussion` true the percussion page follows; with `showsScanner` true the scanning page follows that. With both false (anyone who saw the November 27 notice) only the languages page and the list show.
-- [ ] **Also in this update:** six items (Parts play the whole score, Straight or swing, Hear notes as you tap, Lyric verses, Fine, Brass band instruments), then Fixes. Android adds "Crackle in the last measure"; iOS doesn't show it.
+- [ ] **Also in this update:** six items (Parts play the full score, Swing playback, Hear notes as you tap, Lyric verses, Fine, Brass band instruments), then Fixes. Android adds "Crackle in the last measure"; iOS doesn't show it.
 - [ ] **Android phone and tablet:** the languages page fits above Next on a 780-dp-tall Galaxy (compact layout), and the globe, music note, sliders, tap, lines and repeat icons draw (no missing-icon warnings in logcat).
 - [ ] **Audience:** an install made on or after December 8, 12:00 AM Eastern doesn't see the notice.
 
@@ -36,6 +36,30 @@ Engine change: rebuild the iOS render core and the Android engine before testing
 - [ ] **Save** a score and open it in desktop MuseScore 4.7.6 and 4.7.7 (and 4.7.8 if installed):
   no warning.
 - [ ] **Android:** the same checks after rebuilding `libaria_engine.so`.
+
+## No fix-score pop-up on open (December 7)
+
+Swift-only change: no engine rebuild needed.
+
+- [ ] **Open a score an earlier Aria version saved** (one that used to show "Aria found N issues
+  in this score, left by an earlier version of Aria"): it opens straight to the score, with no
+  fix sheet. What's New still shows if it's due.
+- [ ] **A corrupted score** still shows the "This score has N problems" menu in the corner, and
+  its fixes still work.
+- [ ] **Android:** the same, after `scripts/link-ios-sources.sh` and a rebuild.
+
+## Tap-to-hear on another part plays the first tap (December 7; IOS-039)
+
+iOS only, Swift-only change: no render-core rebuild needed.
+
+- [ ] **In a score with several instruments** (say tenor sax and trumpet), Edit mode: tap a tenor
+  note, then a trumpet note. The trumpet note plays on that first tap, with the trumpet sound.
+- [ ] **Go back and forth** between the two parts a few times: every tap plays, with no extra
+  delay after the first switch to each part.
+- [ ] **A drum part** and a pitched part in the same score: switching between them plays the
+  drum on the first tap, and the pitched note with its own sound.
+- [ ] **Quick taps** across parts don't leave a note hanging, and pressing Play right after a
+  tap starts playback normally.
 
 ## No crackle in the last measure on Android (December 6; BUG-052)
 

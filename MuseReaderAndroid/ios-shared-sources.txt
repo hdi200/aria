@@ -66,7 +66,6 @@ Views/OpenSourceLegalView.swift
 Views/OwnedState.swift
 # Views/ScoreAnnotationOverlayView.swift  -- UIKit drawing; Android: not ported (annotations)
 Views/ScoreDetailView.swift
-Views/ScoreLegacyRepairSheet.swift
 Views/ScoreReaderAnnotationControls.swift
 Views/ScoreReaderChordEntry.swift
 Views/ScoreReaderPracticePanel.swift
