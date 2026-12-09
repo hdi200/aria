@@ -12,6 +12,15 @@ individual fixture below. Physical Android camera quality, physical iPad/stylus,
 release legal-screen access and billing/account checks remain unverified.
 
 
+## No bar "…" menu beside the Repeats tools (December 9)
+
+Swift-only; no engine rebuild needed.
+
+- [ ] **iPad, and iPhone in portrait:** tap a bar so the Repeats tools open: only the repeat and jump buttons show, with no blue "…" at the end, and the row isn't cut off or shifted.
+- [ ] **iPhone in landscape:** same check on the shorter landscape toolbar.
+- [ ] **Bar menu still works:** the menu that pops up by the selected bar still offers Copy, Cut, Paste, Add Measure, Add Multiple Measures…, Convert to / Edit Pickup Measure (first bar), Delete Measure and Clear Measure, and each one works.
+- [ ] **Android phone and tablet:** the Repeats tools for a selected bar show no "…" either.
+
 ## What's New for December 8 (notice version 8)
 
 To force it on a test install, set `UpdateNotice.seenVersion` to 7 and `UpdateNotice.v8.isExistingInstall` to true in the app's defaults (add `UpdateNotice.v8.showsPercussion` and `UpdateNotice.v8.showsScanner` true for those pages), then open a score.

@@ -21,13 +21,6 @@ struct ScoreReaderNoteEntrySurface: View {
     let selectModeAction: () -> Void
     let noteInputModeAction: () -> Void
     let deleteSelectionAction: () -> Void
-    let clearSelectedMeasureAction: () -> Void
-    let removeSelectedMeasureAction: () -> Void
-    let addMeasureAction: () -> Void
-    let addMultipleMeasuresAction: () -> Void
-    let copySelectedMeasureRangeAction: () -> Void
-    let cutSelectedMeasureRangeAction: () -> Void
-    let pasteMeasureRangeAction: () -> Void
     let selectPreviousElementAction: () -> Void
     let selectNextElementAction: () -> Void
     let undoAction: () -> Void
@@ -75,7 +68,6 @@ struct ScoreReaderNoteEntrySurface: View {
     let openTempoEditorAction: () -> Void
     let openTimeSignatureAction: () -> Void
     let openKeySignatureAction: () -> Void
-    let openPickupMeasureAction: () -> Void
     let openCreatePickupMeasureAction: () -> Void
     let concertPitchEnabled: Bool
     let showsConcertPitchControl: Bool
@@ -748,40 +740,10 @@ struct ScoreReaderNoteEntrySurface: View {
             .padding(.horizontal, 24)
 
         case .repeats:
-            HStack(spacing: 10) {
-                ScoreReaderRepeatContextToolbar(
-                    isEnabled: hasSelection && !isBusy,
-                    addRepeatJumpAction: addRepeatJumpAction
-                )
-                .frame(maxWidth: .infinity)
-
-                if isMeasureSelection {
-                    Menu {
-                        if isFirstMeasureSelection {
-                            Button(isPickupMeasureSelection ? AriaStrings.text("Edit Pickup Measure...") : AriaStrings.text("Convert to Pickup Measure"), action: openPickupMeasureAction)
-                        }
-                        Button(AriaStrings.text("Clear"), action: clearSelectedMeasureAction)
-                        Button(AriaStrings.text("Add Measure"), action: addMeasureAction)
-                        Button(AriaStrings.text("Add Multiple Measures"), action: addMultipleMeasuresAction)
-                        Button(AriaStrings.text("Copy"), action: copySelectedMeasureRangeAction)
-                        Button(AriaStrings.text("Cut"), action: cutSelectedMeasureRangeAction)
-                        Button(AriaStrings.text("Paste"), action: pasteMeasureRangeAction)
-                        Button(AriaStrings.text("Delete Measure"), role: .destructive, action: removeSelectedMeasureAction)
-                    } label: {
-                        Image(systemName: "ellipsis")
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(Color(red: 0.0, green: 0.38, blue: 0.95))
-                            .frame(width: 46, height: 46)
-                            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                    .stroke(Color.blue.opacity(0.22), lineWidth: 0.5)
-                            }
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(isBusy)
-                }
-            }
+            ScoreReaderRepeatContextToolbar(
+                isEnabled: hasSelection && !isBusy,
+                addRepeatJumpAction: addRepeatJumpAction
+            )
             .frame(maxWidth: .infinity)
             .padding(.horizontal, 52)
 
@@ -989,40 +951,11 @@ struct ScoreReaderNoteEntrySurface: View {
             )
 
         case .repeats:
-            HStack(spacing: 8) {
-                ScoreReaderRepeatContextToolbar(
-                    isEnabled: hasSelection && !isBusy,
-                    addRepeatJumpAction: addRepeatJumpAction
-                )
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                if isMeasureSelection {
-                    Menu {
-                        if isFirstMeasureSelection {
-                            Button(isPickupMeasureSelection ? AriaStrings.text("Edit Pickup Measure...") : AriaStrings.text("Convert to Pickup Measure"), action: openPickupMeasureAction)
-                        }
-                        Button(AriaStrings.text("Clear"), action: clearSelectedMeasureAction)
-                        Button(AriaStrings.text("Add Measure"), action: addMeasureAction)
-                        Button(AriaStrings.text("Add Multiple Measures"), action: addMultipleMeasuresAction)
-                        Button(AriaStrings.text("Copy"), action: copySelectedMeasureRangeAction)
-                        Button(AriaStrings.text("Cut"), action: cutSelectedMeasureRangeAction)
-                        Button(AriaStrings.text("Paste"), action: pasteMeasureRangeAction)
-                        Button(AriaStrings.text("Delete Measure"), role: .destructive, action: removeSelectedMeasureAction)
-                    } label: {
-                        Image(systemName: "ellipsis")
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(Color(red: 0.0, green: 0.38, blue: 0.95))
-                            .frame(width: 42, height: 42)
-                            .background(Color.white.opacity(0.80), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                    .stroke(Color.blue.opacity(0.18), lineWidth: 0.5)
-                            }
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(isBusy)
-                }
-            }
+            ScoreReaderRepeatContextToolbar(
+                isEnabled: hasSelection && !isBusy,
+                addRepeatJumpAction: addRepeatJumpAction
+            )
+            .frame(maxWidth: .infinity, alignment: .leading)
 
         case .text:
             ScoreReaderTextContextToolbar(
@@ -1228,14 +1161,6 @@ struct ScoreReaderNoteEntrySurface: View {
 
     private var isSingleMeasureSelection: Bool {
         editingState.selection?.kind == .measure && editingState.selection?.isSingleMeasure == true
-    }
-
-    private var isFirstMeasureSelection: Bool {
-        editingState.selection?.isFirstMeasure == true
-    }
-
-    private var isPickupMeasureSelection: Bool {
-        editingState.selection?.isPickupMeasure == true
     }
 
     private var canNavigateSelection: Bool {

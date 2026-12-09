@@ -725,13 +725,6 @@ struct ScoreReaderView: View {
                 selectModeAction: selectModeFromToolbar,
                 noteInputModeAction: noteInputModeFromToolbar,
                 deleteSelectionAction: readerState.deleteSelection,
-                clearSelectedMeasureAction: readerState.clearSelectedMeasure,
-                removeSelectedMeasureAction: readerState.removeSelectedMeasure,
-                addMeasureAction: readerState.addMeasure,
-                addMultipleMeasuresAction: { isAddMeasuresPresented = true },
-                copySelectedMeasureRangeAction: readerState.copySelectedMeasureRange,
-                cutSelectedMeasureRangeAction: readerState.cutSelectedMeasureRange,
-                pasteMeasureRangeAction: readerState.pasteMeasureRange,
                 selectPreviousElementAction: {
                     if selectedToolCategory == .chord { readerState.selectAdjacentChordText(next: false) }
                     else { readerState.selectPreviousElement() }
@@ -792,7 +785,6 @@ struct ScoreReaderView: View {
                 openTempoEditorAction: { isTempoEditorPresented = true },
                 openTimeSignatureAction: { isTimeSignaturePresented = true },
                 openKeySignatureAction: { isKeySignaturePresented = true },
-                openPickupMeasureAction: { readerState.presentPickupEditor(createNewMeasure: false) },
                 openCreatePickupMeasureAction: { readerState.presentPickupEditor(createNewMeasure: true) },
                 concertPitchEnabled: readerState.concertPitchEnabled,
                 showsConcertPitchControl: showsConcertPitchControl,
