@@ -198,7 +198,66 @@ struct ScoreReaderKeyboardContextToolbar: View {
     /// Stays open until the player closes it, across scores and launches.
     @AppStorage("Aria.NoteEntry.MoreNotesExpanded") var moreNotesExpanded = false
 
+    /// Everything the toolbar shows, and everything its buttons decide with when tapped.
+    private struct ReuseKey: Equatable {
+        let isBusy: Bool
+        let isCompact: Bool
+        let usesPortraitGrid: Bool
+        let compactSections: ScoreReaderCompactKeyboardSections
+        let stackedChordInputEnabled: Bool
+        let drumAddMode: ScoreDrumAddMode?
+        let moreNotesExpanded: Bool
+        let hasMoreNotes: Bool
+        let hasVoiceMenu: Bool
+        let noteInputEnabled: Bool
+        let noteInputInsertsRests: Bool
+        let currentVoice: Int
+        let canDeleteSelection: Bool
+        let selectionKind: ScoreSelectedElementKind?
+        let canChangePitch: Bool
+        let isTiedForward: Bool
+        let selectedDuration: ScoreNoteDuration
+        let selectedIsDotted: Bool
+        let selectedIsDoubleDotted: Bool
+        let selectedAccidental: ScoreAccidentalKind?
+        let pendingPitchClass: Int?
+    }
+
+    private var reuseKey: ReuseKey {
+        let selection = editingState.selection
+        return ReuseKey(
+            isBusy: isBusy,
+            isCompact: isCompact,
+            usesPortraitGrid: usesPortraitGrid,
+            compactSections: compactSections,
+            stackedChordInputEnabled: stackedChordInputEnabled,
+            drumAddMode: drumAddMode,
+            moreNotesExpanded: moreNotesExpanded,
+            hasMoreNotes: moreNoteToolAction != nil,
+            hasVoiceMenu: setCurrentVoiceAction != nil,
+            noteInputEnabled: editingState.noteInputEnabled,
+            noteInputInsertsRests: editingState.noteInputInsertsRests,
+            currentVoice: editingState.currentVoice,
+            canDeleteSelection: editingState.canDeleteSelection,
+            selectionKind: selection?.kind,
+            canChangePitch: selection?.canChangePitch == true,
+            isTiedForward: selection?.isTiedForward == true,
+            selectedDuration: selectedDuration,
+            selectedIsDotted: selectedIsDotted,
+            selectedIsDoubleDotted: selectedIsDoubleDotted,
+            selectedAccidental: selectedAccidental,
+            pendingPitchClass: pendingPitchClass
+        )
+    }
+
     var body: some View {
+        // Android: a pitch edit hands the toolbar a new editing state that changes nothing it
+        // shows; reuse it rather than rebuild every button on each edit (BUG-051).
+        content.ariaAndroidReuse(reuseKey)
+    }
+
+    @ViewBuilder
+    private var content: some View {
         if isCompact {
             if usesPortraitGrid {
                 compactPortraitGridBody
@@ -413,7 +472,8 @@ struct ScoreReaderKeyboardContextToolbar: View {
                     stackedChordIcon: true,
                     isSelected: stackedChordInputEnabled,
                     isEnabled: canUseStackedChordInput,
-                    action: toggleStackedChordInputAction
+                    action: toggleStackedChordInputAction,
+                    androidReuseInputs: ScoreReaderPaletteButton.fixedAction
                 )
                 .frame(minWidth: 0, maxWidth: .infinity)
 
@@ -425,7 +485,8 @@ struct ScoreReaderKeyboardContextToolbar: View {
                     duration: duration,
                     isSelected: selectedDuration == duration,
                     isEnabled: canUseRhythmTools,
-                    action: { applyDurationAction(duration) }
+                    action: { applyDurationAction(duration) },
+                    androidReuseInputs: ScoreReaderPaletteButton.fixedAction
                 )
                 .frame(minWidth: 0, maxWidth: .infinity)
 
@@ -443,7 +504,8 @@ struct ScoreReaderKeyboardContextToolbar: View {
                 titledWidth: Self.columnButtonWidth,
                 isSelected: selectedIsDotted,
                 isEnabled: canUseRhythmTools,
-                action: toggleDotAction
+                action: toggleDotAction,
+                androidReuseInputs: ScoreReaderPaletteButton.fixedAction
             )
             .frame(minWidth: 0, maxWidth: .infinity)
 
@@ -457,7 +519,8 @@ struct ScoreReaderKeyboardContextToolbar: View {
                 titledWidth: Self.columnButtonWidth,
                 isSelected: selectedIsRest,
                 isEnabled: canUseRhythmTools,
-                action: toggleRestAction
+                action: toggleRestAction,
+                androidReuseInputs: ScoreReaderPaletteButton.fixedAction
             )
             .frame(minWidth: 0, maxWidth: .infinity)
 
@@ -469,7 +532,8 @@ struct ScoreReaderKeyboardContextToolbar: View {
                 titledWidth: Self.columnButtonWidth,
                 isSelected: editingState.selection?.isTiedForward == true,
                 isEnabled: editingState.selection?.kind == .note && !isBusy,
-                action: toggleTieAction
+                action: toggleTieAction,
+                androidReuseInputs: ScoreReaderPaletteButton.fixedAction
             )
             .frame(minWidth: 0, maxWidth: .infinity)
 
@@ -789,7 +853,11 @@ struct ScoreReaderKeyboardContextToolbar: View {
             titledWidth: Self.columnButtonWidth,
             isSelected: selectedAccidental == accidentalKind,
             isEnabled: canEditPitch,
-            action: { applyAccidental(accidentalKind) }
+            action: { applyAccidental(accidentalKind) },
+            androidReuseInputs: AnyHashable(ScoreReaderAccidentalActionInputs(
+                noteInputEnabled: editingState.noteInputEnabled,
+                canChangePitch: editingState.selection?.canChangePitch == true,
+                pendingPitchClass: pendingPitchClass))
         )
         .frame(minWidth: 0, maxWidth: .infinity)
     }

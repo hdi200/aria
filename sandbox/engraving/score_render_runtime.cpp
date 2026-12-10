@@ -2312,6 +2312,232 @@ void selectMeasureRange(mu::engraving::Score* score,
     score->setUpdateAll();
 }
 
+// Everything the score holds right now: its items (notation, measures, multi-measure rests,
+// segments, spanners, pages and systems). Used to drop selected items an edit has deleted.
+std::unordered_set<const mu::engraving::EngravingObject*> liveScoreObjects(mu::engraving::Score* score)
+{
+    std::unordered_set<const mu::engraving::EngravingObject*> live;
+    if (!score) {
+        return live;
+    }
+    score->scanElements([&live](mu::engraving::EngravingItem* item) { live.insert(item); });
+    // Chords and rests themselves aren't scanned (only what they draw), nor are tuplets.
+    auto addChordRest = [&live](mu::engraving::ChordRest* chordRest) {
+        live.insert(chordRest);
+        for (mu::engraving::Tuplet* tuplet = chordRest->tuplet(); tuplet && live.insert(tuplet).second; tuplet = tuplet->tuplet()) {
+        }
+    };
+    auto addMeasure = [&live, &addChordRest](mu::engraving::Measure* measure) {
+        live.insert(measure);
+        for (mu::engraving::Segment* segment = measure->first(); segment; segment = segment->next()) {
+            live.insert(segment);
+            for (mu::engraving::EngravingItem* item : segment->elist()) {
+                if (!item) {
+                    continue;
+                }
+                live.insert(item);
+                if (item->isChordRest()) {
+                    addChordRest(mu::engraving::toChordRest(item));
+                }
+                if (item->isChord()) {
+                    for (mu::engraving::Chord* grace : mu::engraving::toChord(item)->graceNotes()) {
+                        addChordRest(grace);
+                    }
+                }
+            }
+        }
+    };
+    for (mu::engraving::MeasureBase* measureBase = score->first(); measureBase; measureBase = measureBase->next()) {
+        live.insert(measureBase);
+        if (measureBase->isMeasure()) {
+            addMeasure(mu::engraving::toMeasure(measureBase));
+            if (mu::engraving::Measure* mmRest = mu::engraving::toMeasure(measureBase)->mmRest()) {
+                addMeasure(mmRest);
+            }
+        }
+    }
+    for (const auto& spanner : score->spanner()) {
+        live.insert(spanner.second);
+    }
+    for (mu::engraving::Page* page : score->pages()) {
+        live.insert(page);
+        for (mu::engraving::System* system : page->systems()) {
+            live.insert(system);
+        }
+    }
+    return live;
+}
+
+// Selected items that are no longer in the score. Test/diagnostic: a sound session has none
+// (see staleSelectionItemCount). The note-input position is left out: MuseScore itself leaves
+// it on a segment a delete removed (kept alive by the undo history) and moves it before use.
+int staleSelectionItemCount(mu::engraving::Score* score)
+{
+    if (!score) {
+        return 0;
+    }
+    const std::unordered_set<const mu::engraving::EngravingObject*> live = liveScoreObjects(score);
+    int stale = 0;
+    for (const mu::engraving::EngravingItem* item : score->selection().elements()) {
+        stale += live.count(item) ? 0 : 1;
+    }
+    return stale;
+}
+
+// Whether `item`, which the caller still owns (just created or added), is placed in `score`:
+// listed by its parent, or for a spanner, in the score's spanner map. Types not checked here
+// count as placed.
+bool isPlacedInScore(const mu::engraving::Score* score, const mu::engraving::EngravingItem* item)
+{
+    if (!score || !item || item->score() != score) {
+        return false;
+    }
+    auto listed = [item](const auto& list) {
+        return std::find(list.begin(), list.end(), item) != list.end();
+    };
+    if (item->isSpanner()) {
+        for (const auto& spanner : score->spanner()) {
+            if (spanner.second == item) {
+                return true;
+            }
+        }
+        return false;
+    }
+    const mu::engraving::EngravingObject* parent = item->explicitParent();
+    if (!parent) {
+        return false;
+    }
+    if (parent->isMeasureBase()) {
+        return listed(static_cast<const mu::engraving::MeasureBase*>(parent)->el());
+    }
+    if (parent->isSegment()) {
+        const auto* segment = static_cast<const mu::engraving::Segment*>(parent);
+        return listed(segment->annotations()) || listed(segment->elist());
+    }
+    if (parent->isChord() && item->isNote()) {
+        return listed(static_cast<const mu::engraving::Chord*>(parent)->notes());
+    }
+    if (parent->isChordRest() && item->isLyrics()) {
+        return listed(static_cast<const mu::engraving::ChordRest*>(parent)->lyrics());
+    }
+    return true;
+}
+
+// The copy of a just-added `item` that is placed in `score`, or null. undoAddElement places a
+// system item (marker, jump, tempo, system text, volta) in every score as linked copies, and
+// adds the item itself only when it was made for the full score's top staff: made in a part
+// view, it stays unplaced, and selecting it left the selection on an item outside the score
+// (Play crashes on the next bar drag or copy).
+mu::engraving::EngravingItem* placedItem(const mu::engraving::Score* score, mu::engraving::EngravingItem* item)
+{
+    if (isPlacedInScore(score, item)) {
+        return item;
+    }
+    if (item && item->links()) {
+        for (mu::engraving::EngravingObject* linked : *item->links()) {
+            if (linked != item && linked->isEngravingItem()) {
+                auto* linkedItem = static_cast<mu::engraving::EngravingItem*>(linked);
+                if (isPlacedInScore(score, linkedItem)) {
+                    return linkedItem;
+                }
+            }
+        }
+    }
+    return nullptr;
+}
+
+// Selects the placed copy of a just-added item (see placedItem); deselects when there is none.
+void selectPlacedItem(mu::engraving::Score* score, mu::engraving::EngravingItem* item)
+{
+    if (mu::engraving::EngravingItem* placed = placedItem(score, item)) {
+        score->select(placed, mu::engraving::SelectType::SINGLE, placed->staffIdx());
+    } else {
+        score->deselectAll();
+    }
+}
+
+// A selection to put back after an edit, kept as positions (a range) or checked against the
+// score (a list) instead of as a copy of the Selection: an edit can delete the items a copy
+// points at. Transpose score restored such a copy and the next selection change touched freed
+// items (Play crashes in Score::setSelection and, on the next bar drag, Selection::clear).
+struct SelectionToRestore {
+    mu::engraving::SelState state = mu::engraving::SelState::NONE;
+    mu::engraving::Fraction tickStart;
+    mu::engraving::Fraction tickEnd;
+    mu::engraving::staff_idx_t staffStart = 0;
+    mu::engraving::staff_idx_t staffEnd = 0;
+    mu::engraving::track_idx_t activeTrack = 0;
+    std::vector<mu::engraving::EngravingItem*> items;
+};
+
+SelectionToRestore selectionToRestore(const mu::engraving::Score* score)
+{
+    SelectionToRestore saved;
+    const mu::engraving::Selection& selection = score->selection();
+    saved.state = selection.state();
+    if (selection.isRange()) {
+        saved.tickStart = selection.tickStart();
+        saved.tickEnd = selection.tickEnd();
+        saved.staffStart = selection.staffStart();
+        saved.staffEnd = selection.staffEnd();
+        saved.activeTrack = selection.activeTrack();
+    } else if (selection.isList()) {
+        saved.items = selection.elements();
+    }
+    return saved;
+}
+
+// `itemsMayBeGone`: the edit since saving may have deleted listed items, so keep only those
+// still in the score (one pass over the score). Without it the listed items are put back as
+// they were, for callers that deleted nothing in between.
+void restoreSelection(mu::engraving::Score* score, const SelectionToRestore& saved, const bool itemsMayBeGone)
+{
+    std::unordered_set<const mu::engraving::EngravingObject*> live;
+    if (itemsMayBeGone) {
+        // The current selection may hold deleted items too, and deselectAll() touches every
+        // item it holds: unmark only the live ones, then drop the selection.
+        live = liveScoreObjects(score);
+        for (mu::engraving::EngravingItem* item : score->selection().elements()) {
+            if (live.count(item)) {
+                item->setSelected(false);
+            }
+        }
+        score->selection() = mu::engraving::Selection(score);
+        score->setUpdateAll();
+    } else {
+        score->deselectAll();
+    }
+    if (saved.state == mu::engraving::SelState::RANGE && score->nstaves() > 0) {
+        mu::engraving::Segment* start = score->tick2segment(saved.tickStart, true, mu::engraving::SegmentType::ChordRest);
+        if (!start) {
+            return;
+        }
+        // A range that ran to the end of the score has no end segment.
+        mu::engraving::Segment* end = saved.tickEnd < score->endTick()
+            ? score->tick2segment(saved.tickEnd, true, mu::engraving::SegmentType::ChordRest)
+            : nullptr;
+        const mu::engraving::staff_idx_t staffStart = std::min(saved.staffStart, score->nstaves() - 1);
+        const mu::engraving::staff_idx_t staffEnd = std::clamp(saved.staffEnd, staffStart + 1, score->nstaves());
+        score->selection().setRange(start, end, staffStart, staffEnd);
+        score->selection().updateSelectedElements();
+        if (saved.activeTrack >= staffStart * mu::engraving::VOICES && saved.activeTrack < staffEnd * mu::engraving::VOICES) {
+            score->selection().setActiveTrack(saved.activeTrack);
+        }
+        return;
+    }
+    if (saved.state != mu::engraving::SelState::LIST || saved.items.empty()) {
+        return;
+    }
+    bool first = true;
+    for (mu::engraving::EngravingItem* item : saved.items) {
+        if (itemsMayBeGone && !live.count(item)) {
+            continue;
+        }
+        score->select(item, first ? mu::engraving::SelectType::SINGLE : mu::engraving::SelectType::ADD, item->staffIdx());
+        first = false;
+    }
+}
+
 std::string fractionLabel(const mu::engraving::Fraction& value)
 {
     return std::to_string(value.ticks()) + " ticks";

@@ -31,7 +31,58 @@ struct ScoreReaderFloatingToolPalette: View {
     var drumAddMode: ScoreDrumAddMode = .off
     var tapDrumAddAction: () -> Void = {}
 
+    /// Everything the palette shows, and everything its buttons decide with when tapped.
+    private struct ReuseKey: Equatable {
+        let category: ScoreReaderToolCategory
+        let isDockedLeft: Bool
+        let showsDockSideToggle: Bool
+        let isBusy: Bool
+        let drumAddMode: ScoreDrumAddMode
+        let showsDrumAddKey: Bool
+        let noteInputEnabled: Bool
+        let selectionKind: ScoreSelectedElementKind?
+        let canChangePitch: Bool
+        let canEditFingering: Bool
+        let supportsBowingArticulations: Bool
+        let isTiedForward: Bool
+        let selectedDuration: ScoreNoteDuration
+        let selectedIsRest: Bool
+        let selectedIsDotted: Bool
+        let selectedAccidental: ScoreAccidentalKind?
+        let pendingPitchClass: Int?
+    }
+
+    private var reuseKey: ReuseKey {
+        let selection = editingState.selection
+        return ReuseKey(
+            category: selectedToolCategory,
+            isDockedLeft: isDockedLeft,
+            showsDockSideToggle: showsDockSideToggle,
+            isBusy: isBusy,
+            drumAddMode: drumAddMode,
+            showsDrumAddKey: editingState.activeStaffIsPercussion && !editingState.drumPads.isEmpty,
+            noteInputEnabled: editingState.noteInputEnabled,
+            selectionKind: selection?.kind,
+            canChangePitch: selection?.canChangePitch == true,
+            canEditFingering: selection?.canEditFingering == true,
+            supportsBowingArticulations: selection?.supportsBowingArticulations == true,
+            isTiedForward: selection?.isTiedForward == true,
+            selectedDuration: selectedDuration,
+            selectedIsRest: selectedIsRest,
+            selectedIsDotted: selectedIsDotted,
+            selectedAccidental: selectedAccidental,
+            pendingPitchClass: pendingPitchClass
+        )
+    }
+
     var body: some View {
+        // Android: a pitch edit hands the palette a new editing state that changes nothing it
+        // shows, and rebuilding it cost a large part of each edit's frame on tablets (BUG-051).
+        // The actions are the reader state's, so a reused palette still acts on the current score.
+        content.ariaAndroidReuse(reuseKey)
+    }
+
+    private var content: some View {
         VStack(spacing: 5) {
             switch selectedToolCategory {
             case .select:
@@ -91,7 +142,8 @@ struct ScoreReaderFloatingToolPalette: View {
                 duration: duration,
                 isSelected: selectedDuration == duration,
                 isEnabled: canUseRhythmTools,
-                action: { applyDurationAction(duration) }
+                action: { applyDurationAction(duration) },
+                androidReuseInputs: ScoreReaderPaletteButton.fixedAction
             )
         }
 
@@ -103,7 +155,8 @@ struct ScoreReaderFloatingToolPalette: View {
             usesMusicFont: true,
             isSelected: selectedIsDotted,
             isEnabled: canUseRhythmTools,
-            action: toggleDotAction
+            action: toggleDotAction,
+            androidReuseInputs: ScoreReaderPaletteButton.fixedAction
         )
 
         ScoreReaderPaletteSeparator()
@@ -115,7 +168,8 @@ struct ScoreReaderFloatingToolPalette: View {
             glyphBaselineOffset: 7,
             isSelected: selectedIsRest,
             isEnabled: canUseRhythmTools,
-            action: toggleRestAction
+            action: toggleRestAction,
+            androidReuseInputs: ScoreReaderPaletteButton.fixedAction
         )
 
         ScoreReaderPaletteSeparator()
@@ -125,7 +179,8 @@ struct ScoreReaderFloatingToolPalette: View {
             title: AriaStrings.text("Tie"),
             isSelected: editingState.selection?.isTiedForward == true,
             isEnabled: editingState.selection?.kind == .note && !isBusy,
-            action: toggleTieAction
+            action: toggleTieAction,
+            androidReuseInputs: ScoreReaderPaletteButton.fixedAction
         )
 
         ScoreReaderPaletteSeparator()
@@ -150,7 +205,7 @@ struct ScoreReaderFloatingToolPalette: View {
                 } else if let pitchClass = preparedPitchClass(for: .flat) {
                     setPitchClassAction(pitchClass, true)
                 }
-            })
+            }, androidReuseInputs: accidentalReuseInputs)
 
             ScoreReaderPaletteButton(textSymbol: "♮", title: AriaStrings.text("Natural"), isSelected: selectedAccidental == .natural, isEnabled: canEditPitch, action: {
                 if editingState.noteInputEnabled {
@@ -160,7 +215,7 @@ struct ScoreReaderFloatingToolPalette: View {
                 } else if let pitchClass = preparedPitchClass(for: .natural) {
                     setPitchClassAction(pitchClass, false)
                 }
-            })
+            }, androidReuseInputs: accidentalReuseInputs)
 
             ScoreReaderPaletteButton(textSymbol: "♯", title: AriaStrings.text("Sharp"), isSelected: selectedAccidental == .sharp, isEnabled: canEditPitch, action: {
                 preferFlats = false
@@ -171,7 +226,7 @@ struct ScoreReaderFloatingToolPalette: View {
                 } else if let pitchClass = preparedPitchClass(for: .sharp) {
                     setPitchClassAction(pitchClass, false)
                 }
-            })
+            }, androidReuseInputs: accidentalReuseInputs)
         }
     }
 
@@ -258,6 +313,14 @@ struct ScoreReaderFloatingToolPalette: View {
         editingState.selection != nil && !isBusy
     }
 
+    /// Everything the accidental buttons' actions read.
+    private var accidentalReuseInputs: AnyHashable {
+        AnyHashable(ScoreReaderAccidentalActionInputs(
+            noteInputEnabled: editingState.noteInputEnabled,
+            canChangePitch: editingState.selection?.canChangePitch == true,
+            pendingPitchClass: pendingPitchClass))
+    }
+
     private var hasNoteSelection: Bool {
         guard let selection = editingState.selection else {
             return false
@@ -341,14 +404,48 @@ struct ScoreReaderPaletteButton: View {
     let isSelected: Bool
     let isEnabled: Bool
     let action: () -> Void
+    /// Android: when set, the button is rebuilt only when its look or this value changes, and a
+    /// reused button keeps the action it was built with. Pass `fixedAction` when the action reads
+    /// nothing that changes; otherwise pass every value the action reads.
+    var androidReuseInputs: AnyHashable? = nil
 
+    static let fixedAction = AnyHashable(0)
     static let fingeringSystemImage = "hand.raised"
 
     static func fingering(isEnabled: Bool, action: @escaping () -> Void) -> Self {
         Self(systemImage: fingeringSystemImage, title: AriaStrings.text("Fingering"), isSelected: false, isEnabled: isEnabled, action: action)
     }
 
+    private struct ReuseKey: Equatable {
+        let duration: ScoreNoteDuration?
+        let textSymbol: String?
+        let systemImage: String?
+        let stackedChordIcon: Bool
+        let title: String?
+        let usesMusicFont: Bool
+        let glyphBaselineOffset: CGFloat?
+        let titledWidth: CGFloat
+        let isSelected: Bool
+        let isEnabled: Bool
+        let inputs: AnyHashable
+    }
+
+    @ViewBuilder
     var body: some View {
+        if let androidReuseInputs {
+            // On a half step the toolbars around it rebuild for the accidental; the other
+            // buttons look the same and are reused (BUG-051).
+            content.ariaAndroidReuse(ReuseKey(
+                duration: duration, textSymbol: textSymbol, systemImage: systemImage,
+                stackedChordIcon: stackedChordIcon, title: title, usesMusicFont: usesMusicFont,
+                glyphBaselineOffset: glyphBaselineOffset, titledWidth: titledWidth,
+                isSelected: isSelected, isEnabled: isEnabled, inputs: androidReuseInputs))
+        } else {
+            content
+        }
+    }
+
+    private var content: some View {
         Button(action: action) {
             VStack(spacing: title == nil ? 0 : 2) {
                 Group {
@@ -422,6 +519,13 @@ struct ScoreReaderPaletteButton: View {
 
         return 16
     }
+}
+
+/// What the accidental buttons' actions read, for `ScoreReaderPaletteButton.androidReuseInputs`.
+struct ScoreReaderAccidentalActionInputs: Hashable {
+    let noteInputEnabled: Bool
+    let canChangePitch: Bool
+    let pendingPitchClass: Int?
 }
 
 struct ScoreReaderPaletteSeparator: View {

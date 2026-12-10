@@ -9,6 +9,8 @@ struct ScoreReaderChordEntryPanel: View {
     @State var activeSelectionID: String?
     #if os(Android)
     @State var nativePreview: AnyDynamicObject?
+    /// The key rows' width, so the keys draw in the panel's first frame. See `keyRow`.
+    @State var androidKeysWidth: CGFloat?
     #endif
 
     let selectionID: String?
@@ -57,6 +59,7 @@ struct ScoreReaderChordEntryPanel: View {
         _nativePreview = State(initialValue: try? AnyDynamicObject(
             className: "aria.skip.AriaChordPreviewText", initialText, fontSize
         ))
+        _androidKeysWidth = State(initialValue: ScoreReaderChordKeyWidths.width(for: Self.androidKeyWidthsKey))
         #endif
     }
 
@@ -128,6 +131,10 @@ struct ScoreReaderChordEntryPanel: View {
             navigation
                 .padding(.top, 4)
         }
+        #if os(Android)
+        .frame(maxWidth: .infinity)
+        .background(androidKeysWidthReader)
+        #endif
         .disabled(!isInsertEnabled)
         .opacity(isInsertEnabled ? 1 : 0.45)
     }
@@ -169,6 +176,33 @@ struct ScoreReaderChordEntryPanel: View {
 
     private var doneButtonWidth: CGFloat { isCompact ? 64 : 76 }
 
+    #if os(Android)
+    /// Same window, same layout: same key rows width as the last time the panel was open.
+    private static var androidKeyWidthsKey: String {
+        let window = AriaWindowLayout.shared
+        return "\(window.usesPhoneLayout) \(Int(window.windowSize.width.rounded())) \(Int(window.windowSize.height.rounded()))"
+    }
+
+    /// Reads only the width, a frame after the panel appears, and stores it when it changed.
+    /// The keys are rebuilt only then: the first time in a window size, or after a resize.
+    private var androidKeysWidthReader: some View {
+        GeometryReader { proxy in
+            let width = proxy.size.width
+            Color.clear
+                .onAppear { storeAndroidKeysWidth(width) }
+                .onChangeCompatible(of: width) { storeAndroidKeysWidth($0) }
+        }
+    }
+
+    private func storeAndroidKeysWidth(_ width: CGFloat) {
+        guard width > 0 else { return }
+        ScoreReaderChordKeyWidths.store(width, for: Self.androidKeyWidthsKey)
+        if androidKeysWidth.map({ abs($0 - width) > 0.5 }) ?? true {
+            androidKeysWidth = width
+        }
+    }
+    #endif
+
     @ViewBuilder
     private func keyRow<Content: View>(
         keyCount: Int,
@@ -180,17 +214,31 @@ struct ScoreReaderChordEntryPanel: View {
         #if os(Android)
         // Give every key its width before drawing. Flexible bridged HStack children
         // otherwise briefly give the first key the full row before redistributing it.
-        GeometryReader { proxy in
-            let rowGap = gap ?? spacing
-            let gapCount = keyCount - 1 + (hasDivider ? 1 : 0)
-            let dividerWidth: CGFloat = hasDivider ? 1 : 0
-            let keyWidth = max(0, (proxy.size.width - rowGap * CGFloat(gapCount) - dividerWidth) / CGFloat(keyCount))
+        // A GeometryReader draws its content only in the frame after it learns its size, so
+        // per-row readers left the keys out of the panel's first frame and rebuilt all four
+        // rows in the next (Galaxy Tab A9+: ~0.6 s of slow frames on opening Chord Entry).
+        // Once the rows' width is known (`androidKeysWidth`, kept per window size), the keys
+        // get fixed widths and draw at once.
+        let rowGap = gap ?? spacing
+        let gapCount = keyCount - 1 + (hasDivider ? 1 : 0)
+        let dividerWidth: CGFloat = hasDivider ? 1 : 0
+        if let rowWidth = androidKeysWidth {
+            let keyWidth = max(0, (rowWidth - rowGap * CGFloat(gapCount) - dividerWidth) / CGFloat(keyCount))
             HStack(spacing: rowGap) {
                 content(keyWidth)
             }
+            .frame(width: rowWidth, height: 44)
+            .padding(.vertical, verticalPadding)
+        } else {
+            GeometryReader { proxy in
+                let keyWidth = max(0, (proxy.size.width - rowGap * CGFloat(gapCount) - dividerWidth) / CGFloat(keyCount))
+                HStack(spacing: rowGap) {
+                    content(keyWidth)
+                }
+            }
+            .frame(height: 44)
+            .padding(.vertical, verticalPadding)
         }
-        .frame(height: 44)
-        .padding(.vertical, verticalPadding)
         #else
         HStack(spacing: gap ?? spacing) {
             content(nil)
@@ -680,3 +728,15 @@ struct ScoreReaderChordBuilderButton: View {
         return isSelected ? Color.blue.opacity(0.10) : Color.white.opacity(0.72)
     }
 }
+
+#if os(Android)
+/// The Chord Entry key rows' width per window size and layout, kept while the app runs.
+@MainActor
+enum ScoreReaderChordKeyWidths {
+    private static var widths: [String: CGFloat] = [:]
+
+    static func width(for key: String) -> CGFloat? { widths[key] }
+
+    static func store(_ width: CGFloat, for key: String) { widths[key] = width }
+}
+#endif

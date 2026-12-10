@@ -52,6 +52,8 @@ private:
             std::cout << "Aria render core relayout begin: mode=all pagesBefore=" << pagesBefore << std::endl;
             score->setLayoutAll();
             score->doLayout();
+            // Layout can replace multi-bar rests after the command's own selection check.
+            score->selection().removeUnplacedElements();
         }
 
         m_totalPageCount = activePageCount();
@@ -71,6 +73,7 @@ private:
                       << " pagesBefore=" << pagesBefore
                       << std::endl;
             score->doLayoutRange(startTick, endTick);
+            score->selection().removeUnplacedElements();
         }
 
         m_totalPageCount = activePageCount();

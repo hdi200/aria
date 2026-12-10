@@ -87,6 +87,64 @@ tablet: the emulator has no speaker processing.
       still sounds normal.
 - [ ] Bluetooth headphones: playback and the cursor stay in sync.
 
+## Android crash fixes from Play vitals (December 7; BUG-056)
+
+Engine and bridge changed: rebuild the render core and engine (`build-render-core.sh`,
+`build-engine.sh`) before building the app.
+- [ ] Android tablet (largest screen available), View and Edit: open a long score and zoom in
+      to the maximum (pinch until it stops). No crash. The page shadow is still soft and blurred
+      around the page edge, as before, at normal zoom and zoomed in.
+- [ ] Android phone: the page shadow and other card shadows (library tiles, panels) look as
+      before: soft, rounded, and offset downward.
+- [ ] Android 9 device or emulator (API 28): open a score and tap, scroll and pinch. No crash on
+      the first touch.
+- [ ] Android, Edit: select a note, change the time signature of its bar, then drag over a few
+      bars. No crash; the dragged bars are highlighted. Repeat after adding a tuplet on a selected
+      rest, and after Undo.
+- [ ] Android, Edit, a part view that shows multi-bar rests:
+      insert or delete bars before a multi-bar rest, then drag over it and over the bars around
+      it. No crash; the selection starts at the first bar of the rest.
+- [ ] Android and iPhone, Edit: select a note, More → Transpose score (by interval, then to a
+      key), with the full score and with a part shown. No crash, the score transposes, and the
+      selection stays on the same bar when it still exists.
+- [ ] iPhone/iPad: the same bar-drag and transpose steps (shared engine). Nothing changes there
+      except that these crashes can't happen.
+
+## Chord Entry and tool tabs appear in one step on Android (December 7)
+
+Shared Swift changes (`revealActiveNotation` in `ScoreReaderView`, key rows in
+`ScoreReaderChordEntry`), Android only, no engine rebuild.
+- [ ] Android tablet, Edit: open Chord Entry (Text tab → Chord). The panel and its keys appear
+      at once, with no keys stretching in over about a second. Same when closing it.
+- [ ] Android phone and tablet, portrait and landscape: open Chord Entry, rotate, open it again.
+      All four key rows fill the panel's width with equal keys, the ♭/# divider sits after B,
+      and nothing is clipped or overflows after the rotation (the first open after a rotation
+      re-measures the width).
+- [ ] Android: switch between the tool tabs (Note Entry, Select, Text, Expression, Layout) and
+      turn Note Entry on and off: the panel changes at once and nothing slides or stretches.
+- [ ] Android: after an edit, a tool change, Next/Previous and a selection on another page, the
+      score still scrolls to show the selected bar (it now jumps instead of gliding). Also
+      zoomed in, and with the active-notation focus on.
+- [ ] iPhone/iPad: the same scroll still glides to the selected bar as before (iOS unchanged).
+- [ ] Android tablet, Edit, Layout tab: add a system break on page 2 of a long score (Goldberg).
+      After about half a second a spinner with "Updating layout…" shows under the top bar and
+      goes away when the page updates. Undo it: the same. Quick edits (notes, Octave) never
+      show it. Check one translated language (German) shows its label.
+
+## Faster pitch edits on Android (December 7; BUG-051)
+
+Shared Swift change, no engine rebuild.
+- [ ] Android tablet or phone, Edit: select a note, tap Octave up/down and Half step up/down a
+      few times. The note, piano highlight and accidental update as before.
+- [ ] Android phone (compact panel) and tablet: palette and row durations, Dot, Rest, Tie, Flat,
+      Natural, Sharp, Undo/Redo, the arrows, More notes, the voice selector and switching tool
+      tabs all light up and act on the selected note, also right after moving the selection.
+- [ ] Android, Note Entry: tap Flat, Natural or Sharp before a note, then on a rest or measure,
+      then after moving the cursor: each enters or changes the pitch as before.
+- [ ] Android with a hardware keyboard, percussion staff selected: the drum shortcut keys still
+      add drums; undo and arrow-key shortcuts work.
+- [ ] iPad with a hardware keyboard: the same drum shortcut check.
+
 ## No crackle in the last measure on Android (December 6; BUG-052)
 
 Engine change: rebuild the Android engine (and the iOS render core) before testing. Needs a

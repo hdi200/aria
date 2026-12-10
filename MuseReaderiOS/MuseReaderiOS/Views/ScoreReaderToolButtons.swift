@@ -12,7 +12,25 @@ struct ScoreReaderModeToolbar: View {
     /// in portrait (iOS fits them by shrinking the labels, which Android doesn't).
     var isTight = false
 
+    private struct ReuseKey: Equatable {
+        let isBusy: Bool
+        let isCompact: Bool
+        let isTight: Bool
+        let selectedToolCategory: ScoreReaderToolCategory
+        let isMeasureSelection: Bool
+        let isSingleMeasureSelection: Bool
+    }
+
     var body: some View {
+        // Android: the mode bar looks the same after a note edit; don't rebuild it (BUG-051).
+        content.ariaAndroidReuse(ReuseKey(
+            isBusy: isBusy, isCompact: isCompact, isTight: isTight,
+            selectedToolCategory: selectedToolCategory,
+            isMeasureSelection: isMeasureSelection,
+            isSingleMeasureSelection: isSingleMeasureSelection))
+    }
+
+    private var content: some View {
         Group {
             if isCompact {
                 HStack(spacing: 0) {
@@ -348,7 +366,18 @@ struct ScoreReaderUndoRedoControls: View {
     let undoAction: () -> Void
     let redoAction: () -> Void
 
+    private struct ReuseKey: Equatable {
+        let canUndo: Bool
+        let canRedo: Bool
+        let isBusy: Bool
+    }
+
     var body: some View {
+        // Android: skip rebuilding while undo and redo stay the same (BUG-051).
+        content.ariaAndroidReuse(ReuseKey(canUndo: canUndo, canRedo: canRedo, isBusy: isBusy))
+    }
+
+    private var content: some View {
         HStack(spacing: 4) {
             Button(action: undoAction) {
                 Image(systemName: "arrow.uturn.backward")
@@ -381,6 +410,11 @@ struct ScoreReaderPreviousNextControls: View {
     let nextAction: () -> Void
 
     var body: some View {
+        // Android: skip rebuilding while it stays enabled or disabled (BUG-051).
+        content.ariaAndroidReuse(isEnabled)
+    }
+
+    private var content: some View {
         HStack(spacing: 4) {
             Button(action: previousAction) {
                 Image(systemName: "chevron.left")

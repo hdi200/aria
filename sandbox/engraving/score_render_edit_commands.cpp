@@ -1432,7 +1432,7 @@
         score->endCmd();
         refreshAfterEdit();
         if (addedItem) {
-            score->select(addedItem, mu::engraving::SelectType::SINGLE, addedItem->staffIdx());
+            selectPlacedItem(score, addedItem);
         }
         output = makeEditState(score);
         return true;
@@ -1807,7 +1807,7 @@
         score->endCmd();
         refreshAfterEdit();
         if (addedItem) {
-            score->select(addedItem, mu::engraving::SelectType::SINGLE, addedItem->staffIdx());
+            selectPlacedItem(score, addedItem);
         }
         output = makeEditState(score);
         return true;
@@ -2466,7 +2466,7 @@
         score->setTempo(segment, tempo->tempo());
         score->endCmd();
         refreshAfterEdit();
-        score->select(tempo, mu::engraving::SelectType::SINGLE, tempo->staffIdx());
+        selectPlacedItem(score, tempo);
         output = makeEditState(score);
         return true;
     }
@@ -4555,7 +4555,16 @@
         }
 
         mu::engraving::Score* score = m_masterScore.get();
-        const mu::engraving::Selection previousSelection = score->selection();
+        // Saved as positions and checked items, not a Selection copy: transposing replaces
+        // items (key signatures, accidentals, chord symbols), and putting back a copy that
+        // pointed at them crashed (Play: Score::setSelection after Transpose score).
+        const SelectionToRestore previousSelection = selectionToRestore(score);
+        // A part view shown while transposing has its own selection, of linked items that the
+        // transpose replaces in the part as well.
+        mu::engraving::Score* shownScore = activeScore();
+        const SelectionToRestore previousShownSelection = shownScore != score && shownScore
+            ? selectionToRestore(shownScore)
+            : SelectionToRestore {};
         score->cmdSelectAll();
 
         msr::render::ScoreEditState commandOutput;
@@ -4570,9 +4579,13 @@
             errorMessage
         );
 
-        score->setSelection(previousSelection);
         if (succeeded) {
             relayoutActiveScore();
+        }
+        // After the layout, which can remove items of its own (multi-measure rests).
+        restoreSelection(score, previousSelection, true);
+        if (shownScore != score && shownScore) {
+            restoreSelection(shownScore, previousShownSelection, true);
         }
         output = makeEditState(activeScore());
         return succeeded;

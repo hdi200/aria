@@ -551,6 +551,11 @@ void Score::update(bool resetCmdState, bool layoutAllParts)
         Selection& sel = score->selection();
         if (sel.isRange() && !sel.isLocked()) {
             sel.updateSelectedElements();
+        } else {
+            // Aria patch: an item the command removed stays alive in the undo stack, but its
+            // system is rebuilt by layout and freed, so clearing the selection later
+            // (Selection::clear -> canvasPos) read freed memory.
+            sel.removeUnplacedElements();
         }
     }
 }
