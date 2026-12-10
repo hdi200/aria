@@ -1115,7 +1115,7 @@
 			repositoryURL = "https://github.com/hdi200/ScoreScanner.git";
 			requirement = {
 				kind = upToNextMinorVersion;
-				minimumVersion = 0.1.30;
+				minimumVersion = 0.1.31;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
