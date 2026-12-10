@@ -212,6 +212,11 @@ final class ScoreReaderState {
     private(set) var showsEditingBusyLook = false
     @ObservationIgnored private var androidEditingBusyLookTask: Task<Void, Never>?
     private static let androidEditingBusyLookDelay: UInt64 = 200_000_000
+    /// Turns on once an edit has run 0.6 s: a system or page break re-lays out the rest of the
+    /// score, about 2 s on a Galaxy Tab A9+, and dimmed controls alone looked like a freeze.
+    /// Read only by `ScoreReaderEditingProgressHUD`.
+    private(set) var showsEditingProgress = false
+    private static let androidEditingProgressExtraDelay: UInt64 = 400_000_000
     #else
     var isEditingActionInFlight = false
     /// What views use to disable and dim editing controls.
@@ -623,6 +628,9 @@ final class ScoreReaderState {
             if showsEditingBusyLook {
                 showsEditingBusyLook = false
             }
+            if showsEditingProgress {
+                showsEditingProgress = false
+            }
             return
         }
         androidEditingBusyLookTask = Task { @MainActor [weak self] in
@@ -631,6 +639,11 @@ final class ScoreReaderState {
                 return
             }
             self.showsEditingBusyLook = true
+            try? await Task.sleep(nanoseconds: Self.androidEditingProgressExtraDelay)
+            guard !Task.isCancelled, self.isEditingActionInFlight else {
+                return
+            }
+            self.showsEditingProgress = true
         }
     }
     #endif

@@ -113,3 +113,6 @@ MuseReaderiOS/MuseReaderiOS/Resources/VideoBackgrounds/
 MuseReaderiOS/MuseReaderiOS/Resources/WhatsNew/
 
 # Android source is tracked; its own ignore rules exclude local reports and builds.
+
+# Local screenshot runs and scripts (logs, images, machine paths)
+/HANDOFF-L10N-SHOTS/

@@ -227,6 +227,13 @@ public:
                 m_session->setContinuousLayout(false, pages, ignored);
                 std::cout << "RELAYOUT " << m_step << " ok" << std::endl;
             }
+            if (m_selectionActions) {
+                // Read-only: a selection left on deleted items is the next tap's or drag's
+                // crash, even when nothing crashes yet without ASan.
+                if (const int stale = m_session->staleSelectionItemCount(); stale > 0) {
+                    fail("stale-selection", action.name + " left " + std::to_string(stale) + " deleted item(s) selected");
+                }
+            }
             if (std::getenv("ARIA_FUZZ_TRACE_CORRUPTION") && !m_corruptionSeen) {
                 // Read-only, so it does not change the run: name the edit that first damages a bar.
                 msr::render::ScoreCorruptionReport report;
@@ -492,6 +499,32 @@ private:
             });
         }
 
+        if (m_selectionActions) {
+            // Selection kept across edits. Only with ARIA_FUZZ_SELECTION, so existing seeds
+            // replay unchanged. Play crashes: Transpose score restored a selection whose items
+            // the transpose had replaced (Score::setSelection), and dragging over bars after
+            // edits (previewMeasureRange) read deleted items.
+            add("transpose-score", 2, [&](auto& st, auto& e) {
+                const int mode = randomInt(0, 2);
+                // Drawn in a fixed order (argument evaluation order is unspecified).
+                const int direction = randomInt(0, 1);
+                const int interval = randomInt(1, 6);
+                const int key = randomInt(-7, 7);
+                return s.transposeScore(mode, direction, interval, key, st, e);
+            });
+            add("range-preview", 6, [&](auto& st, auto& e) {
+                const Target a = randomTarget();
+                Target b = randomTarget();
+                b.page = a.page;
+                return s.previewMeasureRange(a.page, a.x, a.y, b.x, b.y, st, e);
+            });
+            add("autosave", 2, [&](auto&, auto& e) {
+                const fs::path folder = m_options.out / "autosave";
+                fs::create_directories(folder);
+                return s.saveToPath((folder / (m_name + ".mscz")).string(), e);
+            });
+        }
+
         // History
         add("undo", 5, [&](auto& st, auto& e) { return s.undo(st, e); });
         add("redo", 2, [&](auto& st, auto& e) { return s.redo(st, e); });
@@ -672,6 +705,7 @@ private:
     int m_step = 0;
     int m_failures = 0;
     const bool m_renderPages = std::getenv("ARIA_FUZZ_RENDER") != nullptr;
+    const bool m_selectionActions = std::getenv("ARIA_FUZZ_SELECTION") != nullptr;
     bool m_corruptionSeen = false;
 };
 } // namespace

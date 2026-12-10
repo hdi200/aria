@@ -2993,10 +2993,10 @@ void Measure::undoChangeProperty(Pid id, const PropertyValue& v, PropertyFlags p
 Measure* Measure::mmRestFirst() const
 {
     assert(isMMRest());
-    if (prev()) {
-        return toMeasure(prev()->next());
-    }
-    return score()->firstMeasure();
+    // Aria patch: look the measure up by tick. prev() of a multi-measure rest is only reset when
+    // layout rebuilds the rest, so after edits it can be out of date (Play crash in
+    // MeasureBase::tick() on this result via InputState::moveInputPos, Galaxy A56).
+    return score()->tick2measure(tick());
 }
 
 //-------------------------------------------------------------------

@@ -305,6 +305,12 @@ else()
             tests/score_render_count_in_tests.cpp
         )
 
+        # Timing tool for whole-score edits (not run by ctest).
+        add_executable(score_render_edit_timing tests/score_render_edit_timing.cpp)
+        target_include_directories(score_render_edit_timing PRIVATE ${CMAKE_CURRENT_LIST_DIR})
+        target_link_libraries(score_render_edit_timing PRIVATE score_render_core)
+
+
         add_executable(score_render_playback_notes_tests tests/score_render_playback_notes_tests.cpp)
         target_include_directories(score_render_playback_notes_tests PRIVATE ${CMAKE_CURRENT_LIST_DIR})
         target_link_libraries(score_render_playback_notes_tests PRIVATE score_render_core)

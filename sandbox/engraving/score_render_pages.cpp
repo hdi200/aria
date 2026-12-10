@@ -1,3 +1,15 @@
+    int staleSelectionItemCount() const
+    {
+        if (!m_masterScore) {
+            return 0;
+        }
+        int stale = 0;
+        for (mu::engraving::Score* score : m_masterScore->scoreList()) {
+            stale += ::staleSelectionItemCount(score);
+        }
+        return stale;
+    }
+
     bool layoutFingerprint(std::vector<std::string>& output, std::string& errorMessage) const
     {
         output.clear();

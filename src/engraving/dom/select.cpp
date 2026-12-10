@@ -25,6 +25,8 @@
  Implementation of class Selection plus other selection related functions.
 */
 
+#include <unordered_set>
+
 #include "global/containers.h"
 #include "global/io/buffer.h"
 
@@ -55,17 +57,20 @@
 #include "mscore.h"
 #include "note.h"
 #include "notedot.h"
+#include "page.h"
 #include "part.h"
 #include "partialtie.h"
 #include "rest.h"
 #include "score.h"
 #include "segment.h"
 #include "select.h"
+#include "spanner.h"
 #include "staff.h"
 #include "stafftextbase.h"
 #include "stem.h"
 #include "stemslash.h"
 #include "sticking.h"
+#include "system.h"
 #include "tie.h"
 #include "tremolosinglechord.h"
 #include "tremolotwochord.h"
@@ -689,6 +694,177 @@ void Selection::appendGuitarBend(GuitarBend* guitarBend)
         if (GuitarBendText* bendText = bendSeg->bendText()) {
             m_el.push_back(bendText);
         }
+    }
+}
+
+//---------------------------------------------------------
+//   removeUnplacedElements
+//    Aria patch: drop selected items that are no longer in the score.
+//---------------------------------------------------------
+
+namespace {
+template<typename Container>
+bool holdsItem(const Container& items, const EngravingItem* item)
+{
+    for (const auto* candidate : items) {
+        if (static_cast<const EngravingItem*>(candidate) == item) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool isSpannerInScore(const Score* score, const Spanner* spanner)
+{
+    for (const auto& tickAndSpanner : score->spanner()) {
+        if (tickAndSpanner.second == spanner) {
+            return true;
+        }
+    }
+    if (score->unmanagedSpanners().count(const_cast<Spanner*>(spanner))) {
+        return true;
+    }
+    const EngravingItem* start = spanner->startElement();
+    return start && start->isNote() && holdsItem(toNote(start)->spannerFor(), spanner);
+}
+
+// Walks from the item up to a measure of the score's measure list and checks, where the parent
+// keeps a list of its children, that each step is still in its parent. An item that undo has
+// removed stays alive (the undo stack owns it) and still points at its old parents.
+// Unknown parent relations count as placed, so a valid selection is never dropped.
+bool isPlacedInScore(const Score* score, const EngravingItem* item, const std::unordered_set<const MeasureBase*>& measures)
+{
+    const EngravingItem* e = item;
+    for (int depth = 0; e && depth < 64; ++depth) {
+        if (e->isMeasureBase()) {
+            const MeasureBase* measureBase = toMeasureBase(e);
+            if (measureBase->isMeasure() && toMeasure(measureBase)->isMMRest()) {
+                const Measure* first = score->tick2measure(measureBase->tick());
+                return first && first->mmRest() == measureBase;
+            }
+            if (measures.count(measureBase)) {
+                return true;
+            }
+            // a frame inside a frame
+            const EngravingItem* parent = measureBase->parentItem();
+            if (parent && parent->isMeasureBase() && holdsItem(toMeasureBase(parent)->el(), e)) {
+                e = parent;
+                continue;
+            }
+            return false;
+        }
+        if (e->isSystem()) {
+            return holdsItem(score->systems(), e);
+        }
+        if (e->isPage()) {
+            return holdsItem(score->pages(), e);
+        }
+        if (e->isSpannerSegment()) {
+            const Spanner* spanner = toSpannerSegment(e)->spanner();
+            // A segment layout no longer uses has no system; a stale one may point at a freed
+            // system, so the system is only compared, not read.
+            const EngravingObject* system = e->explicitParent();
+            if (!spanner || !holdsItem(spanner->spannerSegments(), e)
+                || !system || !holdsItem(score->systems(), static_cast<const EngravingItem*>(system))) {
+                return false;
+            }
+            e = spanner;
+            continue;
+        }
+        if (e->isTie()) {
+            const Tie* tie = toTie(e);
+            const Note* note = tie->startNote() ? tie->startNote() : tie->endNote();
+            if (!note || (note->tieFor() != tie && note->tieBack() != tie)) {
+                return false;
+            }
+            e = note;
+            continue;
+        }
+        if (e->isSpanner()) {
+            return isSpannerInScore(score, toSpanner(e));
+        }
+        if (e->isTuplet()) {
+            const auto& elements = toTuplet(e)->elements();
+            if (elements.empty() || elements.front()->tuplet() != e) {
+                return false;
+            }
+            e = elements.front();
+            continue;
+        }
+        if (e->isBeam()) {
+            const auto& elements = toBeam(e)->elements();
+            if (elements.empty() || elements.front()->beam() != e) {
+                return false;
+            }
+            e = elements.front();
+            continue;
+        }
+
+        const EngravingItem* parent = e->parentItem();
+        if (!parent) {
+            return false;
+        }
+        if (parent->isSegment()) {
+            const Segment* segment = toSegment(parent);
+            const std::vector<EngravingItem*>& elist = segment->elist();
+            const bool inSegment = holdsItem(segment->annotations(), e)
+                                   || (e->track() < elist.size() && elist[e->track()] == e);
+            const Measure* measure = segment->measure();
+            if (!inSegment || !measure) {
+                return false;
+            }
+            bool segmentInMeasure = false;
+            for (const Segment* s = measure->first(); s; s = s->next()) {
+                if (s == segment) {
+                    segmentInMeasure = true;
+                    break;
+                }
+            }
+            if (!segmentInMeasure) {
+                return false;
+            }
+            e = measure;
+            continue;
+        }
+        if (parent->isChord()) {
+            const Chord* chord = toChord(parent);
+            if ((e->isNote() && !holdsItem(chord->notes(), e))
+                || (e->isChord() && !holdsItem(chord->graceNotes(), e))
+                || (e->isArticulationFamily() && !holdsItem(chord->articulations(), e))) {
+                return false;
+            }
+        }
+        if (e->isLyrics() && parent->isChordRest() && !holdsItem(toChordRest(parent)->lyrics(), e)) {
+            return false;
+        }
+        if (e->isAccidental() && parent->isNote() && toNote(parent)->accidental() != e) {
+            return false;
+        }
+        e = parent;
+    }
+    return false;
+}
+}
+
+void Selection::removeUnplacedElements()
+{
+    if (m_el.empty() || !m_score || isLocked()) {
+        return;
+    }
+
+    std::unordered_set<const MeasureBase*> measures;
+    for (const MeasureBase* measureBase = m_score->first(); measureBase; measureBase = measureBase->next()) {
+        measures.insert(measureBase);
+    }
+
+    std::vector<EngravingItem*> unplaced;
+    for (EngravingItem* e : m_el) {
+        if (!isPlacedInScore(m_score, e, measures)) {
+            unplaced.push_back(e);
+        }
+    }
+    for (EngravingItem* e : unplaced) {
+        remove(e);
     }
 }
 

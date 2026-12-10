@@ -111,6 +111,11 @@ bool msr::render::ScoreRenderSession::layoutFingerprint(std::vector<std::string>
     return m_impl->layoutFingerprint(output, errorMessage);
 }
 
+int msr::render::ScoreRenderSession::staleSelectionItemCount() const
+{
+    return m_impl->staleSelectionItemCount();
+}
+
 bool msr::render::ScoreRenderSession::renderPage(const int pageIndex,
                                                  const int dpi,
                                                  RenderedPage& output,

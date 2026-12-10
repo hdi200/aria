@@ -349,7 +349,12 @@ void InputState::moveInputPos(EngravingItem* e)
     if (s->isSegment()) {
         if (s->measure()->isMMRest()) {
             Measure* m = s->measure()->mmRestFirst();
-            s = m->findSegment(SegmentType::ChordRest, m->tick());
+            // Aria patch: no measure, no move (Play crash in MeasureBase::tick() here).
+            Segment* first = m ? m->findSegment(SegmentType::ChordRest, m->tick()) : nullptr;
+            if (!first) {
+                return;
+            }
+            s = first;
         }
         m_lastSegment = m_segment;
         m_segment = s;
