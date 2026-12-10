@@ -36,14 +36,17 @@ class AriaShapeShadow(
     private val x: Double,
     private val y: Double
 ) : skip.ui.ContentModifier {
-    private val alpha = (opacity.coerceIn(0.0, 1.0) * 255).toInt()
-    private val visible = alpha > 0
+    // Computed here, not inside `Paint().apply { }`: there `alpha` means the new Paint's own
+    // alpha (255), which drew every shadow solid black (Android 1.6.1).
+    private val shadowColor =
+        android.graphics.Color.argb((opacity.coerceIn(0.0, 1.0) * 255).toInt(), 0, 0, 0)
+    private val visible = android.graphics.Color.alpha(shadowColor) > 0
 
     override fun modify(view: skip.ui.View): skip.ui.View = view.composeModifier { modifier ->
         if (!visible) modifier else modifier.drawWithCache {
             val blur = radius.toFloat() * density
             val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = android.graphics.Color.argb(alpha, 0, 0, 0)
+                color = shadowColor
                 if (blur > 0f) maskFilter = BlurMaskFilter(blur, BlurMaskFilter.Blur.NORMAL)
             }
             val left = x.toFloat() * density
