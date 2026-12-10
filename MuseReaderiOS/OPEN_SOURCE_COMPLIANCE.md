@@ -62,6 +62,10 @@ Use this checklist for every public build of Aria.
   notices and legal links to match. Build again before shipping.
 - November 29: source pins **0.1.30** (`671123cb5f197aeefb1db6f906e868239244bbb6`; concert castanet parts on two-line
   staves are read, and every printed tempo mark becomes a metronome mark), with notices and legal links to match.
+- December 9: source pins **0.1.31** (`80c3c50001fb64d1a02f934a8b3600854f5860ca`; the meter changes only where a time
+  signature is printed, so an overfull bar is cut and marked "check bar" instead of getting a meter like 1024/4; bar
+  repeat signs and multi-bar rests count as the bars they stand for; concert-pitch band scores are told from
+  transposed ones), with notices and legal links to match. Build again before shipping.
 - [x] Both apps pin public ScannerCore **0.1.23**, revision `d14c2a2dbbda5c1e4aad98c1ba20dc51be5b5ce0`; anonymous tag resolution verified.
 - [x] Normal remote package resolution succeeds for both platforms; no local scanner override.
 - [x] ScannerCore unit tests: **167 tests in 19 suites pass**.
