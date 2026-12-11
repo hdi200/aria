@@ -12,6 +12,15 @@ individual fixture below. Physical Android camera quality, physical iPad/stylus,
 release legal-screen access and billing/account checks remain unverified.
 
 
+## Bundled files are prepared off the main thread on Android (December 11; BUG-056 ANR)
+
+Kotlin-only (`AriaAssets.kt`, `Main.kt`); no engine rebuild needed. Play vitals for 1.5.4 showed an ANR with the library screen waiting on a disk check for a bundled file. At launch a background thread copies the language catalogs and the score templates (normal priority, since the first screen waits for the catalogs), then the sound bank at background priority, and lookups of files already checked don't touch storage. The file list now comes from the build's `ios-manifest.txt` (one read, 6–9 ms) instead of walking the asset folders. Checked December 11 on a cloud OPPO A38, release builds, same source with and without the change: the update cleanup and the sound bank copy (205 MB, under 1 s) run on the `AriaAssets` thread, never the main thread; fresh-install launch 2.0 → 1.3 s; warm launch unchanged (0.79–0.83 s both); New Score > Piano opens its template.
+
+- [ ] **Fresh install on a low-end phone (3 GB budget emulator or cloud phone):** open the app: the library appears without a freeze, the interface is in the phone's language, and `adb logcat -s AriaAssets` shows "extracted MuseScore_General.sf2 (206 MB)" a little after launch, not on the first play.
+- [ ] **Right after launch:** tap New Score and pick Piano, Lead Sheet, String Quartet and Choir: each opens with its template's instruments. Then press play on a score: it plays (while the sound bank is still copying it may wait a moment; it must not freeze the screen for seconds).
+- [ ] **App update over an older build:** install 1.6.2, open it once, then install this build over it and open it: no freeze on the library; logcat shows "app updated: kept N unchanged resource copies".
+- [ ] **Language change:** Settings > Language to German and back: labels switch as before.
+
 ## Recently Opened keeps the right order (December 11)
 
 Swift-only (`RecentDocumentsStore`, `ReaderRecentDocument`, `MuseReaderAppModel.refreshVisibleLibrary`, `LibraryView`); no engine rebuild needed. Shared with Android. Library sorted by **Recent** on both platforms.

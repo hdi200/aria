@@ -50,6 +50,8 @@ open class AndroidAppMain: Application {
         System.loadLibrary("Qt6Core_arm64-v8a")
         logger.info("starting app")
         ProcessInfo.launch(applicationContext)
+        // Aria: copy the bundled files off the main thread before the first screen asks for them.
+        AriaAssetsImpl.prepareInBackground()
         AppDelegate.shared.onInit()
     }
 
