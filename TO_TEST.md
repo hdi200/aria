@@ -12,6 +12,15 @@ individual fixture below. Physical Android camera quality, physical iPad/stylus,
 release legal-screen access and billing/account checks remain unverified.
 
 
+## Recently Opened keeps the right order (December 11)
+
+Swift-only (`RecentDocumentsStore`, `ReaderRecentDocument`, `MuseReaderAppModel.refreshVisibleLibrary`, `LibraryView`); no engine rebuild needed. Shared with Android. Library sorted by **Recent** on both platforms.
+
+- [ ] **Open during a refresh:** with a big library (50+ scores), send the app to the background and bring it back, then right away open a score near the bottom and close it: it is now at the top, and stays there after another background/foreground.
+- [ ] **Setlist back-navigation:** open a setlist at song 1, swipe to 2, then 3, then back to 2, and close: order is 2, 3, 1 at the top of the library (thumbnail renders no longer reshuffle it).
+- [ ] **Closing doesn't move other scores:** open A, close, open B, close, wait a few seconds: B is first, A second.
+- [ ] **Never-opened scores:** import three scores at once without opening them: below the opened ones, the newest import is first, and the order is the same after relaunch and in the setlist "Add Scores" picker.
+
 ## No bar "…" menu beside the Repeats tools (December 9)
 
 Swift-only; no engine rebuild needed.

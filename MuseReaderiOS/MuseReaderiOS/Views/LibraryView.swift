@@ -501,7 +501,7 @@ struct LibraryView: View {
             if let folder = model.setlistFolders.first(where: { $0.id == request.id }) {
                 FolderScorePickerSheet(
                     folderName: folder.name,
-                    scores: model.recents.sorted { $0.lastOpened > $1.lastOpened },
+                    scores: LibraryScoreSortOrder.recentlyOpened.sorted(model.recents),
                     selectedScoreIDs: Set(
                         model.recents
                             .filter { self.folder(folder, contains: $0) }
@@ -940,11 +940,7 @@ enum LibraryScoreSortOrder: String, CaseIterable, Identifiable {
             case .setlistOrder:
                 return false
             case .recentlyOpened:
-                if lhs.lastOpened != rhs.lastOpened {
-                    return lhs.lastOpened > rhs.lastOpened
-                }
-                let comparison = compareTitles(lhs, rhs)
-                return comparison == .orderedSame ? lhs.fileReference < rhs.fileReference : comparison == .orderedAscending
+                return ReaderRecentDocument.isMoreRecent(lhs, than: rhs)
             case .titleAscending:
                 let comparison = compareTitles(lhs, rhs)
                 if comparison != .orderedSame {
