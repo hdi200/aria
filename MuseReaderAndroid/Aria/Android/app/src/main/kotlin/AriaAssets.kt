@@ -25,6 +25,32 @@ object AriaAssetsImpl {
     private var refreshed = false
     // One lock per file, so copying the 215 MB sound bank doesn't hold up lookups of other files.
     private val fileLocks = ConcurrentHashMap<String, Any>()
+    // Files this process has already checked or copied. A lookup of one of these touches no
+    // storage, so views that ask for a resource while drawing never wait on the disk (Play
+    // vitals ANR in 1.5.4: File.exists on the main thread from LibraryView's body).
+    private val ready = ConcurrentHashMap.newKeySet<String>()
+
+    /// Started once at launch, so the main thread doesn't do the update cleanup, the asset
+    /// scan or the copies itself. The first screen waits for the language catalogs, so the
+    /// scan and the small files run at normal priority; only the sound bank copy runs in the
+    /// background class.
+    fun prepareInBackground() {
+        val thread = Thread({
+            fun prepare(name: String) {
+                try {
+                    path(name, null)
+                } catch (error: Exception) {
+                    Log.w(TAG, "could not prepare $name: $error")
+                }
+            }
+            prepare("AriaLocalization.bundle")
+            prepare("ScoreTemplates.bundle")
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
+            prepare("MuseScore_General.sf2")
+        }, "AriaAssets")
+        thread.isDaemon = true
+        thread.start()
+    }
 
     private val context: Context
         get() = ProcessInfo.processInfo.androidContext
@@ -60,9 +86,14 @@ object AriaAssetsImpl {
     }
 
     private fun extract(file: String) {
+        if (file in ready) return
         synchronized(fileLocks.getOrPut(file) { Any() }) {
+            if (file in ready) return
             val destination = File(storageRoot(), file)
-            if (destination.exists()) return
+            if (destination.exists()) {
+                ready.add(file)
+                return
+            }
             val started = SystemClock.elapsedRealtime()
             destination.parentFile?.mkdirs()
             val partial = File(destination.path + ".partial")
@@ -70,6 +101,7 @@ object AriaAssetsImpl {
                 partial.outputStream().use { output -> input.copyTo(output, 1 shl 20) }
             }
             check(partial.renameTo(destination)) { "Could not finish extracting $file" }
+            ready.add(file)
             if (destination.length() >= (1L shl 20)) {
                 Log.i(TAG, "extracted $file (${destination.length() shr 20} MB) in ${SystemClock.elapsedRealtime() - started} ms")
             }
@@ -90,6 +122,20 @@ object AriaAssetsImpl {
 
     private fun allFiles(): List<String> {
         files?.let { return it }
+        val started = SystemClock.elapsedRealtime()
+        // The build's manifest lists every file, so one small read replaces a directory walk
+        // of a few hundred AssetManager.list calls (slow on budget phones, and the first
+        // screen waits for it). The walk stays as the fallback.
+        val listed = try {
+            context.assets.open(MANIFEST).use(::readManifest).keys.sorted()
+        } catch (error: Exception) {
+            emptyList()
+        }
+        if (listed.isNotEmpty()) {
+            files = listed
+            Log.i(TAG, "listed ${listed.size} files from the manifest in ${SystemClock.elapsedRealtime() - started} ms")
+            return listed
+        }
         val result = mutableListOf<String>()
         fun walk(path: String) {
             val children = context.assets.list(if (path.isEmpty()) ROOT else "$ROOT/$path").orEmpty()
@@ -101,6 +147,7 @@ object AriaAssetsImpl {
         }
         walk("")
         files = result
+        Log.i(TAG, "listed ${result.size} files by walking the assets in ${SystemClock.elapsedRealtime() - started} ms")
         return result
     }
 
