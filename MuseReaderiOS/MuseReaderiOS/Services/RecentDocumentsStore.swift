@@ -24,7 +24,7 @@ final class RecentDocumentsStore {
 
     func load() -> [ReaderRecentDocument] {
         if let documents = loadFromDisk() {
-            return documents.sorted { $0.lastOpened > $1.lastOpened }
+            return documents.sorted(by: ReaderRecentDocument.isMoreRecent)
         }
 
         guard
@@ -34,7 +34,7 @@ final class RecentDocumentsStore {
             return []
         }
 
-        let sortedDocuments = documents.sorted { $0.lastOpened > $1.lastOpened }
+        let sortedDocuments = documents.sorted(by: ReaderRecentDocument.isMoreRecent)
         save(sortedDocuments)
         userDefaults.removeObject(forKey: Constants.legacyStorageKey)
         return sortedDocuments
@@ -60,16 +60,20 @@ final class RecentDocumentsStore {
         }
     }
 
+    /// Adds or updates a score's entry. Pass `marksOpened: false` for background
+    /// updates (thumbnail renders) so they keep the score's place in Recently Opened.
     func record(document: ScoreDocument,
                 bookmarkData: Data? = nil,
                 libraryRelativePath: String? = nil,
                 previewImageData: Data? = nil,
                 replacingFileReference: String? = nil,
+                marksOpened: Bool = true,
                 in existingDocuments: [ReaderRecentDocument]) -> [ReaderRecentDocument]
     {
         let existingDocument = existingDocuments.first(where: {
             $0.fileReference == document.fileReference
                 || (libraryRelativePath != nil && $0.libraryRelativePath == libraryRelativePath)
+                || (replacingFileReference != nil && $0.fileReference == replacingFileReference)
         })
         let existingImportedAt = existingDocument?.importedAt ?? .now
         let resolvedPreviewImageData = previewImageData
@@ -81,7 +85,8 @@ final class RecentDocumentsStore {
             bookmarkData: bookmarkData,
             libraryRelativePath: libraryRelativePath,
             previewImageData: resolvedPreviewImageData,
-            importedAt: existingImportedAt
+            importedAt: existingImportedAt,
+            lastOpened: marksOpened ? .now : (existingDocument?.lastOpened ?? .now)
         )
         var updated = existingDocuments.filter { existing in
             let matchesLibraryPath = libraryRelativePath != nil && existing.libraryRelativePath == libraryRelativePath
@@ -89,7 +94,8 @@ final class RecentDocumentsStore {
                 && existing.fileReference != replacingFileReference
                 && !matchesLibraryPath
         }
-        updated.insert(recent, at: 0)
+        updated.append(recent)
+        updated.sort(by: ReaderRecentDocument.isMoreRecent)
 
         save(updated)
         return updated

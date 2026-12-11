@@ -110,10 +110,43 @@ struct ReaderRecentDocument: Identifiable, Codable, Equatable, Sendable {
         self.museScoreVersion = museScoreVersion
     }
 
+    /// The one Recently Opened order, used by the store, the library refresh and
+    /// every list: last opened first, then never-opened scores newest import
+    /// first, then by title so ties never shuffle between refreshes.
+    nonisolated static func isMoreRecent(_ lhs: ReaderRecentDocument, than rhs: ReaderRecentDocument) -> Bool {
+        if lhs.lastOpened != rhs.lastOpened {
+            return lhs.lastOpened > rhs.lastOpened
+        }
+        if lhs.importedAt != rhs.importedAt {
+            return lhs.importedAt > rhs.importedAt
+        }
+        let comparison = sortTitle(lhs).localizedStandardCompare(sortTitle(rhs))
+        if comparison != .orderedSame {
+            return comparison == .orderedAscending
+        }
+        return lhs.fileReference < rhs.fileReference
+    }
+
+    /// `primaryTitle`, callable off the main actor (the library refresh sorts there).
+    nonisolated private static func sortTitle(_ document: ReaderRecentDocument) -> String {
+        let title = document.title?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return title.isEmpty ? document.displayName : title
+    }
+
+    /// Returns a copy with a different last-opened date, preserving all other
+    /// metadata. Used when a library refresh finishes after the score was opened.
+    func replacingLastOpened(_ date: Date) -> ReaderRecentDocument {
+        copy(previewImageData: previewImageData, lastOpened: date)
+    }
+
     /// Returns a copy with a different cached preview image, preserving all other
     /// metadata. Used to overlay freshly rendered thumbnails onto a refreshed
     /// library list without rebuilding from a `ScoreDocument`.
     func replacingPreviewImageData(_ data: Data?) -> ReaderRecentDocument {
+        copy(previewImageData: data, lastOpened: lastOpened)
+    }
+
+    private func copy(previewImageData: Data?, lastOpened: Date) -> ReaderRecentDocument {
         ReaderRecentDocument(
             fileReference: fileReference,
             bookmarkData: bookmarkData,
@@ -123,7 +156,7 @@ struct ReaderRecentDocument: Identifiable, Codable, Equatable, Sendable {
             subtitle: subtitle,
             composer: composer,
             format: format,
-            previewImageData: data,
+            previewImageData: previewImageData,
             importedAt: importedAt,
             lastOpened: lastOpened,
             fileSize: fileSize,

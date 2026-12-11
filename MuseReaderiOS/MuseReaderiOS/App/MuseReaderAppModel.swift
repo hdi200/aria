@@ -915,21 +915,18 @@ final class MuseReaderAppModel {
                     ))
                 }
 
-                let sortedRecents = refreshedRecents.sorted {
-                    if $0.lastOpened != $1.lastOpened {
-                        return $0.lastOpened > $1.lastOpened
-                    }
-                    return $0.importedAt > $1.importedAt
-                }
+                let sortedRecents = refreshedRecents.sorted(by: ReaderRecentDocument.isMoreRecent)
                 return (recents: sortedRecents, managedScoreCount: managedDocuments.count)
             }.value
 
             let refreshedRecents = refreshResult.recents
             managedScoreCount = refreshResult.managedScoreCount
 
-            // While the refresh ran off the main actor, a post-open thumbnail render
-            // may have written a newer preview into `recents`. Overlay those before the
-            // wholesale assignment so freshly rendered thumbnails aren't clobbered.
+            // While the refresh ran off the main actor, the user may have opened a
+            // score (newer lastOpened) or a post-open thumbnail render may have written
+            // a newer preview into `recents`. Overlay both before the wholesale
+            // assignment so neither is clobbered, then re-sort: an open during the
+            // refresh must still move that score to the top of Recently Opened.
             let latestRecents = recents
             let mergedRecents = refreshedRecents.map { refreshed -> ReaderRecentDocument in
                 guard let live = latestRecents.first(where: { candidate in
@@ -941,11 +938,15 @@ final class MuseReaderAppModel {
                     return refreshed
                 }
 
-                if let livePreview = live.previewImageData, livePreview != refreshed.previewImageData {
-                    return refreshed.replacingPreviewImageData(livePreview)
+                var merged = refreshed
+                if live.lastOpened > merged.lastOpened {
+                    merged = merged.replacingLastOpened(live.lastOpened)
                 }
-                return refreshed
-            }
+                if let livePreview = live.previewImageData, livePreview != merged.previewImageData {
+                    merged = merged.replacingPreviewImageData(livePreview)
+                }
+                return merged
+            }.sorted(by: ReaderRecentDocument.isMoreRecent)
 
             recents = mergedRecents
             recentStore.save(recents)
@@ -1808,6 +1809,7 @@ final class MuseReaderAppModel {
                 libraryRelativePath: libraryRelativePath,
                 previewImageData: previewImageData,
                 replacingFileReference: replacingFileReference,
+                marksOpened: false,
                 in: recents
             )
         } catch {
