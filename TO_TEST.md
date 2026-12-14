@@ -12,6 +12,21 @@ individual fixture below. Physical Android camera quality, physical iPad/stylus,
 release legal-screen access and billing/account checks remain unverified.
 
 
+## A score with problems is backed up before Aria saves over it (December 14)
+
+Swift-only (`ScoreReaderStateAutosave.swift`); shared with Android. Before, the backup counted as done before the copy ran: if the copy failed, the save went ahead and replaced the only untouched file. Now a failed backup stops the save, with "Aria couldn't back up the original score…" and Retry. The file on disk stays as it was and the edits stay in memory.
+
+- [ ] **Normal case:** open a score that opens with a notation warning (a bar too long), edit it, and wait for the autosave. "Aria Backups" in the app's Documents has one new folder with the untouched file, and the library file has the edit. More edits don't add more backups.
+- [ ] **Backup fails (iOS Simulator):**
+  - Find the app's Documents folder with `xcrun simctl get_app_container booted <bundle id> data`.
+  - Replace `Documents/Aria Backups` with a plain empty *file* of that name, so the backup can't create its folder.
+  - Open a score with a warning, edit it, and wait for the autosave. The error message appears.
+  - The library file is byte-for-byte unchanged (compare `shasum` before and after).
+- [ ] **Retry after a failure:** delete that file, then tap Retry (or make another edit).
+  - The new backup holds the original, pre-edit bytes (same `shasum` as before).
+  - The library file now has the edits.
+- [ ] **Clean scores:** a score that opened without warnings saves as before, with no backup and no message.
+
 ## Panel shadows drawn the cheap way on Android (December 14)
 
 Swift-only (`MuseReaderAndroid/IOS_CHANGES.md` #170); no engine rebuild needed. Fewer offscreen buffers in edit mode on Android (emulator: 86 → 63, mixer open 100 → 67); iOS draws the same shadows as before.

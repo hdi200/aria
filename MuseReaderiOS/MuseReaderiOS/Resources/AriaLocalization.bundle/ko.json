@@ -106,6 +106,7 @@
   "Aria could not save this score.": "Aria가 이 악보를 저장하지 못했습니다.",
   "Aria could not verify the untouched backup copy.": "Aria가 손대지 않은 백업 사본을 확인하지 못했습니다.",
   "Aria could not verify this purchase.": "Aria가 이 구매를 확인할 수 없습니다.",
+  "Aria couldn't back up the original score, so it didn't save over it. Your edits are kept. Free up some space, then try again.": "Aria가 원본 악보를 백업하지 못해 덮어쓰지 않았습니다. 편집한 내용은 유지됩니다. 저장 공간을 확보한 후 다시 시도하세요.",
   "Aria created the converted score but could not reopen it safely.": "Aria가 변환된 악보를 만들었지만 안전하게 다시 열 수 없습니다.",
   "Aria follows your device's language. To pick another, open Settings in your library and choose Language.": "Aria는 기기 언어를 따릅니다. 다른 언어를 고르려면 보관함에서 설정을 열고 언어를 선택하세요.",
   "Aria imported this score but could not convert it into an editable MuseScore document.": "Aria가 이 악보를 가져왔지만 편집 가능한 MuseScore 문서로 변환할 수 없습니다.",

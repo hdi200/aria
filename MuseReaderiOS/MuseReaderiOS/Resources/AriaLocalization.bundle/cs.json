@@ -106,6 +106,7 @@
   "Aria could not save this score.": "Aria nemohla tento zápis uložit.",
   "Aria could not verify the untouched backup copy.": "Aria nemohla ověřit nedotčenou zálohu.",
   "Aria could not verify this purchase.": "Aria nemohla ověřit tento nákup.",
+  "Aria couldn't back up the original score, so it didn't save over it. Your edits are kept. Free up some space, then try again.": "Aria nemohla zálohovat původní partituru, a proto ji nepřepsala. Vaše úpravy zůstávají zachovány. Uvolněte trochu místa a zkuste to znovu.",
   "Aria created the converted score but could not reopen it safely.": "Aria převedený zápis vytvořila, ale nemůže ho bezpečně znovu otevřít.",
   "Aria follows your device's language. To pick another, open Settings in your library and choose Language.": "Aria používá jazyk zařízení. Chcete-li jiný, otevřete Nastavení v knihovně a vyberte Jazyk.",
   "Aria imported this score but could not convert it into an editable MuseScore document.": "Aria tento zápis importovala, ale nemůže ho převést na upravitelný dokument MuseScore.",

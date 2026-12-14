@@ -106,6 +106,7 @@
   "Aria could not save this score.": "Ariaはこの楽譜を保存できませんでした。",
   "Aria could not verify the untouched backup copy.": "Ariaは変更前のバックアップを確認できませんでした。",
   "Aria could not verify this purchase.": "この購入を確認できませんでした。",
+  "Aria couldn't back up the original score, so it didn't save over it. Your edits are kept. Free up some space, then try again.": "Aria は元の楽譜をバックアップできなかったため、上書きしませんでした。編集内容は保持されています。空き容量を確保してから、もう一度お試しください。",
   "Aria created the converted score but could not reopen it safely.": "Ariaは変換した楽譜を作成しましたが、安全に開き直せませんでした。",
   "Aria follows your device's language. To pick another, open Settings in your library and choose Language.": "Ariaはデバイスの言語で表示されます。別の言語にするには、ライブラリの設定を開き、言語を選んでください。",
   "Aria imported this score but could not convert it into an editable MuseScore document.": "Ariaはこの楽譜を読み込みましたが、編集可能なMuseScore書類に変換できませんでした。",

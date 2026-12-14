@@ -170,7 +170,7 @@ extension ScoreReaderState {
                              saveRevision,
                              startedAt.timeIntervalSince(scheduledAt),
                              destinationURL.lastPathComponent))
-                await self?.backUpOriginalBeforeFirstSave(of: destinationURL)
+                try await self?.backUpOriginalBeforeFirstSave(of: destinationURL)
                 try await liveRenderSession.save(to: destinationURL)
                 guard let self, self.autosaveRevision == saveRevision else {
                     return
@@ -224,7 +224,7 @@ extension ScoreReaderState {
             }
 
             do {
-                await self?.backUpOriginalBeforeFirstSave(of: destinationURL)
+                try await self?.backUpOriginalBeforeFirstSave(of: destinationURL)
                 try await liveRenderSession.save(to: destinationURL)
                 guard let self, self.autosaveRevision == saveRevision else {
                     return
@@ -295,7 +295,7 @@ extension ScoreReaderState {
         do {
             let startedAt = Date()
             print("Aria autosave close flush begin: revision=\(saveRevision) destination=\"\(destinationURL.lastPathComponent)\"")
-            await backUpOriginalBeforeFirstSave(of: destinationURL)
+            try await backUpOriginalBeforeFirstSave(of: destinationURL)
             try await liveRenderSession.save(to: destinationURL)
             print(String(format: "Aria autosave close flush end: revision=%d elapsed=%.3fs",
                          saveRevision,
@@ -314,17 +314,23 @@ extension ScoreReaderState {
     }
 
     /// A score that opened with problems is saved as it is, like desktop after "Open anyway".
-    /// Before Aria first writes over it, the untouched file is copied to Aria Backups.
-    func backUpOriginalBeforeFirstSave(of fileURL: URL) async {
+    /// Before Aria first writes over it, the untouched file is copied to Aria Backups. The save
+    /// waits for that copy: if it fails (for example, the device is full), the error stops the
+    /// save, so the file on disk stays untouched, the edits stay in memory, and the next save
+    /// (or Retry) tries the backup again. Only a copy that succeeded counts as done.
+    func backUpOriginalBeforeFirstSave(of fileURL: URL) async throws {
         guard session.corruptionReport.isCorrupted, !hasBackedUpOriginalWithProblems else { return }
-        hasBackedUpOriginalWithProblems = true
         do {
             let backupURL = try await Task.detached(priority: .userInitiated) {
                 try ScoreLegacyRepairBackup.createUntouchedCopy(of: fileURL)
             }.value
+            hasBackedUpOriginalWithProblems = true
             print("Aria score with problems: original backed up to \"\(backupURL.path)\"")
         } catch {
-            print("Aria score with problems: original backup failed: \(error.localizedDescription)")
+            print("Aria score with problems: original backup failed, save stopped: \(error.localizedDescription)")
+            throw ScoreDocumentServiceError.bridgeFailure(
+                AriaStrings.text("Aria couldn't back up the original score, so it didn't save over it. Your edits are kept. Free up some space, then try again.")
+            )
         }
     }
 
