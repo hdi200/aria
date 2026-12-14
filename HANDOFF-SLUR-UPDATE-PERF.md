@@ -2,33 +2,68 @@
 
 ## Status, December 14, 2026 (second session)
 
-- **Slur crash (BUG-059): done, uncommitted.** Three engine patches: `removeChordRest` (edit.cpp),
-  `Spanner::setStartElement`/`setEndElement` leave the old chord's list (spanner.cpp, new this
-  session), and the per-edit `repairStaleSlurAnchors` (cmd.cpp; now moves only onto a chord and
-  only forward, and skips chords a command removed and put back). Write-up in `ENGINE.md`,
-  results in `compat/README.md`, steps in `TO_TEST.md`.
+Everything below is committed on `engine-4.7.8`, and `main` is fast-forwarded to it. Nothing is
+pushed.
+
+| Commit | What |
+|---|---|
+| `b6981579a4` | Engine: slurs left on removed or freed chords (BUG-059) |
+| `a0f34d9b16` | Update banner, Play native symbols, Android engine start off the main thread |
+| `6e959e5ecc` | Android: reader and edit-mode panel shadows drawn as shapes |
+
+- **Slur crash (BUG-059): done.** Three engine patches: `removeChordRest` (edit.cpp),
+  `Spanner::setStartElement`/`setEndElement` leave the old chord's list (spanner.cpp), and the
+  per-edit `repairStaleSlurAnchors` (cmd.cpp; moves only onto a chord and only forward, skips
+  chords a command removed and put back). Write-up in `ENGINE.md`, results in
+  `compat/README.md`, steps in `TO_TEST.md`.
+  - The bug lives in memory during editing, never in the file: desktop rebuilds slurs from
+    the file's positions. Aria's files were checked against unpatched desktop 4.7.6.
   - Check cost: median 0–1 µs, max 84 µs on goldberg (ASan), down from 38 ms.
   - Slur stress test (35 scores × seeds 1–4, 300 steps, ASan): 20 crashes with the patches
     turned off, 5 in slur code; 17 with them, none in slur code; repair ran 38 times.
   - Engine checks: round trip 890/892 both modes, layout 842/842, live drawing 377/380, fuzz
     seed 29 0 crashes both modes, ctest 9/10 (the failure is the same without the patches).
-  - Other engine crashes found are older and logged as BUG-060.
-  - `build-aria-475-host` was rebuilt (Release, tests on).
+  - The other engine crashes found are older and logged as BUG-060 (two-note tremolo double
+    free when a part is built is the most common).
   - Not done: upstream `1589c0f08b` (`isLostWith`) isn't in this clone and none of the crashes
-    involve it, so it wasn't applied. Desktop 4.7.7/4.7.8 aren't installed, so only 4.7.6 was
-    checked.
+    involve it. Desktop 4.7.7/4.7.8 aren't installed; the owner may update desktop to 4.7.8,
+    after which the round trip runs against that.
 - **Play debug symbols: done.** `bundleRelease` AAB has
   `BUNDLE-METADATA/com.android.tools.build.debugsymbols/arm64-v8a/libaria_engine.so.dbg`
   (317 MB) and the engine at 39.3 MiB. That AAB has the old engine; don't upload it.
-- **Update banner:** iOS typecheck passes (0 errors, 72 warnings, same as baseline). Still needs a
-  real-update test from Play / an older App Store build.
-- **Android speed 4b/4c:** not started this session (cloud phone needs the owner's OK).
-- **Before release:** rebuild the Android engine and the iOS render core.
+- **Update banner: code done.** iOS typecheck passes. Still needs a real update test (Play
+  internal app sharing; on iOS a build with `MARKETING_VERSION` below the store version).
+- **Edit-mode graphics buffers (4c): done for the plain shapes.** Skip's `.shadow` draws a view
+  twice into an offscreen layer; 34 panel shadows now use `ariaShapeShadow` /
+  `ariaCapsuleShadow`. Medium_Tablet emulator, Goldberg: edit mode 86 → 63 scratch render
+  targets (102.5 → 80.5 MB), mixer open 100 → 67 (139.5 → 80.7 MB); screenshots differ by at
+  most 1.2% per pixel (comparisons in the git-ignored `promo/perf/`). `IOS_CHANGES.md` #169 and
+  #170. Left as they were: text glow, pill row over a range, loading placeholder, fingering
+  keypad, Duo stand panel, video export sheet.
+- **Owner's rule:** speed measured on this Mac's emulator doesn't count; use it only for counts
+  (buffers, memory held, recompositions). Speed needs a cloud phone.
+
+### Next
+
+1. Rebuild the Android engine (`build-render-core.sh`, then `build-engine.sh`, check symbols,
+   launch) and the iOS render core, so the slur fix ships.
+2. Cloud mid-range phone (needs the owner's OK; about $3.50 of budget left): trace opening
+   Goldberg and entering edit mode, compare with 1.6.3, including the shadow change.
+3. Decide whether Aria should keep saving scores its engine sees as corrupted (bars too long):
+   desktop shows its "corrupted" prompt on those (no crash), which conflicts with the owner's
+   rule that desktop must always open Aria's files cleanly. See `score_render_open_save.cpp`
+   at "Corrupted scores save as they are".
+4. BUG-056 leftovers: `updateLineAttachPoints` layout crash on one file (1.5.1), uncaught
+   MusicXML exception in `aria::openSession`.
+5. BUG-060 engine crashes, starting with the two-note tremolo double free.
+
+The Medium_Tablet emulator now has a sideloaded release build (upload-key signed; the Play
+build was uninstalled with the owner's OK) with only `goldberg.mscz` in its library.
 
 The notes below are from the first session.
 
-Work toward the next release after Android 1.6.3 (41) and iOS 7.9.2 (28). Nothing is
-committed yet; all of it is uncommitted on `engine-4.7.8`. Paused because the disk was low.
+Work toward the next release after Android 1.6.3 (41) and iOS 7.9.2 (28). (First session: nothing
+was committed then; it was paused because the disk was low.)
 
 ## Owner's rules for the slur fix
 
