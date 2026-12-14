@@ -46,27 +46,67 @@ pushed.
 ### Store status and 1.6.4
 
 - Android 1.6.3 (41) and iOS 7.9.2 (28) were approved and live as of the December 14 checks.
-- **1.6.4 / next iOS build:**
-  - Contents: the slur fix, Play debug symbols and the update banner, plus the shadow change.
-  - Before it can ship: the engine rebuilds (step 1 below), an update-banner test and
-    TO_TEST.md.
-  - Speed work waits for cloud-phone numbers.
-- **Owner decisions:**
-  - OK to spend the cloud-phone budget (step 2).
-  - Whether to keep saving scores the engine sees as corrupted (step 3).
-  - Whether to update desktop MuseScore to 4.7.8 for the round-trip check.
-  - Permission to push the 4 local commits.
+- **Owner's decisions (December 14):**
+  - Keep saving scores that came in corrupted, as they are.
+  - Desktop 4.7.8 installed next to 4.7.6.
+  - One cloud phone run.
+  - Push.
+
+### Done in the third session (December 14)
+
+- Pushed `engine-4.7.8` and `main` (`29617ea996`).
+- **Android engine rebuilt** with the slur fix and the save check below.
+  - All 133 engine functions `libAriaSkip.so` needs are defined in the APK.
+  - A profileable release launches and opens Goldberg on the Medium_Tablet emulator.
+- **Save check** (`score_render_open_save.cpp`, `score_render_private.cpp`):
+  - When a score opens, the bridge records whether it already had corrupted bars.
+  - If a score that opened clean is corrupted at save time, it logs
+    `Aria corruption guard: edits corrupted a clean score` with the issues, once per session.
+  - The save still goes ahead: refusing it would lose the user's work, and desktop opens such
+    a file with its "corrupted" prompt.
+  - The scan takes 2.5 ms on Goldberg on the Mac.
+- **Desktop 4.7.8** is installed as `MuseScore 4.7.8.app` beside `MuseScore 4.app` (4.7.6). It
+  is the official notarized MuseScore build.
+  - Round trip against 4.7.8: 890/892 in both modes, the same two `lyrics` changes, no
+    crashes.
+  - `roundtrip_475.py --mscore` takes the path. The report still says "4.7.5" in its labels.
+- **Fuzz seed 29** found 2 crashes: `arpeggio-3` seed 29006 and `guitarDive-1` seed 29024.
+  - Both also crash on 1.6.3's engine, so they're older, not caused by today's work. They're
+    logged in BUG-060.
+  - The `guitarDive-1` one crashes while **saving** (writing a guitar bend's spanner). It's the
+    one to fix next, since Aria autosaves.
+- **iOS update banner:** the version compare was run against the live App Store lookup (7.9.2,
+  minimum iOS 17). 7.9.1 would get the banner; 7.9.2 and 7.10 wouldn't.
+- **Cloud phone, Galaxy A35 5G** (7 minutes, at most $1.05). Profileable sideload builds of
+  1.6.3's app code and the 1.6.4 candidate, both on the new engine:
+
+  | | 1.6.3 app | 1.6.4 candidate |
+  |---|---|---|
+  | Cold launch (3 runs) | 1133 / 784 / 759 ms | 854 / 763 / 748 ms |
+  | Open Goldberg | 7.73 s | 7.49 s |
+  | Edit-mode entry, janky frames | 11 of 11, then 15 of 16 | 14 of 40, then 15 of 15 |
+  | Graphics memory after entering edit mode | 95 / 122 MB | 91 / 118 MB |
+  | Graphics memory, mixer open | 106 MB | 128 MB, then 95 MB (noisy) |
+
+  - Nothing got worse, and the screens look identical.
+  - On this phone, the shadow change makes no difference beyond the noise. The emulator's
+    22–59 MB savings don't show up here.
+  - Entering edit mode is still slow on both (slow UI-thread frames, 50–90 ms median). That is
+    the real speed target.
 
 ### Next
 
-1. Rebuild the Android engine (`build-render-core.sh`, then `build-engine.sh`, check symbols,
-   launch) and the iOS render core, so the slur fix ships.
-2. Cloud mid-range phone (needs the owner's OK; about $3.50 of budget left): trace opening
-   Goldberg and entering edit mode, compare with 1.6.3, including the shadow change.
-3. Decide whether Aria should keep saving scores its engine sees as corrupted (bars too long):
-   desktop shows its "corrupted" prompt on those (no crash), which conflicts with the owner's
-   rule that desktop must always open Aria's files cleanly. See `score_render_open_save.cpp`
-   at "Corrupted scores save as they are".
+1. **1.6.4 release:**
+   - "The usual" What's New notes and the version bump.
+   - Rebuild the release AAB. Gradle's build folder last built the 1.6.3-code comparison APK;
+     sources are back to HEAD.
+   - Symbol check, launch, then upload.
+   - iOS: the Xcode archive rebuilds the render core. Its build folder was cleared, so the first
+     archive builds it from scratch.
+2. **Update banner, real test:** Play internal app sharing with a lower version code, or an
+   older Play build. Needs the owner.
+3. **Save crash** on `guitarDive-1` seed 29024 (BUG-060). Aria autosaves, so this comes first
+   among the engine crashes.
 4. BUG-056 leftovers: `updateLineAttachPoints` layout crash on one file (1.5.1), uncaught
    MusicXML exception in `aria::openSession`.
 5. BUG-060 engine crashes, starting with the two-note tremolo double free.

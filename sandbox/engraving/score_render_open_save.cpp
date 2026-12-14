@@ -102,6 +102,8 @@ public:
                               << m_fileUnlinkedPartHarmonies.size() << std::endl;
                 }
             }
+            // Aria saves corrupted scores as they are, but only ones that came in that way.
+            m_openedCorrupted = scanScoreCorruptions(m_masterScore.get()).corrupted;
             std::cout << "Aria save guard: loaded master harmonies="
                       << m_maxObservedMasterHarmonyCount
                       << " source=" << sourceHarmonyCount
@@ -729,6 +731,16 @@ public:
                       << " elapsed=" << elapsedSecondsSince(started)
                       << "s" << std::endl;
             return false;
+        }
+        // A score that opened clean and is corrupted now was broken by an edit: an engine bug.
+        // The save still goes ahead (refusing it would lose the user's work, and desktop opens
+        // such a file with its "corrupted" prompt); the log line is what tests look for.
+        if (!m_openedCorrupted) {
+            const msr::render::ScoreCorruptionReport report = scanScoreCorruptions(m_masterScore.get());
+            if (report.corrupted) {
+                logCorruptionReportIssues("Aria corruption guard: edits corrupted a clean score", report, 12);
+                m_openedCorrupted = true; // log once per session
+            }
         }
         if (!validatePartHarmonyLinksBeforeSave(m_masterScore.get(), m_fileUnlinkedPartHarmonies, errorMessage)) {
             std::cout << "Aria save guard: save blocked"

@@ -53,7 +53,7 @@ Mac has Arial, Times New Roman and Arial Black, so stand-ins only apply to fonts
 After the slur patches (`ENGINE.md`, "Slurs left on removed or freed chords"): round trip 890/892
 default and `--direct` (the same `lyrics-15`/`lyrics-16`), layout 842/842 pixel-identical, live
 drawing 377/380 (one better: the three left are `create-pickup-part-changed` and the two
-`time-signature-*-changed`), fuzz seed 29 0 crashes in both modes. ctest 9/10: the
+`time-signature-*-changed`), fuzz seed 29 0 crashes in both modes. (A rerun later that day had 2 crashes, `arpeggio-3` and `guitarDive-1`; both also crash on 1.6.3's engine, so they're older. See BUG-060.) ctest 9/10: the
 `score_render_fuzz_Dynamic_Strings.mscx` stale check at step 40 fails the same way with the
 patches turned off. Fuzz seed 29 plain mode leaves 6–7 final scores that desktop reports as
 corrupted (bars too long after random edits), with or without the patches (BUG-060).
