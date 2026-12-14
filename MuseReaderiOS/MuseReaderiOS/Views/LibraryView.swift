@@ -307,7 +307,17 @@ struct LibraryView: View {
         .task {
             await model.refreshVisibleLibrary()
             model.presentEarlySupporterMessageIfNeeded()
+            await model.checkForAppUpdateIfNeeded()
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if model.availableAppUpdate != nil {
+                AppUpdateBanner(updateAction: model.startAppUpdate, closeAction: model.dismissAppUpdate)
+                    .padding(.horizontal, isPhoneInterface ? 12 : 24)
+                    .padding(.bottom, 8)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(.easeOut(duration: 0.25), value: model.availableAppUpdate)
         .modifier(LibraryLaunchMessages(model: model, accessStatus: accessController.status))
         #if os(Android)
         // One-time note for phones that had the edit-mode offset (IOS_CHANGES.md #145).
@@ -1098,6 +1108,59 @@ struct LibraryLaunchMessages: ViewModifier {
             .onChangeCompatible(of: accessStatus) { _ in
                 model.presentEarlySupporterMessageIfNeeded()
             }
+    }
+}
+
+/// "A new version of Aria is available." with Update and Close, at the foot of the library.
+struct AppUpdateBanner: View {
+    let updateAction: () -> Void
+    let closeAction: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "arrow.down.circle.fill")
+                .font(.system(size: 22, weight: .semibold))
+                .foregroundStyle(LibraryPalette.accent)
+                .accessibilityHidden(true)
+            Text(AriaStrings.text("A new version of Aria is available."))
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(LibraryPalette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button(action: updateAction) {
+                Text(AriaStrings.text("Update"))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color.white)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 7)
+                    .background(Capsule().fill(LibraryPalette.accent))
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("appUpdateBannerUpdate")
+            Button(action: closeAction) {
+                Image(systemName: "xmark")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(LibraryPalette.mutedInk)
+                    .frame(width: 30, height: 30)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(AriaStrings.text("Close"))
+            .accessibilityIdentifier("appUpdateBannerClose")
+        }
+        .padding(.leading, 14)
+        .padding(.trailing, 8)
+        .padding(.vertical, 10)
+        .frame(maxWidth: 560)
+        .background(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(LibraryPalette.background)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .stroke(LibraryPalette.cardBorder, lineWidth: 1)
+        )
+        .frame(maxWidth: .infinity)
     }
 }
 
