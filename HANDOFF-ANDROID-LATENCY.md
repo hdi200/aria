@@ -2,6 +2,12 @@
 
 Do not commit this file (local notes).
 
+> **Out of date (checked December 14).** The busy-flag decision below was made and shipped:
+> `6cd285c9fa` (Nov 28, in 1.5.2) dims the controls only after 200 ms on Android. Step 2 is
+> done for the mode bar, palette, duration row, undo/redo and arrows (`f747386bf9`, Dec 7, in
+> 1.6.1), but not for the top bar (`ScoreReaderChromeBar`). For the current status, see
+> `HANDOFF-SLUR-UPDATE-PERF.md` ("ANR review").
+
 ## Done and committed (nothing pushed)
 
 - `539613ae72`: shape shadows, JNI ID cache, baseline profile, autosave skip. Galaxy A35 note tap

@@ -12,6 +12,16 @@ individual fixture below. Physical Android camera quality, physical iPad/stylus,
 release legal-screen access and billing/account checks remain unverified.
 
 
+## Android top bar after playback and edits (December 14)
+
+Swift-only (`MuseReaderAndroid/IOS_CHANGES.md` #172). The top bar no longer watches the playback duration on Android.
+
+- [ ] **Android:** open a score, play a few seconds, stop. Enter edit mode and change a note.
+  - The play button, time label, metronome and mixer look and work as before.
+  - The time label shows the right duration once playback is ready again.
+- [ ] **Android:** play, then pause and resume; the play/pause icon follows each time.
+- [ ] **iOS:** the top bar's time label still counts during playback (unchanged path).
+
 ## A score with problems is backed up before Aria saves over it (December 14)
 
 Swift-only (`ScoreReaderStateAutosave.swift`); shared with Android. Before, the backup counted as done before the copy ran: if the copy failed, the save went ahead and replaced the only untouched file. Now a failed backup stops the save, with "Aria couldn't back up the original score…" and Retry. The file on disk stays as it was and the edits stay in memory.

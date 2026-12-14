@@ -125,6 +125,45 @@ pushed.
   - The first edit-mode entry has single frames of 0.7–1.3 s here. That is close to a freeze
     for the user, and the same on both builds, so it's the speed target on budget phones too.
 
+### ANR review (December 14, Play Console, last 28 days)
+
+User-perceived ANR rate 0.50% (bad-behaviour line 0.47%). 15 issues, 22 events. 1.5.4: about 9
+of about 1,000 sessions (0.87%). 1.6.3: 1 of about 200 (0.52%, too few sessions to judge).
+
+| What the main thread was doing | Events | Versions | Devices | Status |
+|---|---|---|---|---|
+| Building reader/editor views: `ScoreReaderChromeBar.<init>`, `ScoreReaderView.Evaluate`, `ScoreReaderWidePitchKeyboard.frame`, `_Text.Render`, `EnvironmentValues` | 5 | 1.5.4 | Oppo A18 | Open: the latency work |
+| Converting Swift values to Java (SwiftJNI `toJavaObject`, `JClass.create`) | 3 | 1.5.4 | Oppo A18 | Open: same |
+| Idle (`nativePollOnce`) or IME focus change; stuck just before | 4 | 1.5.4 | Oppo A5x, A18 | Unclear |
+| Waiting for the engine to start (`call_once`) | 2 | 1.2.3, 1.4.0 | Redmi Note 9S, Oppo A3x | Fixed (1.6.4 finishes it) |
+| Copying bundled files (`AriaAssets.path`/`extract`) | 2 | 1.2.3, 1.5.2 | Honor X5b Plus, unknown | Fixed in 1.6.3 |
+| Laying out the first screen at launch (`StackLayouts.measure`, text measuring) | 1 | 1.6.3 | Galaxy A05 | New, see below |
+| Adreno GL driver | 1 | 1.4.1 | realme | Unclear |
+
+- Nothing waited on the engine except the two `call_once` cases from old versions.
+- The 1.6.3 one (Galaxy A05, Android 14) came at launch. The main thread was doing an ordinary
+  layout pass. At the same time the engine thread was loading its fonts
+  (`EngravingFontsProvider::loadAllFonts` → `QFontDatabase::ensureFontDatabase` → FreeType on
+  every file in `/system/fonts`, set by `QT_QPA_FONTDIR` in `aria_engine_android.cpp`).
+  `AriaAssets` was copying a file, and the RenderThread was compiling shaders. That's a startup
+  pile-up on a budget phone, not a single slow call.
+- So the 1.5.4 cluster is the main thread building views on the Oppo A18 class (Helio G85,
+  4 GB): the same work the edit-latency changes cut down. 1.6.x already has the December 7
+  rebuild cuts, but there aren't enough sessions yet to show it.
+- Already fixed, by release (checked against tags): 1.5.2 has the busy look after 200 ms
+  (`6cd285c9fa`), shape shadows, JNI ID cache, baseline profile, autosave skip, early page
+  bitmaps, and keeping bundled files across updates. 1.6.1 has the pitch-edit rebuild cuts
+  (mode bar, palette, duration row, undo/redo, arrows; `f747386bf9`). 1.6.3 has bundled files
+  prepared off the main thread. The 1.6.4 candidate adds engine start off the main thread.
+  The playback clock has been kept out of the reader since October.
+- Top bar (checked on the emulator after the review, IOS_CHANGES #172): it already didn't
+  rebuild on most edits. Only the first edit after playback was prepared changed
+  `playbackState`, and #172 removes that. Two rebuilds are left on that first edit, from the
+  title switching from the file name to the score's title. The emulator now has a debug
+  build with Goldberg.
+- Still open: the slow first edit-mode entry; the engine scanning every system font at start;
+  the 15 s Goldberg open; about 1 GB of memory after edits on 4 GB phones.
+
 ### Next
 
 1. **1.6.4 release:**

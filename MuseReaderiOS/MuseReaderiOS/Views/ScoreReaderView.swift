@@ -914,7 +914,7 @@ struct ScoreReaderView: View {
             readingStyle: $readingStyle,
             playbackFollowEnabled: $readerState.playbackFollowEnabled,
             supportsPlayback: session.capabilities.supportsPlayback,
-            playbackState: readerState.playbackState,
+            playbackState: readerState.playbackControlsState,
             metronomeEnabled: readerState.metronomeEnabled,
             countInEnabled: readerState.countInEnabled,
             isCountingIn: readerState.isCountingIn,
