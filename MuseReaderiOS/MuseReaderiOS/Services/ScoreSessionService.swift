@@ -49,9 +49,16 @@ struct MuseScoreSessionService: ScoreSessionService {
 
         do {
             let session = try await Task.detached(priority: .userInitiated) {
+                #if os(Android)
+                // Android runs Qt on its own thread, so the engine starts here. On the main
+                // thread this waited for the start the app begins at launch (up to ~0.3 s
+                // on slow phones when a score opens straight away, from another app say).
+                MuseScoreRenderCoreBridge.initializeRenderRuntimeIfNeeded()
+                #else
                 await MainActor.run {
                     MuseScoreRenderCoreBridge.initializeRenderRuntimeIfNeeded()
                 }
+                #endif
                 return try RenderCoreWorkGate.sync {
                     try Self.makeSession(at: url, requestID: String(requestID))
                 }

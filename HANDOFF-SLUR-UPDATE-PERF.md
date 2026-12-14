@@ -1,0 +1,217 @@
+# Handoff: slur crash, Play symbols, update prompt, Android speed
+
+## Status, December 14, 2026 (second session)
+
+- **Slur crash (BUG-059): done, uncommitted.** Three engine patches: `removeChordRest` (edit.cpp),
+  `Spanner::setStartElement`/`setEndElement` leave the old chord's list (spanner.cpp, new this
+  session), and the per-edit `repairStaleSlurAnchors` (cmd.cpp; now moves only onto a chord and
+  only forward, and skips chords a command removed and put back). Write-up in `ENGINE.md`,
+  results in `compat/README.md`, steps in `TO_TEST.md`.
+  - Check cost: median 0–1 µs, max 84 µs on goldberg (ASan), down from 38 ms.
+  - Slur stress test (35 scores × seeds 1–4, 300 steps, ASan): 20 crashes with the patches
+    turned off, 5 in slur code; 17 with them, none in slur code; repair ran 38 times.
+  - Engine checks: round trip 890/892 both modes, layout 842/842, live drawing 377/380, fuzz
+    seed 29 0 crashes both modes, ctest 9/10 (the failure is the same without the patches).
+  - Other engine crashes found are older and logged as BUG-060.
+  - `build-aria-475-host` was rebuilt (Release, tests on).
+  - Not done: upstream `1589c0f08b` (`isLostWith`) isn't in this clone and none of the crashes
+    involve it, so it wasn't applied. Desktop 4.7.7/4.7.8 aren't installed, so only 4.7.6 was
+    checked.
+- **Play debug symbols: done.** `bundleRelease` AAB has
+  `BUNDLE-METADATA/com.android.tools.build.debugsymbols/arm64-v8a/libaria_engine.so.dbg`
+  (317 MB) and the engine at 39.3 MiB. That AAB has the old engine; don't upload it.
+- **Update banner:** iOS typecheck passes (0 errors, 72 warnings, same as baseline). Still needs a
+  real-update test from Play / an older App Store build.
+- **Android speed 4b/4c:** not started this session (cloud phone needs the owner's OK).
+- **Before release:** rebuild the Android engine and the iOS render core.
+
+The notes below are from the first session.
+
+Work toward the next release after Android 1.6.3 (41) and iOS 7.9.2 (28). Nothing is
+committed yet; all of it is uncommitted on `engine-4.7.8`. Paused because the disk was low.
+
+## Owner's rules for the slur fix
+
+- A score that works in Aria must never crash desktop MuseScore 4.7.6, 4.7.7 or 4.7.8. Guard
+  in Aria, but never save a file desktop can't open.
+- Don't fix MuseScore upstream; Aria-only patches are fine (document them in `ENGINE.md`).
+- The check must not slow down editing.
+
+## 1. Slur crash (Play, Android 1.6.3, Galaxy S25 FE)
+
+**Crash.** The app crashed after switching back to the full score:
+`setActivePartIndex` → relayout → `ChordLayout::checkStartEndSlurs` →
+`SlurTieLayout::computeUp` (`slurtielayout.cpp:2612`). A slur's end chord had been freed.
+
+**Cause.** This is a real MuseScore bug. Some edits set a slur's ends directly, so the chord's
+`startingSpanners` list misses the slur. When `Score::removeChordRest` removes the chord, it
+only removes the slurs on that list. The master slur keeps the removed chord. Aria clears undo
+when a part is first built, which frees that chord, and the next layout reads freed memory.
+
+**Reproduce (before the fix).** Run the ASan fuzz on `vtest/scores/slurs-2.mscx` with seed 1,
+300 steps, check every 100. The tuplet edit at step 228 leaves the slur behind; a later paste
+double-frees it.
+
+**Fix (uncommitted):**
+
+- `src/engraving/editing/edit.cpp`, in `removeChordRest`: also take every slur or trill whose
+  start element is the chord, found through `spannerMap().findOverlapping` at the chord's tick.
+- `src/engraving/editing/cmd.cpp`, `Score::repairStaleSlurAnchors(bool checkWholeScore)`:
+  - Called in `endCmd`, in the branch that isn't a rollback, after `keepTupletsStillInUse`.
+  - It now only looks at chords and rests the current command removed, plus those owned by
+    the redo history that `endMacro` is about to free. An edit that removes no chord returns
+    at once.
+  - A stale end moves to the chord or rest now at the same tick and track, undoably.
+  - If there's none, the slur is unlinked and removed, undoably.
+  - Nothing is read through a stale pointer.
+- `src/engraving/editing/editmeasures.h`: adds `firstMeasure()` / `lastMeasure()` accessors.
+- `src/engraving/dom/score.h`: declaration.
+- `sandbox/engraving/score_render_open_save.cpp`, in `setActivePartIndex`: before clearing
+  undo, runs one command with `repairStaleSlurAnchors(true)`, which checks the whole score.
+
+**Timing.** The *first* version compared every slur against the whole score after every edit,
+measured in the ASan build (an upper bound):
+
+| Score | Median | Max |
+|---|---|---|
+| `Fugue_1` | 3 µs | 17 µs |
+| `Brassed_Up` | 11 µs | 42 µs |
+| `Dawn` | 315 µs | 2.5 ms |
+| `goldberg` | 182 µs | 38 ms (95th percentile 17 ms) |
+
+Full scans were common because MuseScore leaves `tick2` stale on healthy slurs. That is why I
+rewrote the check to look only at removed chords. **The rewritten version has not been built
+or timed yet**; the rebuild was stopped for disk space.
+
+**Verified:**
+
+- With the first version, the slurs-2 seed 1 replay had no ASan errors.
+- Its checkpoint results matched the run from before the fix (6 differences that were already
+  there).
+
+**Stress run.** 25 slur scores, ASan. It found other crashes, and some runs used a binary that
+predates the fix or was being rebuilt, so all of them need re-running on the new build:
+
+| Score and seed | Error |
+|---|---|
+| slurs-2-1 | use-after-free (the one above, now fixed) |
+| slurs-3-2 | use-after-free |
+| slurs-10-4 | use-after-free |
+| Brassed_Up-4 | use-after-free |
+| Dynamic_Strings-1 | buffer overflow |
+| Dynamic_Strings-3 | buffer overflow |
+| slurs-30-3 | buffer overflow |
+| slurs-1-4 | buffer overflow |
+| staff-scaling-1-2 | null pointer (SEGV) |
+
+The stacks and the stress script were saved to the session notes folder
+(`slur-fix-artifacts/`).
+
+**To do, in order:**
+
+1. Rebuild `build-aria-475-asan` (`score_render_fuzz`, `score_render_resave`).
+2. Replay slurs-2 seed 1.
+3. Time the rewritten check on the four scores (seed 7, 150 steps).
+4. Re-run the crash list above and triage which are new, which are fixed, and which are
+   already in `ENGINE.md`.
+5. Make the repair path actually run. Grep for "Aria: moving a slur" / "Aria: removing a
+   slur"; it hasn't run yet.
+6. Check desktop opening:
+   - Save files after slur-heavy edits (including repaired slurs) and open them in desktop
+     MuseScore **4.7.6**, the version installed in `/Applications`.
+   - Use `fuzz_edits.py` desktop check / `roundtrip_475.py --resave-bin`.
+   - 4.7.7 and 4.7.8 aren't installed.
+7. Run the full engine checks from `sandbox/engraving/compat/README.md` and compare them with
+   the last results:
+   - roundtrip 890/892 (both modes)
+   - layout 842/842
+   - stale sweep 376/380
+   - ctest
+   - fuzz seed 29 (both modes)
+   - Note: `build-aria-475-host` no longer exists. Build it or point the scripts at the ASan
+     build.
+8. Consider cherry-picking upstream 4.7-branch commit `1589c0f08b` (`isLostWith` must not read
+   the destroyed item).
+9. Add an `ENGINE.md` entry, a backlog bug row and TO_TEST steps.
+10. Before release, rebuild the Android engine (`build-render-core.sh`, then `build-engine.sh`)
+    and the iOS render core.
+
+## 2. Native debug symbols for Play (done; AAB check left)
+
+**Change.** `MuseReaderAndroid/Aria/Android/app/build.gradle.kts`:
+
+- Sets `ndkVersion`.
+- Packages the *unstripped* `libaria_engine.so`.
+- Keeps every library's symbols except the engine's (they're listed by name).
+- Release builds set `ndk.debugSymbolLevel = "FULL"`.
+
+**Verified on a release APK.**
+
+- The engine inside is 41 MB, stripped as before.
+- `libaria_engine.so.dbg` is extracted (333 MB, about 90 MB zipped).
+
+**To do.** Run `bundleRelease` and check that the AAB has `BUNDLE-METADATA` debug symbols and
+the engine at about 41 MB (`inspect-play-bundle.py`).
+
+## 3. "Update available" banner (code done)
+
+**Files:**
+
+- New `App/AppUpdateChecker.swift`, shared with Android; listed in `ios-shared-sources.txt`.
+- New Android `AriaAppUpdate.kt`, using Play In-App Updates (IMMEDIATE flow) with a store-link
+  fallback.
+- `MuseReaderAppModel.swift`: checks once per launch.
+- `LibraryView.swift`: bottom banner `AppUpdateBanner`. It hides per version once closed.
+- 2 new strings in all 12 catalogs.
+
+**Platforms.**
+
+- iOS: uses the App Store lookup and respects `minimumOsVersion`.
+- Android: compiles (it is in the release APK built today). The banner stays hidden on a
+  sideloaded install, which is correct.
+
+**To do:**
+
+- Run the iOS typecheck.
+- Test with a real update: Play internal app sharing, or an older build installed from Play.
+
+## 4. Android speed
+
+### 4a. Engine start off the main thread (done)
+
+`ScoreSessionService.swift`: on Android, `initializeRenderRuntimeIfNeeded` now runs on the
+background task instead of `MainActor`.
+
+### 4b. Profiling (findings only, no changes yet)
+
+Emulator `Medium_Tablet`, release APK with Compose tracing, opening `goldberg.mscz`:
+
+- **Opening.** 60 frames over 32 ms (4.5 s in all).
+  - The biggest main-thread item is `postAndWait` inside draw (1.4 s). That is the main thread
+    waiting on the RenderThread, which spends 4.1 s in `waitForBufferRelease`. This is likely
+    emulator GPU back-pressure, so confirm on a real phone before acting on it.
+  - Compose: `GeometryReader.Render` 197 ms, `ScoreReaderView.body` 110 ms, page surfaces
+    (`ZoomableImageView`, `ScoreReaderPageSurface`) about 60–100 ms over 50 calls,
+    `LibraryScoreCard` 97 ms.
+- **Entering edit mode.** 12 frames over 32 ms (1.1 s in all; the worst is 288 ms).
+  - `AndroidReaderObservationContent` 47 ms; `ScoreReaderNoteEntrySurface` 40 ms.
+  - Shader compile 31 ms; `ForEach.Evaluate` 57 ms; text measuring.
+
+**Next.**
+
+- Trace on a real mid-range phone (cloud phone, about $3.50 of budget left) to separate the
+  emulator GPU from real cost.
+- Then look at `GeometryReader` use in the reader and at what recomposes when entering edit
+  mode.
+
+The trace SQL queries are in the notes folder.
+
+### 4c. Edit-mode graphics buffers
+
+Not started.
+
+## Disk
+
+About 6.5 GB free after I deleted my scratch files. The largest folders I made or use are
+`MuseReaderAndroid/Aria/.build` (12 GB) and `build-aria-475-asan` (2 GB). I deleted neither;
+the ASan build is needed for the slur work.

@@ -1,0 +1,1 @@
+../../../../../../MuseReaderiOS/MuseReaderiOS/App/AppUpdateChecker.swift

@@ -198,6 +198,9 @@ final class MuseReaderAppModel {
     private var isScanSlotReserved = false
     private var pendingLibraryAction: PendingLibraryAction?
     private var didPresentEarlySupporterMessageThisLaunch = false
+    /// A newer store version, shown as a banner in the library until updated or closed.
+    var availableAppUpdate: AppUpdateOffer?
+    private var didCheckForAppUpdate = false
 
     private enum AccessUIKeys {
         static let earlySupporterMessageShown = "Aria.LibraryAccess.EarlySupporterMessageShown"
@@ -362,6 +365,27 @@ final class MuseReaderAppModel {
             UserDefaults.standard.set(true, forKey: AccessUIKeys.earlySupporterMessageShown)
         }
         libraryAccessSheet = .earlySupporter
+    }
+
+    /// Asks the store once per launch whether a newer Aria is out (AppUpdateChecker).
+    func checkForAppUpdateIfNeeded() async {
+        guard !didCheckForAppUpdate else {
+            return
+        }
+        didCheckForAppUpdate = true
+        availableAppUpdate = await AppUpdateChecker.availableUpdate()
+    }
+
+    func startAppUpdate() {
+        AppUpdateChecker.startUpdate()
+    }
+
+    func dismissAppUpdate() {
+        guard let offer = availableAppUpdate else {
+            return
+        }
+        AppUpdateChecker.dismiss(offer)
+        availableAppUpdate = nil
     }
 
     func cancelPendingLibraryAction() {

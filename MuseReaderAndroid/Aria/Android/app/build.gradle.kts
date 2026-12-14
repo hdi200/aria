@@ -37,8 +37,12 @@ skip {
 // ../../scripts/build-engine.sh. Skip ships its own, newer libc++_shared.so.
 val ariaNativeLibs = rootProject.file("../../../build-aria-android-arm64/jniLibs")
 val ariaJniLibsDir = layout.buildDirectory.dir("ariaJniLibs").get().asFile
+// The engine goes in unstripped (build-engine.sh's engine/ output, same build ID as the stripped
+// copy) so the Android build strips it and puts its debug symbols in the bundle for Play.
+val ariaEngineUnstripped = rootProject.file("../../../build-aria-android-arm64/engine/libaria_engine.so")
 val copyAriaNativeLibs by tasks.registering(Copy::class) {
-    from(ariaNativeLibs) { exclude("**/libc++_shared.so") }
+    from(ariaNativeLibs) { exclude("**/libc++_shared.so", "**/libaria_engine.so") }
+    from(ariaEngineUnstripped) { into("arm64-v8a") }
     into(ariaJniLibsDir)
 }
 val baseResources = layout.buildDirectory.dir("ariaBaseAssets")
@@ -97,13 +101,22 @@ kotlin {
 android {
     namespace = group as String
     compileSdk = 36
+    // The NDK that builds the engine (build-engine.sh); the build uses its llvm-strip.
+    ndkVersion = "27.2.12479018"
     compileOptions {
         sourceCompatibility = JavaVersion.toVersion(libs.versions.jvm.get())
         targetCompatibility = JavaVersion.toVersion(libs.versions.jvm.get())
     }
     packaging {
         jniLibs {
-            keepDebugSymbols.add("**/*.so")
+            // Every library ships as it comes except the engine, which the build strips so its
+            // debug symbols go to Play (ndk.debugSymbolLevel below). Name new libraries here.
+            keepDebugSymbols.addAll(listOf(
+                "**/libAriaSkip.so", "**/libSwiftJNI.so", "**/libSkip*.so", "**/libswift*.so",
+                "**/libFoundation*.so", "**/lib_FoundationICU.so", "**/libBlocksRuntime.so",
+                "**/libdispatch.so", "**/libQt6*.so", "**/libplugins_*.so", "**/libonnxruntime*.so",
+                "**/libandroidx.*.so", "**/libc++_shared.so",
+            ))
             pickFirsts.add("**/*.so")
             // this option would compress JNI .so files and reduce overall size for Skip Fuse apps, but cost more at install time
             //useLegacyPackaging = true
@@ -200,6 +213,8 @@ android {
             }
             signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
+            // Engine line numbers in Play's crash reports (only the engine is stripped here).
+            ndk { debugSymbolLevel = "FULL" }
             isShrinkResources = true
             isDebuggable = false // can be set to true for debugging release build, but needs to be false when uploading to store
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -217,6 +232,8 @@ dependencies {
     implementation("com.android.billingclient:billing:8.0.0")
     // App review prompt (AriaReview.kt), StoreKit's requestReview on iOS.
     implementation("com.google.android.play:review:2.0.2")
+    // "A new version of Aria is available" banner (AriaAppUpdate.kt).
+    implementation("com.google.android.play:app-update:2.1.0")
     // Score scanning: ScannerCore loads libonnxruntime.so from this (the version the iOS app uses).
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.27.0")
     // Multi-page document capture. Play services returns one PDF for the existing score reader.
