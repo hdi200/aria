@@ -27,6 +27,7 @@
 
 #include <assert.h>
 #include <set>
+#include <unordered_set>
 
 #include "translation.h"
 
@@ -88,6 +89,7 @@
 #include "editchord.h"
 #include "editnote.h"
 #include "editproperty.h"
+#include "editmeasures.h"
 #include "editspanner.h"
 #include "editstaff.h"
 #include "editsystemlocks.h"
@@ -423,6 +425,177 @@ static void keepTupletsStillInUse(UndoCommand* macro)
     }
 }
 
+// Aria: a slur must not keep a removed chord or rest as its start or end. Some edits set a
+// slur's ends directly, so the chord's own list of slurs (which removals go by) can miss it;
+// the removed chord then stays referenced, and once whatever owns it frees it (dropping the
+// redo history, or clearing undo, which Aria does when a part is first built) the next layout
+// of the slur read freed memory (Play crash, Android 1.6.3: SlurTieLayout::computeUp after
+// switching back to the full score). After each command this compares every slur's ends with
+// the chords and rests the command removed, plus those of the redo history it is about to
+// free; nothing is read through a slur's ends, as they may already be freed. A stale end moves
+// to the chord now at its tick and track if the slur still runs forward; otherwise the slur
+// is unlinked and removed. Both undoably, inside the command (see compat/ENGINE.md).
+static void addChordRest(const EngravingItem* element, std::unordered_set<const EngravingItem*>& out)
+{
+    if (!element || !element->isChordRest()) {
+        return;
+    }
+    out.insert(element);
+    if (element->isChord()) {
+        for (const Chord* grace : toChord(element)->graceNotes()) {
+            out.insert(grace);
+        }
+    }
+}
+
+static void addChordRestsOfMeasure(const Measure* measure, std::unordered_set<const EngravingItem*>& out)
+{
+    for (const Segment* segment = measure->first(SegmentType::ChordRest); segment;
+         segment = segment->next(SegmentType::ChordRest)) {
+        for (const EngravingItem* element : segment->elist()) {
+            addChordRest(element, out);
+        }
+    }
+}
+
+static void addChordRestsOfMeasures(const MeasureBase* first, const MeasureBase* last,
+                                    std::unordered_set<const EngravingItem*>& out)
+{
+    for (const MeasureBase* measure = first; measure; measure = measure->next()) {
+        if (measure->isMeasure()) {
+            addChordRestsOfMeasure(toMeasure(measure), out);
+        }
+        if (measure == last) {
+            break;
+        }
+    }
+}
+
+// The chords and rests a command took out of the score: removed when it was done (the active
+// command), or added by it and taken out again by its undo (a command in the redo history).
+static void collectRemovedChordRests(const UndoCommand* macro, bool done, std::unordered_set<const EngravingItem*>& out)
+{
+    for (const UndoCommand* command : macro->commands()) {
+        if (done && command->type() == CommandType::RemoveElement) {
+            addChordRest(static_cast<const RemoveElement*>(command)->removedElement(), out);
+        } else if (!done && command->type() == CommandType::AddElement) {
+            addChordRest(static_cast<const AddElement*>(command)->getElement(), out);
+        } else if ((done && command->type() == CommandType::RemoveMeasures)
+                   || (!done && command->type() == CommandType::InsertMeasures)) {
+            const auto* measures = static_cast<const InsertRemoveMeasures*>(command);
+            addChordRestsOfMeasures(measures->firstMeasure(), measures->lastMeasure(), out);
+        }
+    }
+}
+
+static void collectLiveChordRests(const Score* score, std::unordered_set<const EngravingItem*>& live)
+{
+    for (const Measure* measure = score->firstMeasure(); measure; measure = measure->nextMeasure()) {
+        addChordRestsOfMeasure(measure, live);
+    }
+}
+
+// Whether a chord or rest the command removed is in the score again (a command can remove one
+// and add it back). Only for those: the undo history still owns them, so reading them is safe.
+static bool isBackInScore(const EngravingItem* element)
+{
+    const EngravingObject* parent = element->explicitParent();
+    if (element->isChord() && toChord(element)->isGrace()) {
+        if (!parent || !parent->isChord()
+            || !muse::contains(toChord(parent)->graceNotes(), const_cast<Chord*>(toChord(element)))) {
+            return false;
+        }
+        return isBackInScore(toChord(parent));
+    }
+    if (!parent || !parent->isSegment()) {
+        return false;
+    }
+    const Segment* segment = toSegment(parent);
+    if (segment->element(element->track()) != element) {
+        return false;
+    }
+    const Measure* measure = segment->measure();
+    return measure && measure->score()->tick2measure(measure->tick()) == measure
+           && measure->findSegment(segment->segmentType(), segment->tick()) == segment;
+}
+
+static ChordRest* chordRestAt(const Score* score, const Fraction& tick, track_idx_t track)
+{
+    const Measure* measure = score->tick2measure(tick);
+    const Segment* segment = measure ? measure->findSegment(SegmentType::ChordRest, tick) : nullptr;
+    EngravingItem* element = segment ? segment->element(track) : nullptr;
+    return element && element->isChordRest() ? toChordRest(element) : nullptr;
+}
+
+void Score::repairStaleSlurAnchors(bool checkWholeScore)
+{
+    std::unordered_set<const EngravingItem*> removed;
+    if (!checkWholeScore) {
+        UndoStack* stack = undoStack();
+        if (!stack || !stack->activeCommand()) {
+            return;
+        }
+        collectRemovedChordRests(stack->activeCommand(), true, removed);
+        for (size_t index = stack->currentIndex(); index < stack->size(); ++index) {
+            if (const UndoMacro* undone = stack->lastAtIndex(index + 1)) {
+                collectRemovedChordRests(undone, false, removed);
+            }
+        }
+        if (removed.empty()) {
+            return;
+        }
+    }
+
+    for (Score* score : masterScore()->scoreList()) {
+        std::unordered_set<const EngravingItem*> live;
+        bool liveCollected = false;
+        auto isStale = [&](const EngravingItem* anchor) {
+            if (!anchor) {
+                return false;
+            }
+            if (!checkWholeScore) {
+                return muse::contains(removed, anchor) && !isBackInScore(anchor);
+            }
+            if (!liveCollected) {
+                collectLiveChordRests(score, live);
+                liveCollected = true;
+            }
+            return !muse::contains(live, anchor);
+        };
+
+        std::vector<Spanner*> slurs;
+        for (const auto& entry : score->spannerMap().map()) {
+            if (entry.second->isSlur() && entry.second->anchor() == Spanner::Anchor::CHORD) {
+                slurs.push_back(entry.second);
+            }
+        }
+        for (Spanner* slur : slurs) {
+            EngravingItem* start = slur->startElement();
+            EngravingItem* end = slur->endElement();
+            const bool startStale = isStale(start);
+            const bool endStale = isStale(end);
+            if (!startStale && !endStale) {
+                continue;
+            }
+            EngravingItem* newStart = startStale ? chordRestAt(score, slur->tick(), slur->track()) : start;
+            EngravingItem* newEnd = endStale ? chordRestAt(score, slur->tick2(), slur->track2()) : end;
+            // Move only onto chords, and only if the slur still runs forward; a slur's tick2
+            // can be out of date, and desktop must get a slur it can lay out.
+            if (newStart && newEnd && newStart != newEnd && newStart->isChord() && newEnd->isChord()
+                && newEnd->tick() >= newStart->tick()) {
+                LOGW() << "Aria: moving a slur off a removed chord or rest at tick " << slur->tick().ticks();
+                score->undo(new ChangeStartEndSpanner(slur, newStart, newEnd));
+                continue;
+            }
+            LOGW() << "Aria: removing a slur left on a removed chord or rest at tick " << slur->tick().ticks();
+            // Clear the stale ends first: removing a slur reads its start and end chords.
+            score->undo(new ChangeStartEndSpanner(slur, startStale ? nullptr : start, endStale ? nullptr : end));
+            slur->undoUnlink();
+            score->doUndoRemoveElement(slur);
+        }
+    }
+}
+
 //---------------------------------------------------------
 //   endCmd
 ///   End a GUI command by (if \a undo) ending a user-visible undo
@@ -449,6 +622,7 @@ void Score::endCmd(bool rollback, bool layoutAllParts)
         undoStack()->activeCommand()->unwind();
     } else {
         keepTupletsStillInUse(undoStack()->activeCommand());
+        repairStaleSlurAnchors();
     }
 
     update(false, layoutAllParts);

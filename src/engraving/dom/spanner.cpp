@@ -1253,6 +1253,13 @@ void Spanner::setStartElement(EngravingItem* e)
         assert(!e || e->isNote());
     }
 #endif
+    // Aria: leave the old start chord's list (computeStartElement does). Setting the start
+    // directly (an edit, or clearing it to recompute) left the spanner listed there, and once
+    // it was freed, layout of that chord read it (ChordLayout::checkStartEndSlurs; see
+    // compat/ENGINE.md). Not for note-anchored spanners such as ties.
+    if (m_anchor != Anchor::NOTE && m_startElement && m_startElement != e && m_startElement->isChord()) {
+        toChord(m_startElement)->removeStartingSpanner(this);
+    }
     m_startElement = e;
 }
 
@@ -1267,6 +1274,10 @@ void Spanner::setEndElement(EngravingItem* e)
         assert(!e || e->isNote());
     }
 #endif
+    // Aria: leave the old end chord's list, as setStartElement does for the start.
+    if (m_anchor != Anchor::NOTE && m_endElement && m_endElement != e && m_endElement->isChord()) {
+        toChord(m_endElement)->removeEndingSpanner(this);
+    }
     m_endElement = e;
 }
 

@@ -12,6 +12,15 @@ individual fixture below. Physical Android camera quality, physical iPad/stylus,
 release legal-screen access and billing/account checks remain unverified.
 
 
+## Slurs no longer crash after viewing a part (December 14; BUG-059)
+
+Engine change (`ENGINE.md`, "Slurs left on removed or freed chords"): rebuild the Android engine and the iOS render core first. Checked under AddressSanitizer with the random-edit stress test on the slur scores; desktop 4.7.6 opens the files saved after a slur repair.
+
+- [ ] **Play crash path:** open a score with slurs (Brassed Up, or any piece with phrase slurs), make a few edits in bars with slurs (make a triplet over a slurred note, delete a slurred note, paste over a slur), open a part, then switch back to the full score: no crash, and the slurs that remain are drawn normally.
+- [ ] **Undo still works:** after those edits, undo each one: the slurs come back where they were.
+- [ ] **Move a slur end:** select a slur and move its end to another note, then delete the note it used to end on, view a part and come back: no crash.
+- [ ] **Desktop:** save the edited score and open it in desktop MuseScore 4.7.6 (and 4.7.8 if you have it): it opens without the "corrupted" prompt and the slurs look the same as in Aria.
+
 ## Bundled files are prepared off the main thread on Android (December 11; BUG-056 ANR)
 
 Kotlin-only (`AriaAssets.kt`, `Main.kt`); no engine rebuild needed. Play vitals for 1.5.4 showed an ANR with the library screen waiting on a disk check for a bundled file. At launch a background thread copies the language catalogs and the score templates (normal priority, since the first screen waits for the catalogs), then the sound bank at background priority, and lookups of files already checked don't touch storage. The file list now comes from the build's `ios-manifest.txt` (one read, 6–9 ms) instead of walking the asset folders. Checked December 11 on a cloud OPPO A38, release builds, same source with and without the change: the update cleanup and the sound bank copy (205 MB, under 1 s) run on the `AriaAssets` thread, never the main thread; fresh-install launch 2.0 → 1.3 s; warm launch unchanged (0.79–0.83 s both); New Score > Piano opens its template.

@@ -128,6 +128,33 @@ Parts and loading:
   builds parts outside undo, so undoing an edit made before that changed only the full score and
   left the part linked to deleted elements (stress test mmrest-25-systemLock, seed 29001: note
   entry then undo read freed memory). Desktop records part creation as an undoable step instead.
+- Slurs left on removed or freed chords (Play crash, Android 1.6.3, Galaxy S25 FE: switching back
+  to the full score, `setActivePartIndex` → layout → `ChordLayout::checkStartEndSlurs` →
+  `SlurTieLayout::computeUp` on a slur whose end chord had been freed). Several edits set a
+  spanner's ends with the plain setters, which upstream leave the chords' own slur lists alone:
+  - `dom/spanner.cpp`: `setStartElement`/`setEndElement` take the spanner off the old start or
+    end chord's list, as `computeStartElement`/`computeEndElement` do (not for note-anchored
+    spanners such as ties). Clearing a slur's end when its length or second track changes
+    (`changeProperty`) left it on the old end chord, which read it after it was freed (stress
+    test slurs-10 seed 4, slurs-1 seed 4, `demos/Brassed_Up` seed 4).
+  - `editing/edit.cpp`: `removeChordRest` also removes the slurs and trills that start on the
+    chord but are missing from its list (found through `spannerMap().findOverlapping`).
+    Upstream left such a slur holding the removed chord (slurs-2 seed 1: a tuplet edit, then a
+    paste freed it twice).
+  - `editing/cmd.cpp` (`Score::repairStaleSlurAnchors`, from `endCmd`; `editmeasures.h` gains
+    `firstMeasure()`/`lastMeasure()`): after each command, a slur whose start or end is a chord
+    or rest the command removed (or one the redo history about to be dropped holds) moves to the
+    chord at the same tick and track if it still runs forward, and is otherwise unlinked and
+    removed, undoably in the same command. It compares pointers only, and returns at once when
+    the command removed no chord or rest (on `goldberg`, at most 84 µs under AddressSanitizer;
+    the first whole-score version took up to 38 ms). The bridge runs it once over the whole
+    score before `clearHistory` in `setActivePartIndex`.
+  Desktop 4.7.6 opens the files saved after the repair ran (stress test slurs-3 seed 2,
+  `Dynamic_Strings` seed 3). Stress test over the 35 `vtest/scores/slurs-*` scores, seeds 1–4,
+  300 steps, AddressSanitizer: 20 crashes without these patches, 5 of them in slur code
+  (`checkStartEndSlurs`, `Slur::isCrossStaff`, the slurs-2 double free); 17 with them, none in
+  slur code, and the repair ran 38 times (20 moves, 18 removals). The other crashes are older
+  and still open (backlog BUG-060).
 - `infrastructure/mscreader.cpp`: `excerptFileNames` sorts parts by their `<index>_` file-name
   prefix, so a score saved as a folder (not a zip) reopens with its parts in order rather than
   in directory order. Zipped files are already in that order.
