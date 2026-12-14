@@ -2261,7 +2261,7 @@ extension ScoreReaderState {
             }
 
             do {
-                await self?.backUpOriginalBeforeFirstSave(of: destinationURL)
+                try await self?.backUpOriginalBeforeFirstSave(of: destinationURL)
                 try await liveRenderSession.save(to: destinationURL)
                 if self?.autosaveRevision == saveRevision {
                     self?.hasUnsavedAutosaveChanges = false

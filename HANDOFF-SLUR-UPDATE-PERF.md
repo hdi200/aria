@@ -94,6 +94,37 @@ pushed.
   - Entering edit mode is still slow on both (slow UI-thread frames, 50–90 ms median). That is
     the real speed target.
 
+### Since then (December 14, evening)
+
+- **Backup bug fixed (BUG-061), committed with the A38 results.** Another agent spotted it by
+  reading the code, and it was confirmed in `ScoreReaderStateAutosave.swift`.
+  - The bug: the backup of a score that opened with a warning was marked done before the copy
+    ran, and a failed copy didn't stop the save.
+  - Now a failed backup stops the save with a retryable message, in 12 languages.
+  - Covers all four save paths (autosave, Retry, close, `saveEdits`).
+  - iOS typecheck: 0 errors, 72 warnings (the baseline).
+  - Details in IOS_CHANGES #171; device steps in TO_TEST.md. The automated test wasn't added,
+    because it needs a full Xcode test build.
+- **Budget phone, OPPO A38** `OP5759L1/34` (Helio G85, 4 GB; stands in for the A18 behind most
+  freezes). Run with the owner's OK, about 5 minutes, at most $0.74; about $0.66 of the $3.50
+  budget is left. Same two APKs and steps as the A35 run:
+
+  | | 1.6.3 app | 1.6.4 candidate |
+  |---|---|---|
+  | Cold launch (3 runs) | 1490 / 971 / 876 ms | 1172 / 1008 / 887 ms |
+  | Open Goldberg (import, then open) | 14.50 s | 15.04 s |
+  | Edit-mode entry 1: janky frames, 90th / 99th percentile | 18 of 29, 150 / 1000 ms | 14 of 33, 250 / 1300 ms |
+  | Edit-mode entry 2 | 14 of 49, 150 / 450 ms | 13 of 52, 101 / 450 ms |
+  | Graphics memory after each edit-mode entry | 183 / 194 MB | 181 / 196 MB |
+  | Graphics memory, mixer open | 191 MB | 198 MB |
+
+  - Nothing got worse beyond the noise, no crashes, and the mixer and edit screens look the
+    same.
+  - Opening Goldberg takes twice as long as on the A35 (15 s against 7.5 s); most of it is the
+    live render open (11 s).
+  - The first edit-mode entry has single frames of 0.7–1.3 s here. That is close to a freeze
+    for the user, and the same on both builds, so it's the speed target on budget phones too.
+
 ### Next
 
 1. **1.6.4 release:**
@@ -103,13 +134,15 @@ pushed.
    - Symbol check, launch, then upload.
    - iOS: the Xcode archive rebuilds the render core. Its build folder was cleared, so the first
      archive builds it from scratch.
-2. **Update banner, real test:** Play internal app sharing with a lower version code, or an
+2. **Slow first edit-mode entry** (0.7–1.3 s frames on the A38, 50–90 ms median on the A35),
+   and the 15 s Goldberg open on budget phones. Speed is measured on cloud phones only.
+3. **Update banner, real test:** Play internal app sharing with a lower version code, or an
    older Play build. Needs the owner.
-3. **Save crash** on `guitarDive-1` seed 29024 (BUG-060). Aria autosaves, so this comes first
+4. **Save crash** on `guitarDive-1` seed 29024 (BUG-060). Aria autosaves, so this comes first
    among the engine crashes.
-4. BUG-056 leftovers: `updateLineAttachPoints` layout crash on one file (1.5.1), uncaught
+5. BUG-056 leftovers: `updateLineAttachPoints` layout crash on one file (1.5.1), uncaught
    MusicXML exception in `aria::openSession`.
-5. BUG-060 engine crashes, starting with the two-note tremolo double free.
+6. BUG-060 engine crashes, starting with the two-note tremolo double free.
 
 The Medium_Tablet emulator now has a sideloaded release build (upload-key signed; the Play
 build was uninstalled with the owner's OK) with only `goldberg.mscz` in its library.

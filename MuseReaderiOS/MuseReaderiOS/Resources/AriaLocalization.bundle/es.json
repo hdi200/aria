@@ -106,6 +106,7 @@
   "Aria could not save this score.": "Aria no ha podido guardar esta partitura.",
   "Aria could not verify the untouched backup copy.": "Aria no ha podido verificar la copia de seguridad intacta.",
   "Aria could not verify this purchase.": "Aria no ha podido verificar esta compra.",
+  "Aria couldn't back up the original score, so it didn't save over it. Your edits are kept. Free up some space, then try again.": "Aria no pudo hacer una copia de seguridad de la partitura original, así que no la ha sobrescrito. Tus cambios se conservan. Libera algo de espacio y vuelve a intentarlo.",
   "Aria created the converted score but could not reopen it safely.": "Aria ha creado la partitura convertida, pero no puede volver a abrirla de forma segura.",
   "Aria follows your device's language. To pick another, open Settings in your library and choose Language.": "Aria usa el idioma de tu dispositivo. Para elegir otro, abre Ajustes en tu biblioteca y elige Idioma.",
   "Aria imported this score but could not convert it into an editable MuseScore document.": "Aria ha importado esta partitura, pero no puede convertirla en un documento de MuseScore editable.",

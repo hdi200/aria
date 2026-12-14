@@ -106,6 +106,7 @@
   "Aria could not save this score.": "Aria could not save this score.",
   "Aria could not verify the untouched backup copy.": "Aria could not verify the untouched backup copy.",
   "Aria could not verify this purchase.": "Aria could not verify this purchase.",
+  "Aria couldn't back up the original score, so it didn't save over it. Your edits are kept. Free up some space, then try again.": "Aria couldn't back up the original score, so it didn't save over it. Your edits are kept. Free up some space, then try again.",
   "Aria created the converted score but could not reopen it safely.": "Aria created the converted score but could not reopen it safely.",
   "Aria follows your device's language. To pick another, open Settings in your library and choose Language.": "Aria follows your device's language. To pick another, open Settings in your library and choose Language.",
   "Aria imported this score but could not convert it into an editable MuseScore document.": "Aria imported this score but could not convert it into an editable MuseScore document.",
