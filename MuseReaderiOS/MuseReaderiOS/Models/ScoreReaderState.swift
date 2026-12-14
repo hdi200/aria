@@ -122,10 +122,26 @@ final class ScoreReaderState {
                 currentPlaybackState = newValue
             }
             androidPlaybackVisualState.publishClock(newValue)
+            let controls = Self.playbackControls(of: newValue)
+            if playbackControlsState != controls {
+                playbackControlsState = controls
+            }
         }
+    }
+    /// What the top bar's play, stop, metronome and mixer buttons need: availability and
+    /// status, with no position or duration. Every edit resets the duration to 0 and the next
+    /// warmup sets it again, so watching `playbackState` rebuilt the whole top bar after each
+    /// edit, though it only shows the duration through `androidPlaybackVisualState`.
+    private(set) var playbackControlsState: ScorePlaybackState = .unavailable
+
+    private static func playbackControls(of state: ScorePlaybackState) -> ScorePlaybackState {
+        ScorePlaybackState(isAvailable: state.isAvailable, status: state.status,
+                           positionSeconds: 0, durationSeconds: 0)
     }
     #else
     var playbackState: ScorePlaybackState
+    /// iOS shows the time in the top bar itself, so its controls follow the full state.
+    var playbackControlsState: ScorePlaybackState { playbackState }
     #endif
     var playbackErrorMessage: String?
     var isPlaybackActionInFlight = false

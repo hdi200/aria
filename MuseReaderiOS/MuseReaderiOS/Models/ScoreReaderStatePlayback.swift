@@ -882,8 +882,9 @@ extension ScoreReaderState {
         playbackState = session.capabilities.supportsPlayback
             ? ScorePlaybackState(isAvailable: true, status: .stopped, positionSeconds: 0, durationSeconds: 0)
             : .unavailable
-        playbackErrorMessage = nil
-        playbackPreparationMessage = nil
+        // Set only when they change: views showing them (the top bar) rebuild on every set.
+        if playbackErrorMessage != nil { playbackErrorMessage = nil }
+        if playbackPreparationMessage != nil { playbackPreparationMessage = nil }
         if startWarmup {
             startPlaybackWarmup(delay: .milliseconds(900))
         }
