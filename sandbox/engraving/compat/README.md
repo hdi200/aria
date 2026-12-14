@@ -48,6 +48,16 @@ After bundling the stand-in text fonts (`sandbox/engraving/fonts/`): round trip 
 (the same `lyrics-15`/`lyrics-16`) and layout 842/842 pixel-identical, as before. The build
 Mac has Arial, Times New Roman and Arial Black, so stand-ins only apply to fonts it lacks.
 
+## Slur crash fix (December 14, 2026, desktop 4.7.6)
+
+After the slur patches (`ENGINE.md`, "Slurs left on removed or freed chords"): round trip 890/892
+default and `--direct` (the same `lyrics-15`/`lyrics-16`), layout 842/842 pixel-identical, live
+drawing 377/380 (one better: the three left are `create-pickup-part-changed` and the two
+`time-signature-*-changed`), fuzz seed 29 0 crashes in both modes. ctest 9/10: the
+`score_render_fuzz_Dynamic_Strings.mscx` stale check at step 40 fails the same way with the
+patches turned off. Fuzz seed 29 plain mode leaves 6–7 final scores that desktop reports as
+corrupted (bars too long after random edits), with or without the patches (BUG-060).
+
 ## Results with the 4.7.8 engine (December 8, 2026, desktop 4.7.6)
 
 Every per-score result is the same as with the 4.7.7 engine: round trip 890/892 default and

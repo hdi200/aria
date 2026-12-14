@@ -594,6 +594,7 @@ public:
 
     void startCmd(const TranslatableString& actionName);             // start undoable command
     void endCmd(bool rollback = false, bool layoutAllParts = false); // end undoable command
+    void repairStaleSlurAnchors(bool checkWholeScore = false); // Aria: see editing/cmd.cpp
     void update() { update(true); }
     void lockUpdates(bool locked);
     void undoRedo(bool undo, EditData*);

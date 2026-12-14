@@ -4646,6 +4646,16 @@ void Score::removeChordRest(ChordRest* cr, bool clearSegment)
     for (EngravingObject* e : cr->linkList()) {
         if (cr->isChord()) {
             std::set<Spanner*> startingSpanners = toChord(e)->startingSpanners();
+            // Aria: the chord's list misses slurs whose start was set directly
+            // (setStartElement), so also take every slur or trill that starts on it. Left in
+            // place, such a slur kept the removed chord as its start (see compat/ENGINE.md).
+            const int chordTick = toChord(e)->tick().ticks();
+            for (const auto& interval : toChord(e)->score()->spannerMap().findOverlapping(chordTick, chordTick)) {
+                Spanner* spanner = interval.value;
+                if (spanner->startElement() == e && (spanner->isTrill() || spanner->isSlur())) {
+                    startingSpanners.insert(spanner);
+                }
+            }
             for (Spanner* spanner : startingSpanners) {
                 if (spanner->isTrill() || spanner->isSlur()) {
                     doUndoRemoveElement(spanner);

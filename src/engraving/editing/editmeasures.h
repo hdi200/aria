@@ -44,6 +44,9 @@ protected:
 public:
     InsertRemoveMeasures(MeasureBase* _fm, MeasureBase* _lm, bool _moveStc)
         : fm(_fm), lm(_lm), moveStc(_moveStc) {}
+    // Aria: the bars this command inserts or removes (Score::repairStaleSlurAnchors)
+    MeasureBase* firstMeasure() const { return fm; }
+    MeasureBase* lastMeasure() const { return lm; }
     virtual void undo(EditData*) override = 0;
     virtual void redo(EditData*) override = 0;
     UNDO_CHANGED_OBJECTS({ fm, lm })

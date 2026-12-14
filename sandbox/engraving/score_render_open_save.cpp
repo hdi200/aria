@@ -271,6 +271,13 @@ public:
         // freed memory). So undo and redo can't go back past the first time a part is built.
         if (excerpt->excerptScore() != partScoreBefore && m_masterScore->undoStack()
             && !m_masterScore->undoStack()->hasActiveCommand()) {
+            // Clearing frees everything the history removed, so first move or remove any
+            // slur still pointing at a chord or rest that is no longer in the score
+            // (Score::repairStaleSlurAnchors; each edit checks only what it removed, this
+            // checks the whole score once).
+            m_masterScore->startCmd(muse::TranslatableString::untranslatable("Aria check slurs"));
+            m_masterScore->repairStaleSlurAnchors(true);
+            m_masterScore->endCmd();
             m_masterScore->undoStack()->clearHistory();
         }
 
