@@ -58,7 +58,7 @@ struct ScoreReaderAnnotationPalette: View {
             RoundedRectangle(cornerRadius: 24, style: .continuous)
                 .stroke(Color.black.opacity(0.08), lineWidth: 0.7)
         }
-        .shadow(color: Color.black.opacity(0.14), radius: 16, y: 7)
+        .ariaShapeShadow(opacity: 0.14, radius: 16, y: 7, cornerRadius: 24)
     }
 
     private var toolControls: some View {
@@ -226,7 +226,7 @@ struct ScoreReaderAnnotationPageNavigator: View {
         .overlay {
             Capsule().stroke(Color.black.opacity(0.07), lineWidth: 0.7)
         }
-        .shadow(color: Color.black.opacity(0.13), radius: 14, y: 5)
+        .ariaCapsuleShadow(opacity: 0.13, radius: 14, y: 5)
     }
 
     private func pageButton(

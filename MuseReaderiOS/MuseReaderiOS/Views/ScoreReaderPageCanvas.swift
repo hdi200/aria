@@ -962,7 +962,7 @@ struct ScoreReaderSelectedSignatureActions: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 7)
             .background(Color(red: 0.12, green: 0.36, blue: 0.88), in: Capsule())
-            .shadow(color: Color.black.opacity(0.16), radius: 8, y: 3)
+            .ariaCapsuleShadow(opacity: 0.16, radius: 8, y: 3)
             .buttonStyle(.borderless)
             .position(actionPosition(in: geometry.size))
         }
@@ -1023,7 +1023,7 @@ struct ScoreReaderSelectedTextActions: View {
                 .padding(.horizontal, 10)
                 .padding(.vertical, 7)
                 .background(Color(red: 0.12, green: 0.36, blue: 0.88), in: Capsule())
-                .shadow(color: Color.black.opacity(0.16), radius: 8, y: 3)
+                .ariaCapsuleShadow(opacity: 0.16, radius: 8, y: 3)
                 .buttonStyle(.borderless)
                 .background(
                     GeometryReader { pill in
@@ -1092,7 +1092,7 @@ struct ScoreReaderSelectedDynamicActions: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 7)
             .background(Color(red: 0.12, green: 0.36, blue: 0.88), in: Capsule())
-            .shadow(color: Color.black.opacity(0.16), radius: 8, y: 3)
+            .ariaCapsuleShadow(opacity: 0.16, radius: 8, y: 3)
             .buttonStyle(.plain)
             .position(actionPosition(in: geometry.size))
         }
@@ -1184,7 +1184,7 @@ struct ScoreReaderPlayFromHereOverlay: View {
                 }
                 .padding(4)
                 .background(.thinMaterial, in: Capsule())
-                .shadow(color: Color.black.opacity(0.18), radius: 8, y: 3)
+                .ariaCapsuleShadow(opacity: 0.18, radius: 8, y: 3)
                 .position(pillPosition(for: rect, in: geometry.size))
             }
         }
@@ -1609,7 +1609,7 @@ struct ScoreReaderSelectionCommandOverlay: View {
                         .foregroundStyle(.white)
                         .frame(width: 34, height: 34)
                         .background(Color(red: 0.12, green: 0.36, blue: 0.88), in: Circle())
-                        .shadow(color: Color.black.opacity(0.16), radius: 8, y: 3)
+                        .ariaCapsuleShadow(opacity: 0.16, radius: 8, y: 3)
                         .accessibilityLabel(isInstrumentSelection ? AriaStrings.text("Instrument options") : (isBarLineSelection ? AriaStrings.text("Bar line options") : (isNoteRestSelection || isTextSelection ? AriaStrings.text("Selection options") : AriaStrings.text("Measure options"))))
                 }
                 .buttonStyle(.plain)
@@ -1642,7 +1642,7 @@ struct ScoreReaderSelectionCommandOverlay: View {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .stroke(Color.primary.opacity(0.08), lineWidth: 1)
             }
-            .shadow(color: Color.black.opacity(0.14), radius: 16, y: 8)
+            .ariaShapeShadow(opacity: 0.14, radius: 16, y: 8, cornerRadius: 14)
         } else if isBarLineSelection {
             ScoreReaderBarLineCommandMenu(barLineAction: { barLineKind in
                 perform { barLineAction(barLineKind) }()
@@ -1969,7 +1969,7 @@ struct ScoreReaderNoteRestCommandMenu: View {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .stroke(Color.black.opacity(0.08), lineWidth: 0.5)
         }
-        .shadow(color: Color.black.opacity(0.20), radius: 20, y: 10)
+        .ariaShapeShadow(opacity: 0.20, radius: 20, y: 10, cornerRadius: 8)
     }
 }
 
@@ -1991,7 +1991,7 @@ struct ScoreReaderExtendSelectionBanner: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
         .background(Color(red: 0.12, green: 0.36, blue: 0.88), in: Capsule())
-        .shadow(color: Color.black.opacity(0.16), radius: 8, y: 3)
+        .ariaCapsuleShadow(opacity: 0.16, radius: 8, y: 3)
     }
 }
 
@@ -2070,7 +2070,7 @@ struct ScoreReaderTextCommandMenu: View {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .stroke(Color.black.opacity(0.08), lineWidth: 0.5)
         }
-        .shadow(color: Color.black.opacity(0.20), radius: 20, y: 10)
+        .ariaShapeShadow(opacity: 0.20, radius: 20, y: 10, cornerRadius: 8)
     }
 }
 
@@ -2115,7 +2115,7 @@ struct ScoreReaderBarLineCommandMenu: View {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .stroke(Color.black.opacity(0.08), lineWidth: 0.5)
         }
-        .shadow(color: Color.black.opacity(0.20), radius: 20, y: 10)
+        .ariaShapeShadow(opacity: 0.20, radius: 20, y: 10, cornerRadius: 8)
     }
 }
 
@@ -2318,7 +2318,7 @@ struct ScoreReaderMeasureCommandMenu: View {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .stroke(Color.black.opacity(0.08), lineWidth: 0.5)
         }
-        .shadow(color: Color.black.opacity(0.20), radius: 20, y: 10)
+        .ariaShapeShadow(opacity: 0.20, radius: 20, y: 10, cornerRadius: 8)
     }
 }
 
@@ -2490,7 +2490,7 @@ struct ScoreReaderTransposePanel: View {
                     .stroke(Color.black.opacity(0.08), lineWidth: 0.5)
             }
         }
-        .shadow(color: Color.black.opacity(isSheetStyle ? 0 : 0.20), radius: 20, y: 10)
+        .ariaShapeShadow(opacity: isSheetStyle ? 0 : 0.20, radius: 20, y: 10, cornerRadius: 8)
     }
 
     private var sectionTitle: String {
@@ -2533,7 +2533,7 @@ struct ScoreReaderTransposeSegmentedControl: View {
                             if selection == mode {
                                 RoundedRectangle(cornerRadius: 6, style: .continuous)
                                     .fill(Color.white)
-                                    .shadow(color: Color.black.opacity(0.08), radius: 2, y: 1)
+                                    .ariaShapeShadow(opacity: 0.08, radius: 2, y: 1, cornerRadius: 6)
                             }
                         }
                 }
@@ -2642,7 +2642,7 @@ struct ScoreReaderDirectionToggle: View {
                             if selection == direction {
                                 RoundedRectangle(cornerRadius: 6, style: .continuous)
                                     .fill(Color.white)
-                                    .shadow(color: Color.black.opacity(0.07), radius: 2, y: 1)
+                                    .ariaShapeShadow(opacity: 0.07, radius: 2, y: 1, cornerRadius: 6)
                             }
                         }
                 }
@@ -2746,9 +2746,9 @@ struct ScoreReaderFloatingControlButton: View {
             }
         }
         .buttonStyle(.plain)
+        .ariaCapsuleShadow(opacity: 0.20, radius: 24, y: 14)
         .opacity(isEnabled ? 1 : 0.45)
         .disabled(!isEnabled)
-        .shadow(color: Color.black.opacity(0.20), radius: 24, y: 14)
     }
 }
 
@@ -2777,9 +2777,9 @@ struct ScoreReaderFloatingPlaybackButton: View {
             }
         }
         .buttonStyle(.plain)
+        .ariaCapsuleShadow(opacity: 0.20, radius: 24, y: 14)
         .disabled(!playbackState.isAvailable || isBusy)
         .opacity(playbackState.isAvailable ? 1 : 0.45)
-        .shadow(color: Color.black.opacity(0.20), radius: 24, y: 14)
     }
 }
 

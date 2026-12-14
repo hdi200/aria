@@ -580,7 +580,7 @@ struct VerticalMixerFader: View {
                 Circle()
                     .fill(.background)
                     .frame(width: thumbDiameter, height: thumbDiameter)
-                    .shadow(color: .black.opacity(0.16), radius: 4, y: 2)
+                    .ariaCapsuleShadow(opacity: 0.16, radius: 4, y: 2)
                     .overlay(Circle().stroke(.quaternary, lineWidth: 0.5))
                     .position(x: proxy.size.width / 2, y: thumbY)
             }

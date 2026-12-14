@@ -19,6 +19,12 @@ extension View {
                         bottomTrailing: cornerRadius, bottomLeading: cornerRadius)
     }
 
+    /// `ariaShapeShadow` for a capsule or circle: Android shrinks the corner radius to half
+    /// the shorter side, so a large one gives the exact capsule or circle at any size.
+    func ariaCapsuleShadow(opacity: Double, radius: CGFloat, x: CGFloat = 0, y: CGFloat = 0) -> some View {
+        ariaShapeShadow(opacity: opacity, radius: radius, x: x, y: y, cornerRadius: 10_000)
+    }
+
     func ariaShapeShadow(opacity: Double, radius: CGFloat, x: CGFloat = 0, y: CGFloat = 0,
                          topLeading: CGFloat, topTrailing: CGFloat,
                          bottomTrailing: CGFloat, bottomLeading: CGFloat) -> some View {
