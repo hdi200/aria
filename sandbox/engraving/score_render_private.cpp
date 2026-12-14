@@ -158,6 +158,8 @@ private:
     double m_videoOriginalSpacing = 0;
     // The opened file was last saved by the pre-4.7.5 engine; see scoreFileSavedByOldAriaEngine.
     bool m_savedByOldAriaEngine = false;
+    // The file had corrupted bars when it was opened (see the save guard in score_render_open_save.cpp).
+    bool m_openedCorrupted = false;
     // Part-only chord symbols in a file not saved by the pre-4.7.5 engine, as
     // desktop MuseScore allows. The save guard only blocks unlinked ones outside this set.
     std::unordered_set<const mu::engraving::EngravingItem*> m_fileUnlinkedPartHarmonies;
