@@ -1124,7 +1124,7 @@ struct ScoreReaderPlaybackPreparationHUD: View {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .stroke(Color.black.opacity(0.08), lineWidth: 1)
         }
-        .shadow(color: Color.black.opacity(0.12), radius: 18, y: 8)
+        .ariaShapeShadow(opacity: 0.12, radius: 18, y: 8, cornerRadius: 12)
     }
 }
 
@@ -1150,7 +1150,7 @@ struct ScoreReaderEditingProgressHUD: View {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .stroke(Color.black.opacity(0.08), lineWidth: 1)
             }
-            .shadow(color: Color.black.opacity(0.12), radius: 18, y: 8)
+            .ariaShapeShadow(opacity: 0.12, radius: 18, y: 8, cornerRadius: 12)
             .allowsHitTesting(false)
             .accessibilityElement(children: .combine)
         }

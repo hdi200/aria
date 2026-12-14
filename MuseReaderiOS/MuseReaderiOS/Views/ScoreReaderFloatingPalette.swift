@@ -116,7 +116,7 @@ struct ScoreReaderFloatingToolPalette: View {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .stroke(Color.black.opacity(0.08), lineWidth: 0.5)
         }
-        .shadow(color: Color.black.opacity(0.12), radius: 14, y: 6)
+        .ariaShapeShadow(opacity: 0.12, radius: 14, y: 6, cornerRadius: 12)
     }
 
     private var dockSideToggle: some View {

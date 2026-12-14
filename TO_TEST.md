@@ -12,6 +12,14 @@ individual fixture below. Physical Android camera quality, physical iPad/stylus,
 release legal-screen access and billing/account checks remain unverified.
 
 
+## Panel shadows drawn the cheap way on Android (December 14)
+
+Swift-only (`MuseReaderAndroid/IOS_CHANGES.md` #170); no engine rebuild needed. Fewer offscreen buffers in edit mode on Android (emulator: 86 → 63, mixer open 100 → 67); iOS draws the same shadows as before.
+
+- [ ] **Android phone or tablet, edit mode:** select a bar (blue "…" button), open a floating palette, the mixer, and drag the page scrubber: every panel still has its soft shadow, with no hard edges, dark boxes or clipped corners.
+- [ ] **Cloud mid-range phone:** enter edit mode on Goldberg and make a few edits; compare frame times and memory with 1.6.3 (the emulator counts don't show speed).
+- [ ] **iPad and iPhone:** the same panels look unchanged.
+
 ## Slurs no longer crash after viewing a part (December 14; BUG-059)
 
 Engine change (`ENGINE.md`, "Slurs left on removed or freed chords"): rebuild the Android engine and the iOS render core first. Checked under AddressSanitizer with the random-edit stress test on the slur scores; desktop 4.7.6 opens the files saved after a slur repair.

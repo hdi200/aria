@@ -74,7 +74,7 @@ struct ScoreReaderViewKeyControl: View {
         .padding(.horizontal, 12)
         .frame(height: 34)
         .background(.regularMaterial, in: Capsule())
-        .shadow(color: Color.black.opacity(0.10), radius: 10, y: 4)
+        .ariaCapsuleShadow(opacity: 0.10, radius: 10, y: 4)
     }
 
     var body: some View {
@@ -525,7 +525,7 @@ struct ScoreReaderView: View {
                                     }
                                     .frame(height: min(max(proxy.size.height * 0.40, 390), 410))
                                     .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-                                    .shadow(color: .black.opacity(0.16), radius: 18, y: -2)
+                                    .ariaShapeShadow(opacity: 0.16, radius: 18, y: -2, cornerRadius: 26)
                                     .padding(.horizontal, 8)
                                     .padding(.bottom, 8)
                                     .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -599,7 +599,7 @@ struct ScoreReaderView: View {
                             .padding(.horizontal, 14)
                             .padding(.vertical, 10)
                             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                            .shadow(color: Color.black.opacity(0.14), radius: 14, y: 6)
+                            .ariaShapeShadow(opacity: 0.14, radius: 14, y: 6, cornerRadius: 12)
                             .padding(.top, 76)
                             .padding(.horizontal, 16)
                         }
@@ -702,7 +702,7 @@ struct ScoreReaderView: View {
                             .buttonStyle(.plain)
                             .foregroundStyle(Color.blue)
                             .background(.regularMaterial, in: Capsule())
-                            .shadow(color: Color.black.opacity(0.12), radius: 12, y: 5)
+                            .ariaCapsuleShadow(opacity: 0.12, radius: 12, y: 5)
                             .padding(.bottom, 48)
                         }
                     }
@@ -1554,7 +1554,7 @@ struct ScoreReaderView: View {
             withAnimation(.easeInOut(duration: 0.2)) { isMixerPresented = false }
         }
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .shadow(color: .black.opacity(0.16), radius: 18, y: -2)
+        .ariaShapeShadow(opacity: 0.16, radius: 18, y: -2, cornerRadius: 22)
         .padding(.top, duoBookTopReserve + 6)
         .padding([.horizontal, .bottom], 8)
         .duoRegion(.trailing, of: duoLayout, alignment: .top)
@@ -2010,7 +2010,7 @@ struct ScoreReaderView: View {
                 ScoreReaderTwoPageViewIcon(isActive: showsTwoPages)
                     .frame(width: 38, height: 34)
                     .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    .shadow(color: Color.black.opacity(0.10), radius: 10, y: 4)
+                    .ariaShapeShadow(opacity: 0.10, radius: 10, y: 4, cornerRadius: 10)
 
                 Text(AriaStrings.text("Two-page view"))
                     .font(.system(size: 10, weight: .semibold))
@@ -4130,7 +4130,7 @@ struct ScoreReaderCorruptionMenu: View {
                     .foregroundStyle(.white)
                     .frame(width: 34, height: 34)
                     .background(Color(red: 0.78, green: 0.10, blue: 0.08), in: Circle())
-                    .shadow(color: Color.black.opacity(0.16), radius: 8, y: 3)
+                    .ariaCapsuleShadow(opacity: 0.16, radius: 8, y: 3)
             }
             .disabled(isBusy || report.issues.isEmpty)
             .accessibilityLabel(AriaStrings.text("Score problems"))
@@ -4152,7 +4152,7 @@ struct ScoreReaderCorruptionMenu: View {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .stroke(Color(red: 0.78, green: 0.10, blue: 0.08).opacity(0.24), lineWidth: 1)
         }
-        .shadow(color: Color.black.opacity(0.14), radius: 18, y: 8)
+        .ariaShapeShadow(opacity: 0.14, radius: 18, y: 8, cornerRadius: 12)
     }
 }
 
@@ -4170,7 +4170,7 @@ struct ScoreReaderSavingHUD: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .shadow(color: Color.black.opacity(0.16), radius: 18, y: 8)
+        .ariaShapeShadow(opacity: 0.16, radius: 18, y: 8, cornerRadius: 12)
     }
 }
 

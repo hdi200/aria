@@ -55,7 +55,7 @@ struct ScoreReaderPageScrubber: View {
         .padding(.top, 6)
         .padding(.bottom, 5)
         .background(.regularMaterial, in: Capsule())
-        .shadow(color: Color.black.opacity(0.10), radius: 10, y: 4)
+        .ariaCapsuleShadow(opacity: 0.10, radius: 10, y: 4)
         .accessibilityElement()
         .accessibilityLabel(AriaStrings.text("Page"))
         .accessibilityValue(label(for: currentPageIndex))
@@ -95,7 +95,7 @@ struct ScoreReaderPageScrubber: View {
                 Circle()
                     .fill(Color.white)
                     .overlay(Circle().stroke(Color.black.opacity(0.12), lineWidth: 0.5))
-                    .shadow(color: Color.black.opacity(0.22), radius: 2, y: 1)
+                    .ariaCapsuleShadow(opacity: 0.22, radius: 2, y: 1)
                     .frame(width: knobSize, height: knobSize)
                     .scaleEffect(isScrubbing ? 1.35 : 1)
                     .offset(x: knobX)
@@ -110,7 +110,7 @@ struct ScoreReaderPageScrubber: View {
                         .padding(.horizontal, 12)
                         .padding(.vertical, 7)
                         .background(.regularMaterial, in: Capsule())
-                        .shadow(color: Color.black.opacity(0.14), radius: 10, y: 3)
+                        .ariaCapsuleShadow(opacity: 0.14, radius: 10, y: 3)
                         .alignmentGuide(.leading) { dimensions in
                             dimensions.width / 2 - knobX - knobSize / 2
                         }
