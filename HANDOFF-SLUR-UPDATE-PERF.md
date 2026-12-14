@@ -43,6 +43,20 @@ pushed.
 - **Owner's rule:** speed measured on this Mac's emulator doesn't count; use it only for counts
   (buffers, memory held, recompositions). Speed needs a cloud phone.
 
+### Store status and 1.6.4
+
+- Android 1.6.3 (41) and iOS 7.9.2 (28) were approved and live as of the December 14 checks.
+- **1.6.4 / next iOS build:**
+  - Contents: the slur fix, Play debug symbols and the update banner, plus the shadow change.
+  - Before it can ship: the engine rebuilds (step 1 below), an update-banner test and
+    TO_TEST.md.
+  - Speed work waits for cloud-phone numbers.
+- **Owner decisions:**
+  - OK to spend the cloud-phone budget (step 2).
+  - Whether to keep saving scores the engine sees as corrupted (step 3).
+  - Whether to update desktop MuseScore to 4.7.8 for the round-trip check.
+  - Permission to push the 4 local commits.
+
 ### Next
 
 1. Rebuild the Android engine (`build-render-core.sh`, then `build-engine.sh`, check symbols,
