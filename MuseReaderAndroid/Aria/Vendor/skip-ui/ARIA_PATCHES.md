@@ -182,3 +182,29 @@ skip-ui identity.
   (a Galaxy A35 profile put about 80% of RenderThread time into starting render passes).
   Values between 0 and 1 keep the layer, so the pixels are unchanged. Hit testing never
   depended on drawing.
+
+## Containers that expand with their content (`Sources/SkipUI/Skip/AriaFlexibleExpansion.kt`, `ComposeContainer.swift`, `EnvironmentValues.swift`)
+
+- `ARIA PATCH`: `ComposeFlexibleContainer` keeps one remembered `AriaFlexibleExpansion` instead of
+  making new `_flexibleWidth`/`_flexibleHeight` blocks on every composition. The blocks reach the
+  content through the environment, so new ones invalidated everything inside each time any
+  container recomposed, and the rebuild walked down the nesting one level per frame.
+- A container that learns its content wants to expand also tells the containers around it at once
+  (`_ariaFlexibleExpansion` in the environment), instead of each level telling the next one frame
+  later. The values containers settle on, and so the final layout, are unchanged.
+- Counted on an emulator for one tap on Edit: 2,217 container compositions before, 684 after; the
+  most any one container was composed went from 12 to 3.
+- Replaces Skip's `composeFlexibleExpansionRank`/`composeFlexibleMergedMax`; the "only moves up"
+  rule they kept (skip-ui issue #389) is `needsUpdate` in the new file.
+
+## Scroll proxies that always work (`Sources/SkipUI/Skip/AriaScrollProxy.kt`, `ScrollView.swift`)
+
+- `ARIA PATCH`: the `ScrollViewProxy` a `ScrollViewReader` hands its content looks the list's scroll
+  action up when it is used, instead of holding the one known while the reader composed. A list
+  registers its action after that, so a proxy captured by `.task` or `.onAppear` never scrolled.
+- A scroll asked for before the list is there is kept (the newest one) and runs after the list's
+  first layout, as on iOS. The reader no longer rebuilds its content when a list registers.
+- Aria's workaround for this (wait 0.1 s, then scroll from a state change that rebuilt the whole
+  reader) is gone. A newer version of it that kept the latest proxy worked only while something
+  else kept rebuilding the reader: once the containers above stopped doing that, Edit could open
+  on page 1.
