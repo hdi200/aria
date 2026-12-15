@@ -12,6 +12,18 @@ individual fixture below. Physical Android camera quality, physical iPad/stylus,
 release legal-screen access and billing/account checks remain unverified.
 
 
+## Faster screens on Android (December 15)
+
+Swift and skip-ui (`MuseReaderAndroid/IOS_CHANGES.md` #176). The skip-ui change touches the layout of every Android screen.
+
+- [ ] iOS phone: open a score, go to page 3, tap Edit. It opens on page 3, zoomed in, with the same animation as before. Tap Done: the full page is back. Repeat after rotating.
+- [ ] iPad: Edit and Done keep the page and zoom as before.
+- [ ] Android phone: the same page 3 check, also after selecting a bar, in landscape, and with a single part open.
+- [ ] Android tablet: library, reader, edit panels, mixer and sheets fill the screen as before, with nothing squashed or cut off.
+- [ ] Android: the drum pad scrolls to the right place when it opens.
+- [ ] Android with a MIDI keyboard: notes arrive without delay when it is connected before Edit, and when it is plugged in while editing.
+- [x] **Cloud phones (December 15):** warm Edit tap A35 520 → 351 ms, A38 1101 → 783 ms.
+
 ## Entering edit mode (December 15)
 
 Swift-only (`MuseReaderAndroid/IOS_CHANGES.md` #175).

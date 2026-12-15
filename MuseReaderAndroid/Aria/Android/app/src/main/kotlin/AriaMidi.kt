@@ -55,6 +55,9 @@ object AriaMidiImpl {
         }
     }
 
+    /// Whether a keyboard is connected, so Swift collects notes often only then.
+    fun isListening(): Boolean = synchronized(lock) { openPorts.isNotEmpty() }
+
     /// Note events since the last call: "60+" note on, "60-" note off, comma separated.
     fun takeNotes(): String = synchronized(lock) {
         val events = notes.toString()
@@ -131,4 +134,5 @@ class AriaMidi {
     fun start(): Boolean = AriaMidiImpl.start()
     fun stop(): Unit = AriaMidiImpl.stop()
     fun takeNotes(): String = AriaMidiImpl.takeNotes()
+    fun isListening(): Boolean = AriaMidiImpl.isListening()
 }

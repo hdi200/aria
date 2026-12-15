@@ -460,7 +460,9 @@ final class ScoreReaderState {
         }
     }
 
-    func enterEditMode() {
+    /// `onModeChange` runs in the same update that switches to Edit, so whatever the view sets
+    /// there (the phone edit zoom) is drawn with the switch instead of rebuilding the reader again.
+    func enterEditMode(onModeChange: (() -> Void)? = nil) {
         guard
             supportsEditing,
             interactionMode == .view,
@@ -490,6 +492,7 @@ final class ScoreReaderState {
                     self.refreshAfterViewTranspose(pageCount: updatedPageCount, preparesPlayback: false)
                 }
                 self?.interactionMode = .edit
+                onModeChange?()
                 var state = try await liveRenderSession.setNoteInputEnabled(false)
                 state = try await liveRenderSession.clearSelection()
                 self?.applyEditingState(state)

@@ -271,10 +271,6 @@ struct ScoreReaderView: View {
     #endif
     @State var zoomScale: CGFloat = ScoreReaderView.startingEditZoomScale
     @State var lastPhoneLandscapeZoomMode: Bool?
-    #if os(Android)
-    /// Bumped once the page list is on screen, to scroll it to the current page.
-    @State var androidPageListScrollRevision = 0
-    #endif
     @State var selectedToolCategory: ScoreReaderToolCategory
     @State var textEditorDraft: ScoreReaderTextEditorDraft?
     @State var isPartsPanelPresented = false
@@ -1128,11 +1124,8 @@ struct ScoreReaderView: View {
                 exitAnnotationMode()
             }
             if mode == .edit, usesPhoneEditHabits {
-                // View mode intentionally returns to a full-page scale. Force the
-                // preferred phone edit scale again on every edit invocation,
-                // even when the device orientation has not changed.
-                lastPhoneLandscapeZoomMode = nil
-                applyPreferredPhoneZoomIfNeeded(for: AriaWindowLayout.shared.windowSize)
+                // Already set on Android, with the switch (toggleInteractionMode).
+                applyPhoneEditZoomIfNeeded()
             } else if mode == .view {
                 zoomScale = 1
             }
@@ -2252,19 +2245,7 @@ struct ScoreReaderView: View {
                 .task {
                     applyPreferredPhoneZoomIfNeeded(for: geometry.size)
                     proxy.scrollTo(readerState.selectedPageIndex, anchor: .top)
-                    #if os(Android)
-                    // Skip builds this proxy before the page list registers its scroll
-                    // action, so it never scrolls, and tapping Edit always opened at page 1.
-                    // Scroll again from onChange, whose closure gets the current proxy.
-                    try? await Task.sleep(nanoseconds: 100_000_000)
-                    androidPageListScrollRevision += 1
-                    #endif
                 }
-                #if os(Android)
-                .onChangeCompatible(of: androidPageListScrollRevision) { _ in
-                    proxy.scrollTo(readerState.selectedPageIndex, anchor: .top)
-                }
-                #endif
                 .onChangeCompatible(of: geometry.size) { newSize in
                     applyPreferredPhoneZoomIfNeeded(for: newSize)
                 }
@@ -2916,6 +2897,24 @@ struct ScoreReaderView: View {
         return 360
     }
 
+    /// View mode returns to a full-page scale, so every switch to Edit applies the preferred
+    /// phone edit scale again, even when the orientation has not changed. Writes only what
+    /// differs, so a second call in the same switch rebuilds nothing.
+    private func applyPhoneEditZoomIfNeeded() {
+        let size = AriaWindowLayout.shared.windowSize
+        guard usesPhoneEditHabits, zoomScaleBeforeTextEntry == nil, size.width > 0, size.height > 0 else {
+            return
+        }
+        let isLandscape = size.width > size.height
+        if lastPhoneLandscapeZoomMode != isLandscape {
+            lastPhoneLandscapeZoomMode = isLandscape
+        }
+        let scale = ScoreReaderPhoneZoomPolicy.preferredEditScale(for: size)
+        if zoomScale != scale {
+            zoomScale = scale
+        }
+    }
+
     private func applyPreferredPhoneZoomIfNeeded(for size: CGSize) {
         guard usesPhoneEditHabits, zoomScaleBeforeTextEntry == nil, size.width > 0, size.height > 0 else {
             return
@@ -3006,7 +3005,14 @@ struct ScoreReaderView: View {
             isChromeVisible = true
             selectedToolCategory = .select
             pencilAutoNoteEntryAllowed = ScoreReaderToolModePolicy.allowsAutomaticPencilNoteEntry(after: .enterEditMode)
+            #if os(Android)
+            // Zoom in the same update as the switch: from onChange it rebuilt the new
+            // canvas a second time (about 40% of the rebuilds after an Edit tap).
+            readerState.enterEditMode { applyPhoneEditZoomIfNeeded() }
+            #else
+            // iOS zooms from onChange, so the switch's animation doesn't animate the zoom.
             readerState.enterEditMode()
+            #endif
         case .edit:
             finishEditingAndEnterViewMode()
         case .leavingEdit:

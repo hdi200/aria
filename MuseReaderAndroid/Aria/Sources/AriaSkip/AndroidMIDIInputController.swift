@@ -19,11 +19,22 @@ final class MIDIInputController {
         guard (try? Self.midi()?.start() as Bool?) == true else {
             return
         }
-        // Kotlin queues the notes; collect them often enough to feel immediate.
+        // Kotlin queues the notes; collect them often enough to feel immediate while a
+        // keyboard is connected. Without one, look for one four times a second: every 8 ms
+        // kept the main thread waking up all through edit mode for nothing.
         pollTask = Task { @MainActor [weak self] in
+            var isListening = false
+            var ticksUntilCheck = 0
             while !Task.isCancelled {
-                self?.deliverNotes()
-                try? await Task.sleep(for: .milliseconds(8))
+                if ticksUntilCheck == 0 {
+                    isListening = (try? Self.midi()?.isListening() as Bool?) == true
+                    ticksUntilCheck = isListening ? 30 : 1
+                }
+                ticksUntilCheck -= 1
+                if isListening {
+                    self?.deliverNotes()
+                }
+                try? await Task.sleep(for: .milliseconds(isListening ? 8 : 250))
             }
         }
     }

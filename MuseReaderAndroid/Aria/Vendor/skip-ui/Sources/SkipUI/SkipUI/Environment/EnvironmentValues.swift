@@ -695,6 +695,12 @@ extension EnvironmentValues {
         set { setBuiltinValue(key: "_textFieldContentPadding", value: newValue, defaultValue: { nil }) }
     }
 
+    // ARIA PATCH: see AriaFlexibleExpansion.kt
+    var _ariaFlexibleExpansion: AriaFlexibleExpansion? {
+        get { builtinValue(key: "_ariaFlexibleExpansion", defaultValue: { nil }) as! AriaFlexibleExpansion? }
+        set { setBuiltinValue(key: "_ariaFlexibleExpansion", value: newValue, defaultValue: { nil }) }
+    }
+
     var _flexibleHeight: (@Composable (Float?, Float?, Float?) -> Modifier)? {
         get { builtinValue(key: "_flexibleHeight", defaultValue: { nil }) as! (@Composable (Float?, Float?, Float?) -> Modifier)? }
         set { setBuiltinValue(key: "_flexibleHeight", value: newValue, defaultValue: { nil }) }
