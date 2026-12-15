@@ -808,6 +808,9 @@ struct AddInstrumentSheet: View {
     @State var draggedInstrumentOriginalIndex: Int?
     /// Android's order while a selected or in-score row is dragged (ReorderPreview).
     @State var reorderPreviewOrder: [String]?
+    #if os(Android)
+    @State var kotlinPicker = AndroidKotlinView("AriaInstrumentPicker")
+    #endif
 
     init(selectedInstruments: Binding<[NewScoreInstrument]>,
          currentInstruments: Binding<[NewScoreInstrument]> = .constant([]),
@@ -848,6 +851,96 @@ struct AddInstrumentSheet: View {
     }
 
     var body: some View {
+        content
+        .confirmationDialog(
+            AriaStrings.text("Remove Instrument?"),
+            isPresented: Binding(
+                get: { removalCandidate != nil },
+                set: { if !$0 { removalCandidate = nil } }
+            ),
+            titleVisibility: .visible,
+            presenting: removalCandidate
+        ) { instrument in
+            Button(AriaStrings.text("Remove {0}", String(describing: instrument.name)), role: .destructive) {
+                removeConfirmed(instrument)
+            }
+            Button(AriaStrings.text("Cancel"), role: .cancel) {
+                removalCandidate = nil
+            }
+        } message: { instrument in
+            Text(AriaStrings.text("This removes {0} and its music from the score.", String(describing: instrument.name)))
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        #if os(Android)
+        if isPhoneInterface {
+            let picker = kotlinPicker.composer(state: kotlinPickerState, labels: { kotlinPickerLabels }, event: kotlinPickerEvent)
+            ComposeView { picker }
+        } else {
+            swiftContent
+        }
+        #else
+        swiftContent
+        #endif
+    }
+
+    #if os(Android)
+    // Phones show the picker from AriaInstrumentPicker.kt; a change to the phone layout below
+    // has to be made there too.
+
+    /// The Add button's title, the tray's heading, then one line per instrument in the tray.
+    private var kotlinPickerState: String {
+        let shown = showsCurrentInstruments ? currentInstruments : selectedInstruments
+        let button = showsCurrentInstruments ? AriaStrings.text("Done") : AriaStrings.count("newScore.addInstruments", shown.count)
+        let heading = showsCurrentInstruments ? AriaStrings.text("In Score ({0})", String(describing: shown.count))
+            : shown.isEmpty ? AriaStrings.text("Selected Instruments") : AriaStrings.text("Selected ({0})", shown.count.formatted())
+        return ([[button, heading]] + shown.map { [$0.id, $0.name, $0.detailText, $0.clef.symbol] })
+            .map { $0.joined(separator: "\t") }.joined(separator: "\n")
+    }
+
+    private var kotlinPickerLabels: String {
+        var lines = [["S", showsCurrentInstruments ? "1" : "0",
+                      showsCurrentInstruments ? AriaStrings.text("Close") : AriaStrings.text("Cancel"),
+                      showsCurrentInstruments ? AriaStrings.text("Add/Remove Instruments") : AriaStrings.text("Add Instruments"),
+                      AriaStrings.text("Search instruments…"), AriaStrings.text("Clear All"),
+                      AriaStrings.text("Tap an instrument above to add it"), AriaStrings.text("Remove {0}", "{0}")]]
+        lines += NewScoreInstrumentGenre.allCases.map { ["G", $0.rawValue, $0.title] }
+        lines += NewScoreInstrumentCategory.allCases.map { ["C", $0.rawValue, $0.title] }
+        lines += NewScoreInstrumentCatalog.importantInstruments.map {
+            ["I", $0.instrumentID, $0.name, $0.detailText, $0.category.rawValue,
+             $0.genres.map(\.rawValue).joined(separator: "|")]
+        }
+        return lines.map { $0.joined(separator: "\t") }.joined(separator: "\n")
+    }
+
+    private func kotlinPickerEvent(_ event: [String]) {
+        let value = event.count > 1 ? event[1] : ""
+        switch event[0] {
+        case "add":
+            let instruments = NewScoreInstrumentCatalog.importantInstruments
+            if let index = Int(value), instruments.indices.contains(index) { addInstrument(instruments[index]) }
+        case "remove":
+            if !showsCurrentInstruments {
+                selectedInstruments.removeAll { $0.id == value }
+            } else if currentInstruments.count > 1 {
+                removalCandidate = currentInstruments.first { $0.id == value }
+            }
+        case "move":
+            if event.count > 2, let target = Int(event[2]), selectedInstruments.indices.contains(target),
+               let source = selectedInstruments.firstIndex(where: { $0.id == value }) {
+                selectedInstruments.insert(selectedInstruments.remove(at: source), at: target)
+            }
+        case "clear": selectedInstruments.removeAll()
+        case "done": commitAction(selectedInstruments); dismiss()
+        case "close": dismiss()
+        default: break
+        }
+    }
+    #endif
+
+    private var swiftContent: some View {
         GeometryReader { geometry in
             let isPhone = AriaWindowLayout.shared.usesPhoneLayout
             let modalWidth = min(max(geometry.size.width - 64, 680), 940)
@@ -899,24 +992,6 @@ struct AddInstrumentSheet: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .background(Color.clear)
-        .confirmationDialog(
-            AriaStrings.text("Remove Instrument?"),
-            isPresented: Binding(
-                get: { removalCandidate != nil },
-                set: { if !$0 { removalCandidate = nil } }
-            ),
-            titleVisibility: .visible,
-            presenting: removalCandidate
-        ) { instrument in
-            Button(AriaStrings.text("Remove {0}", String(describing: instrument.name)), role: .destructive) {
-                removeConfirmed(instrument)
-            }
-            Button(AriaStrings.text("Cancel"), role: .cancel) {
-                removalCandidate = nil
-            }
-        } message: { instrument in
-            Text(AriaStrings.text("This removes {0} and its music from the score.", String(describing: instrument.name)))
-        }
     }
 
     private var isPhoneInterface: Bool {

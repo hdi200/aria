@@ -346,6 +346,10 @@ struct ScoreReaderView: View {
     @State var isClosingScore = false
     @State var isTransitioningScore = false
     @State var measuredNoteEntryPanelHeight: CGFloat = 0
+    #if os(Android)
+    @State var kotlinNotePanel = AndroidKotlinView("AriaNotePanel")
+    @State var kotlinModeBarView = AndroidKotlinView("AriaModeBar")
+    #endif
     @State var measuredTopChromeHeight: CGFloat = 0
     @State var didApplyInitialToolCategory = false
     @State var isChromeVisible = true
@@ -717,109 +721,142 @@ struct ScoreReaderView: View {
     @ViewBuilder
     private var noteEntryOverlay: some View {
         if readerState.isEditingMode && !plainTextEditorIsActive {
-            ScoreReaderNoteEntrySurface(
-                editingState: readerState.editingState,
-                pendingPitchClass: readerState.pendingPitchClass,
-                pendingMIDIPitch: readerState.pendingMIDIPitch,
-                stackedChordInputEnabled: readerState.stackedChordInputEnabled,
-                showsCompactModeToolbar: !isPhoneInterface,
-                placesModeToolbarAbove: placesPhoneModeBarAboveEntry,
-                isBusy: readerState.showsEditingBusyLook,
-                errorText: nil,
-                selectModeAction: selectModeFromToolbar,
-                noteInputModeAction: noteInputModeFromToolbar,
-                deleteSelectionAction: readerState.deleteSelection,
-                selectPreviousElementAction: {
-                    if selectedToolCategory == .chord { readerState.selectAdjacentChordText(next: false) }
-                    else { readerState.selectPreviousElement() }
-                },
-                selectNextElementAction: {
-                    if selectedToolCategory == .chord { readerState.selectAdjacentChordText(next: true) }
-                    else { readerState.selectNextElement() }
-                },
-                undoAction: readerState.undoEdit,
-                redoAction: readerState.redoEdit,
-                setCurrentVoiceAction: readerState.setCurrentVoice,
-                selectedToolCategory: $selectedToolCategory,
-                pendingAccidentalKind: readerState.pendingAccidentalKind,
-                applyDurationAction: readerState.applyDuration,
-                toggleDotAction: readerState.toggleDot,
-                toggleRestAction: readerState.toggleRest,
-                toggleTieAction: readerState.toggleTie,
-                addTupletAction: readerState.addTuplet,
-                moreNoteToolAction: readerState.applyMoreNoteTool,
-                toggleStackedChordInputAction: readerState.toggleStackedChordInput,
-                editSelectedTextAction: presentTextEditor,
-                addTextAction: readerState.addText,
-                addChordTextAction: readerState.addChordText,
-                addChordTextAndSelectNextAction: readerState.addChordTextAndSelectNext,
-                addChordTextAndSelectPreviousAction: { readerState.addChordTextAndSelectAdjacent($0, next: false) },
-                removeChordTextAction: { readerState.removeChordText(thenSelectNext: $0) },
-                openLyricsEntryAction: openLyricsEntry,
-                openFingeringAction: openFingeringEntry,
-                setFingeringAction: readerState.setFingering,
-                addLyricsTextAction: readerState.addLyricsText,
-                addLyricsHyphenAction: readerState.addLyricsHyphen,
-                addLyricsMelismaAction: readerState.addLyricsMelisma,
-                selectLyricsVerseAction: readerState.selectLyricsVerse,
-                addRepeatJumpAction: readerState.addRepeatJump,
-                addExpressionAction: readerState.addExpression,
-                addLayoutBreakAction: requestLayoutBreak,
-                removeLayoutBreakAction: readerState.removeLayoutBreak,
-                updateLayoutOptionsAction: readerState.updateLayoutOptions,
-                fillSelectionWithSlashesAction: readerState.fillSelectionWithSlashes,
-                replaceSelectionWithRhythmicSlashesAction: readerState.replaceSelectionWithRhythmicSlashes,
-                openAddInstrumentAction: {
-                    instrumentsToAdd = []
-                    if currentScoreInstruments.isEmpty {
-                        currentScoreInstruments = scoreInstrumentsFromDocumentParts()
-                    }
-                    isAddInstrumentPresented = true
-                },
-                openTransposeScoreAction: openTransposeScoreSheet,
-                removeSelectedInstrumentAction: readerState.removeSelectedInstrument,
-                openClefEditorAction: { isClefPickerPresented = true },
-                openAutoBreaksAction: { isAutoBreaksPresented = true },
-                openInstrumentLayoutAction: {
-                    instrumentLayoutParts = displayedScoreParts
-                    isInstrumentLayoutPresented = true
-                },
-                openPageSettingsAction: { isPageSettingsPresented = true },
-                openScoreSetupAction: { isScoreSetupPresented = true },
-                openTempoEditorAction: { isTempoEditorPresented = true },
-                openTimeSignatureAction: { isTimeSignaturePresented = true },
-                openKeySignatureAction: { isKeySignaturePresented = true },
-                openCreatePickupMeasureAction: { readerState.presentPickupEditor(createNewMeasure: true) },
-                concertPitchEnabled: readerState.concertPitchEnabled,
-                showsConcertPitchControl: showsConcertPitchControl,
-                toggleConcertPitchAction: readerState.toggleConcertPitch,
-                setKeyboardPitchAction: { pitchClass, midiPitch, preferFlats in
-                    readerState.handleKeyboardPitch(pitchClass, midiPitch: midiPitch, preferFlats: preferFlats, exactMIDIPitch: true)
-                },
-                setPitchClassAction: readerState.handleKeyboardPitchClass,
-                prepareAccidentalAction: readerState.prepareAccidental,
-                changeAccidentalAction: readerState.changeSelectedAccidental,
-                removeChordPitchAction: readerState.removeMIDIPitchFromCurrentChord,
-                semitoneShiftAction: readerState.shiftPitchBySemitones,
-                octaveShiftAction: readerState.shiftPitchByOctaves,
-                enterDrumAction: { pitch in readerState.enterDrums([pitch]) },
-                addDrumAction: { pitch in readerState.enterDrums([pitch], adding: true) },
-                drumAddMode: readerState.drumAddMode,
-                tapDrumAddAction: readerState.tapDrumAddKey
-            )
-            .padding(.bottom, 0)
-            .transition(.move(edge: .bottom).combined(with: .opacity))
-            .background(
-                GeometryReader { proxy in
-                    Color.clear
-                        .onAppear { measuredNoteEntryPanelHeight = proxy.size.height }
-                        .onChangeCompatible(of: proxy.size.height) { newHeight in
-                            measuredNoteEntryPanelHeight = newHeight
-                        }
-                }
-            )
+            #if os(Android)
+            androidNoteEntrySurface
+            #else
+            noteEntrySurface
+                .noteEntryPanelPlacement { measuredNoteEntryPanelHeight = $0 }
+            #endif
         }
     }
+
+    private var noteEntrySurface: ScoreReaderNoteEntrySurface {
+        ScoreReaderNoteEntrySurface(
+            editingState: readerState.editingState,
+            pendingPitchClass: readerState.pendingPitchClass,
+            pendingMIDIPitch: readerState.pendingMIDIPitch,
+            stackedChordInputEnabled: readerState.stackedChordInputEnabled,
+            showsCompactModeToolbar: !isPhoneInterface,
+            placesModeToolbarAbove: placesPhoneModeBarAboveEntry,
+            isBusy: readerState.showsEditingBusyLook,
+            errorText: nil,
+            selectModeAction: selectModeFromToolbar,
+            noteInputModeAction: noteInputModeFromToolbar,
+            deleteSelectionAction: readerState.deleteSelection,
+            selectPreviousElementAction: {
+                if selectedToolCategory == .chord { readerState.selectAdjacentChordText(next: false) }
+                else { readerState.selectPreviousElement() }
+            },
+            selectNextElementAction: {
+                if selectedToolCategory == .chord { readerState.selectAdjacentChordText(next: true) }
+                else { readerState.selectNextElement() }
+            },
+            undoAction: readerState.undoEdit,
+            redoAction: readerState.redoEdit,
+            setCurrentVoiceAction: readerState.setCurrentVoice,
+            selectedToolCategory: $selectedToolCategory,
+            pendingAccidentalKind: readerState.pendingAccidentalKind,
+            applyDurationAction: readerState.applyDuration,
+            toggleDotAction: readerState.toggleDot,
+            toggleRestAction: readerState.toggleRest,
+            toggleTieAction: readerState.toggleTie,
+            addTupletAction: readerState.addTuplet,
+            moreNoteToolAction: readerState.applyMoreNoteTool,
+            toggleStackedChordInputAction: readerState.toggleStackedChordInput,
+            editSelectedTextAction: presentTextEditor,
+            addTextAction: readerState.addText,
+            addChordTextAction: readerState.addChordText,
+            addChordTextAndSelectNextAction: readerState.addChordTextAndSelectNext,
+            addChordTextAndSelectPreviousAction: { readerState.addChordTextAndSelectAdjacent($0, next: false) },
+            removeChordTextAction: { readerState.removeChordText(thenSelectNext: $0) },
+            openLyricsEntryAction: openLyricsEntry,
+            openFingeringAction: openFingeringEntry,
+            setFingeringAction: readerState.setFingering,
+            addLyricsTextAction: readerState.addLyricsText,
+            addLyricsHyphenAction: readerState.addLyricsHyphen,
+            addLyricsMelismaAction: readerState.addLyricsMelisma,
+            selectLyricsVerseAction: readerState.selectLyricsVerse,
+            addRepeatJumpAction: readerState.addRepeatJump,
+            addExpressionAction: readerState.addExpression,
+            addLayoutBreakAction: requestLayoutBreak,
+            removeLayoutBreakAction: readerState.removeLayoutBreak,
+            updateLayoutOptionsAction: readerState.updateLayoutOptions,
+            fillSelectionWithSlashesAction: readerState.fillSelectionWithSlashes,
+            replaceSelectionWithRhythmicSlashesAction: readerState.replaceSelectionWithRhythmicSlashes,
+            openAddInstrumentAction: {
+                instrumentsToAdd = []
+                if currentScoreInstruments.isEmpty {
+                    currentScoreInstruments = scoreInstrumentsFromDocumentParts()
+                }
+                isAddInstrumentPresented = true
+            },
+            openTransposeScoreAction: openTransposeScoreSheet,
+            removeSelectedInstrumentAction: readerState.removeSelectedInstrument,
+            openClefEditorAction: { isClefPickerPresented = true },
+            openAutoBreaksAction: { isAutoBreaksPresented = true },
+            openInstrumentLayoutAction: {
+                instrumentLayoutParts = displayedScoreParts
+                isInstrumentLayoutPresented = true
+            },
+            openPageSettingsAction: { isPageSettingsPresented = true },
+            openScoreSetupAction: { isScoreSetupPresented = true },
+            openTempoEditorAction: { isTempoEditorPresented = true },
+            openTimeSignatureAction: { isTimeSignaturePresented = true },
+            openKeySignatureAction: { isKeySignaturePresented = true },
+            openCreatePickupMeasureAction: { readerState.presentPickupEditor(createNewMeasure: true) },
+            concertPitchEnabled: readerState.concertPitchEnabled,
+            showsConcertPitchControl: showsConcertPitchControl,
+            toggleConcertPitchAction: readerState.toggleConcertPitch,
+            setKeyboardPitchAction: { pitchClass, midiPitch, preferFlats in
+                readerState.handleKeyboardPitch(pitchClass, midiPitch: midiPitch, preferFlats: preferFlats, exactMIDIPitch: true)
+            },
+            setPitchClassAction: readerState.handleKeyboardPitchClass,
+            prepareAccidentalAction: readerState.prepareAccidental,
+            changeAccidentalAction: readerState.changeSelectedAccidental,
+            removeChordPitchAction: readerState.removeMIDIPitchFromCurrentChord,
+            semitoneShiftAction: readerState.shiftPitchBySemitones,
+            octaveShiftAction: readerState.shiftPitchByOctaves,
+            enterDrumAction: { pitch in readerState.enterDrums([pitch]) },
+            addDrumAction: { pitch in readerState.enterDrums([pitch], adding: true) },
+            drumAddMode: readerState.drumAddMode,
+            tapDrumAddAction: readerState.tapDrumAddKey
+        )
+    }
+
+    #if os(Android)
+    /// Places and measures itself: its Kotlin panel does both on its own.
+    private var androidNoteEntrySurface: some View {
+        var surface = noteEntrySurface
+        surface.kotlinPanel = kotlinNotePanel
+        surface.heightAction = { measuredNoteEntryPanelHeight = $0 }
+        return surface
+    }
+
+    /// The phone's tool bar (AriaNotePanel.kt), drawn like `compactPhoneModeBar`.
+    private var kotlinModeBar: some View {
+        let selection = readerState.editingState.selection
+        let free = !readerState.showsEditingBusyLook
+        // Several measures selected: only the tools that apply to them.
+        let all = free && (selection?.kind != .measure || selection?.isSingleMeasure == true)
+        let active = [.chord, .lyrics, .fingering].contains(selectedToolCategory) ? "text" : selectedToolCategory.rawValue
+        let enabled = [all, free, all, free, free, free, free].map { $0 ? "1" : "0" }.joined()
+        let bar = kotlinModeBarView.composer(state: "\(active)\t\(enabled)", labels: {
+            ["Note", "toolbar.short.select", "Text", "toolbar.short.repeats", "Expr", "toolbar.short.layout", "More"]
+                .map { AriaStrings.text($0) }.joined(separator: "\t")
+        }, event: { event in
+            guard event.count == 2, let category = ScoreReaderToolCategory(rawValue: event[1]) else { return }
+            if category == .notes {
+                selectedToolCategory = .notes
+                noteInputModeFromToolbar()
+            } else {
+                selectedToolCategory = .select
+                selectModeFromToolbar()
+                selectedToolCategory = category
+            }
+        })
+        return ComposeView { bar }
+    }
+    #endif
 
     /// The editing deck, moved to its own side of the fold on an unfolded Duo.
     @ViewBuilder
@@ -1032,7 +1069,7 @@ struct ScoreReaderView: View {
     @ViewBuilder
     private var isolatedPhoneModeBar: some View {
         #if os(Android)
-        AndroidReaderObservationScope { compactPhoneModeBar }
+        AndroidReaderObservationScope { kotlinModeBar }
         #else
         compactPhoneModeBar
         #endif

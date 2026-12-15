@@ -7,7 +7,21 @@
 import Foundation
 
 enum NewScoreInstrumentCatalog {
-    static var importantInstruments: [NewScoreInstrument] { [
+    #if os(Android)
+    // Made again on every read otherwise; kept until the language changes.
+    private static var kept: (language: String, instruments: [NewScoreInstrument])?
+    static var importantInstruments: [NewScoreInstrument] {
+        let language = AriaStrings.resolvedLanguage
+        if let kept, kept.language == language { return kept.instruments }
+        let made = madeInstruments
+        kept = (language, made)
+        return made
+    }
+    #else
+    static var importantInstruments: [NewScoreInstrument] { madeInstruments }
+    #endif
+
+    private static var madeInstruments: [NewScoreInstrument] { [
         instrument("flute", AriaStrings.text("Flute"), .woodwinds, .treble, genres: [.common, .popular, .jazz, .orchestra, .concertBand, .marchingBand]),
         instrument("piccolo", AriaStrings.text("Piccolo"), .woodwinds, .treble, transposition: AriaStrings.text("Octave transposition"), genres: [.common, .jazz, .orchestra, .concertBand, .marchingBand]),
         instrument("alto-flute", AriaStrings.text("Alto Flute"), .woodwinds, .treble, transposition: AriaStrings.text("G transposition"), genres: [.jazz, .orchestra, .concertBand]),

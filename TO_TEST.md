@@ -12,6 +12,19 @@ individual fixture below. Physical Android camera quality, physical iPad/stylus,
 release legal-screen access and billing/account checks remain unverified.
 
 
+## Kotlin Edit panel and instrument picker (December 15)
+
+Android phones show new Kotlin versions; iOS and tablets keep the Swift ones (`MuseReaderAndroid/IOS_CHANGES.md` #178).
+
+- [ ] iPhone and iPad: the Edit panel slides in and out as before, the score is not covered by it, and every button in Note and Select works.
+- [ ] iPhone and iPad: New Score > Add Instrument, and Add/Remove Instrument on an open score: add, reorder, remove. "Remove Instrument?" still asks first.
+- [ ] Android phone: enter a few bars of real music with the new panel: lengths, dots, accidentals, chords, ties, rests, tuplets, voices, More Notes, undo and redo.
+- [ ] Android phone: slide the piano up and down, including to both ends, and tap a black key right after.
+- [ ] Android phone with a MIDI keyboard: the played keys light up and the piano follows them.
+- [ ] Android phone: tap a drum staff. The drum pad appears; tap a normal staff and the piano is back.
+- [ ] Android phone with TalkBack: every panel button, the picker's rows and the remove buttons are read out and work. (The piano keys were never readable.)
+- [ ] Android tablet: the Edit panel and picker are unchanged.
+
 ## Edit button and note strip (December 15)
 
 Swift-only (`MuseReaderAndroid/IOS_CHANGES.md` #177).

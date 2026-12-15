@@ -84,8 +84,100 @@ struct ScoreReaderNoteEntrySurface: View {
     var addDrumAction: (Int) -> Void = { _ in }
     var drumAddMode: ScoreDrumAddMode = .off
     var tapDrumAddAction: () -> Void = {}
+    #if os(Android)
+    /// The phone's Note and Select panel (AriaNotePanel.kt).
+    var kotlinPanel: AndroidKotlinView?
+    @AppStorage("Aria.NoteEntry.MoreNotesExpanded") var moreNotesExpanded = false
+    var heightAction: (CGFloat) -> Void = { _ in }
+    #endif
 
     var body: some View {
+        #if os(Android)
+        if let kotlinPanel, showsKotlinPanel {
+            let panel = kotlinPanel.composer(state: kotlinPanelState, labels: { kotlinPanelLabels }, event: kotlinPanelEvent)
+            ComposeView { panel }
+        } else {
+            swiftBody
+                .noteEntryPanelPlacement(heightAction)
+        }
+        #else
+        swiftBody
+        #endif
+    }
+
+    #if os(Android)
+    // An upright phone shows Note and Select from AriaNotePanel.kt; a change to that layout
+    // below has to be made there too. Drum staves and the other tools stay in Swift.
+    private var showsKotlinPanel: Bool {
+        #if ARIA_PHONE_AUDIT
+        return false // The audit's probes sit in the Swift keyboard.
+        #else
+        return isCompactPhoneLayout && !isCompactPhoneLandscapeLayout && showsCompactPitchInputArea
+            && !editingState.activeStaffIsPercussion && !showsCompactModeToolbar && !placesModeToolbarAbove
+        #endif
+    }
+
+    private var kotlinPanelState: String {
+        let toolbar = portraitKeyboardToolbar
+        let flags = toolbar.kotlinFlags + [
+            editingState.canUndo && !isBusy, editingState.canRedo && !isBusy, canNavigateSelection && !isBusy,
+            keyboardEnabled, !editingState.noteInputEnabled && !isBusy, preferFlats, moreNotesExpanded]
+        var bits = 0
+        for (index, flag) in flags.enumerated() where flag { bits |= 1 << index }
+        let fields = ["\(bits)"] + toolbar.kotlinChoices
+            + [activePitchClass.map(String.init) ?? "", activeMIDIPitch.map(String.init) ?? "",
+               activeChordMIDIPitches.map(String.init).joined(separator: ",")]
+        return fields.joined(separator: "\t")
+    }
+
+    private var kotlinPanelLabels: String {
+        var lines = [["S"] + [
+            "Undo", "Redo", "Select Next", "Select Previous", "Add dot", "Remove dot", "More note options",
+            "Hide more note options", "Sharp", "Flat", "Natural", "Build chord", "Single note entry", "Tie",
+            "Rest entry", "Note entry", "Tuplet", "Delete selection"].map { AriaStrings.text($0) }
+            + [AriaStrings.text("V{0}", "{0}"), AriaStrings.text("Voice {0}", "{0}"), AriaStrings.text("Voice")]]
+        lines += ScoreNoteDuration.toolbarDurations.map { ["D", "\($0.rawValue)", $0.bravuraTextGlyph, $0.noteEntryTitle] }
+        lines += ScoreReaderTupletPreset.allCases.map { ["T", "\($0.count)", $0.title] }
+        lines += portraitKeyboardToolbar.moreNotesItems.map { item in
+            ["M", item.id, item.glyph, item.title, "\(item.glyphScale)", "\(item.glyphOffset)"]
+                + item.menu.flatMap { [$0.key, $0.title] }
+        }
+        return lines.map { $0.joined(separator: "\t") }.joined(separator: "\n")
+    }
+
+    private func kotlinPanelEvent(_ event: [String]) {
+        let value = event.count > 1 ? event[1] : ""
+        switch event[0] {
+        case "key":
+            if let pitch = Int(value) { handlePitchKeyboardTap(PianoKeyboardKey(midiPitch: pitch, pitchClass: pitch % 12)) }
+        case "duration": Int(value).flatMap(ScoreNoteDuration.init(rawValue:)).map(applyDurationAction)
+        case "dot": toggleDotAction()
+        case "accidental": portraitKeyboardToolbar.applyAccidental(value == "sharp" ? .sharp : value == "flat" ? .flat : .natural)
+        case "chord": toggleStackedChordInputAction()
+        case "tie": toggleTieAction()
+        case "rest": toggleRestAction()
+        case "tuplet": Int(value).map(addTupletAction)
+        case "delete": deleteSelectionAction()
+        case "undo": undoAction()
+        case "redo": redoAction()
+        case "next": selectNextElementAction()
+        case "previous": selectPreviousElementAction()
+        case "voice": Int(value).map(setCurrentVoiceAction)
+        case "expand": moreNotesExpanded.toggle()
+        case "more":
+            if event.count > 2 {
+                moreNoteToolAction(.ornament(event[2]))
+            } else if let tool = portraitKeyboardToolbar.moreNotesItems.first(where: { $0.id == value })?.tool {
+                moreNoteToolAction(tool)
+            }
+        case "height": Double(value).map { heightAction(CGFloat($0)) }
+        default: break
+        }
+    }
+    #endif
+
+    @ViewBuilder
+    private var swiftBody: some View {
         #if os(Android) && ARIA_PHONE_AUDIT
         let _ = AndroidPhoneAuditGeometry.evaluate("panel")
         #endif
@@ -889,36 +981,40 @@ struct ScoreReaderNoteEntrySurface: View {
             )
             .padding(.horizontal, 8)
         case .notes, .select:
-            ScoreReaderKeyboardContextToolbar(
-                editingState: editingState,
-                pendingPitchClass: pendingPitchClass,
-                pendingAccidentalKind: pendingAccidentalKind,
-                isBusy: isBusy,
-                isCompact: true,
-                usesPortraitGrid: true,
-                applyDurationAction: applyDurationAction,
-                toggleDotAction: toggleDotAction,
-                toggleRestAction: toggleRestAction,
-                deleteSelectionAction: deleteSelectionAction,
-                toggleTieAction: toggleTieAction,
-                addTupletAction: addTupletAction,
-                stackedChordInputEnabled: stackedChordInputEnabled,
-                toggleStackedChordInputAction: toggleStackedChordInputAction,
-                setPitchClassAction: setPitchClassAction,
-                prepareAccidentalAction: prepareAccidentalAction,
-                changeAccidentalAction: changeAccidentalAction,
-                preferFlats: $preferFlats,
-                moreNoteToolAction: moreNoteToolAction,
-                setCurrentVoiceAction: setCurrentVoiceAction,
-                drumAddMode: showsDrumPad ? drumAddMode : nil,
-                tapDrumAddAction: tapDrumAddAction
-            )
+            portraitKeyboardToolbar
         default:
             // detailToolbar bakes in .padding(.horizontal, 52) — cancel it so
             // the HorizontalContextToolbar can span the full panel width on iPhone.
             detailToolbar
                 .padding(.horizontal, -52)
         }
+    }
+
+    private var portraitKeyboardToolbar: ScoreReaderKeyboardContextToolbar {
+        ScoreReaderKeyboardContextToolbar(
+            editingState: editingState,
+            pendingPitchClass: pendingPitchClass,
+            pendingAccidentalKind: pendingAccidentalKind,
+            isBusy: isBusy,
+            isCompact: true,
+            usesPortraitGrid: true,
+            applyDurationAction: applyDurationAction,
+            toggleDotAction: toggleDotAction,
+            toggleRestAction: toggleRestAction,
+            deleteSelectionAction: deleteSelectionAction,
+            toggleTieAction: toggleTieAction,
+            addTupletAction: addTupletAction,
+            stackedChordInputEnabled: stackedChordInputEnabled,
+            toggleStackedChordInputAction: toggleStackedChordInputAction,
+            setPitchClassAction: setPitchClassAction,
+            prepareAccidentalAction: prepareAccidentalAction,
+            changeAccidentalAction: changeAccidentalAction,
+            preferFlats: $preferFlats,
+            moreNoteToolAction: moreNoteToolAction,
+            setCurrentVoiceAction: setCurrentVoiceAction,
+            drumAddMode: showsDrumPad ? drumAddMode : nil,
+            tapDrumAddAction: tapDrumAddAction
+        )
     }
 
     @ViewBuilder
@@ -1271,6 +1367,24 @@ extension EnvironmentValues {
     var scoreReaderCompactPanelEmbedded: Bool {
         get { self[ScoreReaderCompactPanelEmbeddedKey.self] }
         set { self[ScoreReaderCompactPanelEmbeddedKey.self] = newValue }
+    }
+}
+
+extension View {
+    /// How the panel comes in, and telling the reader how tall it is.
+    func noteEntryPanelPlacement(_ heightAction: @escaping (CGFloat) -> Void) -> some View {
+        self
+            .padding(.bottom, 0)
+            .transition(.move(edge: .bottom).combined(with: .opacity))
+            .background(
+                GeometryReader { proxy in
+                    Color.clear
+                        .onAppear { heightAction(proxy.size.height) }
+                        .onChangeCompatible(of: proxy.size.height) { newHeight in
+                            heightAction(newHeight)
+                        }
+                }
+            )
     }
 }
 
