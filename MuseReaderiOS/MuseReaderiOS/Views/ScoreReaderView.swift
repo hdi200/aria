@@ -1174,6 +1174,13 @@ struct ScoreReaderView: View {
         .onChangeCompatible(of: readerState.scoreParts) { parts in
             synchronizePartPresentation(with: parts)
         }
+        .onChangeCompatible(of: readerState.editingErrorMessage) { message in
+            // Instrument lists show a dropped reorder before the engine applies it. A failed
+            // move publishes no new parts, so put the lists back to the score's order.
+            if message != nil {
+                synchronizePartPresentation(with: displayedScoreParts, reselectActivePart: false)
+            }
+        }
     }
 
     private var readerSheetsBody: some View {

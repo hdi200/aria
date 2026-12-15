@@ -73,6 +73,9 @@ protocol DropDelegate {
     func dropUpdated(info: DropInfo) -> DropProposal?
     func dropExited(info: DropInfo)
     func performDrop(info: DropInfo) -> Bool
+    /// Android only: the drag is over, dropped on a target or not. Reorderable lists clear
+    /// their preview order here, so a drag that ends off the rows changes nothing.
+    func dragSessionEnded()
 }
 
 extension DropDelegate {
@@ -80,6 +83,7 @@ extension DropDelegate {
     func dropEntered(info: DropInfo) {}
     func dropUpdated(info: DropInfo) -> DropProposal? { nil }
     func dropExited(info: DropInfo) {}
+    func dragSessionEnded() {}
 }
 
 /// The drag in progress and the drop targets on screen, in global coordinates.
@@ -139,6 +143,9 @@ final class AndroidDragSession {
         let info = DropInfo(location: location, provider: provider)
         if let current, let target = targets[current] {
             _ = target.delegate.performDrop(info: info)
+        }
+        for target in Array(targets.values) {
+            target.delegate.dragSessionEnded()
         }
         provider = nil
         current = nil
@@ -217,9 +224,10 @@ struct AndroidClosureDropDelegate: DropDelegate {
 }
 
 /// Drags the row by a strip over its leading grip. The strip takes its touches at once,
-/// so the rest of the row still scrolls the list and takes taps. The rows move under the
-/// finger as the delegates reorder them. (No per-row state: Skip's ForEach moves it with
-/// the rows' positions.)
+/// so the rest of the row still scrolls the list and takes taps. As the finger crosses a
+/// row, the delegates move the dragged row there in a preview order (ReorderPreview), and
+/// the row is drawn lifted (`reorderLifted`). (No per-row state: Skip's ForEach moves it
+/// with the rows' positions.)
 struct AndroidReorderDrag: ViewModifier {
     let data: () -> NSItemProvider
 
@@ -272,6 +280,24 @@ struct AndroidDropTarget: ViewModifier {
 extension View {
     func onReorderDrag(_ data: @escaping () -> NSItemProvider) -> some View {
         modifier(AndroidReorderDrag(data: data))
+    }
+
+    /// The row being dragged: tinted and edged in the accent colour, drawn above its
+    /// neighbours. An overlay, since the rows fill their own backgrounds; plain fills only,
+    /// as a shadow would need an offscreen layer per frame.
+    func reorderLifted(_ isLifted: Bool) -> some View {
+        self
+            .overlay {
+                if isLifted {
+                    Rectangle()
+                        .fill(Color.blue.opacity(0.08))
+                        .overlay {
+                            Rectangle().stroke(Color.blue.opacity(0.45), lineWidth: 1.5)
+                        }
+                        .allowsHitTesting(false)
+                }
+            }
+            .zIndex(isLifted ? 1 : 0)
     }
 
     /// Scores dragged onto setlists.
