@@ -2,6 +2,7 @@ package aria.skip
 
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.pdf.PdfDocument
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import java.io.File
@@ -17,6 +18,35 @@ internal object AriaRasterTiming {
 internal object AriaRasterCapture {
     @Volatile var record: ((pdf: ByteArray, opaque: Boolean, pageWidth: Int, pageHeight: Int,
                             width: Int, height: Int, crop: DoubleArray) -> Unit)? = null
+}
+
+/// One blank PDF, open for as long as the app runs. Android starts its PDF library when a
+/// PdfRenderer opens while no other is open, and stops it when the last one closes. Starting it
+/// reads every system font: about 80 ms of each page drawing on a budget phone.
+private object AriaPdfLibrary {
+    private val blank: PdfRenderer? by lazy {
+        var file: File? = null
+        var descriptor: ParcelFileDescriptor? = null
+        try {
+            file = File.createTempFile("aria-blank", ".pdf")
+            val document = PdfDocument()
+            document.finishPage(document.startPage(PdfDocument.PageInfo.Builder(1, 1, 1).create()))
+            file.outputStream().use { document.writeTo(it) }
+            document.close()
+            descriptor = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+            PdfRenderer(descriptor)
+        } catch (error: Exception) {
+            // Pages still draw without it, only slower.
+            android.util.Log.w("Aria", "Keeping the PDF library open failed", error)
+            descriptor?.close()
+            null
+        } finally {
+            // The open descriptor keeps the contents; only the name goes away.
+            file?.delete()
+        }
+    }
+
+    fun keepOpen() { blank }
 }
 
 /// Draws the first page of a PDF into a bitmap: Android's counterpart to the CGPDFDocument
@@ -36,6 +66,7 @@ object AriaPdfRasterizerImpl {
     fun renderBitmap(pdf: ByteArray, width: Int, height: Int, opaque: Boolean,
                      cropX: Double, cropY: Double, cropWidth: Double, cropHeight: Double): Bitmap? {
         if (BuildConfig.ARIA_PHONE_AUDIT) AriaRasterTiming.record?.invoke(if (opaque) "page_raster_start" else "overlay_raster_start", width * height)
+        AriaPdfLibrary.keepOpen()
         // PdfRenderer needs a seekable file descriptor.
         val file = File.createTempFile("aria-page", ".pdf")
         try {
