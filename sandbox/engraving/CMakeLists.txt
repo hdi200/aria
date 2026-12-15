@@ -346,6 +346,10 @@ else()
             set_tests_properties(score_render_fuzz_${fuzz_score} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
         endforeach()
 
+        add_executable(score_render_steps tests/score_render_steps.cpp)
+        target_include_directories(score_render_steps PRIVATE ${CMAKE_CURRENT_LIST_DIR})
+        target_link_libraries(score_render_steps PRIVATE score_render_core)
+
         add_executable(score_render_audio_mix_tests tests/score_render_audio_mix_tests.cpp)
         target_include_directories(score_render_audio_mix_tests PRIVATE ${CMAKE_CURRENT_LIST_DIR})
         target_link_libraries(score_render_audio_mix_tests PRIVATE score_render_core)
@@ -360,6 +364,9 @@ else()
 
         target_include_directories(score_render_accidental_tests PRIVATE
             ${CMAKE_CURRENT_LIST_DIR}
+        )
+        target_compile_definitions(score_render_accidental_tests PRIVATE
+            ARIA_VTEST_SCORES_DIR="${CMAKE_CURRENT_LIST_DIR}/../../vtest/scores"
         )
 
         target_include_directories(score_render_edit_sweep_tests PRIVATE

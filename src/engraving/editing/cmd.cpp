@@ -527,6 +527,62 @@ static ChordRest* chordRestAt(const Score* score, const Fraction& tick, track_id
     return element && element->isChordRest() ? toChordRest(element) : nullptr;
 }
 
+// Aria: a guitar bend, glissando or note line can be left on a note that stays in the score while
+// it ends on a note that is leaving it. Changing the time signature copies the bends of the bars it
+// rewrites, and undoing it leaves the copies on the original start notes, ending on notes of the
+// change's own chords; the next edit freed those with the redo history, and layout and save then
+// read the freed note (see compat/ENGINE.md). Only the notes of the chords this command removes or
+// frees are looked at.
+static void repairNoteLinesEndingOnRemovedNotes(const std::unordered_set<const EngravingItem*>& removed,
+                                                const std::unordered_set<const EngravingItem*>& freedWithRedo)
+{
+    struct Stale {
+        Note* start = nullptr;
+        Note* end = nullptr;
+        Spanner* line = nullptr;
+        bool freed = false;
+    };
+    std::vector<Stale> stale;
+    for (const EngravingItem* item : removed) {
+        if (!item->isChord() || isBackInScore(item)) {
+            continue;
+        }
+        for (Note* note : toChord(item)->notes()) {
+            for (Spanner* line : note->spannerBack()) {
+                if (line->endElement() != note || !line->startElement() || !line->startElement()->isNote()) {
+                    continue;
+                }
+                Note* start = toNote(line->startElement());
+                const Chord* startChord = start->chord();
+                const bool startStays = startChord
+                                        && (!muse::contains(removed, static_cast<const EngravingItem*>(startChord))
+                                            || isBackInScore(startChord));
+                if (startStays && muse::contains(start->spannerFor(), line)) {
+                    stale.push_back({ start, note, line, muse::contains(freedWithRedo, item) });
+                }
+            }
+        }
+    }
+    for (const Stale& entry : stale) {
+        if (!muse::contains(entry.start->spannerFor(), entry.line)) {
+            continue; // removed with a companion above (a guitar bend's hold)
+        }
+        if (entry.freed) {
+            // A leftover copy from the redo history, which owns and frees it: just take it off the notes.
+            LOGW() << "Aria: dropping a " << entry.line->typeName() << " left on a freed note at tick "
+                   << entry.line->tick().ticks();
+            entry.start->removeSpannerFor(entry.line);
+            entry.end->removeSpannerBack(entry.line);
+        } else {
+            // Its end note was removed by this command and is kept by the undo history: remove the
+            // line too, so undo brings both back.
+            LOGW() << "Aria: removing a " << entry.line->typeName() << " left on a removed note at tick "
+                   << entry.line->tick().ticks();
+            entry.line->score()->doUndoRemoveElement(entry.line);
+        }
+    }
+}
+
 void Score::repairStaleSlurAnchors(bool checkWholeScore)
 {
     std::unordered_set<const EngravingItem*> removed;
@@ -535,15 +591,18 @@ void Score::repairStaleSlurAnchors(bool checkWholeScore)
         if (!stack || !stack->activeCommand()) {
             return;
         }
+        std::unordered_set<const EngravingItem*> freedWithRedo;
         collectRemovedChordRests(stack->activeCommand(), true, removed);
         for (size_t index = stack->currentIndex(); index < stack->size(); ++index) {
             if (const UndoMacro* undone = stack->lastAtIndex(index + 1)) {
-                collectRemovedChordRests(undone, false, removed);
+                collectRemovedChordRests(undone, false, freedWithRedo);
             }
         }
+        removed.insert(freedWithRedo.begin(), freedWithRedo.end());
         if (removed.empty()) {
             return;
         }
+        repairNoteLinesEndingOnRemovedNotes(removed, freedWithRedo);
     }
 
     for (Score* score : masterScore()->scoreList()) {
