@@ -199,7 +199,7 @@ struct ScoreReaderMixerPanel: View {
                             .padding(.horizontal, 4)
 
                         ForEach(Array(channelParts.enumerated()), id: \.element.id) { index, part in
-                            mixerPartChannel(part, color: channelColor(index), width: channelWidth)
+                            mixerPartChannel(part, colorIndex: index, width: channelWidth)
                         }
                     }
                     .frame(minWidth: proxy.size.width, maxHeight: .infinity, alignment: .leading)
@@ -212,215 +212,86 @@ struct ScoreReaderMixerPanel: View {
     }
 
     private func mixerMasterChannel(width: CGFloat, compact: Bool = false) -> some View {
-        mixerChannelStrip(
+        let mix = readerState.mixerSettings
+        return mixerChannelStrip(
             name: AriaStrings.text("Master"),
-            color: .blue,
-            volume: Binding(
-                get: { readerState.mixerSettings.masterVolume },
-                set: { value in
-                    var mix = readerState.mixerSettings
-                    mix.masterVolume = value
-                    readerState.updateMixer(mix)
-                }
-            ),
-            pan: Binding(
-                get: { readerState.mixerSettings.masterPan },
-                set: { value in
-                    var mix = readerState.mixerSettings
-                    mix.masterPan = value
-                    readerState.updateMixer(mix)
-                }
-            ),
-            muted: Binding(
-                get: { readerState.mixerSettings.masterMuted },
-                set: { value in
-                    var mix = readerState.mixerSettings
-                    mix.masterMuted = value
-                    readerState.updateMixer(mix)
-                }
-            ),
-            solo: nil,
-            level: mixerLevelMonitor.levels[NativePlaybackController.masterMeterID] ?? 0,
+            colorIndex: nil,
+            settings: ScoreMixerPartSettings(volume: mix.masterVolume, pan: mix.masterPan, muted: mix.masterMuted),
+            levelID: NativePlaybackController.masterMeterID,
             width: width,
             compact: compact
-        )
+        ) { mix, change in
+            var master = ScoreMixerPartSettings(volume: mix.masterVolume, pan: mix.masterPan, muted: mix.masterMuted)
+            change(&master)
+            mix.masterVolume = master.volume
+            mix.masterPan = master.pan
+            mix.masterMuted = master.muted
+        }
     }
 
     private func mixerPartChannel(
         _ part: ScorePart,
-        color: Color,
+        colorIndex: Int,
         width: CGFloat,
         compact: Bool = false
     ) -> some View {
         mixerChannelStrip(
             name: part.name,
-            color: color,
-            volume: Binding(
-                get: { readerState.mixerSettings.settings(for: part.id).volume },
-                set: { value in updatePart(part.id) { $0.volume = value } }
-            ),
-            pan: Binding(
-                get: { readerState.mixerSettings.settings(for: part.id).pan },
-                set: { value in updatePart(part.id) { $0.pan = value } }
-            ),
-            muted: Binding(
-                get: { readerState.mixerSettings.settings(for: part.id).muted },
-                set: { value in updatePart(part.id) { $0.muted = value } }
-            ),
-            solo: Binding(
-                get: { readerState.mixerSettings.settings(for: part.id).solo },
-                set: { value in updatePart(part.id) { $0.solo = value } }
-            ),
-            level: mixerLevelMonitor.levels[part.id] ?? 0,
+            colorIndex: colorIndex,
+            settings: readerState.mixerSettings.settings(for: part.id),
+            levelID: part.id,
             width: width,
             compact: compact
-        )
+        ) { [id = part.id] mix, change in
+            var settings = mix.settings(for: id)
+            change(&settings)
+            mix.parts[id] = settings
+        }
+    }
+
+    /// Everything a strip's look depends on. On Android a strip is rebuilt only when one of
+    /// these changes, so moving one channel leaves the others alone.
+    private struct StripKey: Equatable {
+        let name: String
+        let colorIndex: Int?
+        let settings: ScoreMixerPartSettings
+        let levelID: String
+        let width: CGFloat
+        let compact: Bool
     }
 
     private func mixerChannelStrip(
         name: String,
-        color: Color,
-        volume: Binding<Float>,
-        pan: Binding<Float>,
-        muted: Binding<Bool>?,
-        solo: Binding<Bool>?,
-        level: Float,
+        colorIndex: Int?,
+        settings: ScoreMixerPartSettings,
+        levelID: String,
         width: CGFloat,
-        compact: Bool = false
+        compact: Bool,
+        apply: @escaping (inout ScoreMixerSettings, ScoreMixerChannelStrip.Change) -> Void
     ) -> some View {
-        let cardCornerRadius: CGFloat = compact ? 13 : 16
-
-        return VStack(spacing: compact ? 4 : 8) {
-            HStack(spacing: compact ? 6 : 9) {
-                Circle()
-                    .fill(color)
-                    .frame(width: compact ? 10 : 13, height: compact ? 10 : 13)
-                Text(name)
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                Spacer(minLength: 0)
-            }
-
-            HStack(spacing: compact ? 5 : 8) {
-                if let muted {
-                    mixerButton(
-                        "M",
-                        accessibilityName: AriaStrings.text("Mute {0}", name),
-                        color: .red,
-                        selected: muted,
-                        compact: compact
-                    )
-                }
-                if let solo {
-                    mixerButton(
-                        "S",
-                        accessibilityName: AriaStrings.text("Solo {0}", name),
-                        color: .blue,
-                        selected: solo,
-                        compact: compact
-                    )
-                } else {
-                    // Keeps Master's fader aligned with the part channels beside it.
-                    Color.clear
-                        .frame(
-                            width: compact ? 34 : 46,
-                            height: compact ? 32 : 36
-                        )
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .center)
-
-            HStack(alignment: .center, spacing: compact ? 8 : 12) {
-                VerticalMixerFader(
-                    value: volume,
-                    color: color,
-                    accessibilityName: AriaStrings.text("{0} volume", name),
-                    compact: compact
-                )
-                StereoLevelMeter(level: level)
-            }
-            .frame(height: compact ? 92 : 138)
-
-            Text(decibelLabel(volume.wrappedValue))
-                .font(compact ? .caption.monospacedDigit() : .subheadline.monospacedDigit())
-                .contentTransition(.numericText())
-
-            VStack(spacing: 1) {
-                Slider(value: pan, in: -1...1)
-                    .tint(.secondary)
-                    .accessibilityLabel(AriaStrings.text("{0} pan", String(describing: name)))
-                    .accessibilityValue(panLabel(pan.wrappedValue))
-
-                HStack {
-                    Text(AriaStrings.text("L"))
-                    Spacer()
-                    Button { pan.wrappedValue = 0 } label: {
-                        Capsule()
-                            .fill(.secondary.opacity(0.45))
-                            .frame(width: 7, height: 2)
-                            .frame(width: 30, height: 14)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(AriaStrings.text("Center {0} pan", String(describing: name)))
-                    Spacer()
-                    Text(AriaStrings.text("R"))
-                }
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-            }
+        MixerObservationScope { [readerState, mixerLevelMonitor] in
+            ScoreMixerChannelStrip(
+                name: name,
+                color: colorIndex.map { Self.channelColor($0) } ?? .blue,
+                settings: settings,
+                showsSolo: colorIndex != nil,
+                levelMonitor: mixerLevelMonitor,
+                levelID: levelID,
+                width: width,
+                compact: compact,
+                preview: { change in readerState.previewMixer { apply(&$0, change) } },
+                commit: { change in readerState.changeMixer { apply(&$0, change) } }
+            )
         }
-        .padding(.horizontal, compact ? 8 : 14)
-        .padding(.vertical, compact ? 7 : 12)
-        .frame(width: width)
-        .background(
-            RoundedRectangle(cornerRadius: cardCornerRadius, style: .continuous)
-                .fill(BackgroundStyle.background)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: cardCornerRadius, style: .continuous)
-                .strokeBorder(Color.primary.opacity(0.07), lineWidth: 1)
-        )
+        .ariaAndroidReuse(StripKey(
+            name: name, colorIndex: colorIndex, settings: settings,
+            levelID: levelID, width: width, compact: compact
+        ))
     }
 
-    private func mixerButton(
-        _ title: String,
-        accessibilityName: String,
-        color: Color,
-        selected: Binding<Bool>,
-        compact: Bool
-    ) -> some View {
-        Button { selected.wrappedValue.toggle() } label: {
-            Text(title)
-                .font(compact ? .caption.weight(.semibold) : .subheadline.weight(.semibold))
-                .frame(maxWidth: .infinity)
-                .frame(height: compact ? 28 : 32)
-                .foregroundStyle(selected.wrappedValue ? Color.white : Color.primary)
-                .background(
-                    selected.wrappedValue ? color : Color.secondary.opacity(0.12),
-                    in: RoundedRectangle(cornerRadius: 8, style: .continuous)
-                )
-        }
-        .frame(
-            width: compact ? 34 : 46,
-            height: compact ? 32 : 36
-        )
-        .contentShape(Rectangle())
-        .buttonStyle(.plain)
-        .accessibilityLabel(accessibilityName)
-        .accessibilityValue(selected.wrappedValue ? AriaStrings.text("On") : AriaStrings.text("Off"))
-        .accessibilitySelected(selected.wrappedValue)
-    }
-
-    private func channelColor(_ index: Int) -> Color {
+    private static func channelColor(_ index: Int) -> Color {
         let colors: [Color] = [.teal, .orange, .pink, .purple, .yellow, .indigo, .green, .cyan]
         return colors[index % colors.count]
-    }
-
-    private func decibelLabel(_ value: Float) -> String {
-        guard value > 0.0001 else { return "−∞ dB" }
-        return String(format: "%.1f dB", 20 * log10(value))
     }
 
     private var phoneMixer: some View {
@@ -440,7 +311,7 @@ struct ScoreReaderMixerPanel: View {
                     ForEach(Array(channelParts.enumerated()), id: \.element.id) { index, part in
                         mixerPartChannel(
                             part,
-                            color: channelColor(index),
+                            colorIndex: index,
                             width: channelWidth,
                             compact: true
                         )
@@ -497,7 +368,7 @@ struct ScoreReaderMixerPanel: View {
                         items: pageMixerChannels
                     ) { channel in
                         if let part = channel.part, let colorIndex = channel.colorIndex {
-                            mixerPartChannel(part, color: channelColor(colorIndex), width: channelWidth, compact: true)
+                            mixerPartChannel(part, colorIndex: colorIndex, width: channelWidth, compact: true)
                         } else {
                             mixerMasterChannel(width: channelWidth, compact: true)
                         }
@@ -534,13 +405,230 @@ struct ScoreReaderMixerPanel: View {
             .foregroundStyle(.secondary)
             .padding()
     }
+}
 
-    private func updatePart(_ id: String, change: (inout ScoreMixerPartSettings) -> Void) {
-        var mix = readerState.mixerSettings
-        var part = mix.settings(for: id)
-        change(&part)
-        mix.parts[id] = part
-        readerState.updateMixer(mix)
+/// Re-runs only its own content when something it reads changes. Skip flattens ordinary
+/// view bodies on Android, so without this a strip's drag or a level meter's tick would
+/// rebuild the whole panel. iOS gets the content unchanged.
+struct MixerObservationScope<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        #if os(Android)
+        AndroidReaderObservationScope(content: content)
+        #else
+        content()
+        #endif
+    }
+}
+
+/// One channel. While a fader moves, the strip holds the value itself and only the sound
+/// follows; the mix is published and saved when the finger lifts (or, for a drag the system
+/// cancels, once it stops moving).
+struct ScoreMixerChannelStrip: View {
+    typealias Change = (inout ScoreMixerPartSettings) -> Void
+
+    let name: String
+    let color: Color
+    let settings: ScoreMixerPartSettings
+    let showsSolo: Bool
+    let levelMonitor: ScoreMixerLevelMonitor
+    let levelID: String
+    let width: CGFloat
+    let compact: Bool
+    let preview: (Change) -> Void
+    let commit: (Change) -> Void
+    @State var liveVolume: Float?
+    @State var livePan: Float?
+    @State var commitTask: Task<Void, Never>?
+
+    private var volume: Binding<Float> {
+        Binding(get: { liveVolume ?? settings.volume }, set: { value in
+            liveVolume = value
+            let pan = livePan
+            preview { settings in
+                settings.volume = value
+                if let pan { settings.pan = pan }
+            }
+            commitWhenIdle()
+        })
+    }
+
+    private var pan: Binding<Float> {
+        Binding(get: { livePan ?? settings.pan }, set: { value in
+            livePan = value
+            let volume = liveVolume
+            preview { settings in
+                settings.pan = value
+                if let volume { settings.volume = volume }
+            }
+            commitWhenIdle()
+        })
+    }
+
+    private func commitWhenIdle() {
+        commitTask?.cancel()
+        commitTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 400_000_000)
+            guard !Task.isCancelled else { return }
+            commitLive()
+        }
+    }
+
+    private func commitLive() {
+        commitTask?.cancel()
+        commitTask = nil
+        guard liveVolume != nil || livePan != nil else { return }
+        let volume = liveVolume
+        let pan = livePan
+        commit { settings in
+            if let volume { settings.volume = volume }
+            if let pan { settings.pan = pan }
+        }
+        liveVolume = nil
+        livePan = nil
+    }
+
+    private func toggle(_ flag: WritableKeyPath<ScoreMixerPartSettings, Bool>) {
+        commitLive()
+        commit { $0[keyPath: flag].toggle() }
+    }
+
+    var body: some View {
+        let cardCornerRadius: CGFloat = compact ? 13 : 16
+
+        return VStack(spacing: compact ? 4 : 8) {
+            HStack(spacing: compact ? 6 : 9) {
+                Circle()
+                    .fill(color)
+                    .frame(width: compact ? 10 : 13, height: compact ? 10 : 13)
+                Text(name)
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Spacer(minLength: 0)
+            }
+
+            HStack(spacing: compact ? 5 : 8) {
+                mixerButton(
+                    "M",
+                    accessibilityName: AriaStrings.text("Mute {0}", name),
+                    color: .red,
+                    isSelected: settings.muted
+                ) { toggle(\.muted) }
+                if showsSolo {
+                    mixerButton(
+                        "S",
+                        accessibilityName: AriaStrings.text("Solo {0}", name),
+                        color: .blue,
+                        isSelected: settings.solo
+                    ) { toggle(\.solo) }
+                } else {
+                    // Keeps Master's fader aligned with the part channels beside it.
+                    Color.clear
+                        .frame(
+                            width: compact ? 34 : 46,
+                            height: compact ? 32 : 36
+                        )
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .center)
+
+            HStack(alignment: .center, spacing: compact ? 8 : 12) {
+                VerticalMixerFader(
+                    value: volume,
+                    color: color,
+                    accessibilityName: AriaStrings.text("{0} volume", name),
+                    compact: compact,
+                    onEditingEnded: commitLive
+                )
+                MixerObservationScope { [levelMonitor, levelID] in
+                    MixerLevelMeter(monitor: levelMonitor, id: levelID)
+                }
+                .frame(width: 11)
+            }
+            .frame(height: compact ? 92 : 138)
+
+            Text(decibelLabel(volume.wrappedValue))
+                .font(compact ? .caption.monospacedDigit() : .subheadline.monospacedDigit())
+                .contentTransition(.numericText())
+
+            VStack(spacing: 1) {
+                Slider(value: pan, in: -1...1) { isEditing in
+                    if !isEditing { commitLive() }
+                }
+                    .tint(.secondary)
+                    .accessibilityLabel(AriaStrings.text("{0} pan", String(describing: name)))
+                    .accessibilityValue(panLabel(pan.wrappedValue))
+
+                HStack {
+                    Text(AriaStrings.text("L"))
+                    Spacer()
+                    Button {
+                        pan.wrappedValue = 0
+                        commitLive()
+                    } label: {
+                        Capsule()
+                            .fill(.secondary.opacity(0.45))
+                            .frame(width: 7, height: 2)
+                            .frame(width: 30, height: 14)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(AriaStrings.text("Center {0} pan", String(describing: name)))
+                    Spacer()
+                    Text(AriaStrings.text("R"))
+                }
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.horizontal, compact ? 8 : 14)
+        .padding(.vertical, compact ? 7 : 12)
+        .frame(width: width)
+        .background(
+            RoundedRectangle(cornerRadius: cardCornerRadius, style: .continuous)
+                .fill(BackgroundStyle.background)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: cardCornerRadius, style: .continuous)
+                .strokeBorder(Color.primary.opacity(0.07), lineWidth: 1)
+        )
+        .onDisappear(perform: commitLive)
+    }
+
+    private func mixerButton(
+        _ title: String,
+        accessibilityName: String,
+        color: Color,
+        isSelected: Bool,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(compact ? .caption.weight(.semibold) : .subheadline.weight(.semibold))
+                .frame(maxWidth: .infinity)
+                .frame(height: compact ? 28 : 32)
+                .foregroundStyle(isSelected ? Color.white : Color.primary)
+                .background(
+                    isSelected ? color : Color.secondary.opacity(0.12),
+                    in: RoundedRectangle(cornerRadius: 8, style: .continuous)
+                )
+        }
+        .frame(
+            width: compact ? 34 : 46,
+            height: compact ? 32 : 36
+        )
+        .contentShape(Rectangle())
+        .buttonStyle(.plain)
+        .accessibilityLabel(accessibilityName)
+        .accessibilityValue(isSelected ? AriaStrings.text("On") : AriaStrings.text("Off"))
+        .accessibilitySelected(isSelected)
+    }
+
+    private func decibelLabel(_ value: Float) -> String {
+        guard value > 0.0001 else { return "−∞ dB" }
+        return String(format: "%.1f dB", 20 * log10(value))
     }
 
     private func panLabel(_ value: Float) -> String {
@@ -548,7 +636,6 @@ struct ScoreReaderMixerPanel: View {
         if abs(value) < 0.01 { return AriaStrings.text("Center") }
         return value < 0 ? AriaStrings.text("{0}% left", percent) : AriaStrings.text("{0}% right", percent)
     }
-
 }
 
 struct VerticalMixerFader: View {
@@ -556,6 +643,7 @@ struct VerticalMixerFader: View {
     let color: Color
     let accessibilityName: String
     let compact: Bool
+    let onEditingEnded: () -> Void
 
     var body: some View {
         GeometryReader { proxy in
@@ -592,6 +680,7 @@ struct VerticalMixerFader: View {
                         let adjustedY = gesture.location.y - thumbDiameter / 2
                         value = Float(min(max(1 - adjustedY / travel, 0), 1))
                     }
+                    .onEnded { _ in onEditingEnded() }
             )
         }
         .frame(width: compact ? 34 : 44)
@@ -608,6 +697,16 @@ struct VerticalMixerFader: View {
                 break
             }
         }
+    }
+}
+
+/// Reads the level itself, so a meter tick redraws only the meter.
+struct MixerLevelMeter: View {
+    let monitor: ScoreMixerLevelMonitor
+    let id: String
+
+    var body: some View {
+        StereoLevelMeter(level: monitor.levels[id] ?? 0)
     }
 }
 

@@ -12,6 +12,18 @@ individual fixture below. Physical Android camera quality, physical iPad/stylus,
 release legal-screen access and billing/account checks remain unverified.
 
 
+## Mixer faders (December 14)
+
+Swift-only (`MuseReaderAndroid/IOS_CHANGES.md` #174). Run on iOS and Android with a score that has several instruments (`demos/Dawn.mscx`).
+
+- [ ] While playing, drag an instrument's fader, its pan and Master. The sound follows during the drag, the dB label updates, and the level meters keep moving.
+- [ ] Drag two faders at once with two fingers. Both sounds hold while dragging and after letting go.
+- [ ] Mute, Solo, the centre-pan button and Reset work, also right after a drag.
+- [ ] Change a fader, close the mixer at once and reopen it; then close and reopen the score. The mix is kept both times.
+- [ ] Open a single part and change its mix. The full score's mix is unchanged.
+- [ ] Tablet and Duo mixer layouts look the same as before. VoiceOver or TalkBack can still adjust a fader.
+- [x] **Cloud phone A35 (December 14):** median frame while dragging 93–108 → 30–35 ms against the same tree without the change. The A38 is not measured.
+
 ## Instrument reorder follows the finger (December 14)
 
 Swift-only (`MuseReaderAndroid/IOS_CHANGES.md` #173). A user found reordering instruments laggy on Android. Use a score with several instruments (`demos/Dawn.mscx` has 12).
