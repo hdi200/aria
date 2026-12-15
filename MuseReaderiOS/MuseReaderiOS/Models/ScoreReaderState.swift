@@ -171,6 +171,8 @@ final class ScoreReaderState {
     var playbackLoopRange: ScorePlaybackLoopRange?
     var playbackLoopIsActive = false
     var mixerSettings = ScoreMixerSettings()
+    /// What plays while a mixer fader is still moving; nil when it matches `mixerSettings`.
+    @ObservationIgnored var previewedMixerSettings: ScoreMixerSettings?
     /// Whether playback has a chord symbol channel, which the mixer then shows.
     var hasChordSymbolPlayback = false
     /// The next tap on a bar, on any page, extends the selection to it (MuseScore's Shift-click).

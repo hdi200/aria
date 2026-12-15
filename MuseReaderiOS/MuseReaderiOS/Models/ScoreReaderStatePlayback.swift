@@ -1430,7 +1430,31 @@ extension ScoreReaderState {
         ScoreMixerSettingsStore.scopeID(scoreID: session.document.id, partID: activeMixerPartID)
     }
 
+    /// Changes only the sound, while a mixer fader is moving. `changeMixer` then publishes
+    /// and saves the result.
+    func previewMixer(_ change: (inout ScoreMixerSettings) -> Void) {
+        var sounding = previewedMixerSettings ?? mixerSettings
+        change(&sounding)
+        previewedMixerSettings = sounding
+        playbackController?.setMixerSettings(sounding)
+    }
+
+    /// Publishes and saves one channel's change. Another fader still under a finger keeps
+    /// its previewed sound.
+    func changeMixer(_ change: (inout ScoreMixerSettings) -> Void) {
+        var settings = mixerSettings
+        change(&settings)
+        var sounding = previewedMixerSettings ?? mixerSettings
+        change(&sounding)
+        updateMixer(settings)
+        if sounding != settings {
+            previewedMixerSettings = sounding
+            playbackController?.setMixerSettings(sounding)
+        }
+    }
+
     func updateMixer(_ settings: ScoreMixerSettings) {
+        previewedMixerSettings = nil
         mixerSettings = settings
         playbackController?.setMixerSettings(settings)
         ScoreMixerSettingsStore().save(settings, scoreID: mixerSettingsScopeID)
@@ -1457,6 +1481,7 @@ extension ScoreReaderState {
         } else {
             settings = store.load(scoreID: session.document.id)
         }
+        previewedMixerSettings = nil
         mixerSettings = settings
         playbackController?.setMixerSettings(settings)
     }
