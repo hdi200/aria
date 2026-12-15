@@ -12,8 +12,8 @@ being reported. Details of each guard are in `ENGINE.md`.
 
 | # | What happens | Seen in desktop | MuseScore report |
 |---|---|---|---|
-| 1 | Select All, Delete, close: crash when a guitar bend starts on a note in parentheses (brackets freed twice) | Yes, crash | None found. Related, closed: #33968 (remove parentheses, crash on quit), #34481 (guitar bend hold, crash on close) |
-| 2 | Change the time signature and undo: extra copies of guitar bends stay behind; the next edit can crash | Yes, the extra bends are saved in the file; no crash seen | None found |
+| 1 | Select All, Delete, close: crash when a guitar bend starts on a note in parentheses (brackets freed twice) | Yes, crash | Reported December 14, 2026: #36077. Related, closed: #33968 (remove parentheses, crash on quit), #34481 (guitar bend hold, crash on close) |
+| 2 | Change the time signature and undo: extra copies of guitar bends stay behind; the next edit can crash | Yes, the extra bends are saved in the file; no crash seen | Reported December 14, 2026: #36078 |
 | 3 | Slur left on a chord that was removed, then crash in layout | No | Related, open: #34742, with open fix PR #35958 (spanners with invalid start or end) |
 | 4 | Deleting a range with a grace note that has an articulation: crash on close | No | Possibly #33159 (closed; delete a selection including grace notes, crash on close) |
 | 5 | Entering a note over a tuplet's only chord: crash on close | No | None found |
