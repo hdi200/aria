@@ -305,7 +305,7 @@ struct ScoreReaderKeyboardContextToolbar: View {
 
     /// Less common note tools, shown above the main row: shorter durations, double dot,
     /// beams, grace notes, ornaments, tremolo and double accidentals.
-    private var moreNotesItems: [ScoreReaderMoreNotesItem] {
+    var moreNotesItems: [ScoreReaderMoreNotesItem] {
         let rhythm = canUseRhythmTools
         let note = canAddToSelectedNote
         // Column by column over the main row below: 32nd and 64th over the eighth and 16th,
@@ -933,7 +933,27 @@ struct ScoreReaderKeyboardContextToolbar: View {
             : editingState.selection?.accidentalKind
     }
 
-    private func applyAccidental(_ accidentalKind: ScoreAccidentalKind) {
+    #if os(Android)
+    /// What this toolbar shows, in the order AriaNotePanel.kt reads it.
+    var kotlinFlags: [Bool] {
+        [canUseRhythmTools, selectedIsDotted, canEditPitch, stackedChordInputEnabled, canUseStackedChordInput,
+         editingState.selection?.isTiedForward == true, canAddToSelectedNote, selectedIsRest,
+         editingState.canDeleteSelection && !isBusy, canChangeBeams, canChangeDoubleAccidental, selectedIsDoubleDotted]
+    }
+
+    var kotlinChoices: [String] {
+        let accidental: String
+        switch selectedAccidental {
+        case .sharp: accidental = "sharp"
+        case .flat: accidental = "flat"
+        case .natural: accidental = "natural"
+        case nil: accidental = ""
+        }
+        return ["\(selectedDuration.rawValue)", accidental, "\(editingState.currentVoice)"]
+    }
+    #endif
+
+    func applyAccidental(_ accidentalKind: ScoreAccidentalKind) {
         switch accidentalKind {
         case .flat:
             preferFlats = true

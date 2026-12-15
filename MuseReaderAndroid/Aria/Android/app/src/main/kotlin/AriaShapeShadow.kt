@@ -5,6 +5,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import androidx.annotation.Keep
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.unit.LayoutDirection
@@ -42,7 +43,9 @@ class AriaShapeShadow(
         android.graphics.Color.argb((opacity.coerceIn(0.0, 1.0) * 255).toInt(), 0, 0, 0)
     private val visible = android.graphics.Color.alpha(shadowColor) > 0
 
-    override fun modify(view: skip.ui.View): skip.ui.View = view.composeModifier { modifier ->
+    override fun modify(view: skip.ui.View): skip.ui.View = view.composeModifier { shadow(it) }
+
+    fun shadow(modifier: Modifier): Modifier =
         if (!visible) modifier else modifier.drawWithCache {
             val blur = radius.toFloat() * density
             val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -71,5 +74,4 @@ class AriaShapeShadow(
                 else canvas.drawPath(path, paint)
             }
         }
-    }
 }

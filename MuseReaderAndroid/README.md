@@ -15,6 +15,9 @@ versioned snapshots and [third-party notices](THIRD_PARTY_NOTICES.md) for depend
 - `Aria/Sources/AriaEngine/`: Swift/C++ engine bridge; `AriaRenderCoreCxx/` exposes
   headers from `engine/`, the iOS bridge and the shared render core.
 - `Aria/Android/app/src/main/`: Kotlin platform integration, manifest and app assets.
+  Three phone-only screen parts are also drawn here, because Skip's were too slow: the Edit note panel
+  and tool bar (`AriaNotePanel.kt`) and the instrument picker (`AriaInstrumentPicker.kt`). Their Swift
+  versions remain for iOS and tablets, so change the look in both.
 - `Aria/Android/soundbank/`: install-time Play asset pack for the shared SoundFont.
 - `Aria/Vendor/`: patched Skip UI, Skip Fuse UI and Swift JNI sources. Each includes
   its upstream license and an `ARIA_PATCHES.md` describing local modifications.
