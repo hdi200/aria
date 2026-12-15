@@ -23,6 +23,7 @@ sources = [declaration('Models/ScoreReaderStateEditing.swift', kind, name) for k
 sources += [declaration('Models/ScoreReaderStatePlayback.swift', 'struct', 'ScoreScreenAwakeRequests'),
             declaration('Views/ScoreReaderView.swift', 'enum', 'ScoreReaderSequenceDirection'),
             declaration('Views/ScoreReaderView.swift', 'struct', 'ScoreReaderPageSwipePolicy'),
+            declaration('Views/CreateNewScoreView.swift', 'enum', 'ReorderPreview'),
             declaration('Views/CreateNewScoreView.swift', 'struct', 'InstrumentReorderDropDelegate'),
             declaration('Views/ScoreReaderMoreEditors.swift', 'struct', 'ScorePartLayoutDropDelegate')]
 # Minimal data records let the production delegates run against test bindings.
@@ -89,28 +90,55 @@ checks = r'''
         let binding = Binding(get: { instruments }, set: { instruments = $0 })
         let dragBinding = Binding(get: { dragged }, set: { dragged = $0 })
         let originalBinding = Binding(get: { original }, set: { original = $0 })
-        let live = InstrumentReorderDropDelegate(instrument: instruments[2], instruments: binding,
-            draggedInstrumentID: dragBinding, draggedOriginalIndex: originalBinding,
-            didDrop: { callbacks.append($0) })
-        assert(instruments.map(\.id) == ["a", "b", "c"] && callbacks.isEmpty)
+        var preview: [String]? = nil
+        let previewBinding = Binding(get: { preview }, set: { preview = $0 })
+        let ids = { instruments.map(\.id) }
+        func row(_ id: String, didDrop: ((ScoreInstrumentMove) -> Void)?) -> InstrumentReorderDropDelegate {
+            InstrumentReorderDropDelegate(instrument: NewScoreInstrument(id: id), instruments: binding,
+                draggedInstrumentID: dragBinding, draggedOriginalIndex: originalBinding,
+                previewOrder: previewBinding, didDrop: didDrop)
+        }
+        let live = row("c", didDrop: { callbacks.append($0) })
+        assert(ids() == ["a", "b", "c"] && callbacks.isEmpty)
         assert(live.commitMove())
         assert(callbacks.count == 1 && callbacks[0].partID == "a" && callbacks[0].beforePartID == nil)
-        assert(instruments.map(\.id) == ["a", "b", "c"]) // Await the engine's accepted order.
+        // Shown at once; the reader puts the score's order back if the engine move fails.
+        assert(ids() == ["b", "c", "a"])
         assert(dragged == nil && original == nil)
         // A new-score draft has no engine; an accepted drop changes only that draft.
+        instruments = ["a", "b", "c"].map { NewScoreInstrument(id: $0) }
         dragged = "c"; original = 2
-        let draft = InstrumentReorderDropDelegate(instrument: instruments[0], instruments: binding,
-            draggedInstrumentID: dragBinding, draggedOriginalIndex: originalBinding, didDrop: nil)
-        assert(draft.commitMove() && instruments.map(\.id) == ["c", "a", "b"])
+        let draft = row("a", didDrop: nil)
+        assert(draft.commitMove() && ids() == ["c", "a", "b"])
         dragged = "removed"; original = 0
-        assert(!draft.commitMove() && instruments.map(\.id) == ["c", "a", "b"])
+        assert(!draft.commitMove() && ids() == ["c", "a", "b"])
+        // Android: rows the finger crosses move the dragged row in the preview only; a drag
+        // that ends without a drop leaves the list as it was (BUG-024).
+        instruments = ["a", "b", "c"].map { NewScoreInstrument(id: $0) }
+        dragged = "a"
+        row("b", didDrop: nil).previewMoveHere()
+        assert(preview == ["b", "a", "c"] && ids() == ["a", "b", "c"])
+        row("c", didDrop: nil).previewMoveHere()
+        assert(preview == ["b", "c", "a"] && ids() == ["a", "b", "c"])
+        row("a", didDrop: nil).previewMoveHere()
+        assert(preview == ["b", "c", "a"])
+        assert(ReorderPreview.ordered(instruments, by: preview).map(\.id) == ["b", "c", "a"])
+        assert(ReorderPreview.ordered(instruments, by: ["b", "x", "a"]).map(\.id) == ["a", "b", "c"])
+        // The drop usually lands on the dragged row itself: the preview says where it goes.
+        assert(row("a", didDrop: { callbacks.append($0) }).commitMove())
+        assert(callbacks.last!.partID == "a" && callbacks.last!.beforePartID == nil)
+        assert(ids() == ["b", "c", "a"] && preview == nil && dragged == nil)
         var parts = ["a", "b", "c"].map { ScorePart(id: $0) }
         dragged = "c"; original = 2
         let layout = ScorePartLayoutDropDelegate(part: parts[0],
             parts: Binding(get: { parts }, set: { parts = $0 }), draggedPartID: dragBinding,
-            draggedOriginalIndex: originalBinding, didDrop: { callbacks.append($0) })
+            draggedOriginalIndex: originalBinding, previewOrder: previewBinding,
+            didDrop: { callbacks.append($0) })
         assert(layout.commitMove() && callbacks.last!.partID == "c" && callbacks.last!.beforePartID == "a")
-        assert(parts.map(\.id) == ["a", "b", "c"])
+        assert(parts.map(\.id) == ["c", "a", "b"])
+        dragged = "b"
+        assert(layout.commitMove() && parts.map(\.id) == ["c", "b", "a"])
+        assert(callbacks.last!.partID == "b" && callbacks.last!.beforePartID == "a")
         print("PASS page-swipe selection priority, reader input, screen-awake ownership, queued reorders, and drop delegates")
     }
 }

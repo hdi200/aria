@@ -1438,18 +1438,24 @@ struct ScoreReaderInstrumentLayoutSheet: View {
     let moveAction: (ScoreInstrumentMove) -> Void
     @State var draggedPartID: String?
     @State var draggedOriginalIndex: Int?
+    @State var previewOrder: [String]?
 
     var body: some View {
         NavigationStack {
             GeometryReader { geometry in
                 let metrics = layoutMetrics(for: geometry.size.width)
+                let shownParts = ReorderPreview.ordered(parts, by: previewOrder)
                 ScrollView {
                     VStack(spacing: 0) {
                         instrumentLayoutHeader(metrics: metrics)
                         Divider()
 
-                        ForEach(Array(parts.enumerated()), id: \.element.id) { index, part in
+                        ForEach(shownParts) { part in
+                            // The part's place in the score (the visibility toggle's index),
+                            // not in a drag preview.
+                            let index = parts.firstIndex { $0.id == part.id } ?? 0
                             instrumentLayoutRow(part: part, index: index, metrics: metrics)
+                                .reorderLifted(draggedPartID == part.id)
                                 .onReorderDrag {
                                     draggedPartID = part.id
                                     draggedOriginalIndex = index
@@ -1462,11 +1468,12 @@ struct ScoreReaderInstrumentLayoutSheet: View {
                                         parts: $parts,
                                         draggedPartID: $draggedPartID,
                                         draggedOriginalIndex: $draggedOriginalIndex,
+                                        previewOrder: $previewOrder,
                                         didDrop: moveAction
                                     )
                                 )
 
-                            if part.id != parts.last?.id {
+                            if part.id != shownParts.last?.id {
                                 Divider()
                                     .padding(.leading, metrics.rowHorizontalPadding + metrics.dragHandleWidth + metrics.columnSpacing)
                             }
@@ -1604,6 +1611,8 @@ struct ScorePartLayoutDropDelegate: DropDelegate {
     @Binding var parts: [ScorePart]
     @Binding var draggedPartID: String?
     @Binding var draggedOriginalIndex: Int?
+    /// Android's order while dragging (ReorderPreview); always nil on iOS.
+    @Binding var previewOrder: [String]?
     let didDrop: ((ScoreInstrumentMove) -> Void)?
 
     func performDrop(info: DropInfo) -> Bool { commitMove() }
@@ -1612,21 +1621,42 @@ struct ScorePartLayoutDropDelegate: DropDelegate {
         defer {
             draggedPartID = nil
             draggedOriginalIndex = nil
+            if previewOrder != nil { previewOrder = nil }
         }
-        guard let draggedPartID, draggedPartID != part.id,
-              let source = parts.firstIndex(where: { $0.id == draggedPartID }),
-              let target = parts.firstIndex(where: { $0.id == part.id }) else { return false }
-        let destination = target > source ? target + 1 : target
-        if let didDrop {
-            // The score refresh publishes the accepted order, including any failure recovery.
-            guard let move = ScoreInstrumentMove(partIDs: parts.map(\.id),
-                                                  sourceIndex: source, destinationIndex: destination) else { return false }
-            didDrop(move)
-        } else {
-            return false
+        let ids = parts.map(\.id)
+        guard let didDrop, let draggedPartID,
+              let placement = ReorderPreview.move(of: draggedPartID, droppedOn: part.id,
+                                                  in: ids, preview: previewOrder),
+              let move = ScoreInstrumentMove(partIDs: ids, sourceIndex: placement.source,
+                                             destinationIndex: placement.destination) else { return false }
+        didDrop(move)
+        // Shown at once rather than after the score's relayout (0.3–0.55 s on mid-range and
+        // budget phones). The refresh publishes the accepted order; a failed move puts the
+        // score's order back (ScoreReaderView, editing error).
+        withAnimation(.snappy(duration: 0.16)) {
+            parts.move(fromOffsets: IndexSet(integer: placement.source), toOffset: placement.destination)
         }
         return true
     }
+
+    /// Moves the dragged row to this one in the preview (Android, as the finger enters it).
+    func previewMoveHere() {
+        let ids = parts.map(\.id)
+        guard let draggedPartID,
+              let order = ReorderPreview.moving(draggedPartID, over: part.id,
+                                                in: ReorderPreview.validOrder(previewOrder, for: ids) ?? ids) else { return }
+        withAnimation(.snappy(duration: 0.16)) { previewOrder = order }
+    }
+
+    #if os(Android)
+    func dropEntered(info: DropInfo) { previewMoveHere() }
+
+    func dragSessionEnded() {
+        if previewOrder != nil { previewOrder = nil }
+        if draggedPartID != nil { draggedPartID = nil }
+        if draggedOriginalIndex != nil { draggedOriginalIndex = nil }
+    }
+    #endif
 
     func dropUpdated(info: DropInfo) -> DropProposal? {
         DropProposal(operation: .move)

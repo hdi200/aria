@@ -175,6 +175,12 @@ extension View {
     func onReorderDrag(_ data: @escaping () -> NSItemProvider) -> some View {
         onDrag(data)
     }
+
+    /// The row being dragged. iOS lifts it under the finger itself; Android highlights it in
+    /// the list (AndroidSwiftUIShims.swift).
+    func reorderLifted(_ isLifted: Bool) -> some View {
+        self
+    }
 }
 #endif
 

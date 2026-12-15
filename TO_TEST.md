@@ -12,6 +12,18 @@ individual fixture below. Physical Android camera quality, physical iPad/stylus,
 release legal-screen access and billing/account checks remain unverified.
 
 
+## Instrument reorder follows the finger (December 14)
+
+Swift-only (`MuseReaderAndroid/IOS_CHANGES.md` #173). A user found reordering instruments laggy on Android. Use a score with several instruments (`demos/Dawn.mscx` has 12).
+
+- [ ] **Android, Instrument Layout** (Edit > Layout > Instrument Layout): drag a row by its grip. The row is tinted and moves to each row the finger crosses; the others shift. Let go: it stays there, with no jump back. The score shows the new order afterwards.
+- [ ] **Android:** drag a row, then move the finger off the list (onto the title bar) and let go. The list goes back to its order and the score doesn't change.
+- [ ] **Android:** two quick reorders in a row end in the right order in the list and the score; undo reverses them.
+- [ ] **Android, New Score > Add Instrument:** add 4 instruments and reorder the Selected tray; Create Score uses that order. On a tablet also reorder the In Score list from edit mode.
+- [ ] **iOS:** long-press drag in Instrument Layout still works; the row lands at once on drop and the score follows. The picker's Selected list reorders as before.
+- [ ] **Cloud phone (A38):** time from finger up to the new order, against MENU_LAG_PHONE_TEST.md (0.55 s before).
+- [ ] Known gap: a long list doesn't scroll while dragging near its edge, so moving the top instrument to the bottom of 12 may take two drags on a phone.
+
 ## Android top bar after playback and edits (December 14)
 
 Swift-only (`MuseReaderAndroid/IOS_CHANGES.md` #172). The top bar no longer watches the playback duration on Android.

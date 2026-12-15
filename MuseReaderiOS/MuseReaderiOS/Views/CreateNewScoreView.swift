@@ -806,6 +806,8 @@ struct AddInstrumentSheet: View {
     @State var removalCandidate: NewScoreInstrument?
     @State var draggedInstrumentID: String?
     @State var draggedInstrumentOriginalIndex: Int?
+    /// Android's order while a selected or in-score row is dragged (ReorderPreview).
+    @State var reorderPreviewOrder: [String]?
 
     init(selectedInstruments: Binding<[NewScoreInstrument]>,
          currentInstruments: Binding<[NewScoreInstrument]> = .constant([]),
@@ -822,6 +824,14 @@ struct AddInstrumentSheet: View {
         self.addCurrentInstrumentAction = addCurrentInstrumentAction
         self.removeCurrentInstrumentAction = removeCurrentInstrumentAction
         self.moveCurrentInstrumentAction = moveCurrentInstrumentAction
+    }
+
+    private var shownSelectedInstruments: [NewScoreInstrument] {
+        ReorderPreview.ordered(selectedInstruments, by: reorderPreviewOrder)
+    }
+
+    private var shownCurrentInstruments: [NewScoreInstrument] {
+        ReorderPreview.ordered(currentInstruments, by: reorderPreviewOrder)
     }
 
     private var visibleInstruments: [NewScoreInstrument] {
@@ -1132,7 +1142,7 @@ struct AddInstrumentSheet: View {
                     } else {
                         ScrollView {
                             VStack(spacing: 0) {
-                                ForEach(Array(selectedInstruments.enumerated()), id: \.element.id) { index, instrument in
+                                ForEach(shownSelectedInstruments) { instrument in
                                     HStack(spacing: 12) {
                                         Image(systemName: "line.3.horizontal")
                                             .font(.system(size: 13, weight: .semibold))
@@ -1166,9 +1176,10 @@ struct AddInstrumentSheet: View {
                                     .frame(height: 52)
                                     .background(Color(.secondarySystemBackground))
                                     .contentShape(Rectangle())
+                                    .reorderLifted(draggedInstrumentID == instrument.id)
                                     .onReorderDrag {
                                         draggedInstrumentID = instrument.id
-                                        draggedInstrumentOriginalIndex = index
+                                        draggedInstrumentOriginalIndex = selectedInstruments.firstIndex { $0.id == instrument.id }
                                         return NSItemProvider(object: instrument.id as NSString)
                                     }
                                     .onDrop(
@@ -1178,11 +1189,12 @@ struct AddInstrumentSheet: View {
                                             instruments: $selectedInstruments,
                                             draggedInstrumentID: $draggedInstrumentID,
                                             draggedOriginalIndex: $draggedInstrumentOriginalIndex,
+                                            previewOrder: $reorderPreviewOrder,
                                             didDrop: nil
                                         )
                                     )
 
-                                    if instrument.id != selectedInstruments.last?.id {
+                                    if instrument.id != shownSelectedInstruments.last?.id {
                                         Divider()
                                             .padding(.leading, 72)
                                     }
@@ -1343,11 +1355,12 @@ struct AddInstrumentSheet: View {
                     currentInstrumentList
                 } else {
                     VStack(spacing: 0) {
-                        ForEach(Array(selectedInstruments.enumerated()), id: \.element.id) { index, instrument in
+                        ForEach(shownSelectedInstruments) { instrument in
                             selectedInstrumentRow(instrument)
+                                .reorderLifted(draggedInstrumentID == instrument.id)
                                 .onReorderDrag {
                                     draggedInstrumentID = instrument.id
-                                    draggedInstrumentOriginalIndex = index
+                                    draggedInstrumentOriginalIndex = selectedInstruments.firstIndex { $0.id == instrument.id }
                                     return NSItemProvider(object: instrument.id as NSString)
                                 }
                                 .onDrop(
@@ -1357,10 +1370,11 @@ struct AddInstrumentSheet: View {
                                         instruments: $selectedInstruments,
                                         draggedInstrumentID: $draggedInstrumentID,
                                         draggedOriginalIndex: $draggedInstrumentOriginalIndex,
+                                        previewOrder: $reorderPreviewOrder,
                                         didDrop: nil
                                     )
                                 )
-                            if instrument.id != selectedInstruments.last?.id {
+                            if instrument.id != shownSelectedInstruments.last?.id {
                                 Divider()
                             }
                         }
@@ -1382,7 +1396,7 @@ struct AddInstrumentSheet: View {
 
     private var currentInstrumentList: some View {
         VStack(spacing: 0) {
-            ForEach(Array(currentInstruments.enumerated()), id: \.element.id) { index, instrument in
+            ForEach(shownCurrentInstruments) { instrument in
                 HStack(spacing: 10) {
                     Image(systemName: "line.3.horizontal")
                         .font(.system(size: 14, weight: .semibold))
@@ -1404,9 +1418,10 @@ struct AddInstrumentSheet: View {
                 .frame(height: 42)
                 .padding(.horizontal, 10)
                 .background(Color.white)
+                .reorderLifted(draggedInstrumentID == instrument.id)
                 .onReorderDrag {
                     draggedInstrumentID = instrument.id
-                    draggedInstrumentOriginalIndex = index
+                    draggedInstrumentOriginalIndex = currentInstruments.firstIndex { $0.id == instrument.id }
                     return NSItemProvider(object: instrument.id as NSString)
                 }
                 .onDrop(
@@ -1416,11 +1431,12 @@ struct AddInstrumentSheet: View {
                         instruments: $currentInstruments,
                         draggedInstrumentID: $draggedInstrumentID,
                         draggedOriginalIndex: $draggedInstrumentOriginalIndex,
+                        previewOrder: $reorderPreviewOrder,
                         didDrop: moveCurrentInstrumentAction
                     )
                 )
 
-                if instrument.id != currentInstruments.last?.id {
+                if instrument.id != shownCurrentInstruments.last?.id {
                     Divider()
                 }
             }
@@ -1546,11 +1562,52 @@ struct AddInstrumentSheet: View {
     }
 }
 
+/// The order a reorderable list shows while a row is dragged. On Android the rows move with
+/// the finger: each row the finger crosses moves the dragged row there in a preview order,
+/// and only an accepted drop changes the list itself, so a drag that ends off the rows
+/// changes nothing (BUG-024). iOS lifts the row itself and keeps no preview.
+enum ReorderPreview {
+    /// `ids` with `draggedID` moved to where `targetID` is; nil when nothing would move.
+    static func moving(_ draggedID: String, over targetID: String, in ids: [String]) -> [String]? {
+        guard draggedID != targetID, let from = ids.firstIndex(of: draggedID),
+              let to = ids.firstIndex(of: targetID) else { return nil }
+        var result = ids
+        result.remove(at: from)
+        result.insert(draggedID, at: to)
+        return result
+    }
+
+    /// The preview when it still holds exactly `ids` (the list didn't change under the drag).
+    static func validOrder(_ order: [String]?, for ids: [String]) -> [String]? {
+        guard let order, order.count == ids.count, Set(order) == Set(ids) else { return nil }
+        return order
+    }
+
+    /// `items` in the preview's order, or as they are when there's no valid preview.
+    static func ordered<Item: Identifiable>(_ items: [Item], by order: [String]?) -> [Item] where Item.ID == String {
+        guard let order = validOrder(order, for: items.map(\.id)) else { return items }
+        let byID = Dictionary(items.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return order.compactMap { byID[$0] }
+    }
+
+    /// The `move(fromOffsets:toOffset:)` arguments that put `draggedID` where it ends: at its
+    /// place in a valid preview, else at `targetID` (the row it was dropped on).
+    static func move(of draggedID: String, droppedOn targetID: String, in ids: [String],
+                     preview: [String]?) -> (source: Int, destination: Int)? {
+        guard let source = ids.firstIndex(of: draggedID),
+              let order = validOrder(preview, for: ids) ?? moving(draggedID, over: targetID, in: ids),
+              let target = order.firstIndex(of: draggedID), target != source else { return nil }
+        return (source, target > source ? target + 1 : target)
+    }
+}
+
 struct InstrumentReorderDropDelegate: DropDelegate {
     let instrument: NewScoreInstrument
     @Binding var instruments: [NewScoreInstrument]
     @Binding var draggedInstrumentID: String?
     @Binding var draggedOriginalIndex: Int?
+    /// Android's order while dragging (ReorderPreview); always nil on iOS.
+    @Binding var previewOrder: [String]?
     let didDrop: ((ScoreInstrumentMove) -> Void)?
 
     func performDrop(info: DropInfo) -> Bool { commitMove() }
@@ -1559,23 +1616,44 @@ struct InstrumentReorderDropDelegate: DropDelegate {
         defer {
             draggedInstrumentID = nil
             draggedOriginalIndex = nil
+            if previewOrder != nil { previewOrder = nil }
         }
-        guard let draggedInstrumentID, draggedInstrumentID != instrument.id,
-              let source = instruments.firstIndex(where: { $0.id == draggedInstrumentID }),
-              let target = instruments.firstIndex(where: { $0.id == instrument.id }) else { return false }
-        let destination = target > source ? target + 1 : target
+        let ids = instruments.map(\.id)
+        guard let draggedInstrumentID,
+              let placement = ReorderPreview.move(of: draggedInstrumentID, droppedOn: instrument.id,
+                                                  in: ids, preview: previewOrder) else { return false }
+        let (source, destination) = placement
         if let didDrop {
-            // The score refresh publishes the accepted order, including any failure recovery.
-            guard let move = ScoreInstrumentMove(partIDs: instruments.map(\.id),
-                                                  sourceIndex: source, destinationIndex: destination) else { return false }
+            guard let move = ScoreInstrumentMove(partIDs: ids, sourceIndex: source,
+                                                 destinationIndex: destination) else { return false }
             didDrop(move)
-        } else {
-            withAnimation(.snappy(duration: 0.16)) {
-                instruments.move(fromOffsets: IndexSet(integer: source), toOffset: destination)
-            }
+        }
+        // Shown at once. With the engine, its refresh publishes the accepted order; a failed
+        // move puts the score's order back (ScoreReaderView, editing error).
+        withAnimation(.snappy(duration: 0.16)) {
+            instruments.move(fromOffsets: IndexSet(integer: source), toOffset: destination)
         }
         return true
     }
+
+    /// Moves the dragged row to this one in the preview (Android, as the finger enters it).
+    func previewMoveHere() {
+        guard let draggedInstrumentID,
+              let order = ReorderPreview.moving(draggedInstrumentID, over: instrument.id,
+                                                in: ReorderPreview.validOrder(previewOrder, for: instruments.map(\.id))
+                                                    ?? instruments.map(\.id)) else { return }
+        withAnimation(.snappy(duration: 0.16)) { previewOrder = order }
+    }
+
+    #if os(Android)
+    func dropEntered(info: DropInfo) { previewMoveHere() }
+
+    func dragSessionEnded() {
+        if previewOrder != nil { previewOrder = nil }
+        if draggedInstrumentID != nil { draggedInstrumentID = nil }
+        if draggedOriginalIndex != nil { draggedOriginalIndex = nil }
+    }
+    #endif
 
     func dropUpdated(info: DropInfo) -> DropProposal? {
         DropProposal(operation: .move)
