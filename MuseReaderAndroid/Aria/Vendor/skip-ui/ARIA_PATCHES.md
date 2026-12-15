@@ -208,3 +208,10 @@ skip-ui identity.
   reader) is gone. A newer version of it that kept the latest proxy worked only while something
   else kept rebuilding the reader: once the containers above stopped doing that, Edit could open
   on page 1.
+
+## Lists that start at an item (`Sources/SkipUI/SkipUI/Containers/ScrollView.swift`, `LazyVStack.swift`, `EnvironmentValues.swift`)
+
+- `ARIA PATCH`: `ariaStartsScrolled(toItem:)` makes a `LazyVStack` inside start with that item at the
+  top. Scrolling after the list appears drew page 1 for a frame or more before the jump, so Aria's
+  score flashed page 1 at every Edit tap. Only read when the list is created. The bridged call is
+  in skip-fuse-ui's `Containers/ScrollView.swift`.

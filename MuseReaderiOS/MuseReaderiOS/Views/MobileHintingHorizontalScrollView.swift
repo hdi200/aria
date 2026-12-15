@@ -1,5 +1,17 @@
+import Observation
 import SwiftUI
 import UIKit
+
+/// The strip's measurements, read only by `MobileHorizontalScrollOverflowHint`. As `@State` of
+/// the strip, each one rebuilt everything around it: on Android the whole note entry panel was
+/// built a second time right after every Edit tap.
+@MainActor
+@Observable
+final class MobileHorizontalScrollMetrics {
+    var viewportWidth: CGFloat = 0
+    var contentTrailingEdge: CGFloat = 0
+    var hasInteracted = false
+}
 
 /// A horizontal scroll view that gives phone users a one-time visual cue when
 /// content extends beyond the visible width.
@@ -8,9 +20,7 @@ struct MobileHintingHorizontalScrollView<Content: View>: View {
     var hintHeight: CGFloat = 46
     var hintTint: Color = .blue
 
-    @State var viewportWidth: CGFloat = 0
-    @State var contentTrailingEdge: CGFloat = 0
-    @State var hasInteracted = false
+    @State var metrics = MobileHorizontalScrollMetrics()
     #if os(iOS)
     @Namespace private var viewportSpace
     #endif
@@ -54,34 +64,27 @@ struct MobileHintingHorizontalScrollView<Content: View>: View {
                     )
             }
         }
-        .onPreferenceChange(MobileHorizontalScrollContentTrailingEdgePreferenceKey.self) { contentTrailingEdge = $0 }
-        .onPreferenceChange(MobileHorizontalScrollViewportWidthPreferenceKey.self) { viewportWidth = $0 }
+        .onPreferenceChange(MobileHorizontalScrollContentTrailingEdgePreferenceKey.self) { newEdge in
+            if metrics.contentTrailingEdge != newEdge { metrics.contentTrailingEdge = newEdge }
+        }
+        .onPreferenceChange(MobileHorizontalScrollViewportWidthPreferenceKey.self) { newWidth in
+            if metrics.viewportWidth != newWidth { metrics.viewportWidth = newWidth }
+        }
         .overlay(alignment: .trailing) {
-            if showsOverflowHint {
-                HStack(spacing: 0) {
-                    LinearGradient(
-                        colors: [Color(.systemBackground).opacity(0), Color(.systemBackground).opacity(0.96)],
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    )
-                    .frame(width: 20)
-
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 13, weight: .bold))
-                        .foregroundStyle(hintTint.opacity(0.72))
-                        .frame(width: 24, height: hintHeight)
-                        .background(Color(.systemBackground).opacity(0.96))
-                }
-                .allowsHitTesting(false)
-                .transition(.opacity)
+            #if os(Android)
+            AndroidReaderObservationScope {
+                MobileHorizontalScrollOverflowHint(metrics: metrics, hintHeight: hintHeight, hintTint: hintTint)
             }
+            #else
+            MobileHorizontalScrollOverflowHint(metrics: metrics, hintHeight: hintHeight, hintTint: hintTint)
+            #endif
         }
         .simultaneousGesture(
             DragGesture(minimumDistance: 4)
                 .onChanged { _ in
-                    guard !hasInteracted else { return }
+                    guard !metrics.hasInteracted else { return }
                     withAnimation(.easeOut(duration: 0.16)) {
-                        hasInteracted = true
+                        metrics.hasInteracted = true
                     }
                 }
         )
@@ -96,11 +99,39 @@ struct MobileHintingHorizontalScrollView<Content: View>: View {
         #endif
         return proxy.size.width
     }
+}
+
+/// The fade and arrow at the strip's trailing edge.
+struct MobileHorizontalScrollOverflowHint: View {
+    let metrics: MobileHorizontalScrollMetrics
+    let hintHeight: CGFloat
+    let hintTint: Color
+
+    var body: some View {
+        if showsOverflowHint {
+            HStack(spacing: 0) {
+                LinearGradient(
+                    colors: [Color(.systemBackground).opacity(0), Color(.systemBackground).opacity(0.96)],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+                .frame(width: 20)
+
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(hintTint.opacity(0.72))
+                    .frame(width: 24, height: hintHeight)
+                    .background(Color(.systemBackground).opacity(0.96))
+            }
+            .allowsHitTesting(false)
+            .transition(.opacity)
+        }
+    }
 
     private var showsOverflowHint: Bool {
         AriaWindowLayout.shared.usesPhoneLayout
-        && contentTrailingEdge > viewportWidth + 8
-        && !hasInteracted
+        && metrics.contentTrailingEdge > metrics.viewportWidth + 8
+        && !metrics.hasInteracted
     }
 }
 

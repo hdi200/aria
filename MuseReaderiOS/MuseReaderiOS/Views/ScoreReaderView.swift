@@ -2228,6 +2228,8 @@ struct ScoreReaderView: View {
                 )
                 .coordinateSpace(name: ScoreReaderSelectionCommandAnchor.coordinateSpaceName)
                 #if os(Android)
+                // The list would otherwise draw page 1 before `.task` scrolls it.
+                .ariaStartsScrolled(toItem: readerState.selectedPageIndex)
                 .environment(selectionCommandPresentation)
                 #else
                 .onPreferenceChange(ScoreReaderSelectionCommandAnchorPreferenceKey.self) { anchor in

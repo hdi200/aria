@@ -935,6 +935,12 @@ extension EnvironmentValues {
         set { setBuiltinValue(key: "_scrollContentBackground", value: newValue, defaultValue: { nil }) }
     }
 
+    /// ARIA PATCH: the item a lazy vertical stack starts at (`ariaStartsScrolled(toItem:)`).
+    var _ariaStartItemIndex: Int? {
+        get { builtinValue(key: "_ariaStartItemIndex", defaultValue: { nil }) as! Int? }
+        set { setBuiltinValue(key: "_ariaStartItemIndex", value: newValue, defaultValue: { nil }) }
+    }
+
     var _scrollDisabled: Bool {
         get { builtinValue(key: "_scrollDisabled", defaultValue: { false }) as! Bool }
         set { setBuiltinValue(key: "_scrollDisabled", value: newValue, defaultValue: { false }) }

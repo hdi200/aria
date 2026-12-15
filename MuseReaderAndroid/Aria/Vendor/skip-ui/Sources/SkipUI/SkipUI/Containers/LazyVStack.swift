@@ -71,7 +71,9 @@ public struct LazyVStack : View, Renderable {
         let renderables = content.EvaluateLazyItems(level: 0, context: context)
         let itemCollector = remember { mutableStateOf(LazyItemCollector()) }
         ComposeContainer(axis: .vertical, scrollAxes: scrollAxes, modifier: context.modifier, fillWidth: true) { modifier in
-            let listState = rememberLazyListState(initialFirstVisibleItemIndex = isSearchable ? 1 : 0)
+            // ARIA PATCH: start at the item asked for instead of showing the first one and jumping.
+            let startItemIndex = EnvironmentValues.shared._ariaStartItemIndex ?? 0
+            let listState = rememberLazyListState(initialFirstVisibleItemIndex = isSearchable ? startItemIndex + 1 : startItemIndex)
             let flingBehavior = scrollTargetBehavior is ViewAlignedScrollTargetBehavior ? rememberSnapFlingBehavior(listState, SnapPosition.Start) : ScrollableDefaults.flingBehavior()
             let coroutineScope = rememberCoroutineScope()
             if scrollAxes.contains(Axis.Set.vertical) {
@@ -153,6 +155,7 @@ public struct LazyVStack : View, Renderable {
 
                 EnvironmentValues.shared.setValues {
                     $0.set_scrollTargetBehavior(nil)
+                    $0.set_ariaStartItemIndex(nil)
                     return ComposeResult.ok
                 } in: {
                     // Combine contentPadding with contentMargins additively
