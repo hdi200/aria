@@ -3853,7 +3853,14 @@ void testTimeSignatureUndoLeavesNoGuitarBendCopies(const std::filesystem::path& 
     expect(bendsBefore > 0, "guitarDive-1 should have guitar bends");
 
     expect(session->updateTimeSignature(3, 4, false, false, true, state, error), "Could not change the time signature: " + error);
+    const size_t bendsChanged = countOccurrences(saveSnapshot(*session, root, "guitar-bends-changed"), "<GuitarBend");
     expect(session->undo(state, error), "Could not undo the time signature change: " + error);
+    expect(countOccurrences(saveSnapshot(*session, root, "guitar-bends-undone"), "<GuitarBend") == bendsBefore,
+           "Saving right after the undo wrote extra guitar bends");
+    expect(session->redo(state, error), "Could not redo the time signature change: " + error);
+    expect(countOccurrences(saveSnapshot(*session, root, "guitar-bends-redo"), "<GuitarBend") == bendsChanged,
+           "Redoing the time signature change changed the guitar bends");
+    expect(session->undo(state, error), "Could not undo the time signature change again: " + error);
     expect(session->addInstrument("flute", state, error), "Could not add an instrument: " + error);
     const std::string saved = saveSnapshot(*session, root, "guitar-bends-after");
     expect(countOccurrences(saved, "<GuitarBend") == bendsBefore, "Undoing the time signature change changed the guitar bends");

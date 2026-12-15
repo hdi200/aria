@@ -171,12 +171,17 @@ Parts and loading:
     Test `undoing a time signature change leaves no guitar bend copies`. In desktop 4.7.8 the
     same steps (through its extension API, rolling the change back) didn't crash, but saved the 8
     leftover copies into the file.
+    `Score::undoRedo` does the same check right after an undo (`dropNoteLinesLeftByUndo`), so
+    saving before the next edit doesn't write the copies either. Smallest case: one bar with a
+    pre-bend (or grace note bend) and another note, on a staff with linked tablature; only the
+    tablature note gets the copies.
   - `editing/edit.cpp`: `deleteRangeAtTrack` skips a parenthesis whose chord no longer holds its
     parenthesis group. Removing a guitar bend clears its start note's parentheses, which removes
     the group and its two brackets with `RemoveNoteParenthesisInfo`; the brackets were still in
     the anchored-element set and were removed again with `RemoveElement`, so closing the score
     freed them twice (`NoteParenthesisInfo::~NoteParenthesisInfo`, then `RemoveElement::cleanup`).
     Desktop 4.7.8 crashed on close the same way with that file (Select All, Delete, close).
+    One note with a pre-bend is enough, since a pre-bend puts its first note in parentheses.
 - `infrastructure/mscreader.cpp`: `excerptFileNames` sorts parts by their `<index>_` file-name
   prefix, so a score saved as a folder (not a zip) reopens with its parts in order rather than
   in directory order. Zipped files are already in that order.

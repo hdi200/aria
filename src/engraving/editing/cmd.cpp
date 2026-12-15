@@ -372,6 +372,8 @@ void Score::startCmd(const TranslatableString& actionName)
 //   undoRedo
 //---------------------------------------------------------
 
+static void dropNoteLinesLeftByUndo(UndoStack* stack); // Aria: defined with the anchor repairs below
+
 void Score::undoRedo(bool undo, EditData* ed)
 {
     if (readOnly()) {
@@ -387,6 +389,7 @@ void Score::undoRedo(bool undo, EditData* ed)
     if (undo) {
         changes = changesInfo(undoStack(), undo);
         undoStack()->undo(ed);
+        dropNoteLinesLeftByUndo(undoStack());
     } else {
         undoStack()->redo(ed);
         changes = changesInfo(undoStack());
@@ -580,6 +583,21 @@ static void repairNoteLinesEndingOnRemovedNotes(const std::unordered_set<const E
                    << entry.line->tick().ticks();
             entry.line->score()->doUndoRemoveElement(entry.line);
         }
+    }
+}
+
+// Aria: the same right after an undo, for the chords it took out of the score. Waiting for the next
+// command left the copied bends in the score meanwhile, so saving straight after the undo wrote them.
+static void dropNoteLinesLeftByUndo(UndoStack* stack)
+{
+    const UndoMacro* undone = stack->currentIndex() < stack->size() ? stack->lastAtIndex(stack->currentIndex() + 1) : nullptr;
+    if (!undone) {
+        return;
+    }
+    std::unordered_set<const EngravingItem*> removed;
+    collectRemovedChordRests(undone, false, removed);
+    if (!removed.empty()) {
+        repairNoteLinesEndingOnRemovedNotes(removed, removed);
     }
 }
 
