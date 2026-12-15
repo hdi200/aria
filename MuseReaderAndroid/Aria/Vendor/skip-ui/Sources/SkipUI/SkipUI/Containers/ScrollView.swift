@@ -420,6 +420,17 @@ extension View {
         return scrollDismissesKeyboard(ScrollDismissesKeyboardMode(rawValue: bridgedMode) ?? .automatic)
     }
 
+    /// ARIA PATCH: a `LazyVStack` inside starts with this item at the top, so its first frame
+    /// already shows it. Later changes to the index do nothing.
+    // SKIP @bridge
+    public func ariaStartsScrolled(toItem index: Int) -> any View {
+        #if SKIP
+        return environment(\._ariaStartItemIndex, index, affectsEvaluate: false)
+        #else
+        return self
+        #endif
+    }
+
     // SKIP @bridge
     public func scrollDisabled(_ disabled: Bool) -> any View {
         #if SKIP

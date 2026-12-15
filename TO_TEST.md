@@ -12,6 +12,16 @@ individual fixture below. Physical Android camera quality, physical iPad/stylus,
 release legal-screen access and billing/account checks remain unverified.
 
 
+## Edit button and note strip (December 15)
+
+Swift-only (`MuseReaderAndroid/IOS_CHANGES.md` #177).
+
+- [ ] iPhone: in Edit, the note-length strip shows its fade and arrow when there is more to the right; the arrow fades out once you scroll it and at the end of the strip. Try portrait and landscape, and the other tool tabs that scroll sideways.
+- [ ] iPhone and iPad: Edit and Done look and work as before.
+- [ ] Android phone: the same arrow check. Tap Edit: the button turns into a checkmark at once, then the panel appears. Tap Edit and Done quickly several times: the button always matches the mode.
+- [ ] Android phone: on page 3 tap Edit, then Done, several times. The score never shows page 1 and is never more than briefly blank. Repeat after editing a note, and on a score with a changed viewing key.
+- [ ] Android tablet: the Edit button shows its icon and word correctly in both modes.
+
 ## Faster screens on Android (December 15)
 
 Swift and skip-ui (`MuseReaderAndroid/IOS_CHANGES.md` #176). The skip-ui change touches the layout of every Android screen.

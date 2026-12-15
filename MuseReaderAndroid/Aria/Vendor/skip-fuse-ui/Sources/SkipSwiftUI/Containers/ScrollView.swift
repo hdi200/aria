@@ -602,6 +602,14 @@ extension View {
         }
     }
 
+    /// ARIA PATCH: a `LazyVStack` inside starts with this item at the top (skip-ui's method of the
+    /// same name).
+    nonisolated public func ariaStartsScrolled(toItem index: Int) -> some View {
+        return ModifierView(target: self) {
+            $0.Java_viewOrEmpty.ariaStartsScrolled(toItem: index)
+        }
+    }
+
     nonisolated public func scrollDisabled(_ disabled: Bool) -> some View {
         return ModifierView(target: self) {
             $0.Java_viewOrEmpty.scrollDisabled(disabled)

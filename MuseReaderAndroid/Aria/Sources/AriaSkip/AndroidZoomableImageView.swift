@@ -83,6 +83,7 @@ struct ZoomableImageView: View {
 
     @State var pageImage: UIImage?
     @State var pageImageScale: CGFloat = 0
+    @State var carriedPicture = AndroidCarriedPagePicture()
     @State var selectionImage: UIImage?
     @State var previewImage: UIImage?
     @Environment(\.ariaRasterVisible) var isRasterVisible
@@ -240,6 +241,8 @@ struct ZoomableImageView: View {
                 AndroidInteractionTrace.point("page_bitmap_assign_begin")
                 #endif
                 pageImage = image; pageImageScale = target
+                carriedPicture.drop()
+                AndroidShownPagePictures.remember(image, for: pdfData ?? imageData)
                 AndroidTraceMarker.mark("aria:image-shown page")
                 #if os(Android) && ARIA_PHONE_AUDIT
                 AndroidInteractionTrace.point("page_bitmap_assign_end")
@@ -301,7 +304,7 @@ struct ZoomableImageView: View {
     private func pageContent(size: CGSize) -> some View {
         ZStack(alignment: .topLeading) {
             Color.white
-            if let pageImage {
+            if let pageImage = pageImage ?? (isRasterVisible ? carriedPicture.picture(for: pdfData ?? imageData) : nil) {
                 Image(uiImage: pageImage)
                     .resizable()
                     .frame(width: size.width, height: size.height)
@@ -624,7 +627,9 @@ struct ZoomableImageView: View {
         #endif
         pageRasterGeneration &+= 1
         selectionRasterGeneration &+= 1
+        if let pageImage { AndroidShownPagePictures.keepBriefly(pageImage) }
         pageImage = nil; pageImageScale = 0
+        carriedPicture.drop()
         selectionImage = nil; previewImage = nil
         #if ARIA_PHONE_AUDIT
         AndroidPhoneAuditGeometry.clearSelectionRaster(owner: selectionRasterOwner)

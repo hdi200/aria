@@ -63,6 +63,11 @@ The ordinary package build excludes the helper and calls the original code paths
 No framework version or rendering behavior changes. The local audit protocol, measurements and recordings are not part of the
 production source package.
 
+## Lists that start at an item (`Containers/ScrollView.swift`)
+
+`ariaStartsScrolled(toItem:)` passes the index to skip-ui's method of the same name
+(see skip-ui's `ARIA_PATCHES.md`).
+
 ## Updating
 
 All changes are marked `ARIA PATCH`. Rebase against an explicitly approved release,

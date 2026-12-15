@@ -69,6 +69,11 @@ struct ScoreReaderPhoneHeaderLayoutPolicy: Equatable {
 
 struct ScoreReaderChromeBar: View {
     @State var isMetronomeSettingsPresented = false
+    #if os(Android)
+    /// Edit was tapped and the reader hasn't switched yet. Only the Edit button's label reads
+    /// it, so the checkmark is on screen before the slow work of building the editing panels.
+    @State var isEnteringEdit = false
+    #endif
 
     let scoreTitle: String
     let parts: [ScorePart]
@@ -556,45 +561,82 @@ struct ScoreReaderChromeBar: View {
     }
 
     private func editModeIslandButton(iconOnly: Bool, pencilInsteadOfWord: Bool = false) -> some View {
-        Button(action: editDoneAction) {
-            Group {
-                if interactionMode == .leavingEdit {
-                    ProgressView()
-                        .controlSize(.small)
-                } else if iconOnly {
-                    if interactionMode == .edit {
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 17, weight: .semibold))
-                    } else if pencilInsteadOfWord {
-                        Image(systemName: "pencil")
-                            .font(.system(size: 17, weight: .semibold))
-                    } else {
-                        Text(AriaStrings.text("Edit"))
-                            .font(.system(size: 13, weight: .semibold))
-                    }
-                } else {
-                    HStack(spacing: 7) {
-                        if interactionMode == .edit {
-                            Image(systemName: "checkmark")
-                        } else {
-                            Image(systemName: "pencil")
-                        }
-                        Text(interactionMode == .edit ? AriaStrings.text("Done") : AriaStrings.text("Edit"))
-                    }
-                    .font(.system(size: 14, weight: .semibold))
-                }
+        Button(action: tapEditOrDone) {
+            #if os(Android)
+            AndroidReaderObservationScope {
+                editModeLabel(iconOnly: iconOnly, pencilInsteadOfWord: pencilInsteadOfWord,
+                              showsDone: interactionMode == .edit || (interactionMode == .view && isEnteringEdit))
             }
-            .foregroundStyle(
-                !iconOnly && interactionMode == .edit
-                    ? Color.black.opacity(0.84)
-                    : Color.blue
-            )
             .scoreReaderChromeTapTarget(minWidth: iconOnly ? 40 : 72)
+            #else
+            editModeLabel(iconOnly: iconOnly, pencilInsteadOfWord: pencilInsteadOfWord,
+                          showsDone: interactionMode == .edit)
+                .scoreReaderChromeTapTarget(minWidth: iconOnly ? 40 : 72)
+            #endif
         }
         .buttonStyle(.plain)
         .disabled(!supportsEditing || isEditingBusy || interactionMode == .leavingEdit)
         .opacity(supportsEditing ? 1 : 0.42)
         .accessibilityLabel(interactionMode == .edit ? AriaStrings.text("Done editing") : AriaStrings.text("Edit score"))
+    }
+
+    private func editModeLabel(iconOnly: Bool, pencilInsteadOfWord: Bool, showsDone: Bool) -> some View {
+        Group {
+            if interactionMode == .leavingEdit {
+                ProgressView()
+                    .controlSize(.small)
+            } else if iconOnly {
+                if showsDone {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 17, weight: .semibold))
+                } else if pencilInsteadOfWord {
+                    Image(systemName: "pencil")
+                        .font(.system(size: 17, weight: .semibold))
+                } else {
+                    Text(AriaStrings.text("Edit"))
+                        .font(.system(size: 13, weight: .semibold))
+                }
+            } else {
+                HStack(spacing: 7) {
+                    if showsDone {
+                        Image(systemName: "checkmark")
+                    } else {
+                        Image(systemName: "pencil")
+                    }
+                    Text(showsDone ? AriaStrings.text("Done") : AriaStrings.text("Edit"))
+                }
+                .font(.system(size: 14, weight: .semibold))
+            }
+        }
+        .foregroundStyle(
+            !iconOnly && showsDone
+                ? Color.black.opacity(0.84)
+                : Color.blue
+        )
+    }
+
+    private func tapEditOrDone() {
+        #if os(Android)
+        guard interactionMode == .view, supportsEditing else {
+            isEnteringEdit = false
+            editDoneAction()
+            return
+        }
+        guard !isEnteringEdit else { return }
+        isEnteringEdit = true
+        // Draw the checkmark first, then switch at once. A fixed 32 ms wait here made the whole
+        // switch slower on an OPPO A38.
+        AndroidViewportPublisher.afterNextFrame {
+            editDoneAction()
+            Task { @MainActor in
+                // If the switch is refused, the button goes back to Edit.
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                isEnteringEdit = false
+            }
+        }
+        #else
+        editDoneAction()
+        #endif
     }
 
     private var annotationModeIslandButton: some View {

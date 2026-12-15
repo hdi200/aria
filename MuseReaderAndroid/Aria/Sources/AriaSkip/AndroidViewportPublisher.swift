@@ -19,8 +19,13 @@ final class AndroidViewportPublisher {
         guard !scheduled else { return }
         scheduled = true
         let expected = generation
-        let callback: () -> Void = { [weak self] in
-            Task { @MainActor [weak self] in self?.flush(generation: expected) }
+        Self.afterNextFrame { [weak self] in self?.flush(generation: expected) }
+    }
+
+    /// Runs `action` right after the next display frame, so what changed before it is drawn first.
+    static func afterNextFrame(_ action: @escaping @MainActor () -> Void) {
+        let callback: () -> Void = {
+            Task { @MainActor in action() }
         }
         #if os(Android)
         do {
