@@ -57,6 +57,14 @@ Swift-only (`MuseReaderAndroid/IOS_CHANGES.md` #170); no engine rebuild needed. 
 - [ ] **Cloud mid-range phone:** enter edit mode on Goldberg and make a few edits; compare frame times and memory with 1.6.3 (the emulator counts don't show speed).
 - [ ] **iPad and iPhone:** the same panels look unchanged.
 
+## Guitar bends after an undo or a delete (December 14; BUG-060)
+
+Engine fix, so it needs apps built with the rebuilt engines (Android and iOS, December 14). Use `vtest/scores/guitarBend-4.mscz`, on both platforms.
+
+- [ ] Change the time signature to 3/4 at bar 1, undo, then leave the score and reopen it. The bends on the tab staff look the same as before.
+- [ ] Same again, but add an instrument after the undo. The app stays open.
+- [ ] Select everything, delete, then leave the score. The app stays open.
+
 ## Slurs no longer crash after viewing a part (December 14; BUG-059)
 
 Engine change (`ENGINE.md`, "Slurs left on removed or freed chords"): rebuild the Android engine and the iOS render core first. Checked under AddressSanitizer with the random-edit stress test on the slur scores; desktop 4.7.6 opens the files saved after a slur repair.

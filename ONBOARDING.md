@@ -161,6 +161,7 @@ run together. Commands, emulators and Play Console rules are in
 ## Tracking work
 
 - **Backlog:** `MuseReaderiOS/FEATURE_REQUESTS_AND_BUGS.md`. New features get the next `IOS-###`, bugs the next `BUG-###`. Use one of its listed statuses (`Needs device QA` when only a device check is left), keep notes to a sentence or two plus links, and move a row to "Done and closed" when it's finished.
+- **Before listing open bugs,** check the git log and the handoff notes as well as the backlog. `Needs device QA` means the fix is already in, so don't list it as open work.
 - **Shared/iOS change log:** `MuseReaderAndroid/IOS_CHANGES.md`, newest first. Every change to shared or iOS code gets an entry with iOS test steps.
 - **Android to-dos:** `MuseReaderAndroid/FEATURES_TODO.md`.
 
