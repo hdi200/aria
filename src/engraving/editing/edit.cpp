@@ -3885,6 +3885,14 @@ void Score::deleteRangeAtTrack(std::vector<ChordRest*>& crsToSelect, const track
             if (muse::contains(removedWithGrace, elem)) {
                 continue;
             }
+            // Aria: removing a guitar bend clears its start note's parentheses, which removes the
+            // parenthesis group (and its two brackets) with its own undo command. The brackets are
+            // still in the set collected above; removing them again gave two commands owning them,
+            // and closing the score freed them twice (see compat/ENGINE.md).
+            if (elem->isParenthesis() && elem->parent() && elem->parent()->isChord()
+                && !toChord(elem->parent())->findNoteParenthesisInfo(toParenthesis(elem))) {
+                continue;
+            }
             if (!elem->isChord()) {
                 if (filter.canSelect(elem)) {
                     undoRemoveElement(elem);
@@ -3902,6 +3910,10 @@ void Score::deleteRangeAtTrack(std::vector<ChordRest*>& crsToSelect, const track
                 anchoredToGrace.insert(noteAnchored.begin(), noteAnchored.end());
             }
             for (EngravingItem* graceElem : anchoredToGrace) {
+                if (graceElem->isParenthesis() && graceElem->parent() && graceElem->parent()->isChord()
+                    && !toChord(graceElem->parent())->findNoteParenthesisInfo(toParenthesis(graceElem))) {
+                    continue; // Aria: already removed with a guitar bend's parentheses, as above
+                }
                 if (filter.canSelect(graceElem)) {
                     // Delete elements anchored to grace note...
                     undoRemoveElement(graceElem);

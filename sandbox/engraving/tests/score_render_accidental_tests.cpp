@@ -3837,6 +3837,31 @@ void testRemovingKeyAndTimeSignatures(const std::filesystem::path& root)
            "Undo did not restore the key and time signature changes");
 }
 
+// Changing the time signature copies the guitar bends of the bars it rewrites, and undoing it
+// left the copies on the original notes, ending on notes freed by the next edit (see compat/ENGINE.md).
+// Under AddressSanitizer this read freed memory without the repair; the plain build crashed on save.
+void testTimeSignatureUndoLeavesNoGuitarBendCopies(const std::filesystem::path& root)
+{
+    const std::filesystem::path source = std::filesystem::path(ARIA_VTEST_SCORES_DIR) / "guitarDive-1.mscz";
+    const std::filesystem::path scorePath = root / "guitar-bends-time-signature.mscz";
+    std::filesystem::copy_file(source, scorePath, std::filesystem::copy_options::overwrite_existing);
+    std::string error;
+    std::unique_ptr<msr::render::ScoreRenderSession> session = msr::render::ScoreRenderSession::open(scorePath.string(), error);
+    expect(session && session->supportsEditing(), "Could not open guitarDive-1: " + error);
+    msr::render::ScoreEditState state;
+    const size_t bendsBefore = countOccurrences(saveSnapshot(*session, root, "guitar-bends-before"), "<GuitarBend");
+    expect(bendsBefore > 0, "guitarDive-1 should have guitar bends");
+
+    expect(session->updateTimeSignature(3, 4, false, false, true, state, error), "Could not change the time signature: " + error);
+    expect(session->undo(state, error), "Could not undo the time signature change: " + error);
+    expect(session->addInstrument("flute", state, error), "Could not add an instrument: " + error);
+    const std::string saved = saveSnapshot(*session, root, "guitar-bends-after");
+    expect(countOccurrences(saved, "<GuitarBend") == bendsBefore, "Undoing the time signature change changed the guitar bends");
+    expect(session->undo(state, error) && session->redo(state, error), "Undo and redo of the added instrument failed: " + error);
+    expect(countOccurrences(saveSnapshot(*session, root, "guitar-bends-redone"), "<GuitarBend") == bendsBefore,
+           "Undo and redo changed the guitar bends");
+}
+
 int main()
 {
     TestDirectory testDirectory;
@@ -3855,6 +3880,7 @@ int main()
     passed &= runTest("a voice change moves every articulation", [&] { testVoiceChangeMovesEveryArticulation(testDirectory.path); });
     passed &= runTest("building a part clears earlier undo", [&] { testBuildingPartClearsEarlierUndo(testDirectory.path); });
     passed &= runTest("deleting grace note articulations removes each once", [&] { testDeletingGraceArticulationsRemovesEachOnce(testDirectory.path); });
+    passed &= runTest("undoing a time signature change leaves no guitar bend copies", [&] { testTimeSignatureUndoLeavesNoGuitarBendCopies(testDirectory.path); });
     passed &= runTest("keyboard rejects out-of-range transposed pitch", [&] { testKeyboardRejectsOutOfRangeTransposedPitch(testDirectory.path); });
     passed &= runTest("note entry does not cast a rest to chord", [&] { testNoteEntryDoesNotCastRestToChord(testDirectory.path); });
     passed &= runTest("score details keep an opening text frame", [&] { testScoreDetailsKeepOpeningTextFrame(testDirectory.path); });

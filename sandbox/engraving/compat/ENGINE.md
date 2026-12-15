@@ -155,6 +155,28 @@ Parts and loading:
   (`checkStartEndSlurs`, `Slur::isCrossStaff`, the slurs-2 double free); 17 with them, none in
   slur code, and the repair ran 38 times (20 moves, 18 removals). The other crashes are older
   and still open (backlog BUG-060).
+- Guitar bends (December 2026; both bugs are in desktop MuseScore 4.7.8 too, see
+  `NATIVE_CRASHES.md`):
+  - `editing/cmd.cpp` (`repairNoteLinesEndingOnRemovedNotes`, from `repairStaleSlurAnchors`):
+    changing the time signature copies the guitar bends of the bars it rewrites, and undoing it
+    leaves the copies on the original start notes, ending on notes of the change's own chords.
+    The next edit freed those chords with the redo history; layout and save then read the freed
+    note (`GuitarBend::endNote`). On the stock `vtest/scores/guitarDive-1.mscz`: change the time
+    signature from bar 1, undo, add an instrument. After each command, a note-anchored line (bend,
+    glissando, note line) on a note that stays, ending on a note of a chord the command removed or
+    the redo history frees, is taken off: a leftover from the redo history only loses its place on
+    the two notes (the history owns and frees it), and one ending on a note this command removed is
+    removed undoably. Only the notes of those chords are looked at. Saved file after the repro is
+    the same as the same edit without the time signature change and undo (23 bends).
+    Test `undoing a time signature change leaves no guitar bend copies`. In desktop 4.7.8 the
+    same steps (through its extension API, rolling the change back) didn't crash, but saved the 8
+    leftover copies into the file.
+  - `editing/edit.cpp`: `deleteRangeAtTrack` skips a parenthesis whose chord no longer holds its
+    parenthesis group. Removing a guitar bend clears its start note's parentheses, which removes
+    the group and its two brackets with `RemoveNoteParenthesisInfo`; the brackets were still in
+    the anchored-element set and were removed again with `RemoveElement`, so closing the score
+    freed them twice (`NoteParenthesisInfo::~NoteParenthesisInfo`, then `RemoveElement::cleanup`).
+    Desktop 4.7.8 crashed on close the same way with that file (Select All, Delete, close).
 - `infrastructure/mscreader.cpp`: `excerptFileNames` sorts parts by their `<index>_` file-name
   prefix, so a score saved as a folder (not a zip) reopens with its parts in order rather than
   in directory order. Zipped files are already in that order.
