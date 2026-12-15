@@ -455,7 +455,9 @@ struct ScoreReaderView: View {
                     .padding(28)
             } else {
                 isolatedReaderCanvas
-                    .animation(.easeInOut(duration: 0.22), value: readerState.interactionMode)
+                    // Android: rebuilding the canvas every frame of this animation kept a
+                    // Galaxy A35 busy about 0.35 s after each Edit tap, so the mode switches at once.
+                    .ariaIOSAnimation(.easeInOut(duration: 0.22), value: readerState.interactionMode)
                     .duoRegion(duoCanvasRegion, of: duoLayout)
                     .overlay(alignment: .center) {
                         if readerState.isCountingIn, let beat = readerState.countInBeatNumber {

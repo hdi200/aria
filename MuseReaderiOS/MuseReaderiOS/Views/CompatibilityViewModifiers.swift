@@ -49,6 +49,17 @@ extension View {
         #endif
     }
 
+    /// `.animation(_:value:)` on iOS only. On Android, Skip runs it as a Compose transition
+    /// that rebuilds all of this view's content on every frame of the animation; on large
+    /// views that costs far more than the animation is worth.
+    func ariaIOSAnimation<Value: Equatable>(_ animation: Animation?, value: Value) -> some View {
+        #if os(Android)
+        return self
+        #else
+        return self.animation(animation, value: value)
+        #endif
+    }
+
     @ViewBuilder
     func onChangeCompatible<Value: Equatable>(
         of value: Value,

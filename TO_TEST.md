@@ -12,6 +12,14 @@ individual fixture below. Physical Android camera quality, physical iPad/stylus,
 release legal-screen access and billing/account checks remain unverified.
 
 
+## Entering edit mode (December 15)
+
+Swift-only (`MuseReaderAndroid/IOS_CHANGES.md` #175).
+
+- [ ] iOS: entering and leaving edit mode animates the score as before.
+- [ ] Android: tap Edit and Done a few times on a phone and a tablet. The score switches at once with no half-drawn frame, and the edit panels still slide in.
+- [x] **Cloud phone A35 (December 15):** warm entry about 765 → 615 ms, first entry 1.4 → 0.8 s, against the same tree without the change.
+
 ## Mixer faders (December 14)
 
 Swift-only (`MuseReaderAndroid/IOS_CHANGES.md` #174). Run on iOS and Android with a score that has several instruments (`demos/Dawn.mscx`).
