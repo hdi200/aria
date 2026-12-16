@@ -67,4 +67,26 @@ struct AndroidTabletPanel {
     let keys = AndroidKotlinView("AriaTabletKeys")
     let strip = AndroidKotlinView("AriaNoteStrip")
 }
+
+/// Room for the navigation bar or taskbar under the tablet panel (AriaNavigationBarSpace in
+/// AriaTabletPanel.kt). Compose keeps its height current when the bar changes.
+struct AndroidNavigationBarSpace: View {
+    private static let space = try? AnyDynamicObject(className: "aria.skip.AriaNavigationBarSpace")
+
+    var body: some View {
+        if let space = Self.space {
+            ComposeView { space }
+        }
+    }
+}
+
+extension View {
+    /// This view with `AndroidNavigationBarSpace` under it.
+    func androidNavigationBarSpaceBelow() -> some View {
+        VStack(spacing: 0) {
+            self
+            AndroidNavigationBarSpace()
+        }
+    }
+}
 #endif

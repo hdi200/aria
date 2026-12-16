@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,6 +19,8 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
@@ -412,5 +415,19 @@ class AriaTabletKeys(labels: String, state: String, private val send: (String) -
     private companion object {
         val box = RoundedCornerShape(13.dp)
         val nudgeText = TextStyle(fontSize = 8.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.4.sp, color = Color.Black.copy(alpha = 0.42f))
+    }
+}
+
+/**
+ * As tall as the navigation bar or taskbar, under the tablet panel (BUG-063). The reader is
+ * drawn edge to edge and the tablet has no tool bar there, so without it the panel's last row
+ * (the drum pad's Additional Percussion and Show more, the bottom of the keys) sits under the
+ * system buttons.
+ */
+@Keep
+class AriaNavigationBarSpace : ContentComposer {
+    @Composable
+    override fun Compose(context: ComposeContext) {
+        Spacer(context.modifier.fillMaxWidth().windowInsetsBottomHeight(WindowInsets.navigationBars))
     }
 }

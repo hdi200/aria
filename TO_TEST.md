@@ -12,6 +12,18 @@ individual fixture below. Physical Android camera quality, physical iPad/stylus,
 release legal-screen access and billing/account checks remain unverified.
 
 
+## Tablet Edit panel above the navigation buttons (December 16, Android tablets; BUG-063)
+
+With 3-button navigation, the bottom of the tablet Edit panel sat under the taskbar's back, home and recents buttons.
+
+- [ ] **Drum pad.** Android tablet in landscape, 3-button navigation. Open a score with a drum kit, Edit, select a drum
+  bar: Additional Percussion and Show more are above the buttons, and Show more opens the full list.
+- [ ] **Piano.** Select a note on a pitched staff: the whole keyboard and the Half step and Octave buttons are above the
+  buttons.
+- [ ] **Gesture navigation and upright.** Switch to gesture navigation, then turn the tablet upright: the panel sits just
+  above the handle or buttons, with no large gap.
+- [ ] **Phone.** On a phone the Edit panel and tool bar look as before.
+
 ## Lyrics button under the arrow (December 15, Android phones)
 
 On narrow phones (360 dp wide, such as the OPPO A38) the Text row's last button, Lyrics, is half hidden under the fading

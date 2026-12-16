@@ -278,6 +278,11 @@ struct ScoreReaderNoteEntrySurface: View {
                 }
             }
             .padding(.top, 14)
+            #if os(Android)
+            // The reader runs under the navigation bar or taskbar, and the tablet has no tool
+            // bar there to keep the panel's last row above it (BUG-063).
+            .androidNavigationBarSpaceBelow()
+            #endif
             .frame(maxWidth: .infinity)
             .scoreReaderRegularNoteEntryPanelBackground()
         }
