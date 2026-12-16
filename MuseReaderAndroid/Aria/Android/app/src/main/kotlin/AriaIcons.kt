@@ -40,8 +40,22 @@ internal object AriaIcons {
     val search = icon("search", 1.0f, "M15.5,14h-0.79l-0.28,-0.27C15.41,12.59 16,11.11 16,9.5 16,5.91 13.09,3 9.5,3S3,5.91 3,9.5 5.91,16 9.5,16c1.61,0 3.09,-0.59 4.23,-1.57l0.27,0.28v0.79l5,4.99L20.49,19l-4.99,-5zM9.5,14C7.01,14 5,11.99 5,9.5S7.01,5 9.5,5 14,7.01 14,9.5 11.99,14 9.5,14z")
     val tap = icon("tap", 1.0f, "M18.19,12.44l-3.24,-1.62c1.29,-1 2.12,-2.56 2.12,-4.32c0,-3.03 -2.47,-5.5 -5.5,-5.5s-5.5,2.47 -5.5,5.5c0,2.13 1.22,3.98 3,4.89v3.26c-2.15,-0.46 -2.02,-0.44 -2.26,-0.44c-0.53,0 -1.03,0.21 -1.41,0.59L4,16.22l5.09,5.09C9.52,21.75 10.12,22 10.74,22h6.3c0.98,0 1.81,-0.7 1.97,-1.67l0.8,-4.71C20.03,14.32 19.38,13.04 18.19,12.44zM17.84,15.29L17.04,20h-6.3c-0.09,0 -0.17,-0.04 -0.24,-0.1l-3.68,-3.68l4.25,0.89V6.5c0,-0.28 0.22,-0.5 0.5,-0.5c0.28,0 0.5,0.22 0.5,0.5v6h1.76l3.46,1.73C17.69,14.43 17.91,14.86 17.84,15.29zM8.07,6.5c0,-1.93 1.57,-3.5 3.5,-3.5s3.5,1.57 3.5,3.5c0,0.95 -0.38,1.81 -1,2.44V6.5c0,-1.38 -1.12,-2.5 -2.5,-2.5c-1.38,0 -2.5,1.12 -2.5,2.5v2.44C8.45,8.31 8.07,7.45 8.07,6.5z")
     val cross = icon("cross", 1.0f, "M19,6.41L17.59,5 12,10.59 6.41,5 5,6.41 10.59,12 5,17.59 6.41,19 12,13.41 17.59,19 19,17.59 13.41,12 19,6.41z")
+    val musicList = fitted("musicList", 3f, 6f, 22f, 20f, "M22,6h-5v8.18C16.69,14.07 16.35,14 16,14c-1.66,0 -3,1.34 -3,3s1.34,3 3,3s3,-1.34 3,-3V8h3V6zM15,6H3v2h12V6zM15,10H3v2h12V10zM11,14H3v2h8V14z")
+    val triangleUp = fitted("triangleUp", 7f, 9f, 17f, 14f, "M7,14l5,-5 5,5z")
+    val triangleDown = fitted("triangleDown", 7f, 10f, 17f, 15f, "M7,10l5,5 5,-5z")
+    val minus = icon("minus", 1.0f, "M7,11v2h10v-2L7,11zM12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM12,20c-4.41,0 -8,-3.59 -8,-8s3.59,-8 8,-8 8,3.59 8,8 -3.59,8 -8,8z")
+    val star = fitted("star", 2f, 2f, 22f, 21f, "M22,9.24l-7.19,-0.62L12,2 9.19,8.63 2,9.24l5.46,4.73L5.82,21 12,17.27 18.18,21l-1.63,-7.03L22,9.24zM12,15.4l-3.76,2.27 1,-4.28 -3.32,-2.88 4.38,-0.38L12,6.1l1.71,4.04 4.38,0.38 -3.32,2.88 1,4.28L12,15.4z")
 
     private fun icon(name: String, scale: Float, path: String) = ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f)
         .addGroup(pivotX = 12f, pivotY = 12f, scaleX = scale, scaleY = scale)
         .addPath(addPathNodes(path), fill = SolidColor(Color.Black)).clearGroup().build()
+
+    /** A path that doesn't fill its square: Skip centres it and makes its longer side the point size. */
+    private fun fitted(name: String, left: Float, top: Float, right: Float, bottom: Float, path: String): ImageVector {
+        val x = (left + right) / 2; val y = (top + bottom) / 2
+        val scale = 24 / 1.185f / maxOf(right - left, bottom - top)
+        return ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f)
+            .addGroup(pivotX = x, pivotY = y, scaleX = scale, scaleY = scale, translationX = 12 - x, translationY = 12 - y)
+            .addPath(addPathNodes(path), fill = SolidColor(Color.Black)).clearGroup().build()
+    }
 }

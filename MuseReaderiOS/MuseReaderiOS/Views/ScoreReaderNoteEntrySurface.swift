@@ -87,6 +87,8 @@ struct ScoreReaderNoteEntrySurface: View {
     #if os(Android)
     /// The phone's Note and Select panel (AriaNotePanel.kt).
     var kotlinPanel: AndroidKotlinView?
+    /// The tablet's panel, in pieces (AriaTabletPanel.kt).
+    var kotlinTablet: AndroidTabletPanel?
     @AppStorage("Aria.NoteEntry.MoreNotesExpanded") var moreNotesExpanded = false
     var heightAction: (CGFloat) -> Void = { _ in }
     #endif
@@ -122,9 +124,7 @@ struct ScoreReaderNoteEntrySurface: View {
         let flags = toolbar.kotlinFlags + [
             editingState.canUndo && !isBusy, editingState.canRedo && !isBusy, canNavigateSelection && !isBusy,
             keyboardEnabled, !editingState.noteInputEnabled && !isBusy, preferFlats, moreNotesExpanded]
-        var bits = 0
-        for (index, flag) in flags.enumerated() where flag { bits |= 1 << index }
-        let fields = ["\(bits)"] + toolbar.kotlinChoices
+        let fields = [AndroidKotlinView.bits(flags)] + toolbar.kotlinChoices
             + [activePitchClass.map(String.init) ?? "", activeMIDIPitch.map(String.init) ?? "",
                activeChordMIDIPitches.map(String.init).joined(separator: ",")]
         return fields.joined(separator: "\t")
@@ -170,9 +170,62 @@ struct ScoreReaderNoteEntrySurface: View {
             } else if let tool = portraitKeyboardToolbar.moreNotesItems.first(where: { $0.id == value })?.tool {
                 moreNoteToolAction(tool)
             }
+        case "half": Int(value).map(semitoneShiftAction)
+        case "octave": Int(value).map(octaveShiftAction)
+        case "mode":
+            guard let category = ScoreReaderToolCategory(rawValue: value) else { break }
+            if category == .notes {
+                selectedToolCategory = .notes
+                noteInputModeAction()
+            } else {
+                selectedToolCategory = .select
+                selectModeAction()
+                selectedToolCategory = category
+            }
         case "height": Double(value).map { heightAction(CGFloat($0)) }
         default: break
         }
+    }
+
+    // Tablets: the row of modes, Note and Select's tools, and the piano come from
+    // AriaTabletPanel.kt; a change to `regularBody`'s versions of them has to be made there too.
+
+    private func kotlinTabletTop(_ view: AndroidKotlinView) -> some View {
+        // Several measures selected: only the tools that apply to them.
+        let all = !isBusy && (!isMeasureSelection || isSingleMeasureSelection)
+        let active: ScoreReaderToolCategory = [.chord, .lyrics, .fingering].contains(selectedToolCategory) ? .text : selectedToolCategory
+        let state = [
+            AndroidKotlinView.bits([editingState.canUndo && !isBusy, editingState.canRedo && !isBusy, canNavigateSelection && !isBusy,
+                                    hasSelection && !isBusy, !isBusy]),
+            "\(editingState.currentVoice)", active.rawValue,
+            [all, !isBusy, !isBusy, all, !isBusy, !isBusy, !isBusy].map { $0 ? "1" : "0" }.joined()]
+        let composer = view.composer(state: state.joined(separator: "\t"), labels: {
+            (["Undo", "Redo", "Select Previous", "Select Next", "Delete Selection"].map { AriaStrings.text($0) }
+                + [AriaStrings.text("Voice {0}", "{0}")]
+                + ["Note\nEntry", "toolbar.short.select", "Repeats", "Text", "Expression", "Layout", "More"].map { AriaStrings.text($0) })
+                .joined(separator: "\t").replacingOccurrences(of: "\n", with: "\u{1F}")
+        }, event: kotlinPanelEvent)
+        return ComposeView { composer }
+    }
+
+    private func kotlinTabletTools(_ view: AndroidKotlinView) -> some View {
+        let toolbar = portraitKeyboardToolbar
+        let state = [AndroidKotlinView.bits(toolbar.kotlinFlags + [moreNotesExpanded])] + toolbar.kotlinChoices
+        let composer = view.composer(state: state.joined(separator: "\t"), labels: {
+            ScoreReaderKeyboardContextToolbar.kotlinTabletLabels(more: toolbar.moreNotesItems)
+        }, event: kotlinPanelEvent)
+        return ComposeView { composer }
+    }
+
+    private func kotlinTabletKeys(_ view: AndroidKotlinView) -> some View {
+        let state = [
+            AndroidKotlinView.bits([keyboardEnabled, !editingState.noteInputEnabled && !isBusy, preferFlats, pitchEditEnabled && !isBusy]),
+            activePitchClass.map(String.init) ?? "", activeMIDIPitch.map(String.init) ?? "",
+            activeChordMIDIPitches.map(String.init).joined(separator: ",")]
+        let composer = view.composer(state: state.joined(separator: "\t"), labels: {
+            [AriaStrings.text("Half step"), AriaStrings.text("Octave")].joined(separator: "\t")
+        }, event: kotlinPanelEvent)
+        return ComposeView { composer }
     }
     #endif
 
@@ -213,11 +266,7 @@ struct ScoreReaderNoteEntrySurface: View {
 
             VStack(spacing: 8) {
                 #if os(Android)
-                if usesTightTopMenu {
-                    tightTopMenu
-                } else {
-                    sideBySideTopMenu
-                }
+                if let kotlinTablet { kotlinTabletTop(kotlinTablet.top) }
                 #else
                 sideBySideTopMenu
                 #endif
@@ -252,53 +301,6 @@ struct ScoreReaderNoteEntrySurface: View {
         }
         .padding(.horizontal, 24)
     }
-
-    #if os(Android)
-    /// Android tablets in portrait: iOS fits the mode toolbar and its side controls on one
-    /// row by shrinking the tab labels, which Android doesn't. Here the side controls take
-    /// their natural width and the tabs are narrower.
-    private var usesTightTopMenu: Bool {
-        UIScreen.main.bounds.width < 1000
-    }
-
-    private var tightTopMenu: some View {
-        HStack(spacing: 6) {
-            HStack(spacing: 4) {
-                voiceSelector
-                undoRedoControls
-            }
-            .fixedSize()
-
-            Spacer(minLength: 0)
-
-            ScoreReaderModeToolbar(
-                isBusy: isBusy,
-                selectedToolCategory: $selectedToolCategory,
-                selectModeAction: {
-                    selectedToolCategory = .select
-                    selectModeAction()
-                },
-                noteInputModeAction: {
-                    selectedToolCategory = .notes
-                    noteInputModeAction()
-                },
-                isMeasureSelection: isMeasureSelection,
-                isSingleMeasureSelection: isSingleMeasureSelection,
-                isTight: true
-            )
-            .fixedSize()
-
-            Spacer(minLength: 0)
-
-            HStack(spacing: 4) {
-                previousNextControls
-                globalDeleteButton
-            }
-            .fixedSize()
-        }
-        .padding(.horizontal, 12)
-    }
-    #endif
 
     private var globalDeleteButton: some View {
         Button(action: deleteSelectionAction) {
@@ -483,7 +485,11 @@ struct ScoreReaderNoteEntrySurface: View {
                 .padding(.horizontal, 24)
                 .padding(.bottom, 18)
         } else {
+            #if os(Android)
+            if let kotlinTablet { kotlinTabletKeys(kotlinTablet.keys) }
+            #else
             pianoKeyboardRow
+            #endif
         }
     }
 
@@ -901,30 +907,42 @@ struct ScoreReaderNoteEntrySurface: View {
             .padding(.horizontal, 52)
 
         case .notes, .select:
-            ScoreReaderKeyboardContextToolbar(
-                editingState: editingState,
-                pendingPitchClass: pendingPitchClass,
-                pendingAccidentalKind: pendingAccidentalKind,
-                isBusy: isBusy,
-                applyDurationAction: applyDurationAction,
-                toggleDotAction: toggleDotAction,
-                toggleRestAction: toggleRestAction,
-                deleteSelectionAction: deleteSelectionAction,
-                toggleTieAction: toggleTieAction,
-                addTupletAction: addTupletAction,
-                stackedChordInputEnabled: stackedChordInputEnabled,
-                toggleStackedChordInputAction: toggleStackedChordInputAction,
-                setPitchClassAction: setPitchClassAction,
-                prepareAccidentalAction: prepareAccidentalAction,
-                changeAccidentalAction: changeAccidentalAction,
-                preferFlats: $preferFlats,
-                moreNoteToolAction: moreNoteToolAction,
-                setCurrentVoiceAction: setCurrentVoiceAction,
-                drumAddMode: showsDrumPad ? drumAddMode : nil,
-                tapDrumAddAction: tapDrumAddAction
-            )
-            .padding(.horizontal, 52)
+            #if os(Android)
+            if let kotlinTablet, !showsDrumPad {
+                kotlinTabletTools(kotlinTablet.tools)
+            } else {
+                regularKeyboardToolbar
+            }
+            #else
+            regularKeyboardToolbar
+            #endif
         }
+    }
+
+    private var regularKeyboardToolbar: some View {
+        ScoreReaderKeyboardContextToolbar(
+            editingState: editingState,
+            pendingPitchClass: pendingPitchClass,
+            pendingAccidentalKind: pendingAccidentalKind,
+            isBusy: isBusy,
+            applyDurationAction: applyDurationAction,
+            toggleDotAction: toggleDotAction,
+            toggleRestAction: toggleRestAction,
+            deleteSelectionAction: deleteSelectionAction,
+            toggleTieAction: toggleTieAction,
+            addTupletAction: addTupletAction,
+            stackedChordInputEnabled: stackedChordInputEnabled,
+            toggleStackedChordInputAction: toggleStackedChordInputAction,
+            setPitchClassAction: setPitchClassAction,
+            prepareAccidentalAction: prepareAccidentalAction,
+            changeAccidentalAction: changeAccidentalAction,
+            preferFlats: $preferFlats,
+            moreNoteToolAction: moreNoteToolAction,
+            setCurrentVoiceAction: setCurrentVoiceAction,
+            drumAddMode: showsDrumPad ? drumAddMode : nil,
+            tapDrumAddAction: tapDrumAddAction
+        )
+        .padding(.horizontal, 52)
     }
 
     @ViewBuilder

@@ -934,7 +934,7 @@ struct ScoreReaderKeyboardContextToolbar: View {
     }
 
     #if os(Android)
-    /// What this toolbar shows, in the order AriaNotePanel.kt reads it.
+    /// What this toolbar shows, in the order AriaNotePanel.kt and AriaTabletPanel.kt read it.
     var kotlinFlags: [Bool] {
         [canUseRhythmTools, selectedIsDotted, canEditPitch, stackedChordInputEnabled, canUseStackedChordInput,
          editingState.selection?.isTiedForward == true, canAddToSelectedNote, selectedIsRest,
@@ -950,6 +950,19 @@ struct ScoreReaderKeyboardContextToolbar: View {
         case nil: accidental = ""
         }
         return ["\(selectedDuration.rawValue)", accidental, "\(editingState.currentVoice)"]
+    }
+
+    /// The names and signs AriaTabletPanel.kt shows, in its note tools and the strip beside the page.
+    static func kotlinTabletLabels(more: [ScoreReaderMoreNotesItem] = []) -> String {
+        var lines = [["S"] + ["Dot", "Rest", "Tie", "Tuplet", "Flat", "Natural", "Sharp", "More note options",
+                              "Hide more note options", "Build chord"].map { AriaStrings.text($0) }]
+        lines += ScoreNoteDuration.toolbarDurations.map { ["D", "\($0.rawValue)", $0.bravuraTextGlyph, $0.noteEntryTitle] }
+        lines += ScoreReaderTupletPreset.allCases.map { ["T", "\($0.count)", $0.title] }
+        lines += more.map { item in
+            ["M", item.id, item.glyph, item.title, "\(CGFloat(item.glyph.count > 1 ? 21 : 25) * item.glyphScale)", "\(item.glyphOffset)"]
+                + item.menu.flatMap { [$0.key, $0.title] }
+        }
+        return lines.map { $0.joined(separator: "\t") }.joined(separator: "\n")
     }
     #endif
 

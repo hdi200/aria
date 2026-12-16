@@ -5,8 +5,9 @@ import SkipFuse
 import SkipBridge
 import SwiftJNI
 
-/// Shows a screen part written in Kotlin (AriaNotePanel.kt, AriaInstrumentPicker.kt) inside a
-/// shared view, for the few places where Skip's translated SwiftUI is too slow on phones.
+/// Shows a screen part written in Kotlin (AriaNotePanel.kt, AriaTabletPanel.kt,
+/// AriaInstrumentPicker.kt) inside a shared view, for the few places where Skip's translated
+/// SwiftUI is too slow.
 ///
 /// Swift stays in charge: it describes what to show as one line of text, and the Kotlin view
 /// sends taps back as events. Keep the holder in `@State`, so the Kotlin view is made once, and
@@ -20,6 +21,11 @@ final class AndroidKotlinView {
     private var composer: AnyDynamicObject?
     private var shown = ""
     private var event: @MainActor ([String]) -> Void = { _ in }
+
+    /// Yes-or-no values as one number, for a `state`: the first is bit 0.
+    static func bits(_ flags: [Bool]) -> String {
+        "\(flags.enumerated().reduce(0) { $1.element ? $0 | 1 << $1.offset : $0 })"
+    }
 
     init(_ name: String) {
         type = try! JClass(name: "aria/skip/\(name)")
@@ -51,5 +57,14 @@ final class AndroidKotlinView {
             return composer!
         }
     }
+}
+
+/// The tablet's Edit panel (AriaTabletPanel.kt): each piece updates on its own.
+@MainActor
+struct AndroidTabletPanel {
+    let top = AndroidKotlinView("AriaTabletTop")
+    let tools = AndroidKotlinView("AriaTabletTools")
+    let keys = AndroidKotlinView("AriaTabletKeys")
+    let strip = AndroidKotlinView("AriaNoteStrip")
 }
 #endif

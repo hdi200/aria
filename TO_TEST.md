@@ -12,9 +12,20 @@ individual fixture below. Physical Android camera quality, physical iPad/stylus,
 release legal-screen access and billing/account checks remain unverified.
 
 
+## Kotlin Edit panel and instrument picker on tablets (December 15)
+
+Android tablets now show Kotlin versions too (`MuseReaderAndroid/IOS_CHANGES.md` #179).
+
+- [ ] Android tablet, both ways up: the Edit panel, the floating strip and the instrument card look as before.
+- [ ] Android tablet: enter a few bars of real music, using the strip, the note tools, More Notes, the voice button, chords, and the half step and octave arrows.
+- [ ] Android tablet: slide the piano to both ends. Tap a drum staff and back. Open Repeats, Text, Expression, Layout and More.
+- [ ] Android tablet: add, search, remove and drag to reorder instruments, in a new score and in an open score. "Remove Instrument?" still asks first.
+- [ ] Android phone: the piano and the instrument picker still work (they share code with the tablet now).
+- [ ] iPad: the Edit panel, the floating strip's flat, natural and sharp, and the instrument card work as before.
+
 ## Kotlin Edit panel and instrument picker (December 15)
 
-Android phones show new Kotlin versions; iOS and tablets keep the Swift ones (`MuseReaderAndroid/IOS_CHANGES.md` #178).
+Android phones show new Kotlin versions; iOS keeps the Swift ones (`MuseReaderAndroid/IOS_CHANGES.md` #178).
 
 - [ ] iPhone and iPad: the Edit panel slides in and out as before, the score is not covered by it, and every button in Note and Select works.
 - [ ] iPhone and iPad: New Score > Add Instrument, and Add/Remove Instrument on an open score: add, reorder, remove. "Remove Instrument?" still asks first.
@@ -23,7 +34,6 @@ Android phones show new Kotlin versions; iOS and tablets keep the Swift ones (`M
 - [ ] Android phone with a MIDI keyboard: the played keys light up and the piano follows them.
 - [ ] Android phone: tap a drum staff. The drum pad appears; tap a normal staff and the piano is back.
 - [ ] Android phone with TalkBack: every panel button, the picker's rows and the remove buttons are read out and work. (The piano keys were never readable.)
-- [ ] Android tablet: the Edit panel and picker are unchanged.
 
 ## Edit button and note strip (December 15)
 
