@@ -70,6 +70,7 @@ Jetpack Compose). Only the edges differ:
 - **Apple frameworks:** stand-ins with the same API in `Aria/Sources/AndroidShims/`.
 - **Platform features** (files, sharing, billing, MIDI, video): Kotlin in `Aria/Android/app/src/main/kotlin/`.
 - **Android-only behaviour in shared files** goes behind `#if os(Android)`.
+- **Four screens are drawn twice, for speed:** the Edit note panel and tool bar (`AriaNotePanel.kt` on phones, `AriaTabletPanel.kt` on tablets), their piano (`AriaPiano.kt`) and the instrument picker (`AriaInstrumentPicker.kt`) are Kotlin on Android. Swift still does every edit; the Kotlin only draws and reports taps. A change to how these look on iOS (`ScoreReaderNoteEntrySurface`, `ScoreReaderModeToolbar`, the floating palette's `noteTools`, `AddInstrumentSheet`) has to be made in the Kotlin file too. Comments on those Swift views name the file. Don't add more screens to this list without a measured reason.
 
 Details, and Skip's quirks, are in [MuseReaderAndroid/AGENTS.md](MuseReaderAndroid/AGENTS.md).
 
