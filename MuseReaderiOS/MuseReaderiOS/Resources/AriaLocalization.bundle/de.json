@@ -1186,7 +1186,7 @@
   "Your photo": "Dein Foto",
   "Your score will open automatically when scanning finishes.": "Deine Partitur öffnet sich automatisch, wenn das Scannen fertig ist.",
   "You’ve Reached Your Free Library Limit": "Limit der kostenlosen Bibliothek erreicht",
-  "androidSpeedNotice.message": "Hallo! Ich wollte dir kurz Bescheid geben: In das Bearbeiten auf Android ist viel Arbeit geflossen, damit es schneller wird. Auf manchen Handys war es eindeutig zu langsam, mit einer Pause nach dem Tippen auf „Bearbeiten“ und kleinen Hängern beim Eingeben von Noten.\n\nDas sollte sich jetzt viel besser anfühlen, und die Regler im Mixer laufen auch flüssiger! Wenn sich noch etwas langsam anfühlt, sag mir Bescheid.\n\nDanke, dass du Aria nutzt!",
+  "androidSpeedNotice.message": "Hallo! Ich wollte dir kurz Bescheid geben: In das Bearbeiten auf Android ist viel Arbeit geflossen, damit es schneller wird. Auf manchen Geräten war es eindeutig zu langsam, mit einer Pause nach dem Tippen auf „Bearbeiten“ und kleinen Hängern beim Eingeben von Noten.\n\nDas sollte sich jetzt viel besser anfühlen, und die Regler im Mixer laufen auch flüssiger! Wenn sich noch etwas langsam anfühlt, sag mir Bescheid.\n\nDanke, dass du Aria nutzt!",
   "androidSpeedNotice.title": "Bearbeiten sollte sich jetzt schneller anfühlen!",
   "canvas.measureCount.few": "{0} Takte",
   "canvas.measureCount.many": "{0} Takte",

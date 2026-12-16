@@ -1186,7 +1186,7 @@
   "Your photo": "Twoje zdjęcie",
   "Your score will open automatically when scanning finishes.": "Partytura otworzy się automatycznie po zakończeniu skanowania.",
   "You’ve Reached Your Free Library Limit": "Osiągnięto limit darmowej biblioteki",
-  "androidSpeedNotice.message": "Cześć! Krótka informacja: włożono dużo pracy w przyspieszenie edycji na Androidzie. Na niektórych telefonach działała zdecydowanie za wolno: po dotknięciu Edytuj była przerwa, a podczas dodawania nut pojawiały się małe przycięcia.\n\nTeraz powinno działać dużo lepiej, a suwaki w mikserze są też płynniejsze! Jeśli coś nadal działa wolno, daj mi znać.\n\nDziękuję, że korzystasz z Aria!",
+  "androidSpeedNotice.message": "Cześć! Krótka informacja: włożono dużo pracy w przyspieszenie edycji na Androidzie. Na niektórych urządzeniach działała zdecydowanie za wolno: po dotknięciu Edytuj była przerwa, a podczas dodawania nut pojawiały się małe przycięcia.\n\nTeraz powinno działać dużo lepiej, a suwaki w mikserze są też płynniejsze! Jeśli coś nadal działa wolno, daj mi znać.\n\nDziękuję, że korzystasz z Aria!",
   "androidSpeedNotice.title": "Edycja powinna teraz działać szybciej!",
   "canvas.measureCount.few": "{0} takty",
   "canvas.measureCount.many": "{0} taktów",
