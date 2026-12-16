@@ -60,8 +60,8 @@ struct AndroidEditingFixNoticeStore {
 /// Aria before it. New installs have nothing to compare with, so they aren't told.
 struct AndroidSpeedNoticeStore {
     static let seenKey = "AndroidSpeedNotice.seen"
-    /// Installs from before December 16, 2026 (12:00 AM Eastern).
-    static let releaseDate = Date(timeIntervalSince1970: 1_797_397_200)
+    /// Installs from before December 17, 2026 (12:00 AM Eastern).
+    static let releaseDate = Date(timeIntervalSince1970: 1_797_483_600)
 
     private let userDefaults: UserDefaults
 

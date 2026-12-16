@@ -27,7 +27,7 @@ On narrow phones (360 dp wide, such as the OPPO A38) the Text row's last button,
 
 The one-time Android 1.6.4 message now comes from the catalogs (`androidSpeedNotice.title` and
 `.message`). It shows once, in the library, to installs from before `releaseDate` in
-`AndroidEditingFixNotice.swift` (December 16, 2026); move that date if 1.6.4 ships later.
+`AndroidEditingFixNotice.swift` (December 17, 2026, 12:00 AM Eastern).
 
 - [ ] **English, phone and tablet.** On an install older than the release date, open Aria: the
   pop-up shows the owner's wording in three paragraphs, with Done. Close it and reopen Aria: it
