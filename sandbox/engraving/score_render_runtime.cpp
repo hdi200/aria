@@ -5661,6 +5661,15 @@ msr::render::ScoreEditState makeEditState(const mu::engraving::Score* score, con
                 editState.activeDrumPitch = mu::engraving::toNote(selected)->pitch();
             }
         }
+    } else if (score->selection().isRange() && score->selection().staffEnd() == score->selection().staffStart() + 1) {
+        // Bars selected on one staff whose first selected item has no note or rest, such as the
+        // tempo marking in bar 1 of a new score: the staff itself decides.
+        const mu::engraving::Staff* staff = score->staff(score->selection().staffStart());
+        const mu::engraving::Fraction tick = score->selection().tickStart();
+        editState.activeStaffIsPercussion = staff && staff->isDrumStaff(tick);
+        if (editState.activeStaffIsPercussion) {
+            fillDrumPads(editState, drumsetForStaff(staff, tick));
+        }
     }
     if (!editState.activeStaffIsPercussion && score->nstaves() > 0) {
         // A score or part with only drum staves (a drum part) shows the drum pad before anything
