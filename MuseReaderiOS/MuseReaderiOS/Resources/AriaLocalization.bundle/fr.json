@@ -1186,7 +1186,7 @@
   "Your photo": "Votre photo",
   "Your score will open automatically when scanning finishes.": "Votre partition s’ouvrira automatiquement à la fin de la numérisation.",
   "You’ve Reached Your Free Library Limit": "Vous avez atteint la limite de la bibliothèque gratuite",
-  "androidSpeedNotice.message": "Bonjour ! Je voulais simplement vous dire que beaucoup de travail a été fait pour accélérer la modification sur Android. C’était clairement trop lent sur certains téléphones, avec une pause après avoir touché « Modifier » et de petits blocages pendant l’ajout de notes.\n\nÇa devrait être bien plus fluide maintenant, et les curseurs de la table de mixage aussi ! Si quelque chose vous semble encore lent, dites-le-moi.\n\nMerci d’utiliser Aria !",
+  "androidSpeedNotice.message": "Bonjour ! Je voulais simplement vous dire que beaucoup de travail a été fait pour accélérer la modification sur Android. C’était clairement trop lent sur certains appareils, avec une pause après avoir touché « Modifier » et de petits blocages pendant l’ajout de notes.\n\nÇa devrait être bien plus fluide maintenant, et les curseurs de la table de mixage aussi ! Si quelque chose vous semble encore lent, dites-le-moi.\n\nMerci d’utiliser Aria !",
   "androidSpeedNotice.title": "Modifier vos partitions devrait maintenant être plus rapide !",
   "canvas.measureCount.few": "{0} mesures",
   "canvas.measureCount.many": "{0} mesures",

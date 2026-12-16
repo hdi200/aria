@@ -1186,7 +1186,7 @@
   "Your photo": "Vaše fotografie",
   "Your score will open automatically when scanning finishes.": "Zápis se otevře automaticky po dokončení skenování.",
   "You’ve Reached Your Free Library Limit": "Dosáhli jste limitu bezplatné knihovny",
-  "androidSpeedNotice.message": "Dobrý den! Jen dávám vědět, že se hodně pracovalo na zrychlení úprav na Androidu. Na některých telefonech to bylo opravdu příliš pomalé: po klepnutí na Upravit přišla pauza a při přidávání not se aplikace na chvilku zasekávala.\n\nTeď by to mělo být mnohem lepší a posuvníky v mixážním pultu jsou také plynulejší! Pokud vám ještě něco připadá pomalé, dejte mi vědět.\n\nDěkuji, že používáte aplikaci Aria!",
+  "androidSpeedNotice.message": "Dobrý den! Jen dávám vědět, že se hodně pracovalo na zrychlení úprav na Androidu. Na některých zařízeních to bylo opravdu příliš pomalé: po klepnutí na Upravit přišla pauza a při přidávání not se aplikace na chvilku zasekávala.\n\nTeď by to mělo být mnohem lepší a posuvníky v mixážním pultu jsou také plynulejší! Pokud vám ještě něco připadá pomalé, dejte mi vědět.\n\nDěkuji, že používáte aplikaci Aria!",
   "androidSpeedNotice.title": "Úpravy by teď měly být rychlejší!",
   "canvas.measureCount.few": "{0} takty",
   "canvas.measureCount.many": "{0} taktů",

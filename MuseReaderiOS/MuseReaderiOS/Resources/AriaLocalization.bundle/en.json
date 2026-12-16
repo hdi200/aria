@@ -1186,7 +1186,7 @@
   "Your photo": "Your photo",
   "Your score will open automatically when scanning finishes.": "Your score will open automatically when scanning finishes.",
   "You’ve Reached Your Free Library Limit": "You’ve Reached Your Free Library Limit",
-  "androidSpeedNotice.message": "Hey! Just letting you know a lot of work has gone into speeding up editing on Android. It was definitely too slow on some phones, with a pause when you tapped Edit and little freezes while adding notes.\n\nThat should feel way better now, and the mixer sliders are smoother too! If anything still feels slow, let me know.\n\nThanks for using Aria!",
+  "androidSpeedNotice.message": "Hey! Just letting you know a lot of work has gone into speeding up editing on Android. It was definitely too slow on some devices, with a pause when you tapped Edit and little freezes while adding notes.\n\nThat should feel way better now, and the mixer sliders are smoother too! If anything still feels slow, let me know.\n\nThanks for using Aria!",
   "androidSpeedNotice.title": "Editing should feel faster now!",
   "canvas.measureCount.few": "{0} measures",
   "canvas.measureCount.many": "{0} measures",
