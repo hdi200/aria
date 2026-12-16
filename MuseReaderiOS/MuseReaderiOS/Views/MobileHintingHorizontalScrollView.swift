@@ -72,9 +72,13 @@ struct MobileHintingHorizontalScrollView<Content: View>: View {
         }
         .overlay(alignment: .trailing) {
             #if os(Android)
+            // Skip lets a tap through a non-hit-testing view only to the views beside it, so the
+            // wrapper must pass taps too: otherwise a half-hidden button under the arrow (Lyrics
+            // on a 360 dp phone) can't be tapped.
             AndroidReaderObservationScope {
                 MobileHorizontalScrollOverflowHint(metrics: metrics, hintHeight: hintHeight, hintTint: hintTint)
             }
+            .allowsHitTesting(false)
             #else
             MobileHorizontalScrollOverflowHint(metrics: metrics, hintHeight: hintHeight, hintTint: hintTint)
             #endif

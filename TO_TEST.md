@@ -12,6 +12,17 @@ individual fixture below. Physical Android camera quality, physical iPad/stylus,
 release legal-screen access and billing/account checks remain unverified.
 
 
+## Lyrics button under the arrow (December 15, Android phones)
+
+On narrow phones (360 dp wide, such as the OPPO A38) the Text row's last button, Lyrics, is half hidden under the fading
+"more" arrow at the right edge. In the 1.6.4 candidate a tap there did nothing; 1.6.3 opened Lyrics.
+
+- [ ] **Narrow phone.** Edit, select a note, Text: tap the half-visible Lyrics under the arrow. The Lyrics panel opens with
+  the keyboard up. Type a few syllables with Space between them: they land under the notes.
+- [ ] **Other strips with the arrow** (the Note row's more tools, Expr, Layout, More): a button half under the arrow opens.
+  Swiping the strip still scrolls it, and the arrow fades after the first swipe.
+- [ ] **iOS unchanged.**
+
 ## "Editing should feel faster now!" message in 12 languages (December 15, Android)
 
 The one-time Android 1.6.4 message now comes from the catalogs (`androidSpeedNotice.title` and
