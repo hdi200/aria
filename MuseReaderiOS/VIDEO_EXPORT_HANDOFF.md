@@ -272,9 +272,9 @@ handoff's Mac render times describe the previous pipeline, not this implementati
 
 ## Commit state
 
-- `1e7b499770` — Improve scrolling score video and add photo backdrop.
-- `a05ec9a244` — "latest", includes the score title-font changes among other work.
-- `56b9f5ec5f` — Fade video cursor glow beyond notation bounds (current HEAD).
+- `a2515d6f63` — Improve scrolling score video and add photo backdrop.
+- `1f9e27a4fa` — "latest", includes the score title-font changes among other work.
+- `a2eb7cff5a` — Fade video cursor glow beyond notation bounds (current HEAD).
 - **Uncommitted:** dedicated video sheet, parent integration, GPU/static-layer
   cache, audio prefetch/cancellation, native mix-only API, new checks, and this
   updated handoff. Do not treat these as already included in HEAD.

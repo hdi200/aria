@@ -5,7 +5,7 @@ Do not commit this file (it has local paths).
 ## Where things are
 
 - Worktree: `../MuseScore-percussion` (beside this checkout), branch `percussion-entry`. Main checkout is untouched; other sessions use it, so don't switch its branch.
-- Committed: `3863a07d06` "Enter drums from a drum pad on percussion staves (first pass)". Not pushed, not merged.
+- Committed: `432d670f19` "Enter drums from a drum pad on percussion staves (first pass)". Not pushed, not merged.
 - `MuseReaderiOS/Aria.xcodeproj/project.pbxproj` has a local-only change pointing the simulator engine build at its own temp folder, `musescore-score-render-core-simulator-percussion`. **Never commit it**; `git checkout` it before merging.
 - Demo score, screenshots and the generator script are in the main checkout's git-ignored `promo/percussion-entry/`.
 
@@ -15,7 +15,7 @@ Do not commit this file (it has local paths).
 - Engine `insertDrumNotesAtCursor(pitches, addToCurrentChord)` in `sandbox/engraving/score_render_edit_commands.cpp`: each drum goes to its drum-set voice. Drums struck together become one chord per voice at the same beat. Chord mode adds to the selected or last beat. The edit state carries `drumPads` and `activeDrumPitch`.
 - Rest entry, staff taps and the tap preview work on drum staves. Drum notes report no accidental.
 
-## Second commit: 2897346460 (November 25, evening)
+## Second commit: 5969c57df6 (November 25, evening)
 
 "Drum pad: add to the selected beat, keep the cursor moving". Not pushed, not merged.
 

@@ -2,7 +2,7 @@
 
 Untracked working note. Paths are repo-relative.
 
-**November 26: all fixes below are committed in `d1160b27d3`.** Rechecked before committing: layout
+**November 26: all fixes below are committed in `fdaf930583`.** Rechecked before committing: layout
 842/842, live drawing 376/380 (same four), fuzz seed 29 render mode 0 crashes, plain mode 1 crash
 (mmrest-25-systemLock, open, below). Left to do: the owner's decision on mmrest-25, and rebuilding
 the iOS render core and the Android engine before the next release. Delete this file after that.
@@ -14,11 +14,11 @@ Read `AGENTS.md`, `sandbox/engraving/compat/README.md` and `sandbox/engraving/co
 
 ## Already committed
 
-- `9c5b9f4d08` iPad Pencil crash (BUG-033, another session's fix).
-- `5dd56b1c72` Score details crash, BUG-034 time-signature runaway, fuzz page drawing
+- `2c6992c10d` iPad Pencil crash (BUG-033, another session's fix).
+- `f9b10a63a4` Score details crash, BUG-034 time-signature runaway, fuzz page drawing
   (`ARIA_FUZZ_RENDER=1`) and the fuzz memory cap (`fuzz_edits.py --max-memory`).
-- `fb3a31899b` Android keeps unchanged bundled files across updates.
-- The owner then committed `2d3dd5b254` (release prep iOS 7.7.2 (19), Android 1.4.2 (30)).
+- `233a62d170` Android keeps unchanged bundled files across updates.
+- The owner then committed `3758bd5c66` (release prep iOS 7.7.2 (19), Android 1.4.2 (30)).
   The fixes below are **not** in that release.
 
 ## Uncommitted in the working tree (all verified, not yet committed)

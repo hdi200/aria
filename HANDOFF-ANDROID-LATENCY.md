@@ -3,16 +3,16 @@
 Do not commit this file (local notes).
 
 > **Out of date (checked December 14).** The busy-flag decision below was made and shipped:
-> `6cd285c9fa` (Nov 28, in 1.5.2) dims the controls only after 200 ms on Android. Step 2 is
-> done for the mode bar, palette, duration row, undo/redo and arrows (`f747386bf9`, Dec 7, in
+> `371e6a4671` (Nov 28, in 1.5.2) dims the controls only after 200 ms on Android. Step 2 is
+> done for the mode bar, palette, duration row, undo/redo and arrows (`e2b130a9f1`, Dec 7, in
 > 1.6.1), but not for the top bar (`ScoreReaderChromeBar`). For the current status, see
 > `HANDOFF-SLUR-UPDATE-PERF.md` ("ANR review").
 
 ## Done and committed (nothing pushed)
 
-- `539613ae72`: shape shadows, JNI ID cache, baseline profile, autosave skip. Galaxy A35 note tap
+- `6a257f9000`: shape shadows, JNI ID cache, baseline profile, autosave skip. Galaxy A35 note tap
   → note on screen 728 → 497 ms cold, 606 → 421 ms warm.
-- `00300ab56d`: page bitmap started straight from the engine result
+- `64db5d2d10`: page bitmap started straight from the engine result
   (`renderPageForDisplay`, `AndroidEarlyPageRaster`) + `ariaAndroidReuse` on palette buttons and
   mode-bar labels. 464 → 396 ms cold (−15%), 431 → 356 ms warm (−17%). Button reuse alone saved
   only ~7% main-thread frame time; the early page gave the gain.
@@ -68,7 +68,7 @@ disabled button (queued ones then run, guarded ones are ignored as before).
    rotation, Duo pose); skip sections that animate.
 3. Rebuild the trace APK, re-run, confirm the rebuild counts drop.
 4. Normal profileable build (no `-PariaComposeTrace`), A35 before/after/before/after with
-   `tools/lat-run.sh` ("before" = `latency-ab/pass2-apk/`, commit `00300ab56d`), then one low-end
+   `tools/lat-run.sh` ("before" = `latency-ab/pass2-apk/`, commit `64db5d2d10`), then one low-end
    (e.g. Moto G Play `fogona/34`) and one high-end phone, each needing its own tap coordinates.
 5. iOS typecheck (baseline 0 errors / 72 warnings), screenshot comparison, `TO_TEST.md` steps,
    docs, commit with numbers (no Claude co-author line, no `/Users` paths).

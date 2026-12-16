@@ -34,13 +34,13 @@ copy; when releasing, resolve from the real URL again.
 
 - Aria `main` now pins public **ScannerCore 0.1.24** (`c474e9659ab9bdda51775cb647e58cb441c69a43`) on iOS and
   Android, with the legal screen, `ScoreScanner-NOTICE.txt` and both `THIRD_PARTY_NOTICES.md` pointing at
-  `tree/0.1.24`. Commit **bf94df5b90**, pushed to `hdi200/aria` (`ce89f6c467` and `608165232d` were already on
+  `tree/0.1.24`. Commit **bf94df5b90**, pushed to `hdi200/aria` (`48cf412a27` and `47023c36b5` were already on
   `origin/main`, despite the notes below saying local only). Both apps resolved 0.1.24 from GitHub; no Aria build or
   typecheck was run for this two-string legal-screen change.
 - 0.1.24 reads a hymn's deeper verses, drops staff text that repeats a lyric line, and reads "D7/4" as D7sus4.
 - ScoreScanner's standalone app moved to a private repository, and `hdi200/ScoreScanner`'s history was rewritten
   without it. Every tag kept the same ScannerCore source under a new commit ID: 0.1.23 is now `d22855b`, and
-  `d14c2a2` (pinned by `ce89f6c467`) no longer exists, so that older Aria commit no longer resolves from a clean clone.
+  `d14c2a2` (pinned by `48cf412a27`) no longer exists, so that older Aria commit no longer resolves from a clean clone.
 - **The validated iOS 7.7.0 (17) and Android 1.4.0 (28) artifacts below contain 0.1.23** and show 0.1.23 links.
   Build again from `bf94df5b90` before submitting, then scan the hymn on the phone. If the existing artifacts are
   shipped instead, publish their source pinned to the new 0.1.23 (`d22855b`), not `bf94df5b90`.
@@ -48,7 +48,7 @@ copy; when releasing, resolve from the real URL again.
 
 ## Current prepared update — November 19, 2026
 
-Source committed locally as **ce89f6c467**. Both apps now resolve public
+Source committed locally as **48cf412a27**. Both apps now resolve public
 **ScannerCore 0.1.23** (`d14c2a2dbbda5c1e4aad98c1ba20dc51be5b5ce0`).
 **iOS 7.7.0 (17)** archive/IPA and **Android 1.4.0 (28)** AAB are built and
 validated. The new iOS build includes the native editing crash fixes and the loop

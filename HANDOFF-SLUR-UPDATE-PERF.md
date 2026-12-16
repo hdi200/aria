@@ -7,9 +7,9 @@ pushed.
 
 | Commit | What |
 |---|---|
-| `b6981579a4` | Engine: slurs left on removed or freed chords (BUG-059) |
-| `a0f34d9b16` | Update banner, Play native symbols, Android engine start off the main thread |
-| `6e959e5ecc` | Android: reader and edit-mode panel shadows drawn as shapes |
+| `07c8e43aaf` | Engine: slurs left on removed or freed chords (BUG-059) |
+| `43b879fe59` | Update banner, Play native symbols, Android engine start off the main thread |
+| `621b1a7be3` | Android: reader and edit-mode panel shadows drawn as shapes |
 
 - **Slur crash (BUG-059): done.** Three engine patches: `removeChordRest` (edit.cpp),
   `Spanner::setStartElement`/`setEndElement` leave the old chord's list (spanner.cpp), and the
@@ -54,7 +54,7 @@ pushed.
 
 ### Done in the third session (December 14)
 
-- Pushed `engine-4.7.8` and `main` (`29617ea996`).
+- Pushed `engine-4.7.8` and `main` (`c7cbe69622`).
 - **Android engine rebuilt** with the slur fix and the save check below.
   - All 133 engine functions `libAriaSkip.so` needs are defined in the APK.
   - A profileable release launches and opens Goldberg on the Medium_Tablet emulator.
@@ -151,9 +151,9 @@ of about 1,000 sessions (0.87%). 1.6.3: 1 of about 200 (0.52%, too few sessions 
   4 GB): the same work the edit-latency changes cut down. 1.6.x already has the December 7
   rebuild cuts, but there aren't enough sessions yet to show it.
 - Already fixed, by release (checked against tags): 1.5.2 has the busy look after 200 ms
-  (`6cd285c9fa`), shape shadows, JNI ID cache, baseline profile, autosave skip, early page
+  (`371e6a4671`), shape shadows, JNI ID cache, baseline profile, autosave skip, early page
   bitmaps, and keeping bundled files across updates. 1.6.1 has the pitch-edit rebuild cuts
-  (mode bar, palette, duration row, undo/redo, arrows; `f747386bf9`). 1.6.3 has bundled files
+  (mode bar, palette, duration row, undo/redo, arrows; `e2b130a9f1`). 1.6.3 has bundled files
   prepared off the main thread. The 1.6.4 candidate adds engine start off the main thread.
   The playback clock has been kept out of the reader since October.
 - Top bar (checked on the emulator after the review, IOS_CHANGES #172): it already didn't

@@ -27,7 +27,7 @@ Use this checklist for every public build of Aria.
 
 ## Current prepared update — November 21, 2026
 
-- Versions: iOS **7.7.1 (18)** and Android **1.4.1 (29)**, from source `bb308fd622` (MuseScore 4.7.7 engine,
+- Versions: iOS **7.7.1 (18)** and Android **1.4.1 (29)**, from source `50de6dc863` (MuseScore 4.7.7 engine,
   ScannerCore **0.1.26**, `28b7315be0b4b0ca6a21356b2edd2a01dab28c3d`). 7.7.0 (17) and 1.4.0 (28) were live by then.
 - ONNX Runtime 1.27.0: Microsoft's `download.onnxruntime.ai` stopped serving the pinned pod archive on November 21
   (wrong certificate, then 404). The iOS build used a public GitHub copy whose SHA-256 equals the pin
@@ -39,7 +39,14 @@ Use this checklist for every public build of Aria.
   iPhone/iPad, framework minimum OS 17 and the five model hashes pass. Engine revision `b750c43` (4.7.7) present.
 - [x] Android AAB passes `inspect-play-bundle.py`; version 1.4.1 (29); engine 4.7.7; notice 0.1.26.
 - [ ] Device legal-screen and scanning/editing smoke checks on these binaries.
-- [ ] Aria source pushed before distribution (`bb308fd622` is local only at the time of writing).
+- [ ] Aria source pushed before distribution (`50de6dc863` is local only at the time of writing).
+
+## December 16, 2026: Aria history cleanup
+
+Aria's own commits were rewritten to remove local folder paths and a tester's device details from old notes, and to
+use a private author email. Every `android-*` tag kept the same source under a new commit ID; only those notes lines
+changed. MuseScore's own history and tags (`v4.7.x`, upstream main) are unchanged. Commit IDs in these documents
+were updated to the new ones.
 
 ## Prepared update — November 19, 2026 (released as 7.7.0 (17) and 1.4.0 (28))
 
