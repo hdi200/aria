@@ -1186,6 +1186,8 @@
   "Your photo": "自分の写真",
   "Your score will open automatically when scanning finishes.": "スキャンが終わると楽譜が自動的に開きます。",
   "You’ve Reached Your Free Library Limit": "無料ライブラリの上限に達しました",
+  "androidSpeedNotice.message": "こんにちは！Androidでの編集を速くするために、たくさんの改良を行いました。一部のスマートフォンでは明らかに遅すぎて、「編集」をタップしたときに待たされたり、音符を追加するときに少し固まったりしていました。\n\n今はかなり快適になっているはずです。ミキサーのスライダーもなめらかになりました！まだ遅いと感じるところがあれば、ぜひお知らせください。\n\nAriaをご利用いただきありがとうございます！",
+  "androidSpeedNotice.title": "編集がより速く快適になりました！",
   "canvas.measureCount.few": "{0}小節",
   "canvas.measureCount.many": "{0}小節",
   "canvas.measureCount.one": "{0}小節",
