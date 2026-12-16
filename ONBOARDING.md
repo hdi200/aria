@@ -125,7 +125,7 @@ Compare warnings per file to find new ones.
 
 - The render core builds into `/tmp/musescore-score-render-core-ios` (device) and `/tmp/musescore-score-render-core-simulator` (simulator). Reuse them and never clean them. macOS purges `/tmp`, so a cold build recompiles the engine (about 15 minutes).
 - Rebuild only when `sandbox/engraving`, the engine, its Qt dependencies or the bridge's link requirements change.
-- After any engine or writer change, run the checks in [compat/README.md](sandbox/engraving/compat/README.md) and compare the reports with the previous run. The host build lives in `build-aria-475-host`.
+- After an engine or writer change, run the native tests and the round trip, plus whichever other checks cover what you changed ("Which checks to run" in [compat/README.md](sandbox/engraving/compat/README.md)), and compare with the previous run. The host build lives in `build-aria-475-host`.
 
 ### Running on simulators
 
@@ -176,7 +176,7 @@ run together. Commands, emulators and Play Console rules are in
 - **Verify before saying something works.** Run it on a simulator or emulator, and say plainly what you didn't test.
 - **Marketing output** (screenshots, videos, their scripts) goes in `promo/<topic>/`, never only in a temp folder.
 - **Support replies** are written as the owner, in the first person singular and signed "Jack": never "we" or "the team". Check each answer against the current code.
-- **During design iteration** on UI the owner is actively reviewing, show changes quickly. Run the full checks (typecheck, Android build, phone/iPad comparison) before committing, not after every tweak.
+- **During design iteration** on UI the owner is actively reviewing, show changes quickly. Before committing, typecheck, build Android if shared Swift changed, and compare phone and iPad only if layout changed; not after every tweak.
 
 ## Where to find things
 

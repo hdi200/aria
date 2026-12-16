@@ -16,11 +16,12 @@ New to the project? Read [ONBOARDING.md](ONBOARDING.md) first: how the engine, i
 - The engine in `src/` is MuseScore 4.7.8 (tag `v4.7.8`) plus a few Aria patches, listed in `sandbox/engraving/compat/ENGINE.md`. It writes genuine 4.70 files; there is no version relabeling.
 - Do not merge upstream `main` into `src/`; it is MuseScore 5 development and writes format 5.00. Move to a newer release tag only, using the steps in `ENGINE.md`.
 - Files newer than 4.70 are opened anyway (like desktop's "Open anyway") and saved back as 4.70.
-- After any engine or writer change, run the checks in `sandbox/engraving/compat/README.md` (host build in `build-aria-475-host`) once, right before the commit, and compare the reports with the previous run.
+- After an engine or writer change, run the round trip and the native tests once, right before the commit, and compare with the previous run. Run the other compatibility checks only when the change touches what they cover; "Which checks to run" in `sandbox/engraving/compat/README.md` says which (host build in `build-aria-475-host`).
 - Bugs in MuseScore's own code: guard against them in Aria, but never let Aria save a score that crashes desktop MuseScore. Log each one in `sandbox/engraving/compat/NATIVE_CRASHES.md`. Report them to MuseScore only when the owner asks.
 
 ## Priorities and time
 
 - Bugs from real users and Play or App Store crash reports come first. Crashes that only random testing finds go in the backlog, unless they can damage a saved file.
-- Use quick, targeted checks while working. Run the full desktop and random-edit checks once, right before a commit; run them again only if engine or writer code changes after that.
+- Use quick, targeted checks while working. Run the engine checks once, right before a commit; run them again only if engine or writer code changes after that.
+- Don't run checks that can't see the change: no engine checks for Swift, Kotlin or doc changes, no release launch test when native code didn't change, no cloud-phone benchmarks except for speed work.
 - If a side investigation starts to drag, stop and ask the owner before going on.

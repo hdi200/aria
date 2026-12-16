@@ -6,6 +6,24 @@ MuseScore 4.7.8 plus a few Aria patches (see ENGINE.md), and every save has to c
 back to 4.7.5 intact. This check proves that on a corpus of scores. Run it after any
 engine change or upstream merge.
 
+## Which checks to run
+
+Every run from October to December 2026 gave the same results: round trip 890/892, layout 842/842,
+MusicXML 891/892, playback 874/892, live drawing 376–377/380. Run each check only when the change
+can affect what it covers:
+
+| Change | Run |
+| --- | --- |
+| Any engine or writer change | Native tests (`ctest`) and the default round trip |
+| Moving to a new MuseScore release tag | Everything below, including `--direct` |
+| Layout, fonts, style or page setup | `layout_compare.py` |
+| Edit commands, undo, or when edits relayout | Live drawing (`compare_stale_renders.py`) and a short fuzz run (`--scores 40 --steps 150`) |
+| MusicXML import or export | `musicxml_export_sweep.py` |
+| Playback, MIDI, tempo or repeats | `playback_sweep.py` |
+| Swift, Kotlin, UI or docs only | None of these |
+
+Fuzz crashes go in the backlog (BUG-060) unless they can damage a saved file.
+
 ## What it does
 
 For each score it compares two paths that both end with a MuseScore 4.7.5 save:

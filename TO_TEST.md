@@ -3,13 +3,10 @@
 Remaining device checks. Remove an item once it passes. Confirmed failures are tracked in
 [MuseReaderiOS/FEATURE_REQUESTS_AND_BUGS.md](MuseReaderiOS/FEATURE_REQUESTS_AND_BUGS.md).
 
-November 18 release handoff: [current results](promo/scan-import/RELEASE_STATUS.md).
-Both platforms pin ScannerCore 0.1.19. Version labels below identify when a fixture
-was added, not the current pin. Owner-reported general iPhone scanning/first use,
-iPhone Simulator editing/playback, build-24 cloud 12-page open/save/reopen and
-build-25 phone/tablet emulator tests passed. Those passes do not establish every
-individual fixture below. Physical Android camera quality, physical iPad/stylus,
-release legal-screen access and billing/account checks remain unverified.
+Checks for features that have been out for a few weeks without a user report are dropped: real users,
+Play vitals and App Store crash reports cover them. The older sections left are bugs whose backlog
+status is still "Needs device QA" or "Confirmed", and the Share to Aria flow, which has never run on a
+device.
 
 
 ## Tablet Edit panel above the navigation buttons (December 16, Android tablets; BUG-063)
@@ -504,145 +501,6 @@ the keyboard and every later key did nothing.
 4. Other text fields in the reader with a hardware keyboard (tempo text, staff text, score
    title in Score Setup): typing works and the shortcuts don't fire while typing.
 
-## Drum pad preview plays the drum you tapped (November 28)
-
-- [ ] **Add to beat:** on a drum staff, enter a hi-hat, then Add (or long-press) Bass Drum: you hear the kick, not the hi-hat again. Same with Shift + a drum key on an iPad keyboard.
-- [ ] **Plain taps and Select mode:** tapping pads in note input, and tapping a pad with a drum note selected, still plays that drum, with no piano sound and no delay.
-- [ ] **Android:** the same Add to beat check plays the added drum.
-
-## Drum keys, "Add to beat" on iPad, library + in portrait (November 28)
-
-- [ ] **Drum keys (iPad with a keyboard):** on a drum staff, press a drum's shortcut letter (the badge on its pad, e.g. the Rock Groove kit's snare and kick): that drum enters at the cursor and the cursor moves on, exactly like tapping the pad. With a drum note selected and note input off, the key behaves like a pad tap in Select mode.
-- [ ] **Shift + drum key:** adds that drum to the current beat (in its own kit voice), like Add to beat or a long press. Shift + letter does nothing extra on pitched staves.
-- [ ] **Drum keys win on drum staves only:** on a drum staff a drum's letter enters the drum even if the app uses it elsewhere (A–G pitches, S slur, N note input). Letters no drum uses keep their usual meaning. On a pitched staff in the same score, A–G enter pitches and S/N work as before.
-- [ ] **Shortcut list:** hold ⌘ on a drum staff: the list shows "Enter Snare", "Add Snare to Beat" and so on for the kit's keys.
-- [ ] **Switching staves:** move between a drum staff and a piano staff: the keys follow the active staff each time.
-- [ ] **Android tablet with a keyboard:** the same drum keys and Shift + key work, and still follow the staff after switching.
-- [ ] **iPad Add key label:** on a drum staff the bottom-row key and the floating palette's key read "Add to beat" in full, no truncation, in portrait and landscape.
-- [ ] **Library + in portrait:** on an 11-inch iPad and an iPad mini in portrait (and on any iPad with Display Zoom set to Larger Text), the library header shows the title on its own row with search, Scan, Import and New Score (+) all visible below it. In landscape and on a 13-inch iPad the header stays on one row as before. Also check a setlist's header (Add, Edit, Share, More).
-
-## Android: full-opacity views no longer draw through an extra GPU layer (November 28)
-
-skip-ui patch (`Aria/Vendor/skip-ui/ARIA_PATCHES.md`, Opacity): `.opacity(1)` draws directly
-and `.opacity(0)` draws nothing; values in between are unchanged. Affects every Android screen.
-
-1. Android, edit mode: disabled buttons (undo with nothing to undo, arrows at the score's
-   end) still look dimmed; enabled ones look exactly as before.
-2. Android: fades still look smooth: the count-in number, sheet and panel transitions, the
-   selection command bubble appearing and leaving, the Library's loading states.
-3. Android: things that are hidden with `opacity(0)` but still tappable keep working (e.g.
-   the page-gesture areas, invisible hit targets in the reader).
-4. Android, light and dark: compare a few screens (Library, reader, edit mode, settings)
-   against the previous build; nothing should look different.
-
-## Android edit controls no longer flash grey after each note (November 28)
-
-Android now dims the palette, keyboard, undo/redo, arrows, Done and the top-bar edit buttons
-only when an edit runs longer than 200 ms (`showsEditingBusyLook` in `ScoreReaderState.swift`).
-Before, every note tap showed them disabled for about one frame. iOS is unchanged.
-
-1. Android, edit mode: enter 10 quick notes from the palette and the piano keyboard. The
-   controls stay at full colour between notes; every note lands; undo/redo work right after.
-2. Android: run a slow edit (transpose a long score, or Respell on many bars). After about
-   0.2 s the controls dim and can't be tapped, then come back when it finishes.
-3. Android: tap Done right after a note. If it doesn't leave edit mode on the first tap, tap
-   again (a tap during a running edit is ignored, as before).
-4. Android: after notes, a save failure banner's Retry Save button, the corruption menu and
-   the page/selection display still update as before (nothing stays stale until the next tap).
-5. iPhone and iPad: note entry looks and behaves exactly as before.
-
-## Faster Android edit screen: shape shadows (November 27)
-
-Android draws card, panel, page and key shadows from their outline instead of re-drawing and
-blurring the whole view (`IOS_CHANGES.md` #148). On a cloud Galaxy A35 each note tap does
-about 38% less UI work. iOS is unchanged (each call site is the old `.shadow`).
-
-- [ ] **Android phone, look:** in edit mode the page, the note-entry panel's top edge, the top-bar islands and the black keys still show soft shadows, the same as the last release.
-- [ ] **Android tablet:** the editing deck, the iPad-style note-entry panel and the toolbar chrome have their shadows, with no hard edges or clipping.
-- [ ] **Android, feel:** on the Moto or another budget phone, rapid note entry and selection feel quicker than 1.5.1 (33). Nothing is dropped, and Undo still steps back one note at a time.
-- [ ] **iOS:** a quick look at the edit screen: shadows unchanged.
-
-## Android: page drawn early, unchanged buttons reused (November 27, second pass)
-
-Android only (`IOS_CHANGES.md` #150). The edited page's picture is now made as soon as the
-engine finishes it, and note-entry buttons that didn't change are no longer rebuilt on each
-note. iOS is unchanged: both helpers do nothing there.
-
-- [ ] **Android, note entry:** enter notes with every note length, dot, sharp, flat, natural,
-  tie, rest and chord mode. The highlighted buttons always match the selected note, and
-  greyed-out buttons come back when they should.
-- [ ] **Android, drum staff:** the Add key and its neighbours work and update as before.
-- [ ] **Android, More notes row:** open and close it with the arrow; its buttons work.
-- [ ] **Android, bottom bar:** Note, Select, Text, Repeats, Expr, Layout and More highlight
-  the right tool when switching, and while editing.
-- [ ] **Android, zoom and turn pages while editing:** pinch-zoom right after entering a note,
-  and turn pages during editing. The page is never blurry, wrong-sized or an older version.
-- [ ] **Android, fast typing:** enter notes quickly for 20 seconds. No old page flashes over a
-  newer one, and the selection highlight lands on the right note.
-- [ ] **Android, two scores in a row:** edit one score, close it, open another and edit:
-  the buttons act on the new score.
-- [ ] **iOS:** a quick look at note entry and the mode bar: unchanged.
-
-## Autosave skips re-laying out the open score (November 27)
-
-Autosave no longer lays out the score being edited again before writing it, and the first
-edit after an autosave no longer re-lays out the whole score (`IOS_CHANGES.md` #149). With
-the other Android fixes, a note tap reaches the screen about 30% sooner on a Galaxy A35.
-
-- [ ] **iOS and Android:** in a long score (Goldberg), enter notes steadily for a minute,
-  through a few autosaves. Typing never stalls for seconds, and nothing is lost.
-- [ ] **Both:** close and reopen the score: every edit is there. Open the saved file in
-  desktop MuseScore 4.7.7 and 4.7.6: no changes on open, and parts look right.
-- [ ] **Both, parts:** in a score with parts, edit the full score, wait for an autosave,
-  then open a part: it shows the edits.
-- [ ] **Both, transposing view:** with concert pitch off in a transposing score, edit, let it
-  autosave, reopen: correct.
-
-## Remove key and time signatures (November 27)
-
-Tapping a key or time signature in edit mode shows Edit and Remove (`IOS_CHANGES.md` #147).
-Native test `key and time signatures can be removed` passes on the host build.
-
-- [ ] **Key change:** in a score with several instruments and a key change, tap the change on any staff, tap Remove: the change goes on every staff and the bars after it are in the earlier key. Undo brings it back on every staff.
-- [ ] **Repeated / courtesy key signature:** tap the key signature at the start of a later system (or the courtesy one at the end of the line before a change), Remove: the key change it repeats is removed.
-- [ ] **Opening key:** tap the first bar's key signature, Remove: the score is in C major (a B♭ clarinet part shows D major). Undo restores it.
-- [ ] **Time change:** tap a mid-score time signature, Remove: the music is re-barred in the earlier time signature. Undo restores it.
-- [ ] **Opening time signature:** tap it: only Edit shows, no Remove.
-- [ ] **Pill position:** the Edit / Remove pill sits beside the signature and stays on screen near the right edge, on iPhone and iPad.
-- [ ] **Save and open in desktop MuseScore 4.7:** after removing a key and a time change, the file opens unchanged.
-- [ ] **Android:** the same checks after rebuilding `libaria_engine` (engine behaviour changed).
-
-## Selection and taps line up on narrow Android phones (November 26)
-
-Fix for the Samsung/OnePlus report (`IOS_CHANGES.md` #144). Passed in Firebase Test Lab on
-real Galaxy S24, S22 and A16 (`EditingPanelsScreenshotTest#selectionOverlay`).
-
-- [ ] **Samsung or OnePlus phone:** in edit mode, tap a note: the blue selection covers the note exactly, not above it. Tap a staff line in Note mode: the note lands on that line. Try an A4 score and a US Letter score.
-- [ ] **Pixel/Moto-width phone with a US Letter score:** the same checks (Letter pages were affected on phones up to about 433 dp wide).
-- [ ] **Display size:** with Settings → Display size set larger, the same checks.
-- [ ] **iPhone (small, e.g. SE or mini):** edit mode looks and behaves as before (iOS code is unchanged).
-- [ ] **"Editing weirdness" message (Android):** on a Samsung/OnePlus phone that had the app before November 27, updating and opening the library shows the message once, with a Done button, and never again. It waits for the early supporter message if that shows first. A 411 dp phone (Pixel, Moto), a tablet, and an install made on or after November 27 don't show it. Emulator shortcut: `adb shell wm density 480` before the first launch (`wm density reset` after).
-
-## What's New for November 27 (notice version 7)
-
-To force it on a test install, set `UpdateNotice.seenVersion` to 5 and `UpdateNotice.v7.isExistingInstall` to true in the app's defaults (add `UpdateNotice.v7.showsScanner` true for the scanning page), then open a score.
-
-- [ ] **iPhone and iPad:** opening a score shows What's New once. Page 1 is Percussion Editing: the badge, headline, two rows of real drum kit pads (Snare highlighted) with noteheads on their lines, the "essentials first" caption, and the three icons (Drum kits and more, Add to beat, Sounds as you tap) fit without clipping in portrait and landscape. The pads can't be tapped.
-- [ ] **Scanning page:** with `showsScanner` true, the scanning page follows the percussion page; with it false (anyone who saw the November 18 notice, or installed after November 18) it doesn't.
-- [ ] **Also in this update:** Fonts item, then Fixes. iPad lists Apple Pencil first; iPhone doesn't show it. Android shows the four Android fixes (import, camera, sheets, library header) and no Apple Pencil.
-- [ ] **Samsung phone (360 dp, default display size):** the percussion page shows the three icon labels and "Edit a percussion part and tap a beat to start." above the page dots without scrolling. A Pixel/Moto-size phone shows the full-size layout.
-- [ ] **Android phone and tablet:** the percussion page draws its pads and the drum, shift and waveform icons (no missing-icon warnings in logcat).
-- [ ] **Audience:** an install made on or after November 27, 12:00 AM Eastern doesn't see the notice.
-
-## Drum pad on bar 1 of a fresh drum part (November 26)
-
-- [ ] **iPhone/iPad and Android:** open a score with several instruments including drums, open the drum part for the first time, turn on note input and tap empty space in bar 1 (not the rest), then tap Snare: it enters at the start of bar 1, with no "Tap a place on the percussion staff" error. Repeat with a later bar, and with Select mode (tap the bar first, then the pad).
-
-## Undo after opening a part (November 26, BUG-045)
-
-- [ ] **iPhone/iPad and Android:** edit a score, then open one of its parts for the first time: Undo is greyed out, and the edit is still there in the full score and the part. Make a new edit: Undo works again. Switch to the full score and back to that part: Undo stays available.
-- [ ] **Exporting parts** to PDF also turns off Undo for the edits made before the export; edits made afterwards can be undone.
-
 ## Selection offset while editing (November 25, BUG-043)
 
 - [ ] **iPad and iPhone, zoomed in to about 3x in Edit:** enter notes quickly with the keyboard, then tap and drag notes up and down. The blue highlight stays on its note (never beside it, even for a moment), and the page never shows doubled or shifted notes along a line across it.
@@ -650,56 +508,10 @@ To force it on a test install, set `UpdateNotice.seenVersion` to 5 and `UpdateNo
 - [ ] **Note entry follow:** enter notes to the end of a system and onto the next one, zoomed in and at 1x: the page still scrolls to the new note. Undo and Redo move the highlight correctly.
 - [ ] **Android (phone and tablet emulator):** enter notes and select while zoomed in: the highlight stays on its note, and note entry still follows onto the next system.
 
-## Drum pad entry (November 25–26)
-
-Use a drum-kit score (the Rock Groove demo in `promo/percussion-entry/`, or New Score › Rock Band). The steps below apply on iOS and Android unless marked.
-
-- [ ] **iPhone, portrait and landscape:** Edit, tap a rest in the drum staff: the piano keyboard is replaced by the drum pad at the same height. A full kit shows two rows that scroll sideways, fading at the right edge.
-- [ ] **iPad:** the same, with taller pads and shortcut letters; the Half step/Octave controls are gone on drum staves.
-- [ ] **Kit sections:** a standard kit (Rock Band, Jazz Combo, the Rock Groove demo) shows Essential Drums (Bass Drum, Snare, Closed, Open and Pedal Hi-Hat, High Tom, mid tom, floor tom, Crash, Ride) and Additional Percussion (Bass Drum 2, Side Stick/Cross-stick, Splash, Crash 2, Ride Bell, China, the other toms, Cowbell, the rest). Additional is closed by default and the choice is remembered. iPad: headings with Show more/Show less, tall pads with a shortcut badge, strip 160 pt tall. Phone portrait: the same headings as iPad (without the descriptions), one row of tall pads while folded, and Show more/Show less; open, both rows use the smaller pads. Add to beat sits at the right end of its row, with tie, rest, tuplet and delete to its left. Phone landscape: no headings; folded, the essentials fill both rows with a "More" chip; open, essentials on top and extras below with "Less". "Bass Drum 1" and "Acoustic Snare" show as "Bass Drum" and "Snare".
-- [ ] **Other percussion keeps desktop's order:** snare drum (one row of tall pads), marching tenors, concert percussion, and a kit rearranged in desktop's percussion panel show desktop's order with no headings or sections; on iPad they look right at the taller 160 pt strip.
-- [ ] **Entering drums:** tap Snare, Kick, Closed Hi-Hat in turn: each enters at the cursor on its own line, with the right notehead. Kick and pedal hi-hat go to voice 2 (stems down), the others to voice 1. The cursor moves on after each.
-- [ ] **Cursor:** single taps move forward one beat at a time to the end of the bar and into the next; no extra bars are appended and no beat is entered twice.
-- [ ] **Fast taps:** tap one pad four times quickly: four notes, one per beat.
-- [ ] **Select mode, other voice:** leave note input, select a hi-hat, tap Bass Drum: the kick goes under that hi-hat on the same beat (voice 2, stem down), the hi-hat stays, note input turns on in V2, and the next pad tap enters on the following beat.
-- [ ] **Select mode, same voice:** select a hi-hat, tap Ride: that hi-hat becomes a ride (other drums on the beat stay), note input turns on, and the next taps continue from the following beat.
-- [ ] **Add key (phone and iPad):** on a drum staff the sharp/flat/natural buttons and the Chord toggle are replaced by "Add to beat" (iPad: "Add to beat" in the bottom row and the floating palette). Pitched staves look exactly as before.
-- [ ] **Add once:** select a hi-hat, tap Add, tap Snare: the snare goes on the hi-hat's beat, the key turns off, and the next pad tap enters on the following beat.
-- [ ] **Add locked:** double-tap Add (caps-lock icon, "Adding"): every pad tap stacks on the current beat until Add is tapped again. Pads show a small "+" while Add is on.
-- [ ] **Long press:** hold a pad for half a second: that drum is added to the current beat; a normal tap still enters and moves on.
-- [ ] **Scrolling:** drag sideways across the pads: the strip scrolls and no note is entered.
-- [ ] **Drum sound:** tapping a pad plays that drum (bass drum, snare, hi-hat), not a piano note.
-- [ ] **No automatic chord mode:** selecting a beat with several drums (hi-hat + snare) does not light anything on a drum staff.
-- [ ] **Add and Undo:** select a hi-hat, tap Add, tap Bass Drum: hi-hat stem up in voice 1, kick stem down in voice 2 on the same beat. One Undo removes the kick only.
-- [ ] **Last beat of the score:** enter drums up to the final beat, then add a kick to that beat with Add: no extra bar appears unless the cursor moves past the end, and the next tap continues correctly.
-- [ ] **Staff taps:** in note input, tap a drum's line on the staff: the preview shows that drum's notehead, and the note enters on that line (the chosen pad's drum if it sits on that line, otherwise the line's first drum).
-- [ ] **Rests and durations:** rest entry, dots and duration changes work on the drum staff.
-- [ ] **Small kits:** a snare-drum or triangle staff shows one row of tall pads instead.
-- [ ] **Pitched staves are unchanged:** the piano keyboard, Half step and Octave still show and work on a treble staff in the same score.
-- [ ] **Desktop MuseScore 4.7.6/4.7.7:** a score saved after drum entry opens with the same drums, voices and noteheads.
-- [ ] **Android phone (Pixel):** pads replace the keyboard, Add to beat replaces the accidental and chord controls, and drum taps play the drum sound. Checked on the Pixel 10 Pro emulator; needs a real phone.
-- [ ] **Android tablet:** two-row layout with shortcut letters in portrait and landscape; hold-to-add and sideways scrolling (not confirmed on the Medium Tablet emulator, whose graphics hung).
-- Known gaps: pressing several pads at once isn't supported (use Add or a long press); hearing a chord plays only the voice-1 drums; a fast burst of taps that starts in Select mode can lose one tap while note input turns on (accepted for now).
-
 ## Pencil crash (November 25, BUG-033)
 
 - [ ] **iPad with Pencil hover (M2 or later):** hold the Pencil just above the score and switch Edit → Annotate → reading several times: no crash.
 - [ ] **Pencil double tap** still works in Edit and Annotate, and does nothing while reading.
-
-## Android launch after an update (November 25)
-
-- [ ] **Moto (sideload release build):** install this build, open a score and play it. Then install the next build over it (any later version): the library appears and the first score opens without the usual pause, and playback sounds normal.
-- [ ] **Play vitals, two weeks after the release:** slow cold starts should no longer spike on release days (was up to about 5%).
-
-## Time signature over a tuplet (November 25, BUG-034)
-
-- [ ] **iPhone/iPad and Android:** in 4/4, end a bar with an eighth triplet of an eighth and a quarter (F, G). Change that bar to 7/8: the G is split by the barline, in a triplet in each bar, tied. Then change it to 3/4 and back to 4/4: no freeze, and the app stays open.
-- [ ] **Desktop MuseScore 4.7.6/4.7.7:** the saved 7/8 file opens with the same triplets and ties.
-
-## Setlist rename (November 25, BUG-039)
-
-- [ ] **iPhone and iPad:** hold a setlist › Rename Setlist, type a new name, tap Rename: the sidebar and the setlist's title show the new name. Cancel leaves it unchanged, and Rename again starts from the current name.
-- [ ] **Android:** the same on the phone and tablet.
 
 ## Galaxy Tab S7 (November 25, BUG-035 to BUG-037)
 
@@ -712,46 +524,12 @@ Checked on the Tab S7-sized emulator; these need the real Samsung tablet (One UI
 - [ ] **Library header in landscape (BUG-038):** Scan, Import and + are full width with their labels; a long setlist name truncates before the buttons.
 - [ ] **Scan with Camera:** the document scanner opens. If it doesn't within 15 s, the Samsung Camera app opens instead, and the photo is scanned. Note the Google Play services version if the scanner never opens.
 
-## Stand-in fonts (November 25, IOS-044)
-
-- [ ] **Android:** open a score in Arial, Times New Roman or Calibri: text keeps its width and line breaks.
-- [ ] **iPhone/iPad and Android:** a title in Arial Black is drawn heavy (Archivo Black), not in the thin system font. *iPhone simulator passed November 25 (Calibri, Cambria and Times New Roman stand-ins also looked right); iPad and Android still to check.*
-- [ ] **Save and open on desktop MuseScore:** the original font names and look are unchanged.
-- [ ] **Open Source screen** lists the Liberation, Carlito, Caladea and Archivo Black fonts. *iPhone simulator passed November 25; Android still to check.*
-
 ## Score fixes (November 25, BUG-032)
 
 - [ ] **Desktop score with a hyphen typed into a lyric** ("glo-"): opening it shows no Review Score Fixes sheet.
 - [ ] **Older Aria score with empty lyrics:** the sheet appears; tap Not Now, close and reopen: it does not appear again.
 - [ ] **Fix some, skip some:** with two issues, fix one and uncheck the other; reopen: no sheet.
 - [ ] **Android:** same three checks after rebuilding `libaria_engine.so`.
-
-## MuseScore 4.7.7 engine (November 21)
-
-- [ ] **New Score → Big Band** (and Jazz Combo, Bluegrass Band): enter bass notes and play.
-  The bass is a plucked double bass, not silent and not a piano.
-- [ ] **Add instrument:** Double Bass (plucked) and Acoustic Bass Guitar are in the list and play.
-- [ ] **Euphonium:** B♭1 is not marked out of range.
-- [ ] **Save** a score and open it in desktop MuseScore 4.7.6: no warning.
-- [ ] **Android:** launch the build with the new `libaria_engine.so`, open a score, play and save.
-
-Host checks against desktop 4.7.6 are unchanged on every score (IOS_CHANGES #134).
-
-## iOS loop-highlight release (November 19, BUG-031)
-
-Owner confirmed the fix on iPad (November 21). One check remains:
-
-- [ ] On iPhone, in View mode, hold a bar at a page edge, drag across bars and lift off:
-  the page doesn't turn, and normal page swipes still work after dismissing the selection.
-
-## Scanned tuplets (ScannerCore 0.1.17)
-
-- [ ] **Fresh scan of Indian Summer:** bars 4 and 18 retain their triplets; a missed note's time is an invisible rest.
-- [ ] **Fresh scan of sheet026:** bar 28 stays plain eighths E E.
-- [ ] **Fresh scan of Chopin Fantaisie-Impromptu:** playback improves without missing recognised notes. Desktop validation: 17 to 5 stretched bars out of 70; five problem bars remain.
-- [ ] **Open and play another scanned lead sheet:** no new import or playback regression.
-
-Historical 0.1.17 validation: 116 tests passed; 720 outputs compared, no notes/bars lost and no file worse on stretched bars. Release 0.1.19 later passed 157 unit tests. Bridge's misread duplets remain unresolved. These specific phone fixtures are still pending.
 
 ## Share to Aria and ScoreScanner (needs a device build)
 
@@ -766,73 +544,6 @@ Historical 0.1.17 validation: 116 tests passed; 720 outputs compared, no notes/b
 - [ ] **iPad drag:** drag a PDF or picture from Files onto the library: it scans.
 - [ ] **ScoreScanner:** Photos → Share → ScoreScanner opens its New Scan sheet with the page; a PDF
   from Files does the same. (Picture passed in the simulator.)
-
-## Lyrics and "DM" chords (ScannerCore 0.1.9)
-
-- [ ] **Scan a song with lyrics** (one verse and two verses): each syllable under its note, hyphens and extender
-  lines as printed. (Checked on Smiles, "Let It Be" and Real Book ballads with the scanner on the Mac.)
-- [ ] **Scan an instrumental lead sheet:** no lyrics appear.
-- [ ] **A chart with "DM" or "DM6"** plays them as major chords.
-
-## Slash bars (ScannerCore 0.1.8)
-
-- [ ] **Scan a lead sheet with a slash-filled solo section** and press Play: the bars show as slashes, silent,
-  chords still play. (Checked on a MuseScore lead sheet's solo section, bars 44-57.)
-- [ ] **Scan a lead sheet with melody on the middle line (repeated B's)**: the notes stay notes.
-
-## Scanned parts play with their instruments (ScannerCore 0.1.7)
-
-- [ ] **Scan a string quartet or choir page and press Play:** each part sounds like its instrument or voice, not
-  piano. (Instruments checked in the simulator.)
-- [ ] **A page with "Clarinet in B♭" or "Horn in F":** plays at the right concert pitch.
-
-## Scanned part names and lead-sheet clean-ups (ScannerCore 0.1.6)
-
-- [ ] **Scan a string quartet, choir or voice-and-piano page:** the printed part names appear beside the first
-  line and the short names ("Vln. I") on later lines. (Passed in the simulator with a generated quartet.)
-- [ ] **Scan a lead sheet:** no part name shows, no "pp"/"p" appears under chord names, and no line plays an
-  octave low.
-
-## Scanned 1st/2nd endings (ScannerCore 0.1.5)
-
-- [ ] **Scan a lead sheet with 1st and 2nd endings** and play it: the 1st ending plays once, it
-  jumps back, and the second time through it goes to the 2nd ending. The brackets cover the same
-  bars as on the page. (Passed in the simulator with "Smiles".)
-
-## Scan progress sheet (iOS 27+)
-
-- [ ] **One image.** Library → Scan → a photo of a lead sheet: the sheet shows one page segment
-  and three stages (in plain words) that tick through in order, a running timer, and Cancel.
-  The finished score opens in View mode.
-- [ ] **Multi-page PDF.** Scan a 4-page PDF from Files: four page segments fill one by one, and
-  progress never steps backwards while the next page's notes are read during this page's
-  chords. A long PDF shows a single bar instead of segments.
-- [ ] **Local recognition failure.** An unreadable/blank image gives a useful error;
-  dismissing it releases the free-library slot and another scan can start. Aria uses
-  bundled local readers; the former Apple cloud-throttling scenario is obsolete.
-- [ ] **Cancel** mid-scan returns to the library with nothing added and the slot freed.
-
-## Time signatures
-
-- [ ] **Same time signature again.** In a 4/4 score, select a later bar and add 4/4: it
-  is added (a restatement). Add common time after 4/4, and 4/4 after common time: both
-  are added. The file opens the same in desktop MuseScore.
-
-## Tempo as BPM
-
-- [ ] **Playback & Practice:** under the percentage, the BPM shows the written tempo ×
-  speed (120 BPM score at 70% → 84 BPM) and follows the slider while dragging. With a loop
-  it uses the loop's first bar; otherwise the bar at the playback position. After editing
-  a tempo marking, reopening the panel shows the new BPM. Scores with no tempo marking show
-  desktop's default (120 BPM).
-- [ ] **100% snap (device only, the simulator has no haptics):** dragging the Practice speed
-  slider near 100% (96–104%) snaps to 100% with one firm tap; dragging through again taps
-  again; other values still move in 5% steps. Android too.
-- [ ] **Tempo Ramp:** the summary reads "84 → 120 BPM over about 1 min 14 sec" (start
-  and target BPM); with no known tempo it falls back to "Reaches 100% in about …".
-- [ ] **Android ramp summary arrow:** the arrow between the two BPM numbers sits centred on
-  the text, not low (drawn as the arrow.right icon on Android).
-- [ ] **Android:** both sheets keep a steady height with the extra line.
 
 ## Tempo Ramp
 
@@ -854,12 +565,3 @@ Historical 0.1.17 validation: 116 tests passed; 720 outputs compared, no notes/b
 - [ ] **Scrub near the end.** On iPhone Duo, scrub from the loop's last bar to its first,
   then seek to the last quarter while looping. The loop count should stay the same.
   The second case failed in a focused Swift check (BUG-018).
-
-## Playback & Practice
-
-- [ ] **Listen at 50% and 150%.** Pitch should sound unchanged. The render-core test
-  already verifies identical sounding MIDI pitches and scaled timing across a tempo change.
-- [ ] **Metronome at 70%.** Listen for clicks aligned with the slower beat.
-- [ ] **Tempo Ramp every 2 repeats.** Set 70% to 100% with +5% every 2 repeats.
-  Check that the sheet shows the estimated time to reach 100%. Listen for two passes
-  at each speed before the increase, with loop 13 starting at 100%.
