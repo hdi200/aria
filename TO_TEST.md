@@ -12,6 +12,18 @@ individual fixture below. Physical Android camera quality, physical iPad/stylus,
 release legal-screen access and billing/account checks remain unverified.
 
 
+## Android 1.6.4 (43) launch test (December 16)
+
+Build 43 differs from 42 only in the update message ("some phones" is now "some devices" in all
+12 languages). Its bundle passed the symbol, 16 KB alignment and signing checks, but it was not
+installed and opened before upload.
+
+1. Sideload the build-43 release APK on the emulator (or install 43 from Play on a phone that
+   had 1.6.3).
+2. Confirm the "Editing should feel faster now!" message shows once and says "some devices".
+3. Open Dawn, tap Edit, enter a few notes, open Staff Text and Lyrics, and type a syllable.
+4. Check the crash buffer is empty.
+
 ## Lyrics button under the arrow (December 15, Android phones)
 
 On narrow phones (360 dp wide, such as the OPPO A38) the Text row's last button, Lyrics, is half hidden under the fading
