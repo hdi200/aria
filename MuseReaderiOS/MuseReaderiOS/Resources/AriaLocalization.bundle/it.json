@@ -1186,6 +1186,8 @@
   "Your photo": "La tua foto",
   "Your score will open automatically when scanning finishes.": "La partitura si aprirà automaticamente al termine della scansione.",
   "You’ve Reached Your Free Library Limit": "Hai raggiunto il limite della libreria gratuita",
+  "androidSpeedNotice.message": "Ciao! Volevo solo farti sapere che è stato fatto molto lavoro per velocizzare la modifica su Android. Su alcuni telefoni era decisamente troppo lenta, con una pausa quando toccavi Modifica e piccoli blocchi mentre aggiungevi le note.\n\nOra dovrebbe andare molto meglio, e anche i cursori del mixer sono più fluidi! Se qualcosa ti sembra ancora lento, fammelo sapere.\n\nGrazie per usare Aria!",
+  "androidSpeedNotice.title": "Ora la modifica dovrebbe essere più veloce!",
   "canvas.measureCount.few": "{0} battute",
   "canvas.measureCount.many": "{0} battute",
   "canvas.measureCount.one": "{0} battuta",

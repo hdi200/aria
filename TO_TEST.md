@@ -12,6 +12,22 @@ individual fixture below. Physical Android camera quality, physical iPad/stylus,
 release legal-screen access and billing/account checks remain unverified.
 
 
+## "Editing should feel faster now!" message in 12 languages (December 15, Android)
+
+The one-time Android 1.6.4 message now comes from the catalogs (`androidSpeedNotice.title` and
+`.message`). It shows once, in the library, to installs from before `releaseDate` in
+`AndroidEditingFixNotice.swift` (December 16, 2026); move that date if 1.6.4 ships later.
+
+- [ ] **English, phone and tablet.** On an install older than the release date, open Aria: the
+  pop-up shows the owner's wording in three paragraphs, with Done. Close it and reopen Aria: it
+  doesn't come back. A fresh install never shows it.
+- [ ] **Other languages.** Clear the seen flag (`AndroidSpeedNotice.seen`) and set the app
+  language to German, then Japanese, then Russian: title and message are translated, nothing is
+  cut off, and the paragraphs are kept. Spot-check French spacing before "!".
+- [ ] **First launch by opening a score.** Update over an old install by opening a score from
+  Files: check whether the message is hidden by the score and lost (it is marked seen when shown).
+- [ ] **iOS unchanged.** The message is Android-only; iOS shows nothing new.
+
 ## Whole-bar selection on a drum staff (December 15)
 
 Engine change: rebuild the iOS render core and the Android engine first.

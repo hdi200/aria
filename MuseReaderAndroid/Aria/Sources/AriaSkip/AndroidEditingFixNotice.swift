@@ -91,17 +91,9 @@ struct AndroidEditingFixNotice: ViewModifier {
     @State var showsSpeedNotice = false
     @State var hasPresented = false
 
-    static let speedTitle = "Editing should feel faster now!"
-    static let speedMessage = """
-        Hey! Just letting you know a lot of work has gone into speeding up editing on \
-        Android. It was definitely too slow on some phones, with a pause when you tapped \
-        Edit and little freezes while adding notes.
-
-        That should feel way better now, and the mixer sliders are smoother too! If \
-        anything still feels slow, let me know.
-
-        Thanks for using Aria!
-        """
+    // The owner's wording, in all 12 catalogs (English text in en.json).
+    static var speedTitle: String { AriaStrings.text("androidSpeedNotice.title") }
+    static var speedMessage: String { AriaStrings.text("androidSpeedNotice.message") }
 
     static let title = "Editing weirdness on your phone has been fixed"
     static let message = """
