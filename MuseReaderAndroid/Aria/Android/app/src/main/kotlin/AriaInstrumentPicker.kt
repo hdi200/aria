@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,6 +28,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -53,6 +55,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -60,16 +63,18 @@ import androidx.compose.ui.unit.sp
 import skip.ui.ComposeContext
 import skip.ui.ContentComposer
 
-// The phone's instrument picker, for a new score and for a score's own instruments. Written in
-// Compose because opening and searching the translated SwiftUI one froze mid-range phones for
-// 0.1 to 0.4 s. Swift hands over the catalog once and the tray's contents as they change
-// (AndroidKotlinView.swift); taps go back as events. iOS and tablets use the Swift one
-// (AddInstrumentSheet), so a change to the look goes in both.
+// The instrument picker, for a new score and for a score's own instruments. Written in Compose
+// because opening and searching the translated SwiftUI one froze mid-range phones for 0.1 to
+// 0.4 s. Phones show one list with the chosen instruments under it, tablets four columns in a
+// card that Swift draws. Swift hands over the catalog once and the tray's contents as they change
+// (AndroidKotlinView.swift); taps go back as events. iOS uses the Swift one (AddInstrumentSheet),
+// so a change to the look goes in both.
 @Keep
 class AriaInstrumentPicker(labels: String, state: String, private val send: (String) -> String) : ContentComposer {
     private class Choice(val raw: String, val title: String)
     private class Instrument(val index: Int, val id: String, val name: String, val detail: String,
-                             val category: String, val genres: List<String>) {
+                             val category: String, val genres: List<String>,
+                             val clef: String, val staff: String, val transposition: String, val playback: String) {
         val search = (listOf(name, id, category) + genres).joinToString("\n").lowercase()
     }
     private data class Item(val id: String, val name: String, val detail: String, val clef: String)
@@ -86,6 +91,10 @@ class AriaInstrumentPicker(labels: String, state: String, private val send: (Str
     private var heading by mutableStateOf("")
     /** The chosen instruments, or the score's own. */
     private var tray by mutableStateOf(emptyList<Item>())
+    /** Tablets: the widths of the edge, genres, categories and chosen instruments. */
+    private var columns by mutableStateOf(emptyList<Dp>())
+    /** Tablets: the instrument last tapped, shown in detail. */
+    private var focused by mutableStateOf(0)
 
     init {
         val lines = labels.split("\n").map { it.split("\t") }
@@ -94,7 +103,7 @@ class AriaInstrumentPicker(labels: String, state: String, private val send: (Str
         genres = lines.filter { it[0] == "G" }.map { Choice(it[1], it[2]) }
         categories = lines.filter { it[0] == "C" }.map { Choice(it[1], it[2]) }
         instruments = lines.filter { it[0] == "I" }.mapIndexed { index, f ->
-            Instrument(index, f[1], f[2], f[3], f[4], f[5].split("|"))
+            Instrument(index, f[1], f[2], f[3], f[4], f[5].split("|"), f[6], f[7], f[8], f[9])
         }
         genre = genres[0].raw
         category = categories[0].raw
@@ -105,6 +114,7 @@ class AriaInstrumentPicker(labels: String, state: String, private val send: (Str
         val lines = state.split("\n").map { it.split("\t") }
         button = lines[0][0]
         heading = lines[0][1]
+        columns = lines[0].drop(2).map { it.toFloat().dp }
         tray = lines.drop(1).map { Item(it[0], it[1], it[2], it[3]) }
     }
 
@@ -125,9 +135,12 @@ class AriaInstrumentPicker(labels: String, state: String, private val send: (Str
     }
 
     @Composable
-    override fun Compose(context: ComposeContext) {
+    override fun Compose(context: ComposeContext) = if (columns.isEmpty()) Phone(context.modifier) else Tablet(context.modifier)
+
+    @Composable
+    private fun Phone(modifier: Modifier) {
         val page = MaterialTheme.colorScheme.background
-        Column(context.modifier.fillMaxSize().background(page)) {
+        Column(modifier.fillMaxSize().background(page)) {
             Header()
             SearchField()
             Strip(34.dp, 8.dp, page) {
@@ -190,17 +203,22 @@ class AriaInstrumentPicker(labels: String, state: String, private val send: (Str
             .background(fill, RoundedCornerShape(11.dp)).padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(AriaIcons.search, 16, subtle)
-            BasicTextField(query, { query = it }, Modifier.weight(1f).padding(start = 16.dp), singleLine = true,
-                textStyle = style(16, FontWeight.Normal, ink), cursorBrush = SolidColor(accent),
-                decorationBox = { field ->
-                    Box(contentAlignment = Alignment.CenterStart) {
-                        if (query.isEmpty()) Text(strings[2], style = style(16, FontWeight.Normal, ink.copy(alpha = 0.38f)), maxLines = 1)
-                        field()
-                    }
-                })
+            SearchText(strings[2], FontWeight.Normal, 16.dp)
             if (query.isNotEmpty()) Icon(AriaIcons.clear, 16, subtle, Modifier.clickable(role = Role.Button) { query = "" }
                 .semantics { contentDescription = strings[3] })
         }
+    }
+
+    @Composable
+    private fun RowScope.SearchText(hint: String, weight: FontWeight, start: Dp) {
+        BasicTextField(query, { query = it }, Modifier.weight(1f).padding(start = start), singleLine = true,
+            textStyle = style(16, weight, ink), cursorBrush = SolidColor(accent),
+            decorationBox = { field ->
+                Box(contentAlignment = Alignment.CenterStart) {
+                    if (query.isEmpty()) Text(hint, style = style(16, weight, ink.copy(alpha = 0.38f)), maxLines = 1)
+                    field()
+                }
+            })
     }
 
     /** A sideways strip with the fade and arrow until it is first scrolled. */
@@ -227,13 +245,13 @@ class AriaInstrumentPicker(labels: String, state: String, private val send: (Str
     }
 
     @Composable
-    private fun InstrumentRow(instrument: Instrument) {
-        Column(Modifier.fillMaxWidth().clickable(role = Role.Button) { send("add\t${instrument.index}") }) {
+    private fun InstrumentRow(instrument: Instrument, tablet: Boolean = false) {
+        Column(Modifier.fillMaxWidth().clickable(role = Role.Button) { focused = instrument.index; send("add\t${instrument.index}") }) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).heightIn(min = 32.dp),
                 verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(Modifier.weight(1f).padding(end = if (tablet) 5.dp else 0.dp), verticalArrangement = Arrangement.spacedBy(if (tablet) 3.dp else 2.dp)) {
                     Text(instrument.name, style = style(16, FontWeight.SemiBold, ink))
-                    Text(instrument.detail, style = style(13, FontWeight.Normal, muted))
+                    Text(instrument.detail, style = style(13, if (tablet) FontWeight.Medium else FontWeight.Normal, muted))
                 }
                 Icon(AriaIcons.plus, 22, subtle)
             }
@@ -257,25 +275,25 @@ class AriaInstrumentPicker(labels: String, state: String, private val send: (Str
                     Text(strings[4], style = style(14, FontWeight.Normal, subtle))
                 }
             } else {
-                Chosen()
+                Reorderable(Modifier.heightIn(max = 160.dp).verticalScroll(rememberScrollState()), 52.dp, 72.dp) { item, held -> ChosenRow(item, held) }
             }
         }
     }
 
     /**
-     * The chosen instruments. Dragging a row by its left end moves it with the finger; letting go
-     * off the rows puts it back (as ReorderPreview does for the Swift lists).
+     * The chosen instruments, one `rowHeight` and a line each. Dragging a row by its left end moves
+     * it with the finger; letting go off the rows puts it back (as ReorderPreview does in Swift).
      */
     @Composable
-    private fun Chosen() {
+    private fun Reorderable(modifier: Modifier, rowHeight: Dp, line: Dp, row: @Composable (Item, Boolean) -> Unit) {
         var held by remember { mutableStateOf<String?>(null) }
         var order by remember { mutableStateOf<List<Item>?>(null) }
         val haptics = LocalHapticFeedback.current
         val rows = order ?: tray
-        Column(Modifier.heightIn(max = 160.dp).verticalScroll(rememberScrollState()).pointerInput(Unit) {
+        Column(modifier.pointerInput(Unit) {
             awaitEachGesture {
                 val down = awaitFirstDown()
-                val step = rowStep.toPx()
+                val step = (rowHeight + 1.dp).toPx()
                 val from = (down.position.y / step).toInt()
                 if (down.position.x > 52.dp.toPx() || from !in tray.indices) return@awaitEachGesture
                 down.consume()
@@ -310,16 +328,18 @@ class AriaInstrumentPicker(labels: String, state: String, private val send: (Str
             }
         }) {
             rows.forEachIndexed { index, item ->
-                ChosenRow(item, item.id == held)
-                if (index < rows.size - 1) Line(72.dp)
+                row(item, item.id == held)
+                if (index < rows.size - 1) Line(line)
             }
         }
     }
 
+    private fun Modifier.lifted(on: Boolean) =
+        if (on) background(accent.copy(alpha = 0.08f)).border(1.5.dp, accent.copy(alpha = 0.45f)) else this
+
     @Composable
     private fun ChosenRow(item: Item, lifted: Boolean) {
-        Row(Modifier.fillMaxWidth().height(52.dp)
-            .then(if (lifted) Modifier.background(accent.copy(alpha = 0.08f)).border(1.5.dp, accent.copy(alpha = 0.45f)) else Modifier)
+        Row(Modifier.fillMaxWidth().height(52.dp).lifted(lifted)
             .padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.width(20.dp), contentAlignment = Alignment.Center) { Icon(AriaIcons.grip, 13, subtle) }
@@ -355,6 +375,117 @@ class AriaInstrumentPicker(labels: String, state: String, private val send: (Str
         }
     }
 
+    // Tablets
+
+    @Composable
+    private fun Tablet(modifier: Modifier) {
+        val (edge, genreWidth, categoryWidth, chosenWidth) = columns
+        Column(modifier.fillMaxSize()) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 16.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                Text(strings[0], Modifier.widthIn(min = 104.dp).clickable(role = Role.Button) { send("close") },
+                    style = style(16, FontWeight.Medium, accent))
+                Box(Modifier.weight(1f, fill = false).padding(horizontal = 8.dp)) { Fitted(strings[1], style(17, FontWeight.SemiBold, ink)) }
+                val ready = inScore || tray.isNotEmpty()
+                Label(button, 15, FontWeight.SemiBold, Color.White,
+                    Modifier.alpha(if (ready) 1f else 0.45f).clip(RoundedCornerShape(7.dp)).background(accent)
+                        .clickable(enabled = ready, role = Role.Button) { send("done") }
+                        .height(34.dp).widthIn(min = 104.dp).padding(horizontal = 14.dp))
+            }
+            Row(Modifier.padding(start = edge, end = edge, bottom = 12.dp).fillMaxWidth().height(42.dp)
+                .background(fill, RoundedCornerShape(10.dp)).padding(horizontal = 12.dp),
+                Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+                Icon(AriaIcons.search, 16, subtle)
+                SearchText(strings[6], FontWeight.Medium, 8.dp)
+            }
+            Row(Modifier.weight(1f).fillMaxWidth()) {
+                Column(Modifier.width(genreWidth).fillMaxHeight().background(Color(0.82f, 0.86f, 0.91f)).verticalScroll(rememberScrollState())) {
+                    for (choice in genres) {
+                        val on = choice.raw == genre
+                        Box(Modifier.fillMaxWidth().height(42.dp).background(if (on) accent.copy(alpha = 0.16f) else Color.Transparent)
+                            .choice(on) { genre = choice.raw; category = categories[0].raw }.padding(start = 14.dp, end = 22.dp),
+                            Alignment.CenterStart) { Shrinking(choice.title, style(16, FontWeight.Normal, ink)) }
+                    }
+                }
+                Edge()
+                Column(Modifier.width(categoryWidth).fillMaxHeight().verticalScroll(rememberScrollState()).padding(12.dp),
+                    Arrangement.spacedBy(4.dp)) {
+                    for (choice in shownCategories) {
+                        val on = choice.raw == category
+                        Box(Modifier.fillMaxWidth().height(44.dp).clip(RoundedCornerShape(9.dp))
+                            .background(if (on) accentSoft else Color.Transparent)
+                            .choice(on) { category = choice.raw }.padding(horizontal = 12.dp),
+                            Alignment.CenterStart) { Shrinking(choice.title, style(15, FontWeight.Medium, if (on) accent else ink)) }
+                    }
+                }
+                Edge()
+                LazyColumn(Modifier.weight(1f).fillMaxHeight().background(MaterialTheme.colorScheme.background)) {
+                    items(shown, key = { it.index }, contentType = { 0 }) { InstrumentRow(it, true) }
+                }
+                Edge()
+                Column(Modifier.width(chosenWidth).fillMaxHeight().background(trayFill).verticalScroll(rememberScrollState()).padding(16.dp),
+                    Arrangement.spacedBy(14.dp)) {
+                    Text(heading, style = style(15, FontWeight.SemiBold, ink))
+                    Reorderable(Modifier.card(10.dp).heightIn(min = if (inScore) 160.dp else 0.dp), 42.dp, 0.dp) { item, held -> TabletChosenRow(item, held) }
+                    Details(instruments[focused])
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun Edge() = Box(Modifier.width(1.dp).fillMaxHeight().background(separator))
+
+    /** Shrinks a little to fit its column, then is cut short. */
+    @Composable
+    private fun Shrinking(text: String, style: TextStyle) =
+        Text(text, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            autoSize = TextAutoSize.StepBased(style.fontSize * 0.84f, style.fontSize))
+
+    private fun Modifier.card(corner: Dp) =
+        fillMaxWidth().clip(RoundedCornerShape(corner)).background(Color.White).border(1.dp, cardBorder, RoundedCornerShape(corner))
+
+    @Composable
+    private fun TabletChosenRow(item: Item, lifted: Boolean) {
+        val free = !inScore || tray.size > 1
+        Row(Modifier.fillMaxWidth().height(42.dp).lifted(lifted).padding(start = 10.dp, end = 8.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Icon(AriaIcons.grip, 14, subtle, Modifier.padding(end = 8.dp))
+            Text(item.name, Modifier.weight(1f), style = style(15, FontWeight.SemiBold, MaterialTheme.colorScheme.onBackground))
+            Icon(if (inScore) AriaIcons.minus else AriaIcons.cross, 18, if (inScore) Color(0xFFFF3B30) else subtle,
+                Modifier.padding(start = 2.dp).alpha(if (free) 1f else 0.35f).clickable(enabled = free, role = Role.Button) { send("remove\t${item.id}") }
+                    .semantics { contentDescription = strings[5].replace("{0}", item.name) })
+        }
+    }
+
+    @Composable
+    private fun Details(instrument: Instrument) {
+        Column(Modifier.card(12.dp).padding(14.dp), Arrangement.spacedBy(14.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(instrument.name, Modifier.weight(1f), style = style(18, FontWeight.Bold, MaterialTheme.colorScheme.onBackground))
+                Icon(AriaIcons.star, 16, subtle)
+            }
+            val size = if (columns.last() < 220.dp) 13 else 14 // "Transposition" and "Concert" fit side by side.
+            val kind = categories.firstOrNull { it.raw == instrument.category }?.title ?: ""
+            for ((title, value) in listOf(strings[7] to kind, strings[8] to instrument.staff, strings[9] to instrument.transposition,
+                strings[10] to instrument.playback)) {
+                Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                    Text(title, Modifier.padding(end = 4.dp), style = style(size, FontWeight.Medium, ink))
+                    Text(value, style = style(size, FontWeight.Medium, muted), textAlign = TextAlign.End)
+                }
+            }
+            Column(Modifier.card(8.dp).padding(10.dp), Arrangement.spacedBy(8.dp)) {
+                Text(instrument.name, style = style(13, FontWeight.SemiBold, ink))
+                Box(Modifier.height(17.dp), Alignment.CenterStart) {
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        repeat(5) { Box(Modifier.fillMaxWidth().height(1.dp).background(Color.Black.copy(alpha = 0.42f))) }
+                    }
+                    Glyph(instrument.clef, style(20, FontWeight.Normal, Color.Black), 0f, MaterialTheme.colorScheme.onBackground,
+                        Modifier.padding(start = 6.dp).clearAndSetSemantics {})
+                }
+            }
+        }
+    }
+
     private fun Modifier.choice(on: Boolean, tap: () -> Unit) =
         clickable(role = Role.Button, onClick = tap).semantics { selected = on }
 
@@ -378,9 +509,8 @@ class AriaInstrumentPicker(labels: String, state: String, private val send: (Str
         val outline = Color(60, 60, 67, 74)
         val separator = Color(236, 235, 245)
         val trayFill = Color(242, 242, 247)
+        val cardBorder = Color(0.88f, 0.89f, 0.92f)
         val pill = Color(118, 118, 128, 31)
-        /** A chosen row and the line under it. */
-        val rowStep = 53.dp
         val red = Color(0xFFFF3B30).copy(alpha = 0.78f)
 
         private val styles = HashMap<Triple<Int, FontWeight, Color>, TextStyle>()

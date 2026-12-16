@@ -349,6 +349,7 @@ struct ScoreReaderView: View {
     #if os(Android)
     @State var kotlinNotePanel = AndroidKotlinView("AriaNotePanel")
     @State var kotlinModeBarView = AndroidKotlinView("AriaModeBar")
+    @State var kotlinTablet = AndroidTabletPanel()
     #endif
     @State var measuredTopChromeHeight: CGFloat = 0
     @State var didApplyInitialToolCategory = false
@@ -824,10 +825,11 @@ struct ScoreReaderView: View {
     }
 
     #if os(Android)
-    /// Places and measures itself: its Kotlin panel does both on its own.
+    /// Places and measures itself: the phone's Kotlin panel does both on its own.
     private var androidNoteEntrySurface: some View {
         var surface = noteEntrySurface
         surface.kotlinPanel = kotlinNotePanel
+        surface.kotlinTablet = kotlinTablet
         surface.heightAction = { measuredNoteEntryPanelHeight = $0 }
         return surface
     }
@@ -928,6 +930,9 @@ struct ScoreReaderView: View {
                 drumAddMode: readerState.drumAddMode,
                 tapDrumAddAction: readerState.tapDrumAddKey
             )
+            #if os(Android)
+            .noteTools(in: kotlinTablet.strip)
+            #endif
             .scrollsVerticallyOnAndroid(maxHeight: floatingPaletteMaxHeight)
             .scrollsVerticallyOnDuo(duoLayout != nil, maxHeight: floatingPaletteMaxHeight)
             .padding(.top, floatingPaletteTopPadding)

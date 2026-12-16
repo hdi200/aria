@@ -876,8 +876,7 @@ struct AddInstrumentSheet: View {
     private var content: some View {
         #if os(Android)
         if isPhoneInterface {
-            let picker = kotlinPicker.composer(state: kotlinPickerState, labels: { kotlinPickerLabels }, event: kotlinPickerEvent)
-            ComposeView { picker }
+            kotlinContent()
         } else {
             swiftContent
         }
@@ -887,16 +886,22 @@ struct AddInstrumentSheet: View {
     }
 
     #if os(Android)
-    // Phones show the picker from AriaInstrumentPicker.kt; a change to the phone layout below
-    // has to be made there too.
+    // Android shows the picker from AriaInstrumentPicker.kt, tablets inside the card below; a
+    // change to the layouts below has to be made there too.
+    private func kotlinContent(_ layout: AddInstrumentSheetLayout? = nil) -> some View {
+        let picker = kotlinPicker.composer(state: kotlinPickerState(layout), labels: { kotlinPickerLabels }, event: kotlinPickerEvent)
+        return ComposeView { picker }
+    }
 
-    /// The Add button's title, the tray's heading, then one line per instrument in the tray.
-    private var kotlinPickerState: String {
+    /// The Add button's title, the tray's heading and the tablet's column widths, then one line
+    /// per instrument in the tray.
+    private func kotlinPickerState(_ layout: AddInstrumentSheetLayout?) -> String {
         let shown = showsCurrentInstruments ? currentInstruments : selectedInstruments
         let button = showsCurrentInstruments ? AriaStrings.text("Done") : AriaStrings.count("newScore.addInstruments", shown.count)
         let heading = showsCurrentInstruments ? AriaStrings.text("In Score ({0})", String(describing: shown.count))
-            : shown.isEmpty ? AriaStrings.text("Selected Instruments") : AriaStrings.text("Selected ({0})", shown.count.formatted())
-        return ([[button, heading]] + shown.map { [$0.id, $0.name, $0.detailText, $0.clef.symbol] })
+            : shown.isEmpty && layout == nil ? AriaStrings.text("Selected Instruments") : AriaStrings.text("Selected ({0})", shown.count.formatted())
+        let widths = layout.map { [$0.outerPadding, $0.genreWidth, $0.categoryWidth, $0.selectedWidth].map { "\($0)" } } ?? []
+        return ([[button, heading] + widths] + shown.map { [$0.id, $0.name, $0.detailText, $0.clef.symbol] })
             .map { $0.joined(separator: "\t") }.joined(separator: "\n")
     }
 
@@ -905,12 +910,14 @@ struct AddInstrumentSheet: View {
                       showsCurrentInstruments ? AriaStrings.text("Close") : AriaStrings.text("Cancel"),
                       showsCurrentInstruments ? AriaStrings.text("Add/Remove Instruments") : AriaStrings.text("Add Instruments"),
                       AriaStrings.text("Search instruments…"), AriaStrings.text("Clear All"),
-                      AriaStrings.text("Tap an instrument above to add it"), AriaStrings.text("Remove {0}", "{0}")]]
+                      AriaStrings.text("Tap an instrument above to add it"), AriaStrings.text("Remove {0}", "{0}"),
+                      AriaStrings.text("Search instruments"), AriaStrings.text("Category"), AriaStrings.text("Staff"),
+                      AriaStrings.text("Transposition"), AriaStrings.text("Playback")]]
         lines += NewScoreInstrumentGenre.allCases.map { ["G", $0.rawValue, $0.title] }
         lines += NewScoreInstrumentCategory.allCases.map { ["C", $0.rawValue, $0.title] }
         lines += NewScoreInstrumentCatalog.importantInstruments.map {
             ["I", $0.instrumentID, $0.name, $0.detailText, $0.category.rawValue,
-             $0.genres.map(\.rawValue).joined(separator: "|")]
+             $0.genres.map(\.rawValue).joined(separator: "|"), $0.clef.symbol, $0.clef.instrumentLabel, $0.transposition, $0.playbackName]
         }
         return lines.map { $0.joined(separator: "\t") }.joined(separator: "\n")
     }
@@ -928,7 +935,9 @@ struct AddInstrumentSheet: View {
                 removalCandidate = currentInstruments.first { $0.id == value }
             }
         case "move":
-            if event.count > 2, let target = Int(event[2]), selectedInstruments.indices.contains(target),
+            if showsCurrentInstruments {
+                moveCurrentInstrument(value, to: event.count > 2 ? Int(event[2]) : nil)
+            } else if event.count > 2, let target = Int(event[2]), selectedInstruments.indices.contains(target),
                let source = selectedInstruments.firstIndex(where: { $0.id == value }) {
                 selectedInstruments.insert(selectedInstruments.remove(at: source), at: target)
             }
@@ -937,6 +946,16 @@ struct AddInstrumentSheet: View {
         case "close": dismiss()
         default: break
         }
+    }
+
+    /// As InstrumentReorderDropDelegate does: shown at once, and the engine's refresh confirms it.
+    private func moveCurrentInstrument(_ id: String, to target: Int?) {
+        let ids = currentInstruments.map(\.id)
+        guard let target, ids.indices.contains(target), let source = ids.firstIndex(of: id), source != target else { return }
+        let destination = target > source ? target + 1 : target
+        guard let move = ScoreInstrumentMove(partIDs: ids, sourceIndex: source, destinationIndex: destination) else { return }
+        moveCurrentInstrumentAction(move)
+        currentInstruments.move(fromOffsets: IndexSet(integer: source), toOffset: destination)
     }
     #endif
 
@@ -961,27 +980,12 @@ struct AddInstrumentSheet: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(Color(.systemBackground))
                 } else {
-                    VStack(spacing: 0) {
-                        header
-
-                        searchField
-                            .padding(.horizontal, layout.outerPadding)
-                            .padding(.bottom, 12)
-
-                        HStack(spacing: 0) {
-                            genreList
-                                .frame(width: layout.genreWidth)
-                            Divider()
-                            categoryList
-                                .frame(width: layout.categoryWidth)
-                            Divider()
-                            instrumentList
-                                .frame(width: layout.instrumentWidth)
-                            Divider()
-                            selectedPanel
-                                .frame(width: layout.selectedWidth)
-                        }
-                        .frame(maxHeight: .infinity)
+                    Group {
+                        #if os(Android)
+                        kotlinContent(layout)
+                        #else
+                        tabletContent(layout)
+                        #endif
                     }
                     .frame(width: modalWidth, height: modalHeight)
                     .background(Color.white, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -992,6 +996,31 @@ struct AddInstrumentSheet: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .background(Color.clear)
+    }
+
+    private func tabletContent(_ layout: AddInstrumentSheetLayout) -> some View {
+        VStack(spacing: 0) {
+            header
+
+            searchField
+                .padding(.horizontal, layout.outerPadding)
+                .padding(.bottom, 12)
+
+            HStack(spacing: 0) {
+                genreList
+                    .frame(width: layout.genreWidth)
+                Divider()
+                categoryList
+                    .frame(width: layout.categoryWidth)
+                Divider()
+                instrumentList
+                    .frame(width: layout.instrumentWidth)
+                Divider()
+                selectedPanel
+                    .frame(width: layout.selectedWidth)
+            }
+            .frame(maxHeight: .infinity)
+        }
     }
 
     private var isPhoneInterface: Bool {

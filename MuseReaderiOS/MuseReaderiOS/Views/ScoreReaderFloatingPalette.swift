@@ -30,6 +30,16 @@ struct ScoreReaderFloatingToolPalette: View {
     /// On drum staves the Add key takes the accidentals' place.
     var drumAddMode: ScoreDrumAddMode = .off
     var tapDrumAddAction: () -> Void = {}
+    #if os(Android)
+    /// The note tools (AriaNoteStrip in AriaTabletPanel.kt).
+    var kotlinStrip: AndroidKotlinView?
+
+    func noteTools(in kotlinStrip: AndroidKotlinView) -> Self {
+        var palette = self
+        palette.kotlinStrip = kotlinStrip
+        return palette
+    }
+    #endif
 
     /// Everything the palette shows, and everything its buttons decide with when tapped.
     private struct ReuseKey: Equatable {
@@ -60,7 +70,7 @@ struct ScoreReaderFloatingToolPalette: View {
             showsDockSideToggle: showsDockSideToggle,
             isBusy: isBusy,
             drumAddMode: drumAddMode,
-            showsDrumAddKey: editingState.activeStaffIsPercussion && !editingState.drumPads.isEmpty,
+            showsDrumAddKey: showsDrumAddKey,
             noteInputEnabled: editingState.noteInputEnabled,
             selectionKind: selection?.kind,
             canChangePitch: selection?.canChangePitch == true,
@@ -88,7 +98,15 @@ struct ScoreReaderFloatingToolPalette: View {
             case .select:
                 EmptyView()
             case .notes:
+                #if os(Android)
+                if let kotlinStrip, !showsDrumAddKey {
+                    kotlinNoteTools(kotlinStrip)
+                } else {
+                    noteTools
+                }
+                #else
                 noteTools
+                #endif
             case .chord:
                 EmptyView()
             case .lyrics, .fingering:
@@ -192,43 +210,61 @@ struct ScoreReaderFloatingToolPalette: View {
 
         ScoreReaderPaletteSeparator()
 
-        if editingState.activeStaffIsPercussion && !editingState.drumPads.isEmpty {
+        if showsDrumAddKey {
             ScoreReaderDrumAddKey(mode: drumAddMode, style: .column, height: 52, action: tapDrumAddAction)
                 .frame(width: 68)
         } else {
             ScoreReaderPaletteButton(textSymbol: "♭", title: AriaStrings.text("Flat"), isSelected: selectedAccidental == .flat, isEnabled: canEditPitch, action: {
-                preferFlats = true
-                if editingState.noteInputEnabled {
-                    prepareAccidentalAction(.flat)
-                } else if editingState.selection?.canChangePitch == true {
-                    changeAccidentalAction(.flat)
-                } else if let pitchClass = preparedPitchClass(for: .flat) {
-                    setPitchClassAction(pitchClass, true)
-                }
+                applyAccidental(.flat)
             }, androidReuseInputs: accidentalReuseInputs)
 
             ScoreReaderPaletteButton(textSymbol: "♮", title: AriaStrings.text("Natural"), isSelected: selectedAccidental == .natural, isEnabled: canEditPitch, action: {
-                if editingState.noteInputEnabled {
-                    prepareAccidentalAction(.natural)
-                } else if editingState.selection?.canChangePitch == true {
-                    changeAccidentalAction(.natural)
-                } else if let pitchClass = preparedPitchClass(for: .natural) {
-                    setPitchClassAction(pitchClass, false)
-                }
+                applyAccidental(.natural)
             }, androidReuseInputs: accidentalReuseInputs)
 
             ScoreReaderPaletteButton(textSymbol: "♯", title: AriaStrings.text("Sharp"), isSelected: selectedAccidental == .sharp, isEnabled: canEditPitch, action: {
-                preferFlats = false
-                if editingState.noteInputEnabled {
-                    prepareAccidentalAction(.sharp)
-                } else if editingState.selection?.canChangePitch == true {
-                    changeAccidentalAction(.sharp)
-                } else if let pitchClass = preparedPitchClass(for: .sharp) {
-                    setPitchClassAction(pitchClass, false)
-                }
+                applyAccidental(.sharp)
             }, androidReuseInputs: accidentalReuseInputs)
         }
     }
+
+    private func applyAccidental(_ accidentalKind: ScoreAccidentalKind) {
+        if accidentalKind != .natural { preferFlats = accidentalKind == .flat }
+        if editingState.noteInputEnabled {
+            prepareAccidentalAction(accidentalKind)
+        } else if editingState.selection?.canChangePitch == true {
+            changeAccidentalAction(accidentalKind)
+        } else if let pitchClass = preparedPitchClass(for: accidentalKind) {
+            setPitchClassAction(pitchClass, accidentalKind == .flat)
+        }
+    }
+
+    #if os(Android)
+    // A change to `noteTools` has to be made in AriaTabletPanel.kt too.
+    private func kotlinNoteTools(_ view: AndroidKotlinView) -> some View {
+        let isNote = editingState.selection?.kind == .note && !isBusy
+        let accidental = selectedAccidental.map { $0 == .sharp ? "sharp" : $0 == .flat ? "flat" : "natural" } ?? ""
+        let state = [
+            AndroidKotlinView.bits([canUseRhythmTools, selectedIsDotted, canEditPitch, false, false,
+                                    editingState.selection?.isTiedForward == true, isNote, selectedIsRest]),
+            "\(selectedDuration.rawValue)", accidental]
+        let composer = view.composer(state: state.joined(separator: "\t"), labels: {
+            ScoreReaderKeyboardContextToolbar.kotlinTabletLabels()
+        }, event: { event in
+            let value = event.count > 1 ? event[1] : ""
+            switch event[0] {
+            case "duration": Int(value).flatMap(ScoreNoteDuration.init(rawValue:)).map(applyDurationAction)
+            case "dot": toggleDotAction()
+            case "rest": toggleRestAction()
+            case "tie": toggleTieAction()
+            case "tuplet": Int(value).map(addTupletAction)
+            case "accidental": applyAccidental(value == "sharp" ? .sharp : value == "flat" ? .flat : .natural)
+            default: break
+            }
+        })
+        return ComposeView { composer }
+    }
+    #endif
 
     @ViewBuilder
     private var repeatJumpTools: some View {
@@ -307,6 +343,11 @@ struct ScoreReaderFloatingToolPalette: View {
             supportsBowingArticulations: editingState.selection?.supportsBowingArticulations == true,
             addExpressionAction: addExpressionAction
         )
+    }
+
+    /// On drum staves the Add key takes the accidentals' place.
+    private var showsDrumAddKey: Bool {
+        editingState.activeStaffIsPercussion && !editingState.drumPads.isEmpty
     }
 
     private var hasSelection: Bool {
