@@ -12,6 +12,17 @@ individual fixture below. Physical Android camera quality, physical iPad/stylus,
 release legal-screen access and billing/account checks remain unverified.
 
 
+## Whole-bar selection on a drum staff (December 15)
+
+Engine change: rebuild the iOS render core and the Android engine first.
+
+- [ ] **Drum bar 1 shows the drum pad (iOS and Android).** New score with Drum Kit and Flute, Edit
+  mode, nothing in note input. Tap an empty part of the drum staff's first bar (the bar with the
+  tempo marking) so the whole bar is highlighted: the drum pad shows, not the piano. Tap a pad:
+  the drum goes in at the start of the bar.
+- [ ] **Several drum bars.** Drag over bars 1 and 2 of the drum staff only: the drum pad shows.
+- [ ] **Flute bars unchanged.** Select one or more whole flute bars: the piano shows.
+
 ## Kotlin Edit panel and instrument picker on tablets (December 15)
 
 Android tablets now show Kotlin versions too (`MuseReaderAndroid/IOS_CHANGES.md` #179).

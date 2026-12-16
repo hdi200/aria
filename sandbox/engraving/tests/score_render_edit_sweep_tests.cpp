@@ -1454,6 +1454,136 @@ void testDrumPadAfterTappingFirstBarOfFreshDrumPart(const std::filesystem::path&
     }
 }
 
+// Drum Kit above Flute, as a new score has them: four empty bars, with the tempo marking in bar 1
+// of the top staff.
+std::string drumsAndFluteScoreXml()
+{
+    auto staffMusic = [](const int staffId) {
+        std::string music = "    <Staff id=\"" + std::to_string(staffId) + "\">\n";
+        for (int measure = 0; measure < 4; ++measure) {
+            music += "      <Measure>\n        <voice>\n";
+            if (measure == 0) {
+                music += "          <TimeSig><sigN>4</sigN><sigD>4</sigD></TimeSig>\n";
+                if (staffId == 1) {
+                    music += "          <Tempo><tempo>2</tempo><text><sym>metNoteQuarterUp</sym> = 120</text></Tempo>\n";
+                }
+            }
+            music += "          <Rest><durationType>measure</durationType><duration>4/4</duration></Rest>\n";
+            music += "        </voice>\n      </Measure>\n";
+        }
+        return music + "    </Staff>\n";
+    };
+    return R"MSCX(<?xml version="1.0" encoding="UTF-8"?>
+<museScore version="4.70">
+  <Score>
+    <Division>480</Division>
+    <Part id="1">
+      <Staff id="1">
+        <StaffType group="percussion">
+          <name>perc5Line</name>
+        </StaffType>
+      </Staff>
+      <trackName>Drumset</trackName>
+      <Instrument id="drumset">
+        <longName>Drumset</longName>
+        <trackName>Drumset</trackName>
+        <instrumentId>drum.group.set</instrumentId>
+        <useDrumset>1</useDrumset>
+        <clef>PERC</clef>
+        <Channel><controller ctrl="0" value="1"/><program value="0"/></Channel>
+      </Instrument>
+    </Part>
+    <Part id="2">
+      <Staff id="2"/>
+      <trackName>Flute</trackName>
+      <Instrument id="flute">
+        <longName>Flute</longName>
+        <trackName>Flute</trackName>
+        <instrumentId>wind.flutes.flute</instrumentId>
+        <Channel><program value="73"/></Channel>
+      </Instrument>
+    </Part>
+)MSCX" + staffMusic(1) + staffMusic(2) + R"MSCX(  </Score>
+</museScore>
+)MSCX";
+}
+
+// Selecting a whole bar on a drum staff used to show the piano when the bar's first selected item
+// was not a note or rest, such as the tempo marking every new score has in bar 1.
+void testWholeBarSelectionShowsItsStaffsInput(const std::filesystem::path& root)
+{
+    constexpr int snare = 38;
+    std::string error;
+    msr::render::ScoreEditState state;
+
+    // Empty space inside the bar on the instrument's staff: selects the bar, not its rest.
+    struct Point {
+        double x = -1.0;
+        double y = -1.0;
+    };
+    auto scout = openSession(root, "bar-input-scout", drumsAndFluteScoreXml());
+    auto barPoint = [&](const std::string& instrumentId, const int measureIndex) {
+        for (double y = 0.035; y <= 0.5; y += 0.005) {
+            for (double x = 0.035; x <= 0.965; x += 0.005) {
+                error.clear();
+                expect(scout->selectElement(0, x, y, 1.0, state, error), "Hit testing failed: " + error);
+                if (state.selection.isMeasure && state.selection.isSingleMeasure
+                    && state.selection.measureIndex == measureIndex && state.selection.instrumentId == instrumentId) {
+                    return Point { x, y };
+                }
+            }
+        }
+        throw std::runtime_error("Could not find bar " + std::to_string(measureIndex + 1) + " of " + instrumentId);
+    };
+    const Point drums1 = barPoint("drumset", 0);
+    const Point drums2 = barPoint("drumset", 1);
+    const Point flute1 = barPoint("flute", 0);
+    const Point flute2 = barPoint("flute", 1);
+
+    auto expectInput = [&](const bool drums, const std::string& what) {
+        expect(state.selection.isMeasure, what + " did not select bars");
+        expect(state.activeStaffIsPercussion == drums, what + (drums ? " should show the drum pad" : " should show the piano"));
+        expect(state.drumPads.empty() != drums, what + (drums ? " has no drum pads" : " has drum pads"));
+    };
+    auto session = openSession(root, "bar-input", drumsAndFluteScoreXml());
+    auto selectBar = [&](const Point& point) {
+        expect(session->selectElement(0, point.x, point.y, 1.0, state, error), "Could not tap a bar: " + error);
+    };
+    auto selectBars = [&](const Point& from, const Point& to) {
+        expect(session->selectMeasureRange(0, from.x, from.y, to.x, to.y, state, error), "Could not select bars: " + error);
+    };
+
+    selectBar(drums1);
+    expectInput(true, "Drum bar 1 (with the tempo marking)");
+    selectBar(flute1);
+    expectInput(false, "Flute bar 1");
+    selectBar(drums2);
+    expectInput(true, "Drum bar 2");
+    selectBar(flute2);
+    expectInput(false, "Flute bar 2");
+    selectBars(drums1, drums2);
+    expect(!state.selection.isSingleMeasure, "Dragging over two drum bars selected only one");
+    expectInput(true, "Drum bars 1-2");
+    selectBars(flute1, flute2);
+    expectInput(false, "Flute bars 1-2");
+    // Both staves: the first selected item decides, as before (the tempo marking, then a drum rest).
+    selectBars(drums1, flute2);
+    expectInput(false, "Bars 1-2 of both staves");
+    selectBars(drums2, flute2);
+    expectInput(true, "Bar 2 of both staves");
+
+    // A piano key has nothing to do on a drum bar; a drum pad enters its drum at the bar's start.
+    selectBar(drums1);
+    expect(session->setNoteInputEnabled(true, state, error), "Could not turn on note input: " + error);
+    expect(state.activeStaffIsPercussion, "Note input from drum bar 1 should keep the drum pad");
+    expect(!session->insertMIDIPitchAtCursor(60, false, false, state, error), "A piano key entered a note on a drum staff");
+    error.clear();
+    expect(session->insertDrumNotesAtCursor({ snare }, false, state, error), "Drum pad tap failed: " + error);
+    expect(state.selection.isNote && state.selection.midiPitch == snare && state.selection.tick == 0,
+           "The snare should be entered at the start of bar 1");
+    expect(state.activeStaffIsPercussion, "The drum pad should stay after entering a drum");
+}
+
 template<typename Function>
 bool runTest(const std::string& name, Function&& function)
 {
@@ -1500,6 +1630,8 @@ int main()
                       [&] { testNonPersistedEditingStateCommands(directory.path); });
     passed &= runTest("drum pad works after tapping bar 1 of a freshly opened drum part",
                       [&] { testDrumPadAfterTappingFirstBarOfFreshDrumPart(directory.path); });
+    passed &= runTest("a whole-bar selection shows its own staff's drum pad or piano",
+                      [&] { testWholeBarSelectionShowsItsStaffsInput(directory.path); });
     if (directory.preserve) {
         std::cout << "EDIT_SWEEP_OUTPUT " << directory.path << '\n';
     }
