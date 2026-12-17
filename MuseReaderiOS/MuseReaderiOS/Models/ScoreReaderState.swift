@@ -143,7 +143,14 @@ final class ScoreReaderState {
     /// iOS shows the time in the top bar itself, so its controls follow the full state.
     var playbackControlsState: ScorePlaybackState { playbackState }
     #endif
-    var playbackErrorMessage: String?
+    /// Nothing shows this on screen, so VoiceOver users at least hear it.
+    var playbackErrorMessage: String? {
+        didSet {
+            if let playbackErrorMessage, playbackErrorMessage != oldValue {
+                AriaAccessibilityAnnouncer.announce(playbackErrorMessage, queued: true)
+            }
+        }
+    }
     var isPlaybackActionInFlight = false
     var playbackPreparationMessage: String?
     #if os(Android)
@@ -204,12 +211,20 @@ final class ScoreReaderState {
     var isCountingIn = false
     var countInBeatNumber: Int?
     var editingState: ScoreEditingState = .inactive
+    /// Said before the next selection's description, such as "Undone"; see applyEditingState.
+    @ObservationIgnored var pendingEditingAnnouncement: String?
     var measureRangePreviewSelection: ScoreSelectedElement?
     var editingErrorMessage: String?
     var autosaveFailureMessage: String? {
         didSet {
             if autosaveFailureMessage == nil {
                 saveNeedsChordSymbolRemovalApproval = false
+            } else if let autosaveFailureMessage, autosaveFailureMessage != oldValue {
+                // The banner at the top of the score; VoiceOver does not read it by itself.
+                AriaAccessibilityAnnouncer.announce(
+                    AriaStrings.text("Not Saved") + ". " + autosaveFailureMessage,
+                    queued: true
+                )
             }
         }
     }

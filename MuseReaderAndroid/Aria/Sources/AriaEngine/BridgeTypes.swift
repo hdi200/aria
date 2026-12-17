@@ -311,6 +311,8 @@ open class MSRSelectionInfo: NSObject, @unchecked Sendable {
     public let isSingleMeasure: Bool
     public var isFirstMeasure: Bool
     public var isPickupMeasure: Bool
+    /// What a screen reader says for the selection (desktop MuseScore's screen-reader text).
+    public var screenReaderText = ""
     public var isDoubleDotted = false
     /// Range highlights on later pages, for ranges that cross a page break; parallel to
     /// otherPageHighlightPageIndexes.

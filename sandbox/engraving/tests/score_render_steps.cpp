@@ -1,7 +1,7 @@
 // Runs a fixed list of edits on one score through Aria's session, for shrinking a fuzz failure
 // to the fewest steps. Usage:
 //   score_render_steps <score> <step>...
-// Steps: all (select all), delete, undo, redo, clef:<treble|bass|alto|tenor>, instrument:<id>, timesig:<n>,<d> (from bar 1), expression:<text>, tap:<page>,<x>,<y> (normalized),
+// Steps: all (select all), next, prev (select next/previous note), delete, undo, redo, clef:<treble|bass|alto|tenor>, instrument:<id>, timesig:<n>,<d> (from bar 1), expression:<text>, tap:<page>,<x>,<y> (normalized),
 //        range:<page>,<x1>,<y1>,<x2>,<y2> (normalized), save:<path>
 #include <iostream>
 #include <sstream>
@@ -44,6 +44,8 @@ int main(int argc, char** argv)
         error.clear();
         if (name == "all") {
             ok = session->selectAll(state, error);
+        } else if (name == "next" || name == "prev") {
+            ok = session->selectAdjacentElement(name == "next", state, error);
         } else if (name == "delete") {
             ok = session->deleteSelection(state, error);
         } else if (name == "undo") {
@@ -72,6 +74,10 @@ int main(int argc, char** argv)
             return 2;
         }
         std::cout << "STEP " << step << (ok ? " ok" : " refused: " + error) << std::endl;
+        if (ok && !state.selection.screenReaderText.empty()) {
+            // What VoiceOver says for the selection.
+            std::cout << "  SAYS " << state.selection.screenReaderText << std::endl;
+        }
     }
     std::cout << "DONE" << std::endl;
     return 0;

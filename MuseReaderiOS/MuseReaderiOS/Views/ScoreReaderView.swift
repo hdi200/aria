@@ -2171,6 +2171,9 @@ struct ScoreReaderView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
             .padding(12)
+            .background {
+                pageAccessibilitySummary(label: readerState.scoreTitle, value: pageTurnAccessibilityValue, turnsPages: true)
+            }
         }
         // Half folded like a book, the pages start below the header, as in the other poses.
         .padding(.top, max(duoBookTopReserve - 12, 0))
@@ -2210,6 +2213,13 @@ struct ScoreReaderView: View {
                     LazyVStack(spacing: 28) {
                         ForEach(readerState.pageIndices, id: \.self) { pageIndex in
                             scorePageCanvas(pageIndex: pageIndex, geometry: geometry, isPageTurn: false)
+                            .background {
+                                pageAccessibilitySummary(
+                                    label: AriaStrings.text("Page {0} of {1}", String(pageIndex + 1), String(readerState.pageCount)),
+                                    value: "",
+                                    turnsPages: false
+                                )
+                            }
                             .id(pageIndex)
                             .onAppear {
                                 readerState.prefetchPage(pageIndex)
@@ -3166,6 +3176,11 @@ struct ScoreReaderView: View {
     }
 
     private func showSavedViewModeConfirmation() {
+        // VoiceOver would read the middle dot aloud.
+        AriaAccessibilityAnnouncer.announce(
+            AriaStrings.text("Saved · View mode").replacingOccurrences(of: " · ", with: ", "),
+            queued: true
+        )
         withAnimation(.easeInOut(duration: 0.18)) {
             savedViewModeConfirmationIsVisible = true
         }
@@ -3274,6 +3289,48 @@ struct ScoreReaderView: View {
                 readingStyle = restoredReadingStyle
             }
         }
+    }
+
+    /// VoiceOver can't read the pages, which are pictures, so behind them sits one element that
+    /// names them. In Page Turn it is the title, with the page as its value: swiping up or down
+    /// turns the page. Double-tapping shows or hides the controls. It is behind the pages, not
+    /// on them, so the buttons drawn on a page (Play from here, Loop) stay reachable, and on the
+    /// pages, not on each page, so VoiceOver's focus stays put when the page turns. Hidden when
+    /// editing, where the spoken selection says where you are.
+    @ViewBuilder
+    private func pageAccessibilitySummary(label: String, value: String, turnsPages: Bool) -> some View {
+        let summary = Color.clear
+            .accessibilityElement()
+            .accessibilityLabel(label)
+            .accessibilityValue(value)
+            .accessibilityAction { toggleViewChrome() }
+            .accessibilityHidden(readerState.interactionMode != .view)
+        if turnsPages {
+            summary.accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment:
+                    showNextPage()
+                case .decrement:
+                    showPreviousPage()
+                @unknown default:
+                    break
+                }
+            }
+        } else {
+            summary
+        }
+    }
+
+    /// "Page 3 of 12", or "Page 3–4 of 12" for a two-page spread.
+    private var pageTurnAccessibilityValue: String {
+        let pageCount = readerState.pageCount
+        guard pageCount > 0 else {
+            return ""
+        }
+        let first = usesTwoPageSpread ? twoPageSpreadStartIndex : readerState.selectedPageIndex
+        let last = usesTwoPageSpread ? min(first + 1, pageCount - 1) : first
+        let pages = first == last ? String(first + 1) : "\(first + 1)–\(last + 1)"
+        return AriaStrings.text("Page {0} of {1}", pages, String(pageCount))
     }
 
     private func showPreviousPage() {
@@ -3422,6 +3479,7 @@ struct ScoreReaderView: View {
                     if keepsScreenAwake {
                         // Videos stay in their sheet to be watched, then shared.
                         completedVideoURLs = urls
+                        AriaAccessibilityAnnouncer.announce(AriaStrings.text("Video ready"), queued: true)
                     } else {
                         sharedExportItems = ScoreReaderSharedExportItems(urls: urls)
                         isExportPanelPresented = false
@@ -3433,6 +3491,10 @@ struct ScoreReaderView: View {
                     // Cancelling is not a failure; return to the settings quietly.
                     exportErrorMessage = cancelled ? nil
                         : (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+                    if keepsScreenAwake, let exportErrorMessage {
+                        // Shown in small print in the video sheet, which VoiceOver does not read by itself.
+                        AriaAccessibilityAnnouncer.announce(exportErrorMessage, queued: true)
+                    }
                     readerState.editingErrorMessage = nil
                     isPreparingExport = false
                 }

@@ -141,6 +141,8 @@ struct ScoreSelectionState {
     bool isTiedForward = false;
     std::string textContent;
     std::string textKind;
+    //! What VoiceOver says for the selection, as desktop MuseScore's screen-reader text.
+    std::string screenReaderText;
     std::string partId;
     std::string instrumentId;
     std::string instrumentName;

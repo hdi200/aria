@@ -546,6 +546,9 @@ struct ScoreSelectedElement: Sendable, Equatable {
     /// A copy of the selection shown on one of those later pages: it draws the
     /// highlight there, while the selection's actions stay on its own page.
     var isHighlightOnly = false
+    /// What VoiceOver says for the selection: the engine's screen-reader text, as desktop
+    /// MuseScore speaks it ("Note; Pitch: C4; Duration: Quarter; Measure: 3; Beat: 1; Staff 1").
+    var screenReaderText = ""
 
     /// Navigation can repaint the same element on every read. Rendered PDF/image
     /// bytes are presentation state, so full Equatable equality is not identity.

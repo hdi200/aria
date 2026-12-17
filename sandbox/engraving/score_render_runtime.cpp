@@ -4672,7 +4672,80 @@ int zeroBasedMeasureIndex(const mu::engraving::Score* score, const mu::engraving
     return -1;
 }
 
+// What a screen reader says for the selection, built as desktop MuseScore builds it
+// (NotationAccessibility::singleElementAccessibilityInfo and rangeAccessibilityInfo).
+// The engine loads no translations, so this is English.
+std::string selectionScreenReaderText(const mu::engraving::Score* score)
+{
+    if (!score) {
+        return {};
+    }
+    const mu::engraving::Selection& selection = score->selection();
+    muse::String info;
+    if (selection.isSingle()) {
+        const mu::engraving::EngravingItem* element = selection.element();
+        if (!element) {
+            return {};
+        }
+        info = element->accessibleInfo();
+        const muse::String barsAndBeats = element->formatBarsAndBeats();
+        if (!barsAndBeats.isEmpty()) {
+            info += u"; " + barsAndBeats;
+        }
+        if (element->hasStaff()) {
+            const muse::String staff = muse::mtrc("notation", "Staff %1").arg(static_cast<int>(element->staffIdx()) + 1);
+            muse::String staffName;
+            if (const mu::engraving::Staff* elementStaff = element->staff()) {
+                if (const mu::engraving::Part* part = elementStaff->part()) {
+                    staffName = part->longName(element->tick());
+                }
+                if (staffName.isEmpty()) {
+                    staffName = elementStaff->partName();
+                }
+            }
+            info += u"; " + staff;
+            if (!staffName.isEmpty()) {
+                info += u" (" + staffName + u")";
+            }
+        }
+    } else if (selection.isRange()) {
+        const mu::engraving::Segment* startSegment = selection.startSegment();
+        const mu::engraving::Segment* endSegment = selection.endSegment();
+        endSegment = endSegment ? endSegment->prev1MM() : score->lastSegment();
+        if (!startSegment || !endSegment) {
+            return {};
+        }
+        const mu::engraving::EngravingItem::BarBeat startBarBeat = startSegment->barbeat();
+        muse::String start = muse::mtrc("engraving", "Start measure: %1").arg(startBarBeat.bar);
+        if (startBarBeat.displayedBar != startBarBeat.bar) {
+            start += u"; " + muse::mtrc("engraving", "Start displayed measure: %1").arg(startBarBeat.displayedBar);
+        }
+        start += u"; " + muse::mtrc("engraving", "Start beat: %1").arg(startBarBeat.beat);
+        const mu::engraving::EngravingItem::BarBeat endBarBeat = endSegment->barbeat();
+        muse::String end = muse::mtrc("engraving", "End measure: %1").arg(endBarBeat.bar);
+        if (endBarBeat.displayedBar != endBarBeat.bar) {
+            end += u"; " + muse::mtrc("engraving", "End displayed measure: %1").arg(endBarBeat.displayedBar);
+        }
+        end += u"; " + muse::mtrc("engraving", "End beat: %1").arg(endBarBeat.beat);
+        info = muse::mtrc("notation", "Range selection; %1; %2").arg(start, end);
+    } else if (selection.isList()) {
+        info = muse::mtrc("notation", "List selection");
+    }
+    return info.simplified().toStdString();
+}
+
+msr::render::ScoreSelectionState makeSelectionStateWithoutScreenReaderText(const mu::engraving::Score* score);
+
 msr::render::ScoreSelectionState makeSelectionState(const mu::engraving::Score* score)
+{
+    msr::render::ScoreSelectionState selectionState = makeSelectionStateWithoutScreenReaderText(score);
+    if (selectionState.hasSelection) {
+        selectionState.screenReaderText = selectionScreenReaderText(score);
+    }
+    return selectionState;
+}
+
+msr::render::ScoreSelectionState makeSelectionStateWithoutScreenReaderText(const mu::engraving::Score* score)
 {
     msr::render::ScoreSelectionState selectionState;
 

@@ -367,6 +367,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, readonly) BOOL isSingleMeasure;
 @property (nonatomic) BOOL isFirstMeasure;
 @property (nonatomic) BOOL isPickupMeasure;
+/// What VoiceOver says for the selection (desktop MuseScore's screen-reader text, English).
+@property (nonatomic, copy) NSString *screenReaderText;
 @property (nonatomic) BOOL isDoubleDotted;
 /// Range highlights on later pages, for ranges that cross a page break; parallel to
 /// otherPageHighlightPageIndexes.

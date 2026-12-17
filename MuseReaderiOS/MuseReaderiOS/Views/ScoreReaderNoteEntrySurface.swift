@@ -1282,9 +1282,10 @@ struct ScoreReaderNoteEntrySurface: View {
         editingState.selection?.kind == .measure && editingState.selection?.isSingleMeasure == true
     }
 
-    private var canNavigateSelection: Bool {
-        editingState.selection?.kind == .note || editingState.selection?.kind == .rest
-    }
+    /// Next and Previous also start from no note: at the first note of the selected bars, of
+    /// the selected item's bar, or of the score. That is how VoiceOver users, who can't tap a
+    /// note, make a first selection.
+    private var canNavigateSelection: Bool { true }
 
     private var lyricEntryEnabled: Bool {
         editingState.selection?.kind == .note

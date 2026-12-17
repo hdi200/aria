@@ -182,6 +182,7 @@ func makeSelectionInfo(_ selection: msr.render.ScoreSelectionState) -> MSRSelect
     info.isFirstMeasure = selection.isFirstMeasure
     info.isDoubleDotted = selection.isDoubleDotted
     info.isPickupMeasure = selection.isPickupMeasure
+    info.screenReaderText = makeString(selection.screenReaderText)
     info.pickupActualNumerator = Int(selection.pickupActualNumerator)
     info.pickupActualDenominator = Int(selection.pickupActualDenominator)
     info.pickupNominalNumerator = Int(selection.pickupNominalNumerator)

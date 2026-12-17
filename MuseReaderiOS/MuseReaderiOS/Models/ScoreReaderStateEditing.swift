@@ -2227,14 +2227,18 @@ extension ScoreReaderState {
     }
 
     func undoEdit() {
-        performEditingAction(mutatesScore: true) { liveRenderSession in
-            try await liveRenderSession.undoEdit()
+        performEditingAction(mutatesScore: true) { [weak self] liveRenderSession in
+            let state = try await liveRenderSession.undoEdit()
+            self?.pendingEditingAnnouncement = AriaStrings.text("Undone")
+            return state
         }
     }
 
     func redoEdit() {
-        performEditingAction(mutatesScore: true) { liveRenderSession in
-            try await liveRenderSession.redoEdit()
+        performEditingAction(mutatesScore: true) { [weak self] liveRenderSession in
+            let state = try await liveRenderSession.redoEdit()
+            self?.pendingEditingAnnouncement = AriaStrings.text("Redone")
+            return state
         }
     }
 
@@ -2449,10 +2453,12 @@ extension ScoreReaderState {
             updateLastSelectedMeasure(index: measureIndex, tick: tick)
         }
 
+        let previousSelectionDescription = self.editingState.selection?.screenReaderText ?? ""
         #if os(Android) && ARIA_PHONE_AUDIT
         AndroidInteractionTrace.point("editing_state_write_begin")
         #endif
         self.editingState = editingState
+        announceEditingResult(previousSelectionDescription: previousSelectionDescription)
         #if os(Android) && ARIA_PHONE_AUDIT
         AndroidInteractionTrace.point("editing_state_write_end")
         #endif
@@ -2503,6 +2509,26 @@ extension ScoreReaderState {
             shouldEditSelectedPitchBeforeContinuingKeyboardInput = false
         }
         editingErrorMessage = nil
+    }
+
+    /// VoiceOver users can't see the selection move, so it is spoken: the engine's description,
+    /// as desktop MuseScore gives screen readers ("Note; Pitch: C4; Duration: Quarter;
+    /// Measure: 3; Beat: 1; Staff 1 (Piano)"), after any pending word such as "Undone". Only
+    /// when it changed, and not during playback, where it would talk over the music.
+    private func announceEditingResult(previousSelectionDescription: String) {
+        let pending = pendingEditingAnnouncement
+        pendingEditingAnnouncement = nil
+        guard AriaAccessibilityAnnouncer.isScreenReaderRunning else {
+            return
+        }
+        let description = editingState.selection?.screenReaderText ?? ""
+        let changedDescription = description != previousSelectionDescription && !playbackState.isPlaying
+            ? description
+            : ""
+        let message = [pending ?? "", changedDescription]
+            .filter { !$0.isEmpty }
+            .joined(separator: ". ")
+        AriaAccessibilityAnnouncer.announce(message)
     }
 
     func removeCachedLayoutMarker(for selection: ScoreSelectedElement?) {

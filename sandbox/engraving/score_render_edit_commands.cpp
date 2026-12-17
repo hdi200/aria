@@ -4937,6 +4937,26 @@
         const bool selectingFromChordText = selectedItem && selectedItem->isHarmony();
         mu::engraving::ChordRest* selectedChordRestItem = selectedChordRest(score);
         if (!selectedChordRestItem) {
+            // Nothing to step from: start at the first note or rest of the selected bars, of the
+            // selected item's bar, or of the score, as desktop MuseScore does. VoiceOver users
+            // can't tap a note, so this is how they make a first selection.
+            mu::engraving::ChordRest* start = selectedMeasureChordRest(score, true);
+            if (!start && selectedItem) {
+                if (mu::engraving::Measure* itemMeasure = selectedItem->findMeasure()) {
+                    start = firstStandardChordRestInMeasure(
+                        score,
+                        itemMeasure,
+                        selectedItem->hasStaff() ? selectedItem->staffIdx() : muse::nidx,
+                        true
+                    );
+                }
+            }
+            if (!start) {
+                start = firstStandardChordRestInMeasure(score, score->firstMeasure(), muse::nidx, true);
+            }
+            if (mu::engraving::EngravingItem* startItem = noteOrRestSelectionItem(start)) {
+                score->select(startItem, mu::engraving::SelectType::SINGLE, startItem->staffIdx());
+            }
             output = makeEditState(score);
             return true;
         }

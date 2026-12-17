@@ -260,6 +260,7 @@ MSRSelectionInfo * _Nullable MakeSelectionInfo(const msr::render::ScoreSelection
                                           overlayPdfData:overlayPdfData];
     selectionInfo.isFirstMeasure = selectionState.isFirstMeasure;
     selectionInfo.isPickupMeasure = selectionState.isPickupMeasure;
+    selectionInfo.screenReaderText = [NSString stringWithUTF8String:selectionState.screenReaderText.c_str()] ?: @"";
     selectionInfo.isDoubleDotted = selectionState.isDoubleDotted;
     selectionInfo.pickupActualNumerator = selectionState.pickupActualNumerator;
     selectionInfo.pickupActualDenominator = selectionState.pickupActualDenominator;

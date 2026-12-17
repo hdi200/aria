@@ -9,6 +9,30 @@ status is still "Needs device QA" or "Confirmed", and the Share to Aria flow, wh
 device.
 
 
+## VoiceOver: spoken selection, announcements, score pages (December 17, iOS)
+
+Turn on VoiceOver (Settings → Accessibility, or triple-click the side button if set up). The spoken
+descriptions come from the engine and are English in every language for now.
+
+- [ ] **Pages when reading.** Open a score in Page Turn. Swipe to the pages: VoiceOver says the title and
+  "Page 1 of N". Swipe up and down with one finger: the page turns and the new page number is read. Double-tap:
+  the controls show or hide. In a two-page spread it says "Page 1–2 of N". In Continuous Scroll, each page reads
+  "Page 3 of N".
+- [ ] **First selection without tapping.** Edit, with nothing selected: Select Next (the right chevron) is enabled.
+  Double-tap it: the first note of the score is selected and VoiceOver says "Note; Pitch: …; Duration: …; Measure: 1;
+  Beat: 1; Staff 1 (…)". Select some bars first instead: Next starts at the first note of those bars.
+- [ ] **Stepping.** Double-tap Select Next a few times quickly: only the latest note is spoken, with no backlog.
+  Select Previous goes back.
+- [ ] **Edits.** Move a note's pitch up: the new pitch is spoken. Undo: "Undone", then the note. Redo: "Redone".
+- [ ] **Not during playback.** Press Play while a note is selected: nothing talks over the music.
+- [ ] **Buttons on the page.** While reading, set a loop (Practice): Loop range / End loop on the page can still be
+  reached by swiping and works. In Edit with the Layout tools open, the break markers and the selection's options
+  button are reachable too, and the page summary isn't there.
+- [ ] **Messages.** Save a video export: "Video ready" is spoken. If autosave fails, "Not Saved" and the reason are
+  spoken. Saving view mode says "Saved, View mode".
+- [ ] **Without VoiceOver.** Select Next/Previous with nothing selected now selects the first note (it did nothing
+  before). Otherwise nothing changes for sighted users.
+
 ## Tablet Edit panel above the navigation buttons (December 16, Android tablets; BUG-063)
 
 With 3-button navigation, the bottom of the tablet Edit panel sat under the taskbar's back, home and recents buttons.

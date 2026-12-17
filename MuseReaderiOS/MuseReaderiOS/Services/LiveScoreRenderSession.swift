@@ -1712,7 +1712,8 @@ actor LiveScoreRenderSession {
                 overlayNormalizedRect: overlayNormalizedRect,
                 overlayImageData: overlayImageData,
                 overlayPDFData: overlayPDFData,
-                otherPageHighlightRects: otherPageHighlightRects
+                otherPageHighlightRects: otherPageHighlightRects,
+                screenReaderText: bridgeSelection.screenReaderText
             )
         } else {
             selection = nil
