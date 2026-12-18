@@ -318,7 +318,7 @@ struct ScoreImportReviewSheet: View {
                             }
                         }
                     }
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .background(AriaColor.panel, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                     .padding(.vertical, 1)
                 }
                 .scrollIndicators(.visible)
@@ -363,7 +363,7 @@ struct ScoreImportReviewSheet: View {
                             .foregroundStyle(LibraryPalette.accent)
                             .frame(maxWidth: .infinity)
                             .frame(height: 50)
-                            .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .background(AriaColor.panel, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                             .overlay {
                                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                                     .stroke(LibraryPalette.cardBorder, lineWidth: 1)
@@ -458,7 +458,7 @@ struct ScoreImportReviewSheet: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(Color.white.opacity(0.72), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(AriaColor.panel.opacity(0.72), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .stroke(LibraryPalette.cardBorder, lineWidth: 1)
@@ -765,7 +765,7 @@ struct LibraryAccessSettingsCard: View {
             }
             .padding(.horizontal, 18)
             .frame(minHeight: 72, alignment: .leading)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(AriaColor.panel, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .stroke(LibraryPalette.cardBorder, lineWidth: 1)

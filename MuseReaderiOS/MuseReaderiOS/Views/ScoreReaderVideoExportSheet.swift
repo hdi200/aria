@@ -249,7 +249,7 @@ struct ScoreReaderVideoExportSheet: View {
                         .foregroundStyle(.primary)
                         .frame(width: 40, height: 40)
                         .background(Color(uiColor: .secondarySystemBackground), in: Circle())
-                        .overlay(Circle().stroke(Color.black.opacity(0.06)))
+                        .overlay(Circle().stroke(AriaColor.ink.opacity(0.06)))
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -411,7 +411,7 @@ struct ScoreReaderVideoExportSheet: View {
                                     if let pianoLightThumbnail {
                                         Image(uiImage: pianoLightThumbnail).resizable().scaledToFill()
                                     } else {
-                                        Color.white
+                                        AriaColor.panel
                                     }
                                 }
                             } else {
@@ -422,7 +422,7 @@ struct ScoreReaderVideoExportSheet: View {
                                     if let paperThumbnail {
                                         Image(uiImage: paperThumbnail).resizable().scaledToFill()
                                     } else {
-                                        Color.white
+                                        AriaColor.panel
                                     }
                                 }
                             }
@@ -470,7 +470,7 @@ struct ScoreReaderVideoExportSheet: View {
     /// over a blurred copy of itself.
     private var preview: some View {
         ZStack {
-            Color.white
+            AriaColor.panel
             if let previewImage {
                 if draft.videoVertical {
                     // An overlay, so the filled image cannot grow the 16:9 area.
@@ -520,9 +520,9 @@ struct ScoreReaderVideoExportSheet: View {
         .animation(.easeOut(duration: 0.2), value: previewImage)
         .aspectRatio(16.0 / 9.0, contentMode: .fit)
         // The card keeps the frame's shape when it shrinks, so no blank bars.
-        .background(Color.white)
+        .background(AriaColor.panel)
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color.black.opacity(0.08)))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(AriaColor.ink.opacity(0.08)))
         .shadow(color: .black.opacity(0.08), radius: 10, y: 4)
         .frame(maxWidth: .infinity, minHeight: 100)
         .opacity(isPreparingExport ? 0.6 : 1)
@@ -558,7 +558,7 @@ struct ScoreReaderVideoExportSheet: View {
             .background(selected ? Color.accentColor.opacity(0.07) : Color(uiColor: .secondarySystemBackground),
                         in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .stroke(selected ? Color.accentColor : Color.black.opacity(0.06), lineWidth: selected ? 2 : 1))
+                .stroke(selected ? Color.accentColor : AriaColor.ink.opacity(0.06), lineWidth: selected ? 2 : 1))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -579,7 +579,7 @@ struct ScoreReaderVideoExportSheet: View {
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .overlay(
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .stroke(selected ? Color.accentColor : Color.black.opacity(0.08), lineWidth: selected ? 2.5 : 1)
+                            .stroke(selected ? Color.accentColor : AriaColor.ink.opacity(0.08), lineWidth: selected ? 2.5 : 1)
                     )
                 Text(title)
                     .font(.subheadline.weight(selected ? .semibold : .regular))
@@ -742,7 +742,7 @@ struct ScoreReaderVideoExportSheet: View {
                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .overlay(
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .stroke(selected ? Color.accentColor : Color.black.opacity(0.08), lineWidth: selected ? 2.5 : 1)
+                        .stroke(selected ? Color.accentColor : AriaColor.ink.opacity(0.08), lineWidth: selected ? 2.5 : 1)
                 )
                 .contentShape(Rectangle())
         }

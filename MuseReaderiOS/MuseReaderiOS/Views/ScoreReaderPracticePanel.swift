@@ -98,7 +98,7 @@ struct ScoreReaderPracticePanel: View {
                         .fixedSize()
                         .padding(.horizontal, 12)
                         .frame(minHeight: 36)
-                        .background(Color.black.opacity(0.05), in: RoundedRectangle(cornerRadius: 9))
+                        .background(AriaColor.ink.opacity(0.05), in: RoundedRectangle(cornerRadius: 9))
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint(AriaStrings.text("Metronome off, written tempo, swing as written, no count-in"))
@@ -314,7 +314,7 @@ struct ScoreReaderPracticePanel: View {
         .frame(width: width)
         .frame(maxWidth: width == nil ? .infinity : nil, minHeight: 36)
         .foregroundStyle(isSelected ? Color.white : Color.primary)
-        .background(isSelected ? Color.blue : Color.black.opacity(0.05),
+        .background(isSelected ? Color.blue : AriaColor.ink.opacity(0.05),
                     in: RoundedRectangle(cornerRadius: 9))
         .contentShape(RoundedRectangle(cornerRadius: 9))
     }
@@ -342,7 +342,7 @@ struct ScoreReaderPracticePanel: View {
                             .frame(width: width)
                             .frame(maxWidth: width == nil ? .infinity : nil, minHeight: 36)
                             .foregroundStyle(isSelected ? Color.white : Color.primary)
-                            .background(isSelected ? Color.blue : Color.black.opacity(0.05),
+                            .background(isSelected ? Color.blue : AriaColor.ink.opacity(0.05),
                                         in: RoundedRectangle(cornerRadius: 9))
                     }
                     .buttonStyle(.plain)

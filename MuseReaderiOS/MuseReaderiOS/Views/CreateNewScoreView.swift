@@ -24,7 +24,7 @@ struct CreateNewScoreView: View {
         GeometryReader { geometry in
             let isPhone = isPhoneInterface
             ZStack(alignment: .bottom) {
-                Color(red: 0.985, green: 0.986, blue: 0.993)
+                AriaColor.dynamic(light: Color(red: 0.985, green: 0.986, blue: 0.993), dark: Color(red: 0.055, green: 0.055, blue: 0.06))
                     .ignoresSafeArea()
 
                 VStack(spacing: 0) {
@@ -114,13 +114,13 @@ struct CreateNewScoreView: View {
 }
 
 enum CreateScorePalette {
-    static let accent = Color.blue
-    static let accentSoft = Color.blue.opacity(0.10)
-    static let ink = Color(red: 0.12, green: 0.12, blue: 0.14)
-    static let mutedInk = Color(red: 0.42, green: 0.42, blue: 0.46)
-    static let subtle = Color(red: 0.67, green: 0.67, blue: 0.72)
-    static let cardBorder = Color(red: 0.88, green: 0.89, blue: 0.92)
-    static let divider = Color(red: 0.90, green: 0.91, blue: 0.94)
+    static var accent: Color { Color.blue }
+    static var accentSoft: Color { Color.blue.opacity(0.10) }
+    static var ink: Color { AriaColor.dynamic(light: Color(red: 0.12, green: 0.12, blue: 0.14), dark: Color(red: 0.93, green: 0.93, blue: 0.95)) }
+    static var mutedInk: Color { AriaColor.dynamic(light: Color(red: 0.42, green: 0.42, blue: 0.46), dark: Color(red: 0.68, green: 0.68, blue: 0.72)) }
+    static var subtle: Color { AriaColor.dynamic(light: Color(red: 0.67, green: 0.67, blue: 0.72), dark: Color(red: 0.46, green: 0.46, blue: 0.50)) }
+    static var cardBorder: Color { AriaColor.dynamic(light: Color(red: 0.88, green: 0.89, blue: 0.92), dark: Color(red: 0.23, green: 0.23, blue: 0.26)) }
+    static var divider: Color { AriaColor.dynamic(light: Color(red: 0.90, green: 0.91, blue: 0.94), dark: Color(red: 0.22, green: 0.22, blue: 0.24)) }
 }
 
 struct CreateScoreTopBar: View {
@@ -152,7 +152,7 @@ struct CreateScoreTopBar: View {
         }
         .frame(height: isPhone ? 58 : 54)
         .padding(.horizontal, isPhone ? 14 : 28)
-        .background(Color.white)
+        .background(AriaColor.panel)
         .overlay(alignment: .bottom) {
             Rectangle()
                 .fill(CreateScorePalette.divider)
@@ -193,7 +193,7 @@ struct CreateScoreSection<Content: View>: View {
             }
         }
         .padding(isPhone ? 13 : 16)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: isPhone ? 12 : 14, style: .continuous))
+        .background(AriaColor.panel, in: RoundedRectangle(cornerRadius: isPhone ? 12 : 14, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: isPhone ? 12 : 14, style: .continuous)
                 .stroke(CreateScorePalette.cardBorder, lineWidth: 1)
@@ -283,7 +283,7 @@ struct CreateScoreTextField: View {
                 .font(.system(size: 15, weight: .regular))
                 .padding(.horizontal, 12)
                 .frame(height: 38)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .background(AriaColor.panel, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 .overlay {
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .stroke(CreateScorePalette.cardBorder, lineWidth: 1)
@@ -377,7 +377,7 @@ struct CreateScoreTemplateCard: View {
             }
             .padding(isPhone ? 7 : 10)
             .frame(height: isPhone ? 104 : 152)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(AriaColor.panel, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .stroke(isSelected ? CreateScorePalette.accent : CreateScorePalette.cardBorder, lineWidth: isSelected ? 1.5 : 1)
@@ -471,7 +471,7 @@ struct TemplateBrowserSheet: View {
             let modalHeight = AddInstrumentSheetLayout.modalHeight(available: geometry.size.height)
 
             ZStack {
-                Color.black.opacity(0.24)
+                AriaColor.ink.opacity(0.24)
                     .ignoresSafeArea()
 
                 if isPhone {
@@ -480,7 +480,7 @@ struct TemplateBrowserSheet: View {
                         phoneTemplateBrowser
                     }
                     .frame(width: max(geometry.size.width - 24, 0), height: max(geometry.size.height - 74, 0))
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .background(AriaColor.panel, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                     .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                     .shadow(color: Color.black.opacity(0.18), radius: 28, x: 0, y: 14)
                 } else {
@@ -500,7 +500,7 @@ struct TemplateBrowserSheet: View {
                         .frame(maxHeight: .infinity)
                     }
                     .frame(width: modalWidth, height: modalHeight)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .background(AriaColor.panel, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .shadow(color: Color.black.opacity(0.18), radius: 28, x: 0, y: 14)
                 }
@@ -635,7 +635,7 @@ struct TemplateBrowserSheet: View {
                 }
                 .padding(.horizontal, 10)
             }
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .background(AriaColor.panel, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .stroke(CreateScorePalette.cardBorder, lineWidth: 1)
@@ -733,7 +733,7 @@ struct CreateScoreInstrumentationSection: View {
                     }
                 }
             }
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .background(AriaColor.panel, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .stroke(CreateScorePalette.cardBorder, lineWidth: 1)
@@ -748,7 +748,7 @@ struct CreateScoreInstrumentationSection: View {
                 .foregroundStyle(CreateScorePalette.accent)
                 .frame(maxWidth: .infinity)
                 .frame(height: 40)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .background(AriaColor.panel, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                 .overlay {
                     RoundedRectangle(cornerRadius: 9, style: .continuous)
                         .stroke(CreateScorePalette.cardBorder, lineWidth: 1)
@@ -968,7 +968,7 @@ struct AddInstrumentSheet: View {
 
             ZStack {
                 if !isPhone {
-                    Color.black.opacity(0.24)
+                    AriaColor.ink.opacity(0.24)
                         .ignoresSafeArea()
                 }
 
@@ -988,7 +988,7 @@ struct AddInstrumentSheet: View {
                         #endif
                     }
                     .frame(width: modalWidth, height: modalHeight)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .background(AriaColor.panel, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .shadow(color: Color.black.opacity(0.18), radius: 28, x: 0, y: 14)
                 }
@@ -1484,7 +1484,7 @@ struct AddInstrumentSheet: View {
                         }
                     }
                     .padding(.horizontal, 10)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .background(AriaColor.panel, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .overlay {
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
                             .stroke(CreateScorePalette.cardBorder, lineWidth: 1)
@@ -1521,7 +1521,7 @@ struct AddInstrumentSheet: View {
                 }
                 .frame(height: 42)
                 .padding(.horizontal, 10)
-                .background(Color.white)
+                .background(AriaColor.panel)
                 .reorderLifted(draggedInstrumentID == instrument.id)
                 .onReorderDrag {
                     draggedInstrumentID = instrument.id
@@ -1546,7 +1546,7 @@ struct AddInstrumentSheet: View {
             }
         }
         .frame(minHeight: 160)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(AriaColor.panel, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -1600,14 +1600,14 @@ struct AddInstrumentSheet: View {
                     }
             }
             .padding(10)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .background(AriaColor.panel, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .stroke(CreateScorePalette.cardBorder, lineWidth: 1)
             }
         }
         .padding(14)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(AriaColor.panel, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .stroke(CreateScorePalette.cardBorder, lineWidth: 1)
@@ -1926,7 +1926,7 @@ struct CreateScorePickerField<Content: View>: View {
                 .padding(.horizontal, 10)
                 .frame(height: 40)
                 .frame(maxWidth: .infinity)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .background(AriaColor.panel, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 .overlay {
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .stroke(CreateScorePalette.cardBorder, lineWidth: 1)
@@ -2099,7 +2099,7 @@ struct CreateScoreBottomBar: View {
                     .foregroundStyle(CreateScorePalette.ink)
                     .frame(width: isPhone ? nil : 160, height: 44)
                     .frame(maxWidth: isPhone ? .infinity : nil)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .background(AriaColor.panel, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .overlay {
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
                             .stroke(CreateScorePalette.cardBorder, lineWidth: 1)
@@ -2131,7 +2131,7 @@ struct CreateScoreBottomBar: View {
         // The bar reaches under the gesture bar on Android (see CreateNewScoreView), and
         // without a blur it needs a solid fill to hide the scrolling content.
         .padding(.bottom, isPhone ? 40 : 32)
-        .background(Color(red: 0.985, green: 0.986, blue: 0.993))
+        .background(AriaColor.dynamic(light: Color(red: 0.985, green: 0.986, blue: 0.993), dark: Color(red: 0.055, green: 0.055, blue: 0.06)))
         #else
         .padding(.bottom, isPhone ? 24 : 20)
         .background(.ultraThinMaterial)

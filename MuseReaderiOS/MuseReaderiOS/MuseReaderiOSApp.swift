@@ -49,14 +49,15 @@ struct MuseReaderiOSApp: App {
 
     init() {
         MusicNotationFont.registerBundledFonts()
-        UIView.appearance().overrideUserInterfaceStyle = .light
+        // The appearance setting (Light by default) is applied to the window by
+        // AriaAppearanceRoot; a UIView appearance override would pin views to one style.
     }
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
-                .preferredColorScheme(.light)
-                .environment(\.colorScheme, .light)
+            AriaAppearanceRoot {
+                ContentView()
+            }
                 .background(DuoHingeWatcher().ignoresSafeArea())
         }
     }

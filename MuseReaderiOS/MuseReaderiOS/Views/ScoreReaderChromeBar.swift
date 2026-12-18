@@ -206,7 +206,7 @@ struct ScoreReaderChromeBar: View {
             }
         }
         .font(.system(size: 14, weight: .medium))
-        .foregroundStyle(Color.black.opacity(0.84))
+        .foregroundStyle(AriaColor.ink.opacity(0.84))
     }
 
     /// iPhone landscape: HStack keeps islands from overlapping in the ZStack center layer.
@@ -396,7 +396,7 @@ struct ScoreReaderChromeBar: View {
                 .frame(width: 44, height: 44)
         }
         .buttonStyle(.plain)
-        .foregroundStyle(isMixerPresented ? Color.blue : Color.black.opacity(0.84))
+        .foregroundStyle(isMixerPresented ? Color.blue : AriaColor.ink.opacity(0.84))
         .disabled(!supportsPlayback)
         .accessibilityLabel(AriaStrings.text("Mixer"))
         .accessibilityValue(isMixerPresented ? AriaStrings.text("Open") : AriaStrings.text("Closed"))
@@ -443,7 +443,7 @@ struct ScoreReaderChromeBar: View {
         }
         .buttonStyle(.plain)
         .foregroundStyle(metronomeEnabled || abs(practiceSpeed - 1) > 0.001 || playbackSwing.changesScore(scoreHasSwing: scoreHasSwing)
-            ? Color(red: 0.12, green: 0.45, blue: 0.92) : Color.black.opacity(0.84))
+            ? Color(red: 0.12, green: 0.45, blue: 0.92) : AriaColor.ink.opacity(0.84))
         .disabled(!isEnabled)
         .opacity(playbackState.isAvailable ? 1 : 0.45)
         .accessibilityLabel(AriaStrings.text("Playback and practice"))
@@ -504,7 +504,7 @@ struct ScoreReaderChromeBar: View {
                 .frame(width: 24, height: 30)
         }
         .buttonStyle(.plain)
-        .foregroundStyle(isMixerPresented ? Color.blue : Color.black.opacity(0.84))
+        .foregroundStyle(isMixerPresented ? Color.blue : AriaColor.ink.opacity(0.84))
         .disabled(!supportsPlayback)
         .accessibilityLabel(AriaStrings.text("Mixer"))
         .accessibilityValue(isMixerPresented ? AriaStrings.text("Open") : AriaStrings.text("Closed"))
@@ -526,7 +526,7 @@ struct ScoreReaderChromeBar: View {
                     }
                 }
             }
-            .foregroundStyle(isPartsPanelPresented ? Color.blue : Color.black.opacity(0.82))
+            .foregroundStyle(isPartsPanelPresented ? Color.blue : AriaColor.ink.opacity(0.82))
             .scoreReaderChromeTapTarget(minWidth: iconOnly ? 40 : 76)
         }
         .buttonStyle(.plain)
@@ -610,7 +610,7 @@ struct ScoreReaderChromeBar: View {
         }
         .foregroundStyle(
             !iconOnly && showsDone
-                ? Color.black.opacity(0.84)
+                ? AriaColor.ink.opacity(0.84)
                 : Color.blue
         )
     }
@@ -643,7 +643,7 @@ struct ScoreReaderChromeBar: View {
         Button(action: annotationAction) {
             Image(systemName: "pencil.tip")
                 .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(annotationModeActive ? Color.white : Color.black.opacity(0.78))
+                .foregroundStyle(annotationModeActive ? Color.white : AriaColor.ink.opacity(0.78))
                 .frame(width: 54, height: 44)
                 .scoreReaderChromeIslandBackground(cornerRadius: 18, isSelected: annotationModeActive)
                 .contentShape(Rectangle())
@@ -754,7 +754,7 @@ struct ScoreReaderChromeBar: View {
             }
         }
         .font(.system(size: 14, weight: .medium))
-        .foregroundStyle(Color.black.opacity(0.84))
+        .foregroundStyle(AriaColor.ink.opacity(0.84))
     }
 
     /// An iPhone Duo with its fold running top to bottom: the back button over the left page,
@@ -824,7 +824,7 @@ struct ScoreReaderChromeBar: View {
             .frame(width: trailingWidth)
         }
         .font(.system(size: 14, weight: .medium))
-        .foregroundStyle(Color.black.opacity(0.84))
+        .foregroundStyle(AriaColor.ink.opacity(0.84))
     }
 
     private func compactPlaybackControls(showsElapsedTime: Bool) -> some View {
@@ -884,12 +884,12 @@ private extension View {
     func scoreReaderTopBarBackground() -> some View {
         if #available(iOS 26.0, *) {
             self
-                .background(Color.white.opacity(0.20))
+                .background(AriaColor.panel.opacity(0.20))
                 .glassEffect(.regular.interactive(true))
                 .ariaShapeShadow(opacity: 0.08, radius: 16, y: 6, cornerRadius: 0)
                 .overlay(alignment: .bottom) {
                     Rectangle()
-                        .fill(Color.white.opacity(0.34))
+                        .fill(AriaColor.panel.opacity(0.34))
                         .frame(height: 0.7)
                         .allowsHitTesting(false)
                 }
@@ -898,7 +898,7 @@ private extension View {
                 .background(.ultraThinMaterial)
                 .overlay(alignment: .bottom) {
                     Rectangle()
-                        .fill(Color.black.opacity(0.10))
+                        .fill(AriaColor.ink.opacity(0.10))
                         .frame(height: 1)
                         .allowsHitTesting(false)
                 }
@@ -921,7 +921,7 @@ private extension View {
                 .ariaShapeShadow(opacity: 0.09, radius: 18, y: 8, cornerRadius: cornerRadius)
         } else if #available(iOS 26.0, *) {
             self
-                .background(Color.white.opacity(0.26), in: shape)
+                .background(AriaColor.panel.opacity(0.26), in: shape)
                 .glassEffect(.regular.interactive(true), in: shape)
                 .overlay {
                     shape
@@ -934,7 +934,7 @@ private extension View {
                 .background(.ultraThinMaterial, in: shape)
                 .overlay {
                     shape
-                        .stroke(Color.black.opacity(0.07), lineWidth: 0.7)
+                        .stroke(AriaColor.ink.opacity(0.07), lineWidth: 0.7)
                         .allowsHitTesting(false)
                 }
         }
@@ -975,7 +975,7 @@ struct ScoreReaderDuoPlaybackCard: View {
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                    .foregroundStyle(Color.black.opacity(0.84))
+                    .foregroundStyle(AriaColor.ink.opacity(0.84))
             }
 
             HStack(spacing: 10) {
@@ -1020,9 +1020,9 @@ struct ScoreReaderDuoPlaybackCard: View {
         return Button(action: stopPlaybackAction) {
             Image(systemName: "stop.fill")
                 .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(Color.black.opacity(0.84))
+                .foregroundStyle(AriaColor.ink.opacity(0.84))
                 .frame(width: 44, height: 44)
-                .background(Color.black.opacity(0.06), in: Circle())
+                .background(AriaColor.ink.opacity(0.06), in: Circle())
         }
         .buttonStyle(.plain)
         .disabled(!canStop)
@@ -1034,9 +1034,9 @@ struct ScoreReaderDuoPlaybackCard: View {
         Button(action: toggleMixerAction) {
             Image(systemName: "slider.vertical.3")
                 .font(.system(size: 17, weight: .medium))
-                .foregroundStyle(isMixerPresented ? Self.accentColor : Color.black.opacity(0.84))
+                .foregroundStyle(isMixerPresented ? Self.accentColor : AriaColor.ink.opacity(0.84))
                 .frame(width: 44, height: 44)
-                .background(isMixerPresented ? Self.accentColor.opacity(0.14) : Color.black.opacity(0.06), in: Circle())
+                .background(isMixerPresented ? Self.accentColor.opacity(0.14) : AriaColor.ink.opacity(0.06), in: Circle())
         }
         .buttonStyle(.plain)
         .disabled(!supportsPlayback)
@@ -1055,9 +1055,9 @@ struct ScoreReaderDuoPlaybackCard: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
-            .foregroundStyle(isOn ? Self.accentColor : Color.black.opacity(0.84))
+            .foregroundStyle(isOn ? Self.accentColor : AriaColor.ink.opacity(0.84))
             .frame(maxWidth: .infinity, minHeight: 42)
-            .background(isOn ? Self.accentColor.opacity(0.14) : Color.black.opacity(0.05),
+            .background(isOn ? Self.accentColor.opacity(0.14) : AriaColor.ink.opacity(0.05),
                         in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
         .buttonStyle(.plain)
@@ -1106,7 +1106,7 @@ struct ScoreReaderDuoSideTransport: View {
                        label: AriaStrings.text("Stop playback"), action: stopPlaybackAction)
 
             Rectangle()
-                .fill(Color.black.opacity(0.10))
+                .fill(AriaColor.ink.opacity(0.10))
                 .frame(width: 26, height: 1)
                 .padding(.vertical, 4)
 
@@ -1121,7 +1121,7 @@ struct ScoreReaderDuoSideTransport: View {
                        label: AriaStrings.text("Mixer"), action: toggleMixerAction)
         }
         .buttonStyle(.plain)
-        .foregroundStyle(Color.black.opacity(0.84))
+        .foregroundStyle(AriaColor.ink.opacity(0.84))
         .padding(.vertical, 8)
         .frame(width: 56)
         .scoreReaderChromeIslandBackground(cornerRadius: 28)
@@ -1132,7 +1132,7 @@ struct ScoreReaderDuoSideTransport: View {
         Button(action: action) {
             Image(systemName: systemImage)
                 .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(isOn ? Self.accentColor : Color.black.opacity(0.84))
+                .foregroundStyle(isOn ? Self.accentColor : AriaColor.ink.opacity(0.84))
                 .frame(width: 44, height: 40)
         }
         .disabled(!isEnabled)
@@ -1155,16 +1155,16 @@ struct ScoreReaderPlaybackPreparationHUD: View {
                     .font(.system(size: 14, weight: .semibold))
                 Text(AriaStrings.text("Preparing live playback stream"))
                     .font(.caption2)
-                    .foregroundStyle(Color.black.opacity(0.56))
+                    .foregroundStyle(AriaColor.ink.opacity(0.56))
             }
         }
-        .foregroundStyle(Color.black.opacity(0.84))
+        .foregroundStyle(AriaColor.ink.opacity(0.84))
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .stroke(Color.black.opacity(0.08), lineWidth: 1)
+                .stroke(AriaColor.ink.opacity(0.08), lineWidth: 1)
         }
         .ariaShapeShadow(opacity: 0.12, radius: 18, y: 8, cornerRadius: 12)
     }
@@ -1184,13 +1184,13 @@ struct ScoreReaderEditingProgressHUD: View {
                 Text(AriaStrings.text("Updating layout…"))
                     .font(.system(size: 14, weight: .semibold))
             }
-            .foregroundStyle(Color.black.opacity(0.84))
+            .foregroundStyle(AriaColor.ink.opacity(0.84))
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .stroke(Color.black.opacity(0.08), lineWidth: 1)
+                    .stroke(AriaColor.ink.opacity(0.08), lineWidth: 1)
             }
             .ariaShapeShadow(opacity: 0.12, radius: 18, y: 8, cornerRadius: 12)
             .allowsHitTesting(false)
@@ -1227,13 +1227,13 @@ struct ScoreReaderPartsPanel: View {
     private func panelContent(scrollsRows: Bool) -> some View {
         VStack(spacing: isPhone ? 8 : 12) {
             Capsule()
-                .fill(Color.black.opacity(0.16))
+                .fill(AriaColor.ink.opacity(0.16))
                 .frame(width: isPhone ? 36 : 44, height: 4)
                 .padding(.top, isPhone ? 2 : 4)
 
             Text(AriaStrings.text("Parts"))
                 .font(.system(size: isPhone ? 17 : 20, weight: .semibold))
-                .foregroundStyle(Color.black.opacity(0.88))
+                .foregroundStyle(AriaColor.ink.opacity(0.88))
                 .padding(.bottom, isPhone ? 0 : 4)
 
             if !isPhone {
@@ -1248,7 +1248,7 @@ struct ScoreReaderPartsPanel: View {
 
                         Text(AriaStrings.text("Changes you make to notes, text and articulations will appear in all parts."))
                             .font(.caption)
-                            .foregroundStyle(Color.black.opacity(0.52))
+                            .foregroundStyle(AriaColor.ink.opacity(0.52))
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
@@ -1324,12 +1324,12 @@ struct ScoreReaderPartsPanel: View {
                             .symbolVariant(isSelected ? .fill : .none)
                     }
                 }
-                .foregroundStyle(isSelected ? Self.selectedPartAccentColor : Color.black.opacity(0.82))
+                .foregroundStyle(isSelected ? Self.selectedPartAccentColor : AriaColor.ink.opacity(0.82))
                 .frame(width: isPhone ? 34 : 56, height: isPhone ? 42 : 60)
 
                 Text(title)
                     .font(.system(size: isPhone ? 14 : 17, weight: isSelected ? .semibold : .medium))
-                    .foregroundStyle(isSelected ? Self.selectedPartAccentColor : Color.black.opacity(0.84))
+                    .foregroundStyle(isSelected ? Self.selectedPartAccentColor : AriaColor.ink.opacity(0.84))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
 
@@ -1338,7 +1338,7 @@ struct ScoreReaderPartsPanel: View {
                 if showsChevron {
                     Image(systemName: "chevron.right")
                         .font(.system(size: isPhone ? 11 : 14, weight: .semibold))
-                        .foregroundStyle(Color.black.opacity(isSelected ? 0.42 : 0.34))
+                        .foregroundStyle(AriaColor.ink.opacity(isSelected ? 0.42 : 0.34))
                 }
             }
             .padding(.horizontal, isPhone ? 10 : 14)
@@ -1347,7 +1347,7 @@ struct ScoreReaderPartsPanel: View {
             .overlay {
                 RoundedRectangle(cornerRadius: isPhone ? 8 : 10, style: .continuous)
                     .stroke(
-                        isSelected ? Self.selectedPartAccentColor.opacity(0.42) : Color.black.opacity(0.08),
+                        isSelected ? Self.selectedPartAccentColor.opacity(0.42) : AriaColor.ink.opacity(0.08),
                         lineWidth: isSelected ? 1.5 : 1
                     )
             }
@@ -1365,23 +1365,23 @@ struct ScoreReaderPartsPanel: View {
                     .font(.system(size: 15, weight: .semibold))
                 Spacer()
             }
-            .foregroundStyle(Color.black.opacity(0.76))
+            .foregroundStyle(AriaColor.ink.opacity(0.76))
             .frame(height: 48)
-            .background(Color.white.opacity(0.62), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .background(AriaColor.panel.opacity(0.62), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .stroke(Color.black.opacity(0.08), lineWidth: 1)
+                    .stroke(AriaColor.ink.opacity(0.08), lineWidth: 1)
             }
         }
         .buttonStyle(.plain)
     }
 
     private func rowBackground(isSelected: Bool) -> Color {
-        isSelected ? Self.selectedPartFillColor : Color.white.opacity(0.72)
+        isSelected ? Self.selectedPartFillColor : AriaColor.panel.opacity(0.72)
     }
 
     private static let selectedPartAccentColor = Color(red: 0.0, green: 0.48, blue: 1.0)
-    private static let selectedPartFillColor = Color(red: 0.86, green: 0.93, blue: 1.0)
+    private static var selectedPartFillColor: Color { AriaColor.dynamic(light: Color(red: 0.86, green: 0.93, blue: 1.0), dark: Color(red: 0.13, green: 0.24, blue: 0.40)) }
 
     private var isPhone: Bool {
         AriaWindowLayout.shared.usesPhoneLayout
@@ -1444,6 +1444,6 @@ struct ScoreReaderPartsPanelCard: ViewModifier {
         content
             .popoverPanelCard(width: min(isPhone ? 300 : 330, max(AriaWindowLayout.shared.windowSize.width - 24, 284)),
                               maxHeight: panelMaxHeight, alignment: .top, cornerRadius: isPhone ? 18 : 22,
-                              stroke: Color.black.opacity(0.08), shadowOpacity: 0.16, shadowY: 14)
+                              stroke: AriaColor.ink.opacity(0.08), shadowOpacity: 0.16, shadowY: 14)
     }
 }

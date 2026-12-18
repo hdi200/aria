@@ -42,9 +42,9 @@ struct ScoreReaderBackground: View {
     var body: some View {
         Group {
             if usesImmersiveWhite {
-                Color.white
+                AriaColor.paper
             } else {
-                Color(red: 0.965, green: 0.965, blue: 0.955)
+                AriaColor.readerBackground
             }
         }
             .ignoresSafeArea()
@@ -722,9 +722,9 @@ struct ScoreReaderPageSurface: View {
                         errorText: errorText
                     )
                     .frame(width: displayedPageSize.width, height: displayedPageSize.height)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+                    .background(AriaColor.panel, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
                     .shadow(
-                        color: allowsEditingInteractions ? Color.black.opacity(0.15) : Color.clear,
+                        color: allowsEditingInteractions ? AriaColor.ink.opacity(0.15) : Color.clear,
                         radius: allowsEditingInteractions ? 12 : 0,
                         y: allowsEditingInteractions ? 6 : 0
                     )
@@ -734,9 +734,9 @@ struct ScoreReaderPageSurface: View {
 
             if isLoading {
                 ProgressView()
-                    .tint(.black)
+                    .tint(AriaColor.ink)
                     .padding(12)
-                    .background(Color.white.opacity(0.96), in: Circle())
+                    .background(AriaColor.panel.opacity(0.96), in: Circle())
                     .padding(18)
             }
 
@@ -1967,7 +1967,7 @@ struct ScoreReaderNoteRestCommandMenu: View {
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .stroke(Color.black.opacity(0.08), lineWidth: 0.5)
+                .stroke(AriaColor.ink.opacity(0.08), lineWidth: 0.5)
         }
         .ariaShapeShadow(opacity: 0.20, radius: 20, y: 10, cornerRadius: 8)
     }
@@ -2027,7 +2027,7 @@ struct ScoreReaderSelectSimilarRows: View {
                         action: { selectSimilarAction(true) }
                     )
                 }
-                .background(Color.black.opacity(0.04))
+                .background(AriaColor.ink.opacity(0.04))
             }
         }
     }
@@ -2068,7 +2068,7 @@ struct ScoreReaderTextCommandMenu: View {
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .stroke(Color.black.opacity(0.08), lineWidth: 0.5)
+                .stroke(AriaColor.ink.opacity(0.08), lineWidth: 0.5)
         }
         .ariaShapeShadow(opacity: 0.20, radius: 20, y: 10, cornerRadius: 8)
     }
@@ -2113,7 +2113,7 @@ struct ScoreReaderBarLineCommandMenu: View {
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .stroke(Color.black.opacity(0.08), lineWidth: 0.5)
+                .stroke(AriaColor.ink.opacity(0.08), lineWidth: 0.5)
         }
         .ariaShapeShadow(opacity: 0.20, radius: 20, y: 10, cornerRadius: 8)
     }
@@ -2316,7 +2316,7 @@ struct ScoreReaderMeasureCommandMenu: View {
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .stroke(Color.black.opacity(0.08), lineWidth: 0.5)
+                .stroke(AriaColor.ink.opacity(0.08), lineWidth: 0.5)
         }
         .ariaShapeShadow(opacity: 0.20, radius: 20, y: 10, cornerRadius: 8)
     }
@@ -2355,14 +2355,14 @@ struct ScoreReaderMeasureCommandRow: View {
                 if let shortcut {
                     Text(shortcut)
                         .font(.system(size: 12, weight: .medium))
-                        .foregroundStyle(Color.black.opacity(0.36))
+                        .foregroundStyle(AriaColor.ink.opacity(0.36))
                 } else if let trailingSystemImage {
                     Image(systemName: trailingSystemImage)
                         .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(Color.black.opacity(0.36))
+                        .foregroundStyle(AriaColor.ink.opacity(0.36))
                 }
             }
-            .foregroundStyle(role == .destructive ? Color.red : Color.black.opacity(0.82))
+            .foregroundStyle(role == .destructive ? Color.red : AriaColor.ink.opacity(0.82))
             .padding(.horizontal, 14)
             .frame(height: 36)
             .contentShape(Rectangle())
@@ -2393,7 +2393,7 @@ struct ScoreReaderMeasureCommandRow: View {
 struct ScoreReaderMeasureCommandDivider: View {
     var body: some View {
         Rectangle()
-            .fill(Color.black.opacity(0.08))
+            .fill(AriaColor.ink.opacity(0.08))
             .frame(height: 0.5)
             .padding(.vertical, 5)
     }
@@ -2429,14 +2429,14 @@ struct ScoreReaderTransposePanel: View {
         VStack(spacing: 14) {
             Text(title)
                 .font(.system(size: 15, weight: .bold))
-                .foregroundStyle(Color.black.opacity(0.88))
+                .foregroundStyle(AriaColor.ink.opacity(0.88))
 
             ScoreReaderTransposeSegmentedControl(selection: $mode)
 
             VStack(alignment: .leading, spacing: 9) {
                 Text(sectionTitle)
                     .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(Color.black.opacity(0.48))
+                    .foregroundStyle(AriaColor.ink.opacity(0.48))
 
                 switch mode {
                 case .diatonic:
@@ -2454,7 +2454,7 @@ struct ScoreReaderTransposePanel: View {
             VStack(alignment: .leading, spacing: 9) {
                 Text(AriaStrings.text("Direction"))
                     .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(Color.black.opacity(0.48))
+                    .foregroundStyle(AriaColor.ink.opacity(0.48))
 
                 ScoreReaderDirectionToggle(selection: $direction)
             }
@@ -2487,7 +2487,7 @@ struct ScoreReaderTransposePanel: View {
         .overlay {
             if !isSheetStyle {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .stroke(Color.black.opacity(0.08), lineWidth: 0.5)
+                    .stroke(AriaColor.ink.opacity(0.08), lineWidth: 0.5)
             }
         }
         .ariaShapeShadow(opacity: isSheetStyle ? 0 : 0.20, radius: 20, y: 10, cornerRadius: 8)
@@ -2527,12 +2527,12 @@ struct ScoreReaderTransposeSegmentedControl: View {
                 } label: {
                     Text(mode.title)
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(selection == mode ? Color.black.opacity(0.86) : Color.black.opacity(0.72))
+                        .foregroundStyle(selection == mode ? AriaColor.ink.opacity(0.86) : AriaColor.ink.opacity(0.72))
                         .frame(maxWidth: .infinity, minHeight: 34)
                         .background {
                             if selection == mode {
                                 RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                    .fill(Color.white)
+                                    .fill(AriaColor.panel)
                                     .ariaShapeShadow(opacity: 0.08, radius: 2, y: 1, cornerRadius: 6)
                             }
                         }
@@ -2541,7 +2541,7 @@ struct ScoreReaderTransposeSegmentedControl: View {
             }
         }
         .padding(2)
-        .background(Color.black.opacity(0.07), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .background(AriaColor.ink.opacity(0.07), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 }
 
@@ -2565,7 +2565,7 @@ struct ScoreReaderTransposeListSelection<Item: ScoreReaderTransposeOption>: View
                         }
                     }
                     .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(selection == item ? Color.blue : Color.black.opacity(0.84))
+                    .foregroundStyle(selection == item ? Color.blue : AriaColor.ink.opacity(0.84))
                     .padding(.horizontal, 14)
                     .frame(height: 38)
                     .background(selection == item ? Color.blue.opacity(0.10) : Color.clear)
@@ -2575,15 +2575,15 @@ struct ScoreReaderTransposeListSelection<Item: ScoreReaderTransposeOption>: View
 
                 if index < items.index(before: items.endIndex) {
                     Rectangle()
-                        .fill(Color.black.opacity(0.06))
+                        .fill(AriaColor.ink.opacity(0.06))
                         .frame(height: 0.5)
                 }
             }
         }
-        .background(Color.white.opacity(0.78), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+        .background(AriaColor.panel.opacity(0.78), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 7, style: .continuous)
-                .stroke(Color.black.opacity(0.08), lineWidth: 0.5)
+                .stroke(AriaColor.ink.opacity(0.08), lineWidth: 0.5)
         }
     }
 }
@@ -2612,12 +2612,12 @@ struct ScoreReaderTransposeGridSelection<Item: ScoreReaderTransposeOption>: View
                     }
                 }
                 .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(selection == item ? Color.blue : Color.black.opacity(0.82))
+                .foregroundStyle(selection == item ? Color.blue : AriaColor.ink.opacity(0.82))
                 .frame(maxWidth: .infinity, minHeight: 46)
-                .background(Color.white.opacity(selection == item ? 0.96 : 0.74), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+                .background(AriaColor.panel.opacity(selection == item ? 0.96 : 0.74), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
                 .overlay {
                     RoundedRectangle(cornerRadius: 5, style: .continuous)
-                        .stroke(selection == item ? Color.blue : Color.black.opacity(0.08), lineWidth: selection == item ? 1.2 : 0.5)
+                        .stroke(selection == item ? Color.blue : AriaColor.ink.opacity(0.08), lineWidth: selection == item ? 1.2 : 0.5)
                 }
             }
             .buttonStyle(.plain)
@@ -2636,12 +2636,12 @@ struct ScoreReaderDirectionToggle: View {
                 } label: {
                     Text(direction.title)
                         .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(selection == direction ? Color.blue : Color.black.opacity(0.74))
+                        .foregroundStyle(selection == direction ? Color.blue : AriaColor.ink.opacity(0.74))
                         .frame(maxWidth: .infinity, minHeight: 36)
                         .background {
                             if selection == direction {
                                 RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                    .fill(Color.white)
+                                    .fill(AriaColor.panel)
                                     .ariaShapeShadow(opacity: 0.07, radius: 2, y: 1, cornerRadius: 6)
                             }
                         }
@@ -2650,7 +2650,7 @@ struct ScoreReaderDirectionToggle: View {
             }
         }
         .padding(2)
-        .background(Color.black.opacity(0.07), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .background(AriaColor.ink.opacity(0.07), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 }
 
@@ -2665,19 +2665,19 @@ struct ScoreReaderTransposePanelButtonStyle: AriaLabelButtonStyle {
     func styled(_ label: AnyView, isPressed: Bool) -> some View {
         label
             .font(.system(size: 15, weight: .bold))
-            .foregroundStyle(kind == .primary ? Color.white : Color.black.opacity(0.82))
+            .foregroundStyle(kind == .primary ? Color.white : AriaColor.ink.opacity(0.82))
             .frame(height: 48)
             .background(background.opacity(isPressed ? 0.76 : 1), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
             .overlay {
                 if kind == .secondary {
                     RoundedRectangle(cornerRadius: 7, style: .continuous)
-                        .stroke(Color.black.opacity(0.08), lineWidth: 0.8)
+                        .stroke(AriaColor.ink.opacity(0.08), lineWidth: 0.8)
                 }
             }
     }
 
     private var background: Color {
-        kind == .primary ? Color.blue : Color.white.opacity(0.78)
+        kind == .primary ? Color.blue : AriaColor.panel.opacity(0.78)
     }
 }
 
@@ -2690,21 +2690,21 @@ struct ScoreReaderPagePlaceholder: View {
         VStack(spacing: 14) {
             Image(systemName: errorText == nil ? "doc.text.magnifyingglass" : "exclamationmark.triangle")
                 .font(.system(size: 42, weight: .light))
-                .foregroundStyle(Color.black.opacity(0.65))
+                .foregroundStyle(AriaColor.ink.opacity(0.65))
 
             Text(AriaStrings.text("Page {0}", String(describing: pageIndex + 1)))
                 .font(.title3.weight(.bold))
-                .foregroundStyle(.black)
+                .foregroundStyle(AriaColor.ink)
 
             Text(statusText)
                 .font(.body)
-                .foregroundStyle(.black.opacity(0.62))
+                .foregroundStyle(AriaColor.ink.opacity(0.62))
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 360)
 
             if isLoading {
                 ProgressView()
-                    .tint(.black)
+                    .tint(AriaColor.ink)
             }
         }
         .padding(28)

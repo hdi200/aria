@@ -75,7 +75,7 @@ struct ScoreReaderChordEntryPanel: View {
             header
             keys
         }
-        .foregroundStyle(Color.black.opacity(0.86))
+        .foregroundStyle(AriaColor.ink.opacity(0.86))
         .onChangeCompatible(of: selectionID) { newID in
             guard activeSelectionID != newID else { return }
             activeSelectionID = newID
@@ -105,7 +105,7 @@ struct ScoreReaderChordEntryPanel: View {
                     .frame(width: width)
                 }
                 Rectangle()
-                    .fill(Color.black.opacity(0.10))
+                    .fill(AriaColor.ink.opacity(0.10))
                     .frame(width: 1, height: 22)
                     .accessibilityHidden(true)
                 typingKey("♭", token: "b")
@@ -144,7 +144,7 @@ struct ScoreReaderChordEntryPanel: View {
             Button(action: cancelAction) {
                 Image(systemName: "chevron.left")
                     .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(Color.black.opacity(0.80))
+                    .foregroundStyle(AriaColor.ink.opacity(0.80))
                     .frame(width: 44, height: 44)
                     .background(keyFill, in: RoundedRectangle(cornerRadius: 10))
             }
@@ -282,7 +282,7 @@ struct ScoreReaderChordEntryPanel: View {
         .onLongPressGesture { updateDraft { $0.clear() } }
     }
 
-    private var keyFill: Color { Color.black.opacity(0.045) }
+    private var keyFill: Color { AriaColor.ink.opacity(0.045) }
 
     private func key(_ title: String, enabled: Bool = true,
                      fontSize: CGFloat? = nil, weight: Font.Weight? = nil,
@@ -295,11 +295,11 @@ struct ScoreReaderChordEntryPanel: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .frame(minWidth: 0, maxWidth: .infinity, minHeight: 44)
-                .foregroundStyle(Color.black.opacity(0.86))
+                .foregroundStyle(AriaColor.ink.opacity(0.86))
                 .background(keyFill, in: RoundedRectangle(cornerRadius: 10))
                 .overlay {
                     RoundedRectangle(cornerRadius: 10)
-                        .stroke(Color.black.opacity(0.035), lineWidth: 1)
+                        .stroke(AriaColor.ink.opacity(0.035), lineWidth: 1)
                 }
                 .contentShape(Rectangle())
         }
@@ -317,7 +317,7 @@ struct ScoreReaderChordEntryPanel: View {
                 Label(AriaStrings.text("Previous"), systemImage: "chevron.left")
                     .frame(minHeight: 44)
                     .padding(.horizontal, isCompact ? 10 : 20)
-                    .background(Color.black.opacity(0.04), in: RoundedRectangle(cornerRadius: 10))
+                    .background(AriaColor.ink.opacity(0.04), in: RoundedRectangle(cornerRadius: 10))
             }
             .accessibilityLabel(AriaStrings.text("Previous chord position"))
             .disabled(hasIncompleteDraft)
@@ -375,7 +375,7 @@ struct ScoreReaderChordPreview: View {
         .frame(minWidth: isCompact ? 88 : 104, minHeight: isCompact ? 32 : 36)
         .overlay(alignment: .bottom) {
             Rectangle()
-                .fill(Color.black.opacity(0.25))
+                .fill(AriaColor.ink.opacity(0.25))
                 .frame(height: 1)
         }
         .accessibilityElement(children: .ignore)
@@ -501,10 +501,10 @@ struct ScoreReaderLyricsEntryPanel: View {
             dismissButton
         }
         .padding(isPhoneInterface ? 9 : 12)
-        .background(Color.white.opacity(0.86), in: RoundedRectangle(cornerRadius: panelCornerRadius, style: .continuous))
+        .background(AriaColor.panel.opacity(0.86), in: RoundedRectangle(cornerRadius: panelCornerRadius, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: panelCornerRadius, style: .continuous)
-                .stroke(Color.black.opacity(0.08), lineWidth: 1)
+                .stroke(AriaColor.ink.opacity(0.08), lineWidth: 1)
         }
     }
 
@@ -520,7 +520,7 @@ struct ScoreReaderLyricsEntryPanel: View {
 
             Text(AriaStrings.text("Space: next note • - joins syllables • _ extends"))
                 .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(Color.black.opacity(0.48))
+                .foregroundStyle(AriaColor.ink.opacity(0.48))
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -541,14 +541,14 @@ struct ScoreReaderLyricsEntryPanel: View {
         .padding(.horizontal, embedsInCompactPanel && isPhoneInterface ? 12 : 0)
         .background(
             embedsInCompactPanel && isPhoneInterface
-                ? Color.black.opacity(0.04)
+                ? AriaColor.ink.opacity(0.04)
                 : Color.clear,
             in: RoundedRectangle(cornerRadius: 10, style: .continuous)
         )
         .overlay {
             if embedsInCompactPanel && isPhoneInterface {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .stroke(Color.black.opacity(0.08), lineWidth: 0.7)
+                    .stroke(AriaColor.ink.opacity(0.08), lineWidth: 0.7)
             }
         }
     }
@@ -561,9 +561,9 @@ struct ScoreReaderLyricsEntryPanel: View {
                 Text(AriaStrings.text("Extend"))
                     .font(.system(size: 9, weight: .semibold))
             }
-            .foregroundStyle(Color.black.opacity(isInsertEnabled ? 0.72 : 0.30))
+            .foregroundStyle(AriaColor.ink.opacity(isInsertEnabled ? 0.72 : 0.30))
             .frame(width: isPhoneInterface ? 52 : 58, height: isPhoneInterface ? 44 : 48)
-            .background(Color.black.opacity(0.04), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .background(AriaColor.ink.opacity(0.04), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
         .buttonStyle(.plain)
         .disabled(!isInsertEnabled)
@@ -579,7 +579,7 @@ struct ScoreReaderLyricsEntryPanel: View {
             Button(action: { changeVerse(to: verse - 1) }) {
                 Image(systemName: "chevron.up")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(Color.black.opacity(canSelectPreviousVerse ? 0.72 : 0.22))
+                    .foregroundStyle(AriaColor.ink.opacity(canSelectPreviousVerse ? 0.72 : 0.22))
                     .frame(width: chevronWidth, height: height)
                     .contentShape(Rectangle())
             }
@@ -596,7 +596,7 @@ struct ScoreReaderLyricsEntryPanel: View {
                     .font(.system(size: 18, weight: .semibold, design: .rounded))
                     .monospacedDigit()
             }
-            .foregroundStyle(Color.black.opacity(0.72))
+            .foregroundStyle(AriaColor.ink.opacity(0.72))
             .frame(width: isPhoneInterface ? 36 : 40, height: height)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(AriaStrings.text("Verse {0}", "\(verse + 1)"))
@@ -604,7 +604,7 @@ struct ScoreReaderLyricsEntryPanel: View {
             Button(action: { changeVerse(to: verse + 1) }) {
                 Image(systemName: "chevron.down")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(Color.black.opacity(canSelectNextVerse ? 0.72 : 0.22))
+                    .foregroundStyle(AriaColor.ink.opacity(canSelectNextVerse ? 0.72 : 0.22))
                     .frame(width: chevronWidth, height: height)
                     .contentShape(Rectangle())
             }
@@ -612,7 +612,7 @@ struct ScoreReaderLyricsEntryPanel: View {
             .disabled(!canSelectNextVerse)
             .accessibilityLabel(AriaStrings.text("Next verse"))
         }
-        .background(Color.black.opacity(0.04), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(AriaColor.ink.opacity(0.04), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 
     private var canSelectPreviousVerse: Bool {
@@ -641,7 +641,7 @@ struct ScoreReaderLyricsEntryPanel: View {
         Button(action: cancelAction) {
             Image(systemName: "xmark.circle.fill")
                 .font(.system(size: isPhoneInterface ? 19 : 22, weight: .semibold))
-                .foregroundStyle(Color.black.opacity(0.42))
+                .foregroundStyle(AriaColor.ink.opacity(0.42))
                 .frame(width: isPhoneInterface ? 36 : 44, height: isPhoneInterface ? 40 : 44)
         }
         .buttonStyle(.plain)
@@ -713,7 +713,7 @@ struct ScoreReaderChordBuilderButton: View {
                 .background(backgroundFill, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 .overlay {
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .stroke(isSelected ? Color.blue.opacity(0.65) : Color.black.opacity(0.08), lineWidth: isSelected ? 1.6 : 1)
+                        .stroke(isSelected ? Color.blue.opacity(0.65) : AriaColor.ink.opacity(0.08), lineWidth: isSelected ? 1.6 : 1)
                 }
         }
         .buttonStyle(.plain)
@@ -722,10 +722,10 @@ struct ScoreReaderChordBuilderButton: View {
 
     private var backgroundFill: Color {
         if !isEnabled {
-            return Color.white.opacity(0.42)
+            return AriaColor.panel.opacity(0.42)
         }
 
-        return isSelected ? Color.blue.opacity(0.10) : Color.white.opacity(0.72)
+        return isSelected ? Color.blue.opacity(0.10) : AriaColor.panel.opacity(0.72)
     }
 }
 

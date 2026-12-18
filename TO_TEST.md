@@ -9,6 +9,27 @@ status is still "Needs device QA" or "Confirmed", and the Share to Aria flow, wh
 device.
 
 
+## Experimental dark mode (December 18, iOS and Android)
+
+Settings → Appearance (Experimental): Light (default), Dark, Auto. Dark turns the chrome dark and inverts the score
+pages on screen only: black paper, white notes, colored marks keep their hue.
+
+- [ ] **Default.** On an existing install, Settings shows Appearance: Light, and nothing looks different from before,
+  even with the phone in system Dark Mode.
+- [ ] **Dark.** Choose Dark: Library, Settings, setlists and New Score turn dark at once, with readable text.
+- [ ] **Reading.** Open a score: pages are black with white notes and staff lines; zoom in (iPad PDF tiles stay sharp
+  and dark, no white tiles flashing). Page Turn, Continuous Scroll and the two-page spread all look the same.
+- [ ] **Selection and playback.** In Edit, tap a note: the selection is blue, not orange. Select a range: the blue box
+  reads. Play: the yellow playback bar and cursor are visible on the black page.
+- [ ] **Edit panels.** Note entry panel, palettes, chord entry, text editing, Parts, Mixer, Export sheet: text and icons
+  readable, selected buttons highlighted. Android's Kotlin note panel, tablet panel and piano stay light (known).
+- [ ] **Files unchanged.** In Dark, edit and save a score, then export PDF, PNG and a video: all are black on white.
+  Open the saved .mscz in desktop MuseScore 4.7.8: it looks as before (no colors changed).
+- [ ] **Auto.** Choose Auto, then switch the system between Light and Dark (Control Center): Aria follows, including an
+  open score. On Android an open score's chrome may update only after the next redraw (known).
+- [ ] **Back to Light.** Choose Light: everything is as before, including share sheets and the document picker.
+
+
 ## Contact Support in Settings (December 17, iOS and Android)
 
 - [ ] **iPhone and Android phone.** Settings shows a "Contact Support" row under Open Source Licenses, with
@@ -44,6 +65,24 @@ descriptions come from the engine and are English in every language for now.
   spoken. Saving view mode says "Saved, View mode".
 - [ ] **Without VoiceOver.** Select Next/Previous with nothing selected now selects the first note (it did nothing
   before). Otherwise nothing changes for sighted users.
+
+## TalkBack: spoken selection, announcements, score pages (December 18, Android)
+
+The same as the VoiceOver section above, with TalkBack (Settings → Accessibility → TalkBack). TalkBack's "Display
+speech output" (TalkBack settings → Visual) shows what it says at the bottom of the screen.
+
+- [x] **Selection and undo** (emulator, debug build). Edit → Select Next with nothing selected says "Note; Pitch: G5;
+  Duration: Quarter; Voice: 1; Measure: 1; Beat: 1; Staff 1". ♯ says the new pitch; Undo says "Undone. Note; …".
+- [x] **Page summary** (emulator). In Page Turn, touching the page says "Page 1 of N. <title>. Slider".
+- [ ] **Turning pages.** On the page, swipe up and down with one finger (TalkBack's slider gesture): the page turns
+  and the new page number is read. Not checked: the emulator can't make TalkBack gestures from the command line.
+  If it doesn't turn, try TalkBack's actions menu (three-finger tap, or swipe up then right).
+- [ ] **Double-tap** on the page shows or hides the controls.
+- [ ] **Stepping quickly.** Double-tap Select Next several times fast: only the latest note is spoken.
+- [ ] **Continuous Scroll.** Each page reads "Page 3 of N".
+- [ ] **Messages.** "Video ready", "Not Saved" and "Saved, View mode" are spoken after what TalkBack was saying, not
+  over it.
+- [ ] **Without TalkBack.** Nothing changes for sighted users; reading-mode taps and swipes work as before.
 
 ## Tablet Edit panel above the navigation buttons (December 16, Android tablets; BUG-063)
 

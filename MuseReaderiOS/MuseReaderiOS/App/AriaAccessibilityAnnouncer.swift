@@ -1,16 +1,26 @@
 import Foundation
-#if !os(Android)
+#if os(Android)
+import SkipFuse
+#else
 import UIKit
 #endif
 
 /// Speaks short messages to VoiceOver users: results that only show on the score (a new
-/// selection, an undo) or in a banner that VoiceOver would not read by itself.
+/// selection, an undo) or in a banner that VoiceOver would not read by itself. On Android,
+/// to TalkBack users (AriaAccessibility.kt).
 @MainActor
 enum AriaAccessibilityAnnouncer {
+    #if os(Android)
+    private static let android = try? AnyDynamicObject(className: "aria.skip.AriaAccessibility")
+    #endif
+
     static var isScreenReaderRunning: Bool {
         #if os(Android)
-        // TalkBack is not wired up yet: it needs a Kotlin call (View.announceForAccessibility).
-        return false
+        guard let android else {
+            return false
+        }
+        let running: Bool? = try? android.isScreenReaderRunning()
+        return running ?? false
         #else
         return UIAccessibility.isVoiceOverRunning
         #endif
@@ -24,7 +34,13 @@ enum AriaAccessibilityAnnouncer {
         guard !message.isEmpty, isScreenReaderRunning else {
             return
         }
-        #if !os(Android)
+        #if os(Android)
+        do {
+            try android?.announce(message, queued) as Void?
+        } catch {
+            print("Aria announcement failed: \(error)")
+        }
+        #else
         let announcement = NSAttributedString(
             string: message,
             attributes: [.accessibilitySpeechQueueAnnouncement: queued]

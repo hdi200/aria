@@ -18,13 +18,13 @@ struct DocumentRowView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(recent.primaryTitle)
                     .font(.headline.weight(.semibold))
-                    .foregroundStyle(Color(red: 0.18, green: 0.13, blue: 0.09))
+                    .foregroundStyle(AriaColor.dynamic(light: Color(red: 0.18, green: 0.13, blue: 0.09), dark: Color(red: 0.94, green: 0.91, blue: 0.87)))
                     .lineLimit(2)
 
                 if let secondaryLine = recent.secondaryLine {
                     Text(secondaryLine)
                         .font(.subheadline)
-                        .foregroundStyle(Color(red: 0.40, green: 0.31, blue: 0.22))
+                        .foregroundStyle(AriaColor.dynamic(light: Color(red: 0.40, green: 0.31, blue: 0.22), dark: Color(red: 0.76, green: 0.68, blue: 0.60)))
                         .lineLimit(2)
                 }
 
@@ -36,7 +36,7 @@ struct DocumentRowView: View {
                     }
                 }
                 .font(.caption)
-                .foregroundStyle(Color(red: 0.46, green: 0.39, blue: 0.31))
+                .foregroundStyle(AriaColor.dynamic(light: Color(red: 0.46, green: 0.39, blue: 0.31), dark: Color(red: 0.70, green: 0.63, blue: 0.55)))
             }
 
             Spacer(minLength: 12)
@@ -50,14 +50,14 @@ struct DocumentRowView: View {
         .padding(14)
         .background {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(isSelected ? Color(red: 0.98, green: 0.94, blue: 0.88) : Color.white.opacity(0.8))
+                .fill(isSelected ? AriaColor.dynamic(light: Color(red: 0.98, green: 0.94, blue: 0.88), dark: Color(red: 0.24, green: 0.20, blue: 0.15)) : AriaColor.panel.opacity(0.8))
         }
         .overlay {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .stroke(
                     isSelected
                     ? Color(red: 0.80, green: 0.47, blue: 0.32).opacity(0.5)
-                    : Color.black.opacity(0.06),
+                    : AriaColor.ink.opacity(0.06),
                     lineWidth: 1
                 )
         }
@@ -78,7 +78,7 @@ struct DocumentRowView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .overlay {
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .stroke(Color.black.opacity(0.08), lineWidth: 1)
+                        .stroke(AriaColor.ink.opacity(0.08), lineWidth: 1)
                 }
         }
         else {
@@ -96,7 +96,7 @@ struct DocumentRowView: View {
                 .frame(width: 72, height: 96)
                 .overlay {
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .stroke(Color.black.opacity(0.08), lineWidth: 1)
+                        .stroke(AriaColor.ink.opacity(0.08), lineWidth: 1)
                 }
                 .overlay {
                     VStack(alignment: .leading, spacing: 10) {
@@ -107,7 +107,7 @@ struct DocumentRowView: View {
                             .font(.caption.weight(.bold))
                             .tracking(0.6)
                     }
-                    .foregroundStyle(Color(red: 0.41, green: 0.31, blue: 0.23))
+                    .foregroundStyle(AriaColor.dynamic(light: Color(red: 0.41, green: 0.31, blue: 0.23), dark: Color(red: 0.76, green: 0.68, blue: 0.60)))
                 }
         }
     }

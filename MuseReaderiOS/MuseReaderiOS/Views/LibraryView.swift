@@ -168,7 +168,7 @@ struct LibraryView: View {
                 .background(LibraryPalette.mainBackground.ignoresSafeArea())
                 .overlay {
                     if model.isLoading {
-                        Color.black.opacity(0.05)
+                        AriaColor.ink.opacity(0.05)
                             .ignoresSafeArea()
 
                         ProgressView(model.importProgress?.message ?? AriaStrings.text("Importing score…"))
@@ -1215,24 +1215,37 @@ struct ReorderSetlistsSheet: View {
 }
 
 enum LibraryPalette {
-    static let accent = Color(red: 0.00, green: 0.48, blue: 1.00)
-    static let accentSoft = Color(red: 0.89, green: 0.95, blue: 1.00)
-    static let background = Color.white
-    static let mainBackground = Color(red: 0.985, green: 0.986, blue: 0.993)
-    static let divider = Color(red: 0.91, green: 0.91, blue: 0.94)
-    static let ink = Color(red: 0.16, green: 0.16, blue: 0.18)
-    static let mutedInk = Color(red: 0.40, green: 0.40, blue: 0.44)
-    static let subtle = Color(red: 0.70, green: 0.70, blue: 0.75)
-    static let cardBorder = Color(red: 0.90, green: 0.91, blue: 0.94)
-    static let skeleton = Color(red: 0.95, green: 0.95, blue: 0.97)
-    static let cardPalettes: [(fill: Color, icon: Color)] = [
-        (Color(red: 0.87, green: 0.90, blue: 1.00), Color(red: 0.49, green: 0.50, blue: 0.92)),
-        (Color(red: 0.86, green: 0.90, blue: 0.99), Color(red: 0.45, green: 0.53, blue: 0.93)),
-        (Color(red: 0.86, green: 0.97, blue: 0.90), Color(red: 0.45, green: 0.71, blue: 0.63)),
-        (Color(red: 1.00, green: 0.95, blue: 0.75), Color(red: 0.84, green: 0.63, blue: 0.33)),
-        (Color(red: 1.00, green: 0.89, blue: 0.92), Color(red: 0.84, green: 0.49, blue: 0.58)),
-        (Color(red: 0.83, green: 0.96, blue: 1.00), Color(red: 0.46, green: 0.67, blue: 0.77))
-    ]
+    // Light values are the original palette; dark values are for experimental dark mode.
+    private static func dynamic(_ light: Color, _ dark: Color) -> Color {
+        AriaColor.dynamic(light: light, dark: dark)
+    }
+
+    static var accent: Color { dynamic(Color(red: 0.00, green: 0.48, blue: 1.00), Color(red: 0.04, green: 0.52, blue: 1.00)) }
+    static var accentSoft: Color { dynamic(Color(red: 0.89, green: 0.95, blue: 1.00), Color(red: 0.09, green: 0.19, blue: 0.32)) }
+    static var background: Color { dynamic(.white, Color(red: 0.11, green: 0.11, blue: 0.12)) }
+    static var mainBackground: Color { dynamic(Color(red: 0.985, green: 0.986, blue: 0.993), Color(red: 0.055, green: 0.055, blue: 0.06)) }
+    static var divider: Color { dynamic(Color(red: 0.91, green: 0.91, blue: 0.94), Color(red: 0.22, green: 0.22, blue: 0.24)) }
+    static var ink: Color { dynamic(Color(red: 0.16, green: 0.16, blue: 0.18), Color(red: 0.93, green: 0.93, blue: 0.95)) }
+    static var mutedInk: Color { dynamic(Color(red: 0.40, green: 0.40, blue: 0.44), Color(red: 0.68, green: 0.68, blue: 0.72)) }
+    static var subtle: Color { dynamic(Color(red: 0.70, green: 0.70, blue: 0.75), Color(red: 0.46, green: 0.46, blue: 0.50)) }
+    static var cardBorder: Color { dynamic(Color(red: 0.90, green: 0.91, blue: 0.94), Color(red: 0.23, green: 0.23, blue: 0.26)) }
+    static var skeleton: Color { dynamic(Color(red: 0.95, green: 0.95, blue: 0.97), Color(red: 0.17, green: 0.17, blue: 0.19)) }
+    static var cardPalettes: [(fill: Color, icon: Color)] {
+        [
+            (dynamic(Color(red: 0.87, green: 0.90, blue: 1.00), Color(red: 0.17, green: 0.18, blue: 0.30)),
+             dynamic(Color(red: 0.49, green: 0.50, blue: 0.92), Color(red: 0.62, green: 0.63, blue: 0.98))),
+            (dynamic(Color(red: 0.86, green: 0.90, blue: 0.99), Color(red: 0.15, green: 0.19, blue: 0.30)),
+             dynamic(Color(red: 0.45, green: 0.53, blue: 0.93), Color(red: 0.58, green: 0.66, blue: 0.98))),
+            (dynamic(Color(red: 0.86, green: 0.97, blue: 0.90), Color(red: 0.12, green: 0.24, blue: 0.19)),
+             dynamic(Color(red: 0.45, green: 0.71, blue: 0.63), Color(red: 0.52, green: 0.80, blue: 0.70))),
+            (dynamic(Color(red: 1.00, green: 0.95, blue: 0.75), Color(red: 0.28, green: 0.23, blue: 0.10)),
+             dynamic(Color(red: 0.84, green: 0.63, blue: 0.33), Color(red: 0.93, green: 0.74, blue: 0.42))),
+            (dynamic(Color(red: 1.00, green: 0.89, blue: 0.92), Color(red: 0.30, green: 0.15, blue: 0.19)),
+             dynamic(Color(red: 0.84, green: 0.49, blue: 0.58), Color(red: 0.94, green: 0.60, blue: 0.68))),
+            (dynamic(Color(red: 0.83, green: 0.96, blue: 1.00), Color(red: 0.11, green: 0.23, blue: 0.28)),
+             dynamic(Color(red: 0.46, green: 0.67, blue: 0.77), Color(red: 0.55, green: 0.78, blue: 0.88)))
+        ]
+    }
 }
 
 struct LibrarySidebar: View {
@@ -1346,7 +1359,7 @@ struct LibrarySidebar: View {
             }
 
             if isLoading {
-                Color.black.opacity(0.05)
+                AriaColor.ink.opacity(0.05)
                     .ignoresSafeArea()
 
                 ProgressView(loadingMessage)
@@ -1606,7 +1619,7 @@ struct PhoneLibraryView: View {
                                 .foregroundStyle(scanAction == nil ? Color.white : LibraryPalette.accent)
                                 .frame(width: 36, height: 36)
                                 .background(
-                                    scanAction == nil ? LibraryPalette.accent : Color.white,
+                                    scanAction == nil ? LibraryPalette.accent : AriaColor.panel,
                                     in: RoundedRectangle(cornerRadius: 10, style: .continuous)
                                 )
                                 .overlay {
@@ -1624,7 +1637,7 @@ struct PhoneLibraryView: View {
                                 .font(.system(size: 16, weight: .semibold))
                                 .foregroundStyle(LibraryPalette.accent)
                                 .frame(width: 36, height: 36)
-                                .background(Color.white, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                .background(AriaColor.panel, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                                 .overlay {
                                     RoundedRectangle(cornerRadius: 10, style: .continuous)
                                         .stroke(LibraryPalette.cardBorder, lineWidth: 1)
@@ -1698,7 +1711,7 @@ struct PhoneLibraryView: View {
                                 .foregroundStyle(LibraryPalette.accent)
                                 .padding(.horizontal, 11)
                                 .frame(height: 32)
-                                .background(Color.white.opacity(0.78), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                .background(AriaColor.panel.opacity(0.78), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                                 .overlay {
                                     RoundedRectangle(cornerRadius: 10, style: .continuous)
                                         .stroke(LibraryPalette.cardBorder, lineWidth: 1)
@@ -1719,7 +1732,7 @@ struct PhoneLibraryView: View {
                                     .foregroundStyle(LibraryPalette.accent)
                                     .padding(.horizontal, 11)
                                     .frame(height: 32)
-                                    .background(Color.white.opacity(0.78), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                    .background(AriaColor.panel.opacity(0.78), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                                     .overlay {
                                         RoundedRectangle(cornerRadius: 10, style: .continuous)
                                             .stroke(LibraryPalette.cardBorder, lineWidth: 1)
@@ -1736,7 +1749,7 @@ struct PhoneLibraryView: View {
                                     .font(.system(size: 14, weight: .semibold))
                                     .foregroundStyle(LibraryPalette.accent)
                                     .frame(width: 32, height: 32)
-                                    .background(Color.white.opacity(0.78), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                    .background(AriaColor.panel.opacity(0.78), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                                     .overlay {
                                         RoundedRectangle(cornerRadius: 10, style: .continuous)
                                             .stroke(LibraryPalette.cardBorder, lineWidth: 1)
@@ -1762,7 +1775,7 @@ struct PhoneLibraryView: View {
                                     .font(.system(size: 14, weight: .semibold))
                                     .foregroundStyle(LibraryPalette.accent)
                                     .frame(width: 32, height: 32)
-                                    .background(Color.white.opacity(0.78), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                    .background(AriaColor.panel.opacity(0.78), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                                     .overlay {
                                         RoundedRectangle(cornerRadius: 10, style: .continuous)
                                             .stroke(LibraryPalette.cardBorder, lineWidth: 1)
@@ -1894,7 +1907,7 @@ struct PhoneSearchField: View {
         .frame(height: 46)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Color(red: 0.955, green: 0.960, blue: 0.972))
+                .fill(AriaColor.dynamic(light: Color(red: 0.955, green: 0.960, blue: 0.972), dark: Color(red: 0.17, green: 0.17, blue: 0.19)))
         )
     }
 }
@@ -2042,7 +2055,7 @@ struct PhoneSetlistContent: View {
                         }
                     }
                 }
-                .background(Color.white.opacity(0.72))
+                .background(AriaColor.panel.opacity(0.72))
                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .overlay {
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -2087,7 +2100,7 @@ struct PhoneScoreList: View {
                 }
             }
         }
-        .background(Color.white.opacity(0.72))
+        .background(AriaColor.panel.opacity(0.72))
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -2386,6 +2399,8 @@ struct PhoneSettingsContent: View {
 
             LibraryLanguageSetting(selection: $interfaceLanguage)
 
+            LibraryAppearanceSetting()
+
             if accessStatus.showsMonetizationUI {
                 LibraryAccessSettingsCard(
                     status: accessStatus,
@@ -2412,7 +2427,7 @@ struct PhoneSettingsContent: View {
                 .foregroundStyle(LibraryPalette.mutedInk)
                 .padding(.horizontal, 16)
                 .frame(height: 56)
-                .background(Color.white.opacity(0.72), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(AriaColor.panel.opacity(0.72), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .overlay {
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .stroke(LibraryPalette.cardBorder, lineWidth: 1)
@@ -2445,7 +2460,7 @@ struct PhoneSettingsContent: View {
                 .foregroundStyle(LibraryPalette.mutedInk)
                 .padding(.horizontal, 16)
                 .frame(minHeight: 56)
-                .background(Color.white.opacity(0.72), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(AriaColor.panel.opacity(0.72), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .overlay {
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .stroke(LibraryPalette.cardBorder, lineWidth: 1)
@@ -2781,7 +2796,7 @@ struct LibraryDisplayMenuLabel: View {
         .foregroundStyle(LibraryPalette.mutedInk)
         .padding(.horizontal, isCompact ? 9 : 12)
         .frame(height: isCompact ? 32 : 34)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(AriaColor.panel, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .stroke(LibraryPalette.cardBorder, lineWidth: 1)
@@ -2864,7 +2879,7 @@ struct LibraryScoreList: View {
                 }
             }
         }
-        .background(Color.white)
+        .background(AriaColor.panel)
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -2946,6 +2961,9 @@ struct LibrarySettingsContent: View {
             LibraryLanguageSetting(selection: $interfaceLanguage)
                 .frame(maxWidth: 420)
 
+            LibraryAppearanceSetting()
+                .frame(maxWidth: 420)
+
             if accessStatus.showsMonetizationUI {
                 LibraryAccessSettingsCard(
                     status: accessStatus,
@@ -2979,7 +2997,7 @@ struct LibrarySettingsContent: View {
                 }
                 .padding(.horizontal, 18)
                 .frame(width: 420, height: 72, alignment: .leading)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .background(AriaColor.panel, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .overlay {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .stroke(LibraryPalette.cardBorder, lineWidth: 1)
@@ -3013,7 +3031,7 @@ struct LibrarySettingsContent: View {
                 }
                 .padding(.horizontal, 18)
                 .frame(width: 420, height: 72, alignment: .leading)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .background(AriaColor.panel, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .overlay {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .stroke(LibraryPalette.cardBorder, lineWidth: 1)
@@ -3067,7 +3085,7 @@ struct LibraryLanguageSetting: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
             .frame(minHeight: 56)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(AriaColor.panel, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .stroke(LibraryPalette.cardBorder, lineWidth: 1)
@@ -3219,7 +3237,7 @@ struct LibraryDashboardHeader: View {
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(LibraryPalette.accent)
                     .frame(width: 76, height: 48)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .background(AriaColor.panel, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .overlay {
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
                             .stroke(LibraryPalette.cardBorder, lineWidth: 1)
@@ -3236,7 +3254,7 @@ struct LibraryDashboardHeader: View {
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(LibraryPalette.accent)
                     .frame(width: 68, height: 48)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .background(AriaColor.panel, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .overlay {
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
                             .stroke(LibraryPalette.cardBorder, lineWidth: 1)
@@ -3253,7 +3271,7 @@ struct LibraryDashboardHeader: View {
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(LibraryPalette.accent)
                     .frame(width: 48, height: 48)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .background(AriaColor.panel, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .overlay {
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
                             .stroke(LibraryPalette.cardBorder, lineWidth: 1)
@@ -3287,7 +3305,7 @@ struct LibraryDashboardHeader: View {
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(LibraryPalette.accent)
                     .frame(width: 48, height: 48)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .background(AriaColor.panel, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .overlay {
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
                             .stroke(LibraryPalette.cardBorder, lineWidth: 1)
@@ -3343,7 +3361,7 @@ struct LibraryDashboardHeader: View {
                     .frame(width: 70, height: 48)
                     .background(
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(Color.white)
+                            .fill(AriaColor.panel)
                     )
                     .overlay {
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -3379,7 +3397,7 @@ struct LibraryHeaderButtonLabel: View {
         .frame(height: 48)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(isProminent ? LibraryPalette.accent : Color.white)
+                .fill(isProminent ? LibraryPalette.accent : AriaColor.panel)
         )
         .overlay {
             if !isProminent {
@@ -3440,7 +3458,7 @@ struct ScoreScanBetaBadge: View {
             .foregroundStyle(LibraryPalette.accent)
             .padding(.horizontal, 5)
             .padding(.vertical, 2)
-            .background(Color.white, in: Capsule())
+            .background(AriaColor.panel, in: Capsule())
             .overlay {
                 Capsule()
                     .stroke(LibraryPalette.accent, lineWidth: 0.8)
@@ -3482,7 +3500,7 @@ struct SearchField: View {
         .frame(height: 48)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Color.white)
+                .fill(AriaColor.panel)
         )
         .overlay {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -3615,7 +3633,7 @@ struct ScoreCardThumbnail: View {
         Group {
             if let previewImage {
                 ZStack(alignment: .bottomTrailing) {
-                    Color.white
+                    AriaColor.panel
 
                     Image(uiImage: previewImage)
                         .resizable()
@@ -3630,7 +3648,7 @@ struct ScoreCardThumbnail: View {
                     if !formatLabel.isEmpty {
                         Text(formatLabel)
                             .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(Color(red: 0.84, green: 0.84, blue: 0.87))
+                            .foregroundStyle(AriaColor.dynamic(light: Color(red: 0.84, green: 0.84, blue: 0.87), dark: Color(red: 0.36, green: 0.36, blue: 0.40)))
                             .padding(.trailing, 14)
                             .padding(.bottom, 12)
                     }
@@ -3648,7 +3666,7 @@ struct ScoreCardThumbnail: View {
                     .frame(height: 64)
 
                     ZStack(alignment: .topLeading) {
-                        Color.white
+                        AriaColor.panel
 
                         ScoreCardPlaceholder()
                             .padding(.horizontal, 16)
@@ -3663,7 +3681,7 @@ struct ScoreCardThumbnail: View {
                                 if !formatLabel.isEmpty {
                                     Text(formatLabel)
                                         .font(.system(size: 11, weight: .semibold))
-                                        .foregroundStyle(Color(red: 0.84, green: 0.84, blue: 0.87))
+                                        .foregroundStyle(AriaColor.dynamic(light: Color(red: 0.84, green: 0.84, blue: 0.87), dark: Color(red: 0.36, green: 0.36, blue: 0.40)))
                                 }
                             }
                             .padding(.horizontal, 16)
@@ -3865,7 +3883,7 @@ struct LibraryEmptyState: View {
                     .frame(height: 48)
                     .background(
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(Color.white)
+                            .fill(AriaColor.panel)
                     )
                     .overlay {
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -3886,7 +3904,7 @@ struct LibraryEmptyState: View {
                         .frame(height: 48)
                         .background(
                             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .fill(Color.white)
+                                .fill(AriaColor.panel)
                         )
                         .overlay {
                             RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -4003,7 +4021,7 @@ struct SetlistScoreReaderHost: View {
             .id(currentSession.id)
 
             if let retryLoadingTitle {
-                Color.black.opacity(0.08)
+                AriaColor.ink.opacity(0.08)
                     .ignoresSafeArea()
                 HStack(spacing: 10) {
                     ProgressView()
@@ -4011,7 +4029,7 @@ struct SetlistScoreReaderHost: View {
                     Text(AriaStrings.text("Opening {0}…", String(describing: retryLoadingTitle)))
                         .font(.system(size: 14, weight: .semibold))
                 }
-                .foregroundStyle(Color.black.opacity(0.82))
+                .foregroundStyle(AriaColor.ink.opacity(0.82))
                 .padding(.horizontal, 18)
                 .padding(.vertical, 12)
                 .background(.ultraThinMaterial, in: Capsule())

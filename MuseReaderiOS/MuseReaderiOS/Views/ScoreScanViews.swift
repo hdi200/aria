@@ -393,7 +393,7 @@ struct LibraryScanFlow: ViewModifier {
             }
             .overlay {
                 if isPreparingSource {
-                    Color.black.opacity(0.05)
+                    AriaColor.ink.opacity(0.05)
                         .ignoresSafeArea()
                     ProgressView(AriaStrings.text("Preparing scan…"))
                         .padding(.horizontal, 22)

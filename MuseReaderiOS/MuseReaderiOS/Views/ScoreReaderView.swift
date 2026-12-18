@@ -70,7 +70,7 @@ struct ScoreReaderViewKeyControl: View {
             Image(systemName: "chevron.up.chevron.down")
                 .font(.system(size: 9, weight: .bold))
         }
-        .foregroundStyle(Color.black.opacity(0.78))
+        .foregroundStyle(AriaColor.ink.opacity(0.78))
         .padding(.horizontal, 12)
         .frame(height: 34)
         .background(.regularMaterial, in: Capsule())
@@ -156,7 +156,7 @@ struct ScoreReaderViewKeyPicker: View {
                                 HStack(spacing: 10) {
                                     Text(key.title)
                                         .font(.system(size: 14, weight: key == currentKey ? .semibold : .regular))
-                                        .foregroundStyle(Color.black.opacity(0.82))
+                                        .foregroundStyle(AriaColor.ink.opacity(0.82))
 
                                     Spacer(minLength: 8)
 
@@ -225,7 +225,7 @@ struct ScoreReaderTwoPageViewIcon: View {
             pageOutline
             pageOutline
         }
-        .foregroundStyle(isActive ? Color.blue : Color.black.opacity(0.72))
+        .foregroundStyle(isActive ? Color.blue : AriaColor.ink.opacity(0.72))
         .frame(width: 24, height: 18)
     }
 
@@ -598,7 +598,7 @@ struct ScoreReaderView: View {
                                         .disabled(readerState.showsEditingBusyLook)
                                 }
                             }
-                            .foregroundStyle(Color.black.opacity(0.84))
+                            .foregroundStyle(AriaColor.ink.opacity(0.84))
                             .padding(.horizontal, 14)
                             .padding(.vertical, 10)
                             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -681,7 +681,7 @@ struct ScoreReaderView: View {
                         if savedViewModeConfirmationIsVisible {
                             Text(AriaStrings.text("Saved · View mode"))
                                 .font(.system(size: 13, weight: .semibold))
-                                .foregroundStyle(Color.black.opacity(0.82))
+                                .foregroundStyle(AriaColor.ink.opacity(0.82))
                                 .padding(.horizontal, 14)
                                 .padding(.vertical, 9)
                                 .background(.regularMaterial, in: Capsule())
@@ -1809,7 +1809,7 @@ struct ScoreReaderView: View {
         }
         .overlay(alignment: .top) {
             Rectangle()
-                .fill(Color.black.opacity(0.08))
+                .fill(AriaColor.ink.opacity(0.08))
                 .frame(height: 0.5)
                 .allowsHitTesting(false)
         }
@@ -1821,7 +1821,7 @@ struct ScoreReaderView: View {
 
         if #available(iOS 26.0, *) {
             shape
-                .fill(Color.white.opacity(0.22))
+                .fill(AriaColor.panel.opacity(0.22))
                 .glassEffect(.regular, in: shape)
                 .ignoresSafeArea(.container, edges: .bottom)
         } else {
@@ -2058,7 +2058,7 @@ struct ScoreReaderView: View {
 
                 Text(AriaStrings.text("Two-page view"))
                     .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(Color.black.opacity(0.68))
+                    .foregroundStyle(AriaColor.ink.opacity(0.68))
                     .lineLimit(1)
             }
             .fixedSize()
@@ -2237,11 +2237,11 @@ struct ScoreReaderView: View {
                                             .foregroundStyle(Color.blue)
                                         Text(nextTitle)
                                             .font(.system(size: 18, weight: .bold))
-                                            .foregroundStyle(Color.black.opacity(0.82))
+                                            .foregroundStyle(AriaColor.ink.opacity(0.82))
                                             .lineLimit(2)
                                         Text(setlistNavigation.positionLabel)
                                             .font(.system(size: 12, weight: .medium))
-                                            .foregroundStyle(Color.black.opacity(0.52))
+                                            .foregroundStyle(AriaColor.ink.opacity(0.52))
                                     }
                                     .frame(maxWidth: 520)
                                     .frame(maxWidth: .infinity)
@@ -2260,7 +2260,7 @@ struct ScoreReaderView: View {
                                         .foregroundStyle(Color.blue)
                                     Text(AriaStrings.text("End of Setlist"))
                                         .font(.system(size: 17, weight: .bold))
-                                        .foregroundStyle(Color.black.opacity(0.78))
+                                        .foregroundStyle(AriaColor.ink.opacity(0.78))
                                 }
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 24)
@@ -3299,6 +3299,21 @@ struct ScoreReaderView: View {
     /// editing, where the spoken selection says where you are.
     @ViewBuilder
     private func pageAccessibilitySummary(label: String, value: String, turnsPages: Bool) -> some View {
+        #if os(Android)
+        // Skip has no accessibilityAction or accessibilityAdjustableAction: TalkBack's
+        // semantics are set in Kotlin. Swiping up or down turns the page there too.
+        AndroidPageSummary(
+            label: label,
+            value: value,
+            page: usesTwoPageSpread ? twoPageSpreadStartIndex : readerState.selectedPageIndex,
+            pageCount: readerState.pageCount,
+            turnsPages: turnsPages,
+            hidden: readerState.interactionMode != .view,
+            activate: { toggleViewChrome() },
+            next: { showNextPage() },
+            previous: { showPreviousPage() }
+        )
+        #else
         let summary = Color.clear
             .accessibilityElement()
             .accessibilityLabel(label)
@@ -3319,6 +3334,7 @@ struct ScoreReaderView: View {
         } else {
             summary
         }
+        #endif
     }
 
     /// "Page 3 of 12", or "Page 3–4 of 12" for a two-page spread.
@@ -4207,11 +4223,11 @@ struct ScoreReaderCorruptionMenu: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(AriaStrings.count("repair.problems", report.issues.count))
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(Color.black.opacity(0.88))
+                    .foregroundStyle(AriaColor.ink.opacity(0.88))
 
                 Text(AriaStrings.text("It plays, edits and saves as it is. The original is kept in Aria Backups."))
                     .font(.caption2.weight(.medium))
-                    .foregroundStyle(Color.black.opacity(0.58))
+                    .foregroundStyle(AriaColor.ink.opacity(0.58))
             }
 
             Menu {
@@ -4259,7 +4275,7 @@ struct ScoreReaderCorruptionMenu: View {
             Button(action: dismissAction) {
                 Image(systemName: "xmark")
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(Color.black.opacity(0.55))
+                    .foregroundStyle(AriaColor.ink.opacity(0.55))
                     .frame(width: 30, height: 34)
             }
             .buttonStyle(.plain)
@@ -4287,7 +4303,7 @@ struct ScoreReaderSavingHUD: View {
             Text(label)
                 .font(.system(size: 14, weight: .semibold))
         }
-        .foregroundStyle(Color.black.opacity(0.82))
+        .foregroundStyle(AriaColor.ink.opacity(0.82))
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))

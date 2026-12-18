@@ -371,10 +371,10 @@ struct ScoreHeroSection: View {
                 .frame(width: 290)
         }
         .padding(28)
-        .background(Color.white.opacity(0.82), in: RoundedRectangle(cornerRadius: 32, style: .continuous))
+        .background(AriaColor.panel.opacity(0.82), in: RoundedRectangle(cornerRadius: 32, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 32, style: .continuous)
-                .stroke(Color.black.opacity(0.05), lineWidth: 1)
+                .stroke(AriaColor.ink.opacity(0.05), lineWidth: 1)
         }
         .shadow(color: Color.black.opacity(0.04), radius: 18, y: 10)
     }
@@ -411,7 +411,7 @@ struct ScoreHeroMetric: View {
         .frame(minWidth: 88, alignment: .leading)
         .padding(.vertical, 10)
         .padding(.horizontal, 14)
-        .background(Color.white.opacity(0.72), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(AriaColor.panel.opacity(0.72), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 }
 
@@ -422,7 +422,7 @@ struct ScoreHeroCover: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .fill(Color.white)
+                .fill(AriaColor.panel)
 
             Group {
                 if let image {
@@ -476,7 +476,7 @@ struct ScoreHeroCover: View {
         .aspectRatio(0.74, contentMode: .fit)
         .overlay {
             RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .stroke(Color.black.opacity(0.05), lineWidth: 1)
+                .stroke(AriaColor.ink.opacity(0.05), lineWidth: 1)
         }
         .shadow(color: Color.black.opacity(0.06), radius: 16, y: 10)
     }
@@ -525,7 +525,7 @@ struct ScorePreviewCard: View {
             VStack(alignment: .leading, spacing: 12) {
                 ZStack(alignment: .topLeading) {
                     RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .fill(Color.white)
+                        .fill(AriaColor.panel)
 
                     if let image = page.rasterizedImage() {
                         Image(uiImage: image)
@@ -534,7 +534,7 @@ struct ScorePreviewCard: View {
                             .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
                     } else {
                         RoundedRectangle(cornerRadius: 24, style: .continuous)
-                            .fill(Color.white)
+                            .fill(AriaColor.panel)
                             .overlay {
                                 VStack(spacing: 10) {
                                     Image(systemName: "doc.text.magnifyingglass")
@@ -550,13 +550,13 @@ struct ScorePreviewCard: View {
                         .font(.caption.weight(.bold))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 8)
-                        .background(Color.white.opacity(0.94), in: Capsule())
+                        .background(AriaColor.panel.opacity(0.94), in: Capsule())
                         .padding(14)
                 }
                 .frame(width: 240, height: 320)
                 .overlay {
                     RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .stroke(Color.black.opacity(0.05), lineWidth: 1)
+                        .stroke(AriaColor.ink.opacity(0.05), lineWidth: 1)
                 }
 
                 VStack(alignment: .leading, spacing: 6) {
@@ -604,7 +604,7 @@ struct LiveRenderingCallout: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(24)
-        .background(Color.white.opacity(0.82), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .background(AriaColor.panel.opacity(0.82), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
     }
 }
 
@@ -728,7 +728,7 @@ struct ScorePackageContentsSection: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(20)
-            .background(Color.white.opacity(0.80), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .background(AriaColor.panel.opacity(0.80), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         }
     }
 }
@@ -777,7 +777,7 @@ struct MetadataCard: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(18)
-        .background(Color.white.opacity(0.80), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(AriaColor.panel.opacity(0.80), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 }
 
@@ -806,7 +806,7 @@ struct CapabilityCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(18)
-        .background(Color.white.opacity(0.80), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(AriaColor.panel.opacity(0.80), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 }
 

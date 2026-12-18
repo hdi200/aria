@@ -315,7 +315,7 @@ struct ScoreReaderNoteEntrySurface: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .foregroundStyle(Color.black.opacity(0.78))
+        .foregroundStyle(AriaColor.ink.opacity(0.78))
         .disabled(!hasSelection || isBusy)
         .opacity(hasSelection && !isBusy ? 1 : 0.38)
         .accessibilityLabel(AriaStrings.text("Delete Selection"))
@@ -382,7 +382,7 @@ struct ScoreReaderNoteEntrySurface: View {
         HStack(spacing: 10) {
             Text(selectedToolCategory == .chord ? AriaStrings.text("Chord") : AriaStrings.text("Lyrics"))
                 .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(Color.black.opacity(0.88))
+                .foregroundStyle(AriaColor.ink.opacity(0.88))
 
             Spacer(minLength: 8)
 
@@ -402,7 +402,7 @@ struct ScoreReaderNoteEntrySurface: View {
 
     private var compactPanelDivider: some View {
         Rectangle()
-            .fill(Color.black.opacity(0.06))
+            .fill(AriaColor.ink.opacity(0.06))
             .frame(height: 0.5)
             .padding(.horizontal, 10)
     }
@@ -632,13 +632,13 @@ struct ScoreReaderNoteEntrySurface: View {
     private var percussionUnsupportedNotice: some View {
         Text(AriaStrings.text("This percussion staff has no drums to enter. Viewing and playback only."))
             .font(.caption.weight(.semibold))
-            .foregroundStyle(Color.black.opacity(0.72))
+            .foregroundStyle(AriaColor.ink.opacity(0.72))
             .multilineTextAlignment(.center)
             .lineLimit(2)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
-            .background(Color.black.opacity(0.06), in: Capsule())
+            .background(AriaColor.ink.opacity(0.06), in: Capsule())
             .padding(.horizontal, 14)
     }
 
@@ -661,10 +661,10 @@ struct ScoreReaderNoteEntrySurface: View {
             )
         }
         .frame(width: 36, height: 80)
-        .background(Color.white.opacity(0.55), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(AriaColor.panel.opacity(0.55), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .stroke(Color.black.opacity(0.05), lineWidth: 0.5)
+                .stroke(AriaColor.ink.opacity(0.05), lineWidth: 0.5)
         }
     }
 
@@ -713,10 +713,10 @@ struct ScoreReaderNoteEntrySurface: View {
             )
         }
         .frame(width: 36, height: 80)
-        .background(Color.white.opacity(0.55), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(AriaColor.panel.opacity(0.55), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .stroke(Color.black.opacity(0.05), lineWidth: 0.5)
+                .stroke(AriaColor.ink.opacity(0.05), lineWidth: 0.5)
         }
     }
 
@@ -751,16 +751,16 @@ struct ScoreReaderNoteEntrySurface: View {
             content()
         }
         .frame(width: 36, height: 76)
-        .background(Color.white.opacity(0.70), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .background(AriaColor.panel.opacity(0.70), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .stroke(Color.black.opacity(0.07), lineWidth: 0.5)
+                .stroke(AriaColor.ink.opacity(0.07), lineWidth: 0.5)
         }
     }
 
     private var compactSideButtonDivider: some View {
         Rectangle()
-            .fill(Color.black.opacity(0.08))
+            .fill(AriaColor.ink.opacity(0.08))
             .frame(width: 24, height: 1)
     }
 
@@ -780,7 +780,7 @@ struct ScoreReaderNoteEntrySurface: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .foregroundStyle(Color.black.opacity(0.78))
+        .foregroundStyle(AriaColor.ink.opacity(0.78))
         .disabled(!isEnabled)
         .opacity(isEnabled ? 1 : 0.35)
         .accessibilityLabel(accessibilityLabel)
@@ -1425,7 +1425,7 @@ private extension View {
 
         if #available(iOS 26.0, *) {
             self
-                .background(Color.white.opacity(0.22), in: shape)
+                .background(AriaColor.panel.opacity(0.22), in: shape)
                 .glassEffect(.regular, in: shape)
                 .overlay {
                     shape
@@ -1439,7 +1439,7 @@ private extension View {
                 .background(.regularMaterial, in: shape)
                 .overlay {
                     shape
-                        .stroke(Color.black.opacity(0.08), lineWidth: 0.6)
+                        .stroke(AriaColor.ink.opacity(0.08), lineWidth: 0.6)
                         .allowsHitTesting(false)
                 }
                 .ariaShapeShadow(opacity: 0.08, radius: 14, y: 6,
@@ -1461,7 +1461,7 @@ private extension View {
 
         if #available(iOS 26.0, *) {
             self
-                .background(Color.white.opacity(0.18), in: shape)
+                .background(AriaColor.panel.opacity(0.18), in: shape)
                 .glassEffect(.regular, in: shape)
                 .overlay(alignment: .top) {
                     shape
@@ -1476,7 +1476,7 @@ private extension View {
                 .background(.regularMaterial, in: shape)
                 .overlay(alignment: .top) {
                     shape
-                        .stroke(Color.black.opacity(0.09), lineWidth: 0.7)
+                        .stroke(AriaColor.ink.opacity(0.09), lineWidth: 0.7)
                         .allowsHitTesting(false)
                 }
                 .ariaShapeShadow(opacity: 0.08, radius: 18, y: -5,

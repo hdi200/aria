@@ -56,7 +56,7 @@ struct ScoreReaderAnnotationPalette: View {
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .stroke(Color.black.opacity(0.08), lineWidth: 0.7)
+                .stroke(AriaColor.ink.opacity(0.08), lineWidth: 0.7)
         }
         .ariaShapeShadow(opacity: 0.14, radius: 16, y: 7, cornerRadius: 24)
     }
@@ -199,7 +199,7 @@ struct ScoreReaderAnnotationPalette: View {
     private func toolIcon(_ candidate: ScoreAnnotationTool) -> some View {
         Image(systemName: candidate.systemImage)
             .symbolRenderingMode(.monochrome)
-            .foregroundStyle(tool == candidate ? Color.white : Color.black.opacity(0.80))
+            .foregroundStyle(tool == candidate ? Color.white : AriaColor.ink.opacity(0.80))
     }
 }
 
@@ -216,7 +216,7 @@ struct ScoreReaderAnnotationPageNavigator: View {
             Text(AriaStrings.text("{0} of {1}", String(describing: currentPageIndex + 1), String(describing: pageCount)))
                 .font(.system(size: 12, weight: .semibold))
                 .monospacedDigit()
-                .foregroundStyle(Color.black.opacity(0.70))
+                .foregroundStyle(AriaColor.ink.opacity(0.70))
                 .frame(minWidth: 62)
 
             pageButton(systemImage: "chevron.right", label: AriaStrings.text("Next page"), isEnabled: currentPageIndex + 1 < pageCount, action: nextAction)
@@ -224,7 +224,7 @@ struct ScoreReaderAnnotationPageNavigator: View {
         .padding(5)
         .background(.regularMaterial, in: Capsule())
         .overlay {
-            Capsule().stroke(Color.black.opacity(0.07), lineWidth: 0.7)
+            Capsule().stroke(AriaColor.ink.opacity(0.07), lineWidth: 0.7)
         }
         .ariaCapsuleShadow(opacity: 0.13, radius: 14, y: 5)
     }

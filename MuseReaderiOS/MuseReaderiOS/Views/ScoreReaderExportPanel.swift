@@ -27,9 +27,9 @@ struct ScoreReaderExportPanel: View {
     var body: some View {
         panelBody
             .font(.system(size: isPhone ? 13 : 14, weight: .medium))
-            .foregroundStyle(Color.black.opacity(0.86))
+            .foregroundStyle(AriaColor.ink.opacity(0.86))
             .popoverPanelCard(width: panelWidth, maxHeight: panelMaxHeight, cornerRadius: 18,
-                              stroke: Color.white.opacity(0.62), shadowOpacity: 0.18, shadowY: 16)
+                              stroke: AriaColor.panel.opacity(0.62), shadowOpacity: 0.18, shadowY: 16)
             .onAppear {
                 if draft.fileName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     draft.fileName = scoreTitle
@@ -74,7 +74,7 @@ struct ScoreReaderExportPanel: View {
                 if !isPhone {
                     Text(AriaStrings.text("Choose content and format"))
                         .font(.subheadline)
-                        .foregroundStyle(Color.black.opacity(0.52))
+                        .foregroundStyle(AriaColor.ink.opacity(0.52))
                 }
                 Text(AriaStrings.text("Sharing: {0}", String(describing: sharingDescription)))
                     .font(.system(size: isPhone ? 12 : 13, weight: .semibold))
@@ -110,7 +110,7 @@ struct ScoreReaderExportPanel: View {
                         partSelector
                     }
                 }
-                .background(Color.white.opacity(0.78), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .background(AriaColor.panel.opacity(0.78), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                 .overlay(panelBorder)
             }
 
@@ -124,7 +124,7 @@ struct ScoreReaderExportPanel: View {
                         formatRow(format)
                     }
                 }
-                .background(Color.white.opacity(0.78), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .background(AriaColor.panel.opacity(0.78), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                 .overlay(panelBorder)
             }
 
@@ -185,7 +185,7 @@ struct ScoreReaderExportPanel: View {
     private func sectionTitle(_ text: String) -> some View {
         Text(text)
             .font(.system(size: isPhone ? 12 : 15, weight: .semibold))
-            .foregroundStyle(Color.black.opacity(isPhone ? 0.58 : 0.86))
+            .foregroundStyle(AriaColor.ink.opacity(isPhone ? 0.58 : 0.86))
     }
 
     private var panelWidth: CGFloat {
@@ -210,14 +210,14 @@ struct ScoreReaderExportPanel: View {
         Button(action: action) {
             HStack(spacing: 12) {
                 Image(systemName: isSelected ? "checkmark.square.fill" : "square")
-                    .foregroundStyle(isSelected ? Color.blue : Color.black.opacity(0.34))
+                    .foregroundStyle(isSelected ? Color.blue : AriaColor.ink.opacity(0.34))
                     .font(.system(size: isPhone ? 17 : 20, weight: .semibold))
                 Text(title)
                 Spacer()
                 if isRequiredSelection && !isPhone {
                     Text(AriaStrings.text("Required"))
                         .font(.caption2.weight(.semibold))
-                        .foregroundStyle(Color.black.opacity(0.38))
+                        .foregroundStyle(AriaColor.ink.opacity(0.38))
                 }
             }
             .frame(height: isPhone ? 36 : 44)
@@ -231,7 +231,7 @@ struct ScoreReaderExportPanel: View {
         VStack(alignment: .leading, spacing: isPhone ? 6 : 9) {
             Text(AriaStrings.text("Select Parts"))
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(Color.black.opacity(0.64))
+                .foregroundStyle(AriaColor.ink.opacity(0.64))
 
             MobileHintingHorizontalScrollView(hintHeight: 25) {
                 HStack(spacing: 7) {
@@ -288,7 +288,7 @@ struct ScoreReaderExportPanel: View {
                         if !format.isAvailable {
                             Text(AriaStrings.text("Soon"))
                                 .font(.caption2.weight(.bold))
-                                .foregroundStyle(Color.black.opacity(0.42))
+                                .foregroundStyle(AriaColor.ink.opacity(0.42))
                         }
                         // Until the video sheet has been opened once.
                         if format == .video && !hasOpenedVideoExport {
@@ -303,14 +303,14 @@ struct ScoreReaderExportPanel: View {
                     if !isPhone {
                         Text(format.subtitle)
                             .font(.caption)
-                            .foregroundStyle(Color.black.opacity(0.50))
+                            .foregroundStyle(AriaColor.ink.opacity(0.50))
                     }
                 }
 
                 Spacer()
 
                 Image(systemName: draft.format == format ? "largecircle.fill.circle" : "circle")
-                    .foregroundStyle(draft.format == format ? Color.blue : Color.black.opacity(0.32))
+                    .foregroundStyle(draft.format == format ? Color.blue : AriaColor.ink.opacity(0.32))
                     .font(.system(size: isPhone ? 17 : 20, weight: .semibold))
             }
             .padding(.horizontal, isPhone ? 11 : 14)
@@ -342,11 +342,11 @@ struct ScoreReaderExportPanel: View {
             #endif
             Image(systemName: "chevron.right")
                 .font(.caption.weight(.bold))
-                .foregroundStyle(Color.black.opacity(0.32))
+                .foregroundStyle(AriaColor.ink.opacity(0.32))
         }
         .padding(.horizontal, isPhone ? 12 : 16)
         .frame(height: isPhone ? 42 : 54)
-        .background(Color.white.opacity(0.78), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+        .background(AriaColor.panel.opacity(0.78), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
         .overlay(panelBorder)
     }
 
@@ -381,7 +381,7 @@ struct ScoreReaderExportPanel: View {
             }
             .padding(.horizontal, isPhone ? 12 : 16)
             .frame(height: isPhone ? 42 : 54)
-            .background(Color.white.opacity(0.78), in: RoundedRectangle(cornerRadius: 9))
+            .background(AriaColor.panel.opacity(0.78), in: RoundedRectangle(cornerRadius: 9))
             .overlay(panelBorder)
             .contentShape(Rectangle())
         }
@@ -395,14 +395,14 @@ struct ScoreReaderExportPanel: View {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: draft.exportPartsInConcertPitch ? "checkmark.square.fill" : "square")
-                    .foregroundStyle(draft.exportPartsInConcertPitch ? Color.blue : Color.black.opacity(0.34))
+                    .foregroundStyle(draft.exportPartsInConcertPitch ? Color.blue : AriaColor.ink.opacity(0.34))
                     .font(.system(size: isPhone ? 17 : 20, weight: .semibold))
                 Text(AriaStrings.text("Export parts in concert"))
                 Spacer()
             }
             .padding(.horizontal, isPhone ? 12 : 16)
             .frame(height: isPhone ? 42 : 54)
-            .background(Color.white.opacity(0.78), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            .background(AriaColor.panel.opacity(0.78), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
             .overlay(panelBorder)
             .contentShape(Rectangle())
         }
@@ -417,14 +417,14 @@ struct ScoreReaderExportPanel: View {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: draft.exportPartsInOriginalKey ? "checkmark.square.fill" : "square")
-                    .foregroundStyle(draft.exportPartsInOriginalKey ? Color.blue : Color.black.opacity(0.34))
+                    .foregroundStyle(draft.exportPartsInOriginalKey ? Color.blue : AriaColor.ink.opacity(0.34))
                     .font(.system(size: isPhone ? 17 : 20, weight: .semibold))
                 Text(AriaStrings.text("Export parts in Original Key"))
                 Spacer()
             }
             .padding(.horizontal, isPhone ? 12 : 16)
             .frame(height: isPhone ? 42 : 54)
-            .background(Color.white.opacity(0.78), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            .background(AriaColor.panel.opacity(0.78), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
             .overlay(panelBorder)
             .contentShape(Rectangle())
         }
@@ -435,7 +435,7 @@ struct ScoreReaderExportPanel: View {
 
     private var panelBorder: some View {
         RoundedRectangle(cornerRadius: 9, style: .continuous)
-            .stroke(Color.black.opacity(0.08), lineWidth: 1)
+            .stroke(AriaColor.ink.opacity(0.08), lineWidth: 1)
     }
 
     private func togglePart(_ id: String) {
@@ -459,12 +459,12 @@ struct ScoreReaderExportFooterButtonStyle: AriaLabelButtonStyle {
     func styled(_ label: AnyView, isPressed: Bool) -> some View {
         label
             .font(.system(size: isCompact ? 14 : 15, weight: .semibold))
-            .foregroundStyle(isPrimary ? Color.white : Color.black.opacity(0.86))
+            .foregroundStyle(isPrimary ? Color.white : AriaColor.ink.opacity(0.86))
             .frame(height: isCompact ? 42 : 52)
             .background(
                 isPrimary
                     ? Color.blue.opacity(isPressed ? 0.82 : 1)
-                    : Color.white.opacity(isPressed ? 0.64 : 0.86),
+                    : AriaColor.panel.opacity(isPressed ? 0.64 : 0.86),
                 in: RoundedRectangle(cornerRadius: 9, style: .continuous)
             )
             .overlay {

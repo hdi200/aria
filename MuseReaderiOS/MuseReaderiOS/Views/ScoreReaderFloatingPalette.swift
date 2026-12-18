@@ -132,7 +132,7 @@ struct ScoreReaderFloatingToolPalette: View {
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .stroke(Color.black.opacity(0.08), lineWidth: 0.5)
+                .stroke(AriaColor.ink.opacity(0.08), lineWidth: 0.5)
         }
         .ariaShapeShadow(opacity: 0.12, radius: 14, y: 6, cornerRadius: 12)
     }
@@ -144,7 +144,7 @@ struct ScoreReaderFloatingToolPalette: View {
             Button(action: toggleDockSideAction) {
                 Image(systemName: isDockedLeft ? "arrow.right" : "arrow.left")
                     .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(Color.black.opacity(0.58))
+                    .foregroundStyle(AriaColor.ink.opacity(0.58))
                     .frame(width: 38, height: 30)
                     .contentShape(Rectangle())
             }
@@ -319,7 +319,7 @@ struct ScoreReaderFloatingToolPalette: View {
                     .minimumScaleFactor(0.72)
                     .frame(maxWidth: .infinity)
             }
-            .foregroundStyle(Color.black.opacity(0.82))
+            .foregroundStyle(AriaColor.ink.opacity(0.82))
             .frame(width: 68, height: 48)
             .contentShape(Rectangle())
         }
@@ -532,7 +532,7 @@ struct ScoreReaderPaletteButton: View {
                         .frame(maxWidth: .infinity)
                 }
             }
-            .foregroundStyle(isSelected ? .white : Color.black.opacity(0.82))
+            .foregroundStyle(isSelected ? .white : AriaColor.ink.opacity(0.82))
             .frame(width: title == nil ? 38 : titledWidth, height: title == nil ? 32 : 48)
             .background(
                 isSelected ? Color(red: 0.12, green: 0.45, blue: 0.95) : Color.clear,
@@ -572,7 +572,7 @@ struct ScoreReaderAccidentalActionInputs: Hashable {
 struct ScoreReaderPaletteSeparator: View {
     var body: some View {
         Rectangle()
-            .fill(Color.black.opacity(0.14))
+            .fill(AriaColor.ink.opacity(0.14))
             .frame(width: 36, height: 0.5)
             .padding(.vertical, 3)
     }
@@ -588,7 +588,7 @@ struct ScoreReaderPaletteLabel: View {
     var body: some View {
         Text(title)
             .font(.system(size: 10, weight: .bold))
-            .foregroundStyle(Color.black.opacity(0.54))
+            .foregroundStyle(AriaColor.ink.opacity(0.54))
             .frame(width: 78, height: 20)
     }
 }

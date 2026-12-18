@@ -95,7 +95,7 @@ struct ScoreReaderArticulationMenuButton: View {
                     .minimumScaleFactor(0.66)
                     .frame(maxWidth: .infinity)
             }
-            .foregroundStyle(Color.black.opacity(0.82))
+            .foregroundStyle(AriaColor.ink.opacity(0.82))
             .frame(width: 68, height: 48)
             .contentShape(Rectangle())
         }
@@ -152,7 +152,7 @@ struct ScoreReaderLinesMenuButton: View {
                     .minimumScaleFactor(0.72)
                     .frame(maxWidth: .infinity)
             }
-            .foregroundStyle(Color.black.opacity(0.82))
+            .foregroundStyle(AriaColor.ink.opacity(0.82))
             .frame(width: 68, height: 48)
             .contentShape(Rectangle())
         }
@@ -373,10 +373,10 @@ struct ScoreReaderKeyboardContextToolbar: View {
                 }
             }
             .padding(.horizontal, 2)
-            .background(Color.white.opacity(0.66), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .background(AriaColor.panel.opacity(0.66), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .stroke(Color.black.opacity(0.08), lineWidth: 0.6)
+                    .stroke(AriaColor.ink.opacity(0.08), lineWidth: 0.6)
                     .allowsHitTesting(false)
             }
         }
@@ -405,7 +405,7 @@ struct ScoreReaderKeyboardContextToolbar: View {
                     .overlay(alignment: .trailing) {
                         Image(systemName: "chevron.down")
                             .font(.system(size: 7, weight: .medium))
-                            .foregroundStyle(Color.black.opacity(0.45))
+                            .foregroundStyle(AriaColor.ink.opacity(0.45))
                             .frame(width: 7, height: 10)
                             .offset(x: 10)
                             .allowsHitTesting(false)
@@ -413,7 +413,7 @@ struct ScoreReaderKeyboardContextToolbar: View {
                 Text(AriaStrings.text("Voice"))
                     .font(.system(size: 8, weight: .medium))
             }
-            .foregroundStyle(Color.black.opacity(0.82))
+            .foregroundStyle(AriaColor.ink.opacity(0.82))
             .frame(width: 60, height: 50)
             .contentShape(Rectangle())
         }
@@ -458,10 +458,10 @@ struct ScoreReaderKeyboardContextToolbar: View {
             .frame(maxWidth: maxWidth, minHeight: 58)
             .padding(.horizontal, 10)
             .padding(.vertical, 7)
-            .background(Color.white.opacity(0.86), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .background(AriaColor.panel.opacity(0.86), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .stroke(Color.black.opacity(0.09), lineWidth: 0.7)
+                    .stroke(AriaColor.ink.opacity(0.09), lineWidth: 0.7)
             }
     }
 
@@ -613,10 +613,10 @@ struct ScoreReaderKeyboardContextToolbar: View {
                         )
                     }
                     .padding(.horizontal, 1)
-                    .background(Color.white.opacity(0.66), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .background(AriaColor.panel.opacity(0.66), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .overlay {
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .stroke(Color.black.opacity(0.08), lineWidth: 0.6)
+                            .stroke(AriaColor.ink.opacity(0.08), lineWidth: 0.6)
                             .allowsHitTesting(false)
                     }
                 }
@@ -823,7 +823,7 @@ struct ScoreReaderKeyboardContextToolbar: View {
         Text(title.uppercased())
             .font(.system(size: 10, weight: .semibold))
             .tracking(0.7)
-            .foregroundStyle(Color.black.opacity(0.42))
+            .foregroundStyle(AriaColor.ink.opacity(0.42))
     }
 
     private func compactGroupedAccidentalButton(_ accidentalKind: ScoreAccidentalKind) -> some View {
@@ -1132,7 +1132,7 @@ struct ScoreReaderMoreNotesButton: View {
                 .minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity)
         }
-        .foregroundStyle(item.isSelected ? Color.white : Color.black.opacity(0.82))
+        .foregroundStyle(item.isSelected ? Color.white : AriaColor.ink.opacity(0.82))
         .frame(width: isCompact ? 60 : ScoreReaderKeyboardContextToolbar.columnButtonWidth, height: isCompact ? 50 : 48)
         .background(
             item.isSelected ? Color(red: 0.12, green: 0.45, blue: 0.95) : Color.clear,
@@ -1145,7 +1145,7 @@ struct ScoreReaderMoreNotesButton: View {
 struct ScoreReaderContextDivider: View {
     var body: some View {
         Rectangle()
-            .fill(Color.black.opacity(0.08))
+            .fill(AriaColor.ink.opacity(0.08))
             .frame(width: 1, height: 38)
             .padding(.horizontal, 2)
     }
@@ -1176,7 +1176,7 @@ struct ScoreReaderTupletMenuButton: View {
                     .minimumScaleFactor(0.72)
                     .frame(maxWidth: .infinity)
             }
-            .foregroundStyle(Color.black.opacity(0.82))
+            .foregroundStyle(AriaColor.ink.opacity(0.82))
             .frame(width: width, height: 48)
             .contentShape(Rectangle())
         }
@@ -1224,10 +1224,10 @@ struct ScoreReaderCompactPaletteButton: View {
                     #endif
                 }
             }
-            .foregroundStyle(isSelected ? Color(red: 0.0, green: 0.48, blue: 1.0) : Color.black.opacity(0.82))
+            .foregroundStyle(isSelected ? Color(red: 0.0, green: 0.48, blue: 1.0) : AriaColor.ink.opacity(0.82))
             .frame(width: width, height: 46)
             .background(
-                isSelected ? Color(red: 0.86, green: 0.93, blue: 1.0) : Color.clear,
+                isSelected ? AriaColor.dynamic(light: Color(red: 0.86, green: 0.93, blue: 1.0), dark: Color(red: 0.13, green: 0.24, blue: 0.40)) : Color.clear,
                 in: RoundedRectangle(cornerRadius: 6, style: .continuous)
             )
             .contentShape(Rectangle())
@@ -1246,10 +1246,10 @@ struct ScoreReaderCompactControlGroup<Content: View>: View {
             content
         }
         .frame(maxWidth: .infinity)
-        .background(Color.white.opacity(0.66), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(AriaColor.panel.opacity(0.66), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .stroke(Color.black.opacity(0.08), lineWidth: 0.6)
+                .stroke(AriaColor.ink.opacity(0.08), lineWidth: 0.6)
                 .allowsHitTesting(false)
         }
     }
@@ -1258,7 +1258,7 @@ struct ScoreReaderCompactControlGroup<Content: View>: View {
 struct ScoreReaderCompactGroupedDivider: View {
     var body: some View {
         Rectangle()
-            .fill(Color.black.opacity(0.07))
+            .fill(AriaColor.ink.opacity(0.07))
             .frame(width: 0.5, height: 34)
     }
 }
@@ -1318,10 +1318,10 @@ struct ScoreReaderCompactGroupedPaletteButton: View {
                         .font(.system(size: 19, weight: .semibold))
                 }
             }
-            .foregroundStyle(isSelected ? Color(red: 0.0, green: 0.48, blue: 1.0) : Color.black.opacity(0.82))
+            .foregroundStyle(isSelected ? Color(red: 0.0, green: 0.48, blue: 1.0) : AriaColor.ink.opacity(0.82))
             .frame(maxWidth: .infinity, minHeight: 46)
             .background(
-                isSelected ? Color(red: 0.86, green: 0.93, blue: 1.0) : Color.clear,
+                isSelected ? AriaColor.dynamic(light: Color(red: 0.86, green: 0.93, blue: 1.0), dark: Color(red: 0.13, green: 0.24, blue: 0.40)) : Color.clear,
                 in: RoundedRectangle(cornerRadius: 9, style: .continuous)
             )
             .contentShape(Rectangle())
@@ -1407,16 +1407,16 @@ struct ScoreReaderCompactGridPaletteButton: View {
                         .font(.system(size: 19, weight: .semibold))
                 }
             }
-            .foregroundStyle(isSelected ? Color(red: 0.0, green: 0.48, blue: 1.0) : Color.black.opacity(0.84))
+            .foregroundStyle(isSelected ? Color(red: 0.0, green: 0.48, blue: 1.0) : AriaColor.ink.opacity(0.84))
             .frame(maxWidth: .infinity)
             .frame(height: 46)
             .background(
-                isSelected ? Color(red: 0.86, green: 0.93, blue: 1.0) : Color.white.opacity(0.58),
+                isSelected ? AriaColor.dynamic(light: Color(red: 0.86, green: 0.93, blue: 1.0), dark: Color(red: 0.13, green: 0.24, blue: 0.40)) : AriaColor.panel.opacity(0.58),
                 in: RoundedRectangle(cornerRadius: 10, style: .continuous)
             )
             .overlay {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .stroke(isSelected ? Color.blue.opacity(0.24) : Color.black.opacity(0.08), lineWidth: 0.7)
+                    .stroke(isSelected ? Color.blue.opacity(0.24) : AriaColor.ink.opacity(0.08), lineWidth: 0.7)
                     .allowsHitTesting(false)
             }
             .contentShape(Rectangle())
@@ -1453,13 +1453,13 @@ struct ScoreReaderCompactGridTupletMenuButton: View {
                 }
                 .frame(width: 21, height: 6)
             }
-            .foregroundStyle(Color.black.opacity(0.84))
+            .foregroundStyle(AriaColor.ink.opacity(0.84))
             .frame(maxWidth: .infinity)
             .frame(height: 46)
-            .background(Color.white.opacity(0.58), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .background(AriaColor.panel.opacity(0.58), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .stroke(Color.black.opacity(0.08), lineWidth: 0.7)
+                    .stroke(AriaColor.ink.opacity(0.08), lineWidth: 0.7)
                     .allowsHitTesting(false)
             }
             .contentShape(Rectangle())
@@ -1498,7 +1498,7 @@ struct ScoreReaderCompactTupletMenuButton: View {
                 }
                 .frame(width: 24, height: 7)
             }
-            .foregroundStyle(Color.black.opacity(0.82))
+            .foregroundStyle(AriaColor.ink.opacity(0.82))
             .frame(width: width, height: 46)
             .contentShape(Rectangle())
         }
@@ -1652,14 +1652,14 @@ struct ScoreReaderFingeringPanel: View {
                         .font(.system(size: isCompact ? 28 : 36, weight: .semibold))
                 }
             }
-            .foregroundStyle(Color.black.opacity(0.88))
+            .foregroundStyle(AriaColor.ink.opacity(0.88))
             .frame(minWidth: 0, maxWidth: .infinity)
             .frame(height: isCompact ? (verticalSizeClass == .compact ? 48 : 64) : 86)
-            .background(finger == 0 ? Color.black.opacity(0.05) : Color.white,
+            .background(finger == 0 ? AriaColor.ink.opacity(0.05) : AriaColor.panel,
                         in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .stroke(Color.black.opacity(0.06), lineWidth: 1)
+                    .stroke(AriaColor.ink.opacity(0.06), lineWidth: 1)
             }
             .shadow(color: Color.black.opacity(0.07), radius: 5, y: 3)
             .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -1708,7 +1708,7 @@ struct ScoreReaderExpressionContextToolbar: View {
                         .minimumScaleFactor(0.72)
                         .frame(maxWidth: .infinity)
                 }
-                .foregroundStyle(Color.black.opacity(0.82))
+                .foregroundStyle(AriaColor.ink.opacity(0.82))
                 .frame(width: 68, height: 48)
                 .contentShape(Rectangle())
             }
@@ -1862,10 +1862,10 @@ struct ScoreReaderHorizontalToolbarChromeModifier: ViewModifier {
             let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
 
             content
-                .background(Color.white.opacity(0.66), in: shape)
+                .background(AriaColor.panel.opacity(0.66), in: shape)
                 .overlay {
                     shape
-                        .stroke(Color.black.opacity(0.06), lineWidth: 0.7)
+                        .stroke(AriaColor.ink.opacity(0.06), lineWidth: 0.7)
                         .allowsHitTesting(false)
                 }
                 .ariaShapeShadow(opacity: 0.06, radius: 9, y: 2, cornerRadius: 12)

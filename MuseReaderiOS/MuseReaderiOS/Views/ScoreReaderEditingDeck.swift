@@ -90,10 +90,10 @@ struct ScoreReaderEditorRail: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 14)
-        .background(Color.white.opacity(0.95), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .background(AriaColor.panel.opacity(0.95), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .stroke(Color.black.opacity(0.06), lineWidth: 1)
+                .stroke(AriaColor.ink.opacity(0.06), lineWidth: 1)
         }
         .ariaShapeShadow(opacity: 0.16, radius: 24, y: 12, cornerRadius: 28)
     }
@@ -126,11 +126,11 @@ struct ScoreReaderEditingDeck: View {
                     VStack(alignment: .leading, spacing: 5) {
                         Text(deckTitle)
                             .font(.headline.weight(.semibold))
-                            .foregroundStyle(Color.black.opacity(0.86))
+                            .foregroundStyle(AriaColor.ink.opacity(0.86))
 
                         Text(deckSubtitle)
                             .font(.subheadline)
-                            .foregroundStyle(Color.black.opacity(0.58))
+                            .foregroundStyle(AriaColor.ink.opacity(0.58))
                             .lineLimit(2)
                     }
 
@@ -220,10 +220,10 @@ struct ScoreReaderEditingDeck: View {
             .frame(maxWidth: 980, alignment: .leading)
             .padding(.horizontal, 20)
             .padding(.vertical, 18)
-            .background(Color.white.opacity(0.96), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .background(AriaColor.panel.opacity(0.96), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 28, style: .continuous)
-                    .stroke(Color.black.opacity(0.06), lineWidth: 1)
+                    .stroke(AriaColor.ink.opacity(0.06), lineWidth: 1)
             }
             .ariaShapeShadow(opacity: 0.16, radius: 24, y: 12, cornerRadius: 28)
         }
@@ -286,14 +286,14 @@ struct ScoreReaderEditorControlGroup<Content: View>: View {
         VStack(alignment: .leading, spacing: 10) {
             Text(title.uppercased())
                 .font(.caption2.weight(.bold))
-                .foregroundStyle(Color.black.opacity(0.42))
+                .foregroundStyle(AriaColor.ink.opacity(0.42))
                 .tracking(0.8)
 
             content
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
-        .background(Color(red: 0.96, green: 0.97, blue: 0.99), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(AriaColor.dynamic(light: Color(red: 0.96, green: 0.97, blue: 0.99), dark: Color(red: 0.17, green: 0.17, blue: 0.19)), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 }
 
@@ -309,11 +309,11 @@ struct ScoreReaderEditorStatusBadge: View {
 
             Text(subtitle)
                 .font(.caption)
-                .foregroundStyle(Color.black.opacity(0.5))
+                .foregroundStyle(AriaColor.ink.opacity(0.5))
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
-        .background(Color(red: 0.92, green: 0.94, blue: 1.0), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(AriaColor.dynamic(light: Color(red: 0.92, green: 0.94, blue: 1.0), dark: Color(red: 0.13, green: 0.24, blue: 0.40)), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 }
 
@@ -327,12 +327,12 @@ struct ScoreReaderEditorPillToggle: View {
         Button(action: action) {
             Text(title)
                 .font(.title3.weight(.bold))
-                .foregroundStyle(isSelected ? .white : Color.black.opacity(0.72))
+                .foregroundStyle(isSelected ? .white : AriaColor.ink.opacity(0.72))
                 .frame(width: 46, height: 42)
                 .background(
                     isSelected
                         ? Color(red: 0.33, green: 0.34, blue: 0.87)
-                        : Color.white,
+                        : AriaColor.panel,
                     in: RoundedRectangle(cornerRadius: 14, style: .continuous)
                 )
         }
@@ -352,12 +352,12 @@ struct ScoreReaderDurationRailButton: View {
         Button(action: action) {
             Text(duration.shortLabel)
                 .font(.caption.weight(.bold))
-                .foregroundStyle(isSelected ? .white : Color.black.opacity(0.70))
+                .foregroundStyle(isSelected ? .white : AriaColor.ink.opacity(0.70))
                 .frame(width: 52, height: 34)
                 .background(
                     isSelected
                         ? Color(red: 0.33, green: 0.34, blue: 0.87)
-                        : Color(red: 0.96, green: 0.97, blue: 0.99),
+                        : AriaColor.dynamic(light: Color(red: 0.96, green: 0.97, blue: 0.99), dark: Color(red: 0.17, green: 0.17, blue: 0.19)),
                     in: RoundedRectangle(cornerRadius: 12, style: .continuous)
                 )
         }
@@ -370,7 +370,7 @@ struct ScoreReaderDurationRailButton: View {
 struct ScoreReaderEditorRailDivider: View {
     var body: some View {
         Rectangle()
-            .fill(Color.black.opacity(0.10))
+            .fill(AriaColor.ink.opacity(0.10))
             .frame(width: 34, height: 1)
     }
 }
@@ -386,12 +386,12 @@ struct ScoreReaderEditorRailButton: View {
         Button(action: action) {
             Image(systemName: systemImage)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(isActive ? .white : Color.black.opacity(0.68))
+                .foregroundStyle(isActive ? .white : AriaColor.ink.opacity(0.68))
                 .frame(width: 46, height: 46)
                 .background(
                     isActive
                         ? Color(red: 0.33, green: 0.34, blue: 0.87)
-                        : Color(red: 0.96, green: 0.97, blue: 0.99),
+                        : AriaColor.dynamic(light: Color(red: 0.96, green: 0.97, blue: 0.99), dark: Color(red: 0.17, green: 0.17, blue: 0.19)),
                     in: RoundedRectangle(cornerRadius: 16, style: .continuous)
                 )
         }
@@ -412,9 +412,9 @@ struct ScoreReaderEditorRoundButton: View {
         Button(action: action) {
             Image(systemName: systemImage)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Color.black.opacity(0.76))
+                .foregroundStyle(AriaColor.ink.opacity(0.76))
                 .frame(width: 42, height: 42)
-                .background(Color.white, in: Circle())
+                .background(AriaColor.panel, in: Circle())
         }
         .buttonStyle(.plain)
         .opacity(isEnabled ? 1 : 0.40)
@@ -446,19 +446,19 @@ struct ScoreReaderPitchKeyboard: View {
                                 Spacer()
                                 Text(Self.label(for: pitchClass, useFlats: useFlats))
                                     .font(.caption.weight(.semibold))
-                                    .foregroundStyle(activePitchClass == pitchClass ? Color(red: 0.24, green: 0.27, blue: 0.80) : Color.black.opacity(0.58))
+                                    .foregroundStyle(activePitchClass == pitchClass ? Color(red: 0.24, green: 0.27, blue: 0.80) : AriaColor.ink.opacity(0.58))
                                     .padding(.bottom, 10)
                             }
                             .frame(width: naturalWidth, height: 96)
                             .background(
                                 activePitchClass == pitchClass
-                                    ? Color(red: 0.90, green: 0.92, blue: 1.0)
-                                    : Color.white,
+                                    ? AriaColor.dynamic(light: Color(red: 0.90, green: 0.92, blue: 1.0), dark: Color(red: 0.13, green: 0.24, blue: 0.40))
+                                    : AriaColor.panel,
                                 in: RoundedRectangle(cornerRadius: 0, style: .continuous)
                             )
                             .overlay(alignment: .trailing) {
                                 Rectangle()
-                                    .fill(Color.black.opacity(0.08))
+                                    .fill(AriaColor.ink.opacity(0.08))
                                     .frame(width: 1)
                             }
                         }

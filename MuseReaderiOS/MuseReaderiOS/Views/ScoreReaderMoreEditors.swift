@@ -287,18 +287,18 @@ struct ScoreReaderTempoEditorSheet: View {
         HStack(spacing: 22) {
             TempoBeatUnitGlyph(beatUnit: beatUnit, size: 38)
                 .frame(width: 82, height: 68)
-                .background(Color.white.opacity(0.8), in: RoundedRectangle(cornerRadius: 16))
+                .background(AriaColor.panel.opacity(0.8), in: RoundedRectangle(cornerRadius: 16))
             Text("=")
                 .font(.system(size: 34, weight: .semibold))
             Text(bpmText.isEmpty ? "—" : bpmText)
                 .font(.system(size: 38, weight: .bold))
                 .monospacedDigit()
                 .frame(width: 116, height: 68)
-                .background(Color.white.opacity(0.8), in: RoundedRectangle(cornerRadius: 16))
+                .background(AriaColor.panel.opacity(0.8), in: RoundedRectangle(cornerRadius: 16))
                 .accessibilityLabel(AriaStrings.text("Tempo BPM"))
                 .accessibilityValue(bpmText)
         }
-        .foregroundStyle(Color.black.opacity(0.9))
+        .foregroundStyle(AriaColor.ink.opacity(0.9))
         .padding(.vertical, 2)
         .onTapGesture { textIsFocused = false }
     }
@@ -325,9 +325,9 @@ struct ScoreReaderTempoEditorSheet: View {
             }
             .padding(.horizontal, 14)
             .frame(minHeight: 48)
-            .background(Color.white.opacity(0.9), in: RoundedRectangle(cornerRadius: 12))
+            .background(AriaColor.panel.opacity(0.9), in: RoundedRectangle(cornerRadius: 12))
             .overlay {
-                RoundedRectangle(cornerRadius: 12).stroke(Color.black.opacity(0.08), lineWidth: 1)
+                RoundedRectangle(cornerRadius: 12).stroke(AriaColor.ink.opacity(0.08), lineWidth: 1)
             }
             Text(AriaStrings.text("Tempo text (optional)"))
                 .font(.system(size: 13))
@@ -355,8 +355,8 @@ struct ScoreReaderTempoEditorSheet: View {
                     } label: {
                         TempoBeatUnitGlyph(beatUnit: unit, size: 31)
                             .frame(maxWidth: .infinity, minHeight: 54)
-                            .foregroundStyle(beatUnit == unit ? Color.blue : Color.black.opacity(0.9))
-                            .background(beatUnit == unit ? Color.blue.opacity(0.12) : Color.white.opacity(0.8), in: RoundedRectangle(cornerRadius: 14))
+                            .foregroundStyle(beatUnit == unit ? Color.blue : AriaColor.ink.opacity(0.9))
+                            .background(beatUnit == unit ? Color.blue.opacity(0.12) : AriaColor.panel.opacity(0.8), in: RoundedRectangle(cornerRadius: 14))
                             .overlay {
                                 RoundedRectangle(cornerRadius: 14)
                                     .stroke(beatUnit == unit ? Color.blue : Color.clear, lineWidth: 1)
@@ -394,7 +394,7 @@ struct ScoreReaderTempoEditorSheet: View {
                     Image(systemName: "delete.left")
                         .font(.system(size: 24, weight: .medium))
                         .frame(maxWidth: .infinity, minHeight: 48)
-                        .background(Color.white.opacity(0.8), in: RoundedRectangle(cornerRadius: 12))
+                        .background(AriaColor.panel.opacity(0.8), in: RoundedRectangle(cornerRadius: 12))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(AriaStrings.text("Erase tempo digit"))
@@ -405,7 +405,7 @@ struct ScoreReaderTempoEditorSheet: View {
                     .foregroundStyle(Color.secondary)
             }
         }
-        .foregroundStyle(Color.black.opacity(0.9))
+        .foregroundStyle(AriaColor.ink.opacity(0.9))
     }
 
     private func numberKey(_ title: String, action: @escaping () -> Void) -> some View {
@@ -413,7 +413,7 @@ struct ScoreReaderTempoEditorSheet: View {
             Text(title)
                 .font(.system(size: 26, weight: .semibold))
                 .frame(maxWidth: .infinity, minHeight: 48)
-                .background(Color.white.opacity(0.8), in: RoundedRectangle(cornerRadius: 12))
+                .background(AriaColor.panel.opacity(0.8), in: RoundedRectangle(cornerRadius: 12))
         }
         .buttonStyle(.plain)
     }
@@ -1483,7 +1483,7 @@ struct ScoreReaderInstrumentLayoutSheet: View {
                     .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: metrics.cornerRadius, style: .continuous))
                     .overlay {
                         RoundedRectangle(cornerRadius: metrics.cornerRadius, style: .continuous)
-                            .stroke(Color.black.opacity(0.06), lineWidth: 1)
+                            .stroke(AriaColor.ink.opacity(0.06), lineWidth: 1)
                     }
                     .padding(.top, metrics.topPadding)
                     .padding(.bottom, 24)

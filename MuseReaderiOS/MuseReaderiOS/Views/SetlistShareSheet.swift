@@ -183,7 +183,7 @@ struct SetlistShareSheet: View {
 
     private var preparingOverlay: some View {
         ZStack {
-            Color.black.opacity(0.06)
+            AriaColor.ink.opacity(0.06)
                 .ignoresSafeArea()
 
             VStack(spacing: 10) {

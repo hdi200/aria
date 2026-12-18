@@ -18,15 +18,14 @@ let logger: Logger = Logger(subsystem: "com.hdi200.ariascore", category: "AriaSk
 
     public var body: some View {
         // The iOS app's root view (ContentView.swift), set up as MuseReaderiOSApp does.
-        Group {
+        // Light by default; Settings > Appearance (Experimental) can choose Dark or Auto.
+        AriaAppearanceRoot {
             #if os(Android) && ARIA_PHONE_AUDIT
             AndroidPhoneAuditRootView()
             #else
             ContentView()
             #endif
         }
-            .preferredColorScheme(.light)
-            .environment(\.colorScheme, .light)
             #if os(Android)
             // The iOS views give text fields their own padding and height (iOS's plain
             // field has none); Compose's fields add 16 dp, which clipped the text.

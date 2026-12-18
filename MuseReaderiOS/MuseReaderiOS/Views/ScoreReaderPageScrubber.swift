@@ -44,7 +44,7 @@ struct ScoreReaderPageScrubber: View {
         VStack(spacing: 1) {
             Text(label(for: currentPageIndex))
                 .font(.system(size: 11, weight: .semibold).monospacedDigit())
-                .foregroundStyle(Color.black.opacity(0.62))
+                .foregroundStyle(AriaColor.ink.opacity(0.62))
                 .lineLimit(1)
                 .fixedSize()
 
@@ -84,7 +84,7 @@ struct ScoreReaderPageScrubber: View {
 
             ZStack(alignment: .leading) {
                 Capsule()
-                    .fill(Color.black.opacity(0.14))
+                    .fill(AriaColor.ink.opacity(0.14))
                     .frame(height: trackHeight)
                     .padding(.horizontal, knobSize / 2)
                 Capsule()
@@ -93,8 +93,8 @@ struct ScoreReaderPageScrubber: View {
                     .padding(.leading, knobSize / 2)
                     .opacity(pageCount > 1 ? 1 : 0)
                 Circle()
-                    .fill(Color.white)
-                    .overlay(Circle().stroke(Color.black.opacity(0.12), lineWidth: 0.5))
+                    .fill(AriaColor.panel)
+                    .overlay(Circle().stroke(AriaColor.ink.opacity(0.12), lineWidth: 0.5))
                     .ariaCapsuleShadow(opacity: 0.22, radius: 2, y: 1)
                     .frame(width: knobSize, height: knobSize)
                     .scaleEffect(isScrubbing ? 1.35 : 1)
@@ -105,7 +105,7 @@ struct ScoreReaderPageScrubber: View {
                 if isScrubbing {
                     Text(AriaStrings.text("Page {0}", label(for: shownIndex, includesTotal: false)))
                         .font(.system(size: 15, weight: .semibold).monospacedDigit())
-                        .foregroundStyle(Color.black.opacity(0.84))
+                        .foregroundStyle(AriaColor.ink.opacity(0.84))
                         .fixedSize()
                         .padding(.horizontal, 12)
                         .padding(.vertical, 7)

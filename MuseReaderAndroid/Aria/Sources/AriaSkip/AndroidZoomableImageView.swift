@@ -302,12 +302,16 @@ struct ZoomableImageView: View {
 
     @ViewBuilder
     private func pageContent(size: CGSize) -> some View {
+        // Experimental dark mode inverts the page on screen only (hue kept, so blue stays
+        // blue); the bitmap, saved files and exports are unchanged.
+        let darkensPage = AriaAppearance.isDark
         ZStack(alignment: .topLeading) {
-            Color.white
+            darkensPage ? Color.black : Color.white
             if let pageImage = pageImage ?? (isRasterVisible ? carriedPicture.picture(for: pdfData ?? imageData) : nil) {
                 Image(uiImage: pageImage)
                     .resizable()
                     .frame(width: size.width, height: size.height)
+                    .darkModePageInversion(darkensPage)
                     #if ARIA_PHONE_AUDIT
                     .background(AndroidPhoneAuditVisualProbe(image: pageImage, kind: "note"))
                     #endif
@@ -1118,5 +1122,17 @@ struct AndroidPageRect<Content: View>: View {
         content()
             .frame(width: width, height: height)
             .offset(x: pageSize.width * rect.x - padding, y: pageSize.height * rect.y - padding)
+    }
+}
+
+private extension View {
+    /// Hue-preserving inversion for dark mode: invert, then turn the hue back by 180°.
+    @ViewBuilder
+    func darkModePageInversion(_ enabled: Bool) -> some View {
+        if enabled {
+            colorInvert().hueRotation(.degrees(180))
+        } else {
+            self
+        }
     }
 }

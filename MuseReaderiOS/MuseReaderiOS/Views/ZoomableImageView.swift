@@ -1322,10 +1322,19 @@ final class ScorePageContentView: UIView {
     private let imageView = UIImageView()
     private let pdfView = ScorePagePDFTileView()
     private var currentImageData: Data?
+    /// Whether the shown page image was darkened (experimental dark mode, display only).
+    private var imageIsDarkened = false
+
+    private var darkensPage: Bool {
+        traitCollection.userInterfaceStyle == .dark
+    }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
         backgroundColor = .clear
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: ScorePageContentView, _) in
+            view.applyAppearance()
+        }
 
         imageView.contentMode = .scaleAspectFit
         imageView.backgroundColor = .clear
@@ -1349,8 +1358,11 @@ final class ScorePageContentView: UIView {
     func configure(imageData: Data?, pdfData: Data?, contentSize: CGSize, usesRasterDisplay: Bool) {
         if currentImageData != imageData {
             currentImageData = imageData
-            imageView.image = imageData.flatMap(UIImage.init(data:))
+            updatePageImage()
+        } else if imageIsDarkened != darkensPage {
+            updatePageImage()
         }
+        pdfView.setDarkened(darkensPage)
         let validContentSize = CGSize(
             width: max(contentSize.width, 1),
             height: max(contentSize.height, 1)
@@ -1380,6 +1392,20 @@ final class ScorePageContentView: UIView {
             imageView.isHidden = true
         }
     }
+
+    private func updatePageImage() {
+        let darkened = darkensPage
+        let image = currentImageData.flatMap(UIImage.init(data:))
+        imageView.image = darkened ? image.map(ScorePageDarkening.darkened) : image
+        imageIsDarkened = darkened
+    }
+
+    private func applyAppearance() {
+        if imageIsDarkened != darkensPage {
+            updatePageImage()
+        }
+        pdfView.setDarkened(darkensPage)
+    }
 }
 
 /// The PDF page a CATiledLayer view draws. The layer draws tiles on background threads while
@@ -1392,12 +1418,23 @@ nonisolated private final class TiledPDFPageSource: @unchecked Sendable {
         let document: CGPDFDocument
         let page: CGPDFPage
         let contentSize: CGSize
+        let isDarkened: Bool
     }
 
     private let lock = NSLock()
     private var document: CGPDFDocument?
     private var page: CGPDFPage?
     private var contentSize = CGSize(width: 1, height: 1)
+    private var isDarkened = false
+
+    /// Returns true when the value changed.
+    func setDarkened(_ darkened: Bool) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        guard isDarkened != darkened else { return false }
+        isDarkened = darkened
+        return true
+    }
 
     func set(document: CGPDFDocument?, page: CGPDFPage?) {
         lock.lock()
@@ -1424,7 +1461,7 @@ nonisolated private final class TiledPDFPageSource: @unchecked Sendable {
         guard let document, let page else {
             return nil
         }
-        return Snapshot(document: document, page: page, contentSize: contentSize)
+        return Snapshot(document: document, page: page, contentSize: contentSize, isDarkened: isDarkened)
     }
 }
 
@@ -1474,6 +1511,13 @@ final class ScorePagePDFTileView: UIView {
         // The SwiftUI surface is recreated for viewport changes. This redraw is
         // a second line of defense for UIKit-only bounds changes within a surface.
         layer.setNeedsDisplay()
+    }
+
+    /// Experimental dark mode: tiles draw the page inverted (display only).
+    func setDarkened(_ darkened: Bool) {
+        guard pdfSource.setDarkened(darkened) else { return }
+        backgroundColor = darkened ? .black : .white
+        setNeedsDisplay()
     }
 
     func configure(pdfData: Data, contentSize: CGSize) -> Bool {
@@ -1535,10 +1579,22 @@ final class ScorePagePDFTileView: UIView {
             return
         }
 
-        context.translateBy(x: contentRect.minX, y: contentRect.maxY)
-        context.scaleBy(x: contentRect.width / pageBox.width, y: -(contentRect.height / pageBox.height))
-        context.translateBy(x: -pageBox.minX, y: -pageBox.minY)
-        context.drawPDFPage(pdfPage)
+        let drawPage = { (context: CGContext) in
+            context.saveGState()
+            context.translateBy(x: contentRect.minX, y: contentRect.maxY)
+            context.scaleBy(x: contentRect.width / pageBox.width, y: -(contentRect.height / pageBox.height))
+            context.translateBy(x: -pageBox.minX, y: -pageBox.minY)
+            context.drawPDFPage(pdfPage)
+            context.restoreGState()
+        }
+        if snapshot.isDarkened {
+            // Draw the tile offscreen, then darken it as one image: the hue pass then sees
+            // each finished pixel, so colored marks keep their hue.
+            ScorePageDarkening.darkenedTile(rect: rect, scale: abs(context.ctm.a), draw: drawPage)
+                .draw(in: rect)
+        } else {
+            drawPage(context)
+        }
         context.restoreGState()
         withExtendedLifetime(snapshot.document) {}
     }
@@ -1571,6 +1627,12 @@ final class ScoreOverlayPDFView: UIView {
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    /// Experimental dark mode: the overlay is drawn lightened (display only).
+    func setDarkened(_ darkened: Bool) {
+        guard pdfSource.setDarkened(darkened) else { return }
+        setNeedsDisplay()
     }
 
     @discardableResult
@@ -1620,12 +1682,23 @@ final class ScoreOverlayPDFView: UIView {
             return
         }
 
+        let overlayBounds = bounds
+        let drawOverlay = { (context: CGContext) in
+            context.saveGState()
+            context.translateBy(x: 0, y: overlayBounds.height)
+            context.scaleBy(x: overlayBounds.width / pageBox.width, y: -(overlayBounds.height / pageBox.height))
+            context.translateBy(x: -pageBox.minX, y: -pageBox.minY)
+            context.drawPDFPage(pdfPage)
+            context.restoreGState()
+        }
         context.saveGState()
         context.clear(rect)
-        context.translateBy(x: 0, y: bounds.height)
-        context.scaleBy(x: bounds.width / pageBox.width, y: -(bounds.height / pageBox.height))
-        context.translateBy(x: -pageBox.minX, y: -pageBox.minY)
-        context.drawPDFPage(pdfPage)
+        if snapshot.isDarkened {
+            ScorePageDarkening.lightenedOverlayTile(rect: rect, scale: abs(context.ctm.a), draw: drawOverlay)
+                .draw(in: rect)
+        } else {
+            drawOverlay(context)
+        }
         context.restoreGState()
         withExtendedLifetime(snapshot.document) {}
     }
@@ -1634,7 +1707,8 @@ final class ScoreOverlayPDFView: UIView {
 final class ScorePageZoomContainerView: UIView {
     override init(frame: CGRect) {
         super.init(frame: frame)
-        backgroundColor = .white
+        // The page's paper: black when experimental dark mode inverts the page.
+        backgroundColor = UIColor { $0.userInterfaceStyle == .dark ? .black : .white }
         layer.cornerRadius = 4
         layer.shadowColor = UIColor.black.cgColor
         layer.shadowOpacity = 0.15
@@ -1843,7 +1917,8 @@ final class ScorePageOverlayView: UIView {
                 return
             }
 
-            selectionImageView.image = selection?.overlayImageData.flatMap(UIImage.init(data:))
+            selectionImageView.image = overlayImage(selection?.overlayImageData.flatMap(UIImage.init(data:)))
+            selectionPDFView.setDarkened(overlaysAreLightened)
             _ = selectionPDFView.configure(pdfData: selection?.overlayPDFData)
             applyOverlayState()
         }
@@ -1972,6 +2047,9 @@ final class ScorePageOverlayView: UIView {
         super.init(frame: frame)
 
         isUserInteractionEnabled = true
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: ScorePageOverlayView, _) in
+            view.applyAppearance()
+        }
 
         playbackContainer.isHidden = true
         // A flat tint with square corners: a border covered fret numbers and notes at the
@@ -2802,13 +2880,30 @@ final class ScorePageOverlayView: UIView {
     private func updateNoteEntryPreviewImage() {
         if let imageData = noteEntryPreview?.overlayImageData,
            let image = UIImage(data: imageData) {
-            notePreviewImageView.image = image
+            notePreviewImageView.image = overlayImage(image)
         } else {
-            notePreviewImageView.image = makeNoteEntryPreviewImage(
+            notePreviewImageView.image = overlayImage(makeNoteEntryPreviewImage(
                 duration: noteEntryPreviewDuration,
                 isRest: noteEntryPreviewIsRest
-            )
+            ))
         }
+    }
+
+    /// Experimental dark mode: the selection and note preview are lightened so their blue
+    /// reads on the inverted (black) page. Display only.
+    private var overlaysAreLightened: Bool {
+        traitCollection.userInterfaceStyle == .dark
+    }
+
+    private func overlayImage(_ image: UIImage?) -> UIImage? {
+        guard overlaysAreLightened, let image else { return image }
+        return ScorePageDarkening.lightenedOverlay(image)
+    }
+
+    private func applyAppearance() {
+        selectionImageView.image = overlayImage(selection?.overlayImageData.flatMap(UIImage.init(data:)))
+        selectionPDFView.setDarkened(overlaysAreLightened)
+        updateNoteEntryPreviewImage()
     }
 
     private func makeNoteEntryPreviewImage(duration: ScoreNoteDuration, isRest: Bool) -> UIImage {
