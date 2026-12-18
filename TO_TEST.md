@@ -648,6 +648,11 @@ Checked on the Tab S7-sized emulator; these need the real Samsung tablet (One UI
 - [ ] **ScoreScanner:** Photos → Share → ScoreScanner opens its New Scan sheet with the page; a PDF
   from Files does the same. (Picture passed in the simulator.)
 
+## Open Source Licenses
+
+- [ ] **License texts (iOS and Android).** Settings → Open Source Licenses: open the GPL, "Code inside Qt" (the longest)
+  and one font, scroll to the end and go back. Check dark mode and the links to GitHub and Qt.
+
 ## Tempo Ramp
 
 - [ ] **No gap between speeds (iOS and Android).** Start a ramp, for example 70% to 100%,

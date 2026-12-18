@@ -117,6 +117,7 @@ MUSEREADER_QT_HOST_SDK_DIR
 For example:
 
 ```sh
+# Use the open-source Qt packages from https://download.qt.io.
 export MUSEREADER_QT_IOS_SDK_DIR="$HOME/Qt/6.11.0/ios"
 export MUSEREADER_QT_HOST_SDK_DIR="$HOME/Qt/6.11.0/macos"
 open MuseReaderiOS/Aria.xcodeproj

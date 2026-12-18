@@ -24,7 +24,7 @@ upstream binaries.
   Skip, Skip Bridge, Skip Android Bridge, Skip Foundation, Skip Fuse, Skip Lib,
   Skip Model, Skip Unit and Swift Android Native. Obtain unmodified sources at
   those pinned revisions; no dependency upgrade is part of this publication.
-- The shared engine sources include MuseScore Studio 4.7.5 and FluidSynth 2.3.3.
+- The shared engine sources include MuseScore Studio 4.7.8 and FluidSynth 2.3.3.
   Engine provenance and modifications are in `sandbox/engraving/compat/ENGINE.md`.
 - Qt 6.11.1 Android/host SDKs are installed separately. Qt source and license
   information is available from [Qt's source repositories](https://code.qt.io/cgit/)

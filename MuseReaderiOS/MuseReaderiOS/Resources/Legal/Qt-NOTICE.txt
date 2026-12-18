@@ -1,12 +1,21 @@
-Qt Framework Notice
+Qt
 
-Aria is built with Qt libraries and tools.
+Aria includes Qt: version 6.11.0 in the iPhone and iPad app and version 6.11.1 in the
+Android app. The modules used are Qt Core, Gui, Svg, Qml and Network, with Qt OpenGL,
+Quick and Widgets also included on Android.
 
-The applicable Qt license terms depend on the exact Qt distribution used for
-the release build. Public releases must preserve the notices and license terms
-that apply to that Qt distribution, including any commercial Qt notices or, when
-Qt is used under open-source terms, the applicable LGPL/GPL license text,
-source-code offer, and user-rights notices required by those licenses.
+Copyright The Qt Company Ltd. and other contributors.
 
-Qt is developed by The Qt Company and the Qt Project.
+Qt is available under commercial and open-source licenses. Aria uses the open-source
+edition under the GNU General Public License version 3, unmodified. The license text is
+in GPL-3.0.txt. Qt comes with no warranty.
+
+Source code for these versions:
+https://download.qt.io/archive/qt/6.11/6.11.0/single/
+https://download.qt.io/archive/qt/6.11/6.11.1/single/
+
+Qt itself contains code by other authors, with their own licenses. They are listed in
+Qt-ThirdParty-Licenses.txt. This software is based in part on the work of the
+Independent JPEG Group.
+
 Qt licensing information: https://www.qt.io/licensing

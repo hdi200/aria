@@ -2,7 +2,7 @@
 
 **Status, December 18, 3 AM: both submitted.** iOS 7.10.0 (30) is waiting for App Review (automatic release
 after approval). Android 1.7.0 (45) is submitted to Google Play (full rollout, goes live after review).
-Record: `promo/release-7.10.0-30/README.md`. Version bump: b0c046215b. Commits and the Android tag are not pushed; ask the owner first.
+Record: `promo/release-7.10.0-30/README.md`. Version bump: b0c046215b. The commits and the Android tag were pushed December 18, 2026.
 
 Store notes are the previous ones plus an accessibility line and a full-scores line (the owner's choice).
 

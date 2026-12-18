@@ -25,7 +25,17 @@ Use this checklist for every public build of Aria.
 - Do not move `sandbox/engraving` immediately before release; document it as the render-core source location instead.
 - Verify create, edit, save, reopen, import, export, playback, and legal screen access on a device before tagging.
 
-## Current prepared update — November 21, 2026
+## December 18, 2026: licenses screen and source tags
+
+- The Open Source Licenses screen says Aria is GPLv3, shows the copyright and no-warranty notices, and opens every
+  bundled license text. `scripts/update-legal-notices.py` rebuilds the collected files.
+- Added notices for Qt's version, license and source, the code inside Qt, the engine's small libraries and fonts, Skip and
+  the Android libraries.
+- Every App Store version since 3.5 and the Android versions since 1.0.0 have source tags. See
+  `MuseReaderiOS/SOURCE_RELEASES.md` and `MuseReaderAndroid/SOURCE_RELEASES.md`; the steps for new releases are there.
+- The iOS app builds with the open-source Qt 6.11.0 packages, like Android with 6.11.1.
+
+## Prepared update — November 21, 2026
 
 - Versions: iOS **7.7.1 (18)** and Android **1.4.1 (29)**, from source `50de6dc863` (MuseScore 4.7.7 engine,
   ScannerCore **0.1.26**, `28b7315be0b4b0ca6a21356b2edd2a01dab28c3d`). 7.7.0 (17) and 1.4.0 (28) were live by then.

@@ -22,18 +22,19 @@ Aria includes code and assets from the MuseScore Studio source tree and several 
 - Location: `src/framework/draw/thirdparty/freetype`.
 - License: FreeType License or GPL-compatible option, as described in `FreeType-LICENSE.txt`.
 
-## Opus
+## Engine libraries
 
-- Component: Audio codec support present in the MuseScore audio third-party tree.
-- Location: `src/framework/audio/thirdparty/opus`.
-- License: BSD-style Opus license.
+- Components: pugixml and the kors libraries (MIT), picojson and dtl (BSD), IntervalTree (MIT), UTF8-CPP (Boost).
+- Location: `src/framework/global/thirdparty` and `thirdparty`.
+- Bundled file: `Resources/Legal/EngineLibraries-Licenses.txt`, built by `scripts/update-legal-notices.py`.
 
-## Bravura
+## Music and text fonts
 
-- Component: BravuraText notation font.
-- Location: `MuseReaderiOS/MuseReaderiOS/Resources/Fonts/BravuraText.otf`.
-- License: SIL Open Font License 1.1.
-- Reserved font name: Bravura.
+- Components: Leland, Edwin, Bravura, Petaluma, MuseJazz, Finale Maestro, Finale Broadway, Campania, Gootville,
+  MScore, MScoreTabulature and MScoreBC under the SIL Open Font License 1.1; FreeSerif and FreeSans (GNU FreeFont)
+  under GPLv3 or later with a font exception.
+- Location: `fonts` (compiled into the engine) and `MuseReaderiOS/MuseReaderiOS/Resources/Fonts`.
+- Bundled files: the `-OFL-LICENSE.txt` files in `Resources/Fonts`, and `Resources/Legal/EngineFonts-Licenses.txt`.
 
 ## Stand-in text fonts
 
@@ -64,9 +65,22 @@ Aria includes code and assets from the MuseScore Studio source tree and several 
 
 ## Qt
 
-- Component: Qt libraries and tools used to build and run the render core.
-- License: depends on the Qt license used for the release build.
-- Release requirement: preserve and publish the applicable Qt license/commercial notices for the exact Qt distribution used to build the app.
+- Component: Qt 6.11.0 (iOS) and 6.11.1 (Android), the open-source edition, unmodified.
+- License: GNU General Public License version 3. Copyright The Qt Company Ltd. and other contributors.
+- Source: https://download.qt.io/archive/qt/6.11/
+- Build with the open-source Qt packages from https://download.qt.io.
+- Bundled files: `Resources/Legal/Qt-NOTICE.txt` and `Resources/Legal/Qt-ThirdParty-Licenses.txt` (code by others
+  inside Qt). When the Qt version changes, update the notice, `OpenSourceLegalView.swift` and `QT_TAGS` in
+  `scripts/update-legal-notices.py`.
+
+## Android libraries
+
+- Skip (Mozilla Public License 2.0): `Resources/Legal/Skip-MPL-2.0.txt`. Changed packages are in
+  `MuseReaderAndroid/Aria/Vendor`.
+- AndroidX, Kotlin, Swift, OkHttp, Okio, Coil, AndroidSVG, commonmark-java, ICU and others:
+  `Resources/Legal/Android-Licenses.txt`.
+- Google Play Billing, Play In-App Review, Play In-App Updates and ML Kit Document Scanner: copyright Google LLC, under
+  Google's terms.
 
 ## ScoreScanner / ScannerCore
 
