@@ -2419,6 +2419,89 @@ struct PhoneSettingsContent: View {
                 }
             }
             .buttonStyle(.plain)
+
+            Button {
+                AriaSupportContact.compose()
+            } label: {
+                HStack(spacing: 14) {
+                    Image(systemName: "envelope")
+                        .font(.system(size: 20, weight: .regular))
+                        .frame(width: 28)
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(AriaStrings.text("Contact Support"))
+                            .font(.system(size: 17, weight: .medium))
+                        Text(AriaSupportContact.address)
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundStyle(LibraryPalette.subtle)
+                    }
+
+                    Spacer(minLength: 0)
+
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(LibraryPalette.subtle)
+                }
+                .foregroundStyle(LibraryPalette.mutedInk)
+                .padding(.horizontal, 16)
+                .frame(minHeight: 56)
+                .background(Color.white.opacity(0.72), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .stroke(LibraryPalette.cardBorder, lineWidth: 1)
+                }
+            }
+            .buttonStyle(.plain)
+            .contextMenu { AriaSupportContact.copyButton }
+        }
+    }
+}
+
+/// Aria's support mailbox, shown in Settings. Tapping opens a mail draft;
+/// the address stays visible (and copyable) for devices without a mail app.
+enum AriaSupportContact {
+    static let address = "support@ariascore.com"
+
+    /// "Aria 1.6.4 (44), iOS": the version tells which build the user runs.
+    static var subject: String {
+        let info = Bundle.main.infoDictionary
+        let version = [info?["CFBundleShortVersionString"] as? String,
+                       (info?["CFBundleVersion"] as? String).map { "(\($0))" }]
+            .compactMap { $0 }
+            .joined(separator: " ")
+        #if os(Android)
+        let platform = "Android"
+        #else
+        let platform = "iOS"
+        #endif
+        return (version.isEmpty ? "Aria" : "Aria \(version)") + ", " + platform
+    }
+
+    static var mailURL: URL? {
+        var components = URLComponents()
+        components.scheme = "mailto"
+        components.path = address
+        components.queryItems = [URLQueryItem(name: "subject", value: subject)]
+        return components.url
+    }
+
+    /// UIApplication.open (not Link): on Android it sends ACTION_SENDTO and
+    /// survives a phone with no mail app instead of throwing. The async form
+    /// is the one Skip provides on Android.
+    static func compose() {
+        guard let url = mailURL else { return }
+        Task { _ = await UIApplication.shared.open(url) }
+    }
+
+    static func copyAddress() {
+        UIPasteboard.general.string = address
+    }
+
+    static var copyButton: some View {
+        Button {
+            copyAddress()
+        } label: {
+            Label(AriaStrings.text("Copy Email Address"), systemImage: "doc.on.doc")
         }
     }
 }
@@ -2903,6 +2986,41 @@ struct LibrarySettingsContent: View {
                 }
             }
             .buttonStyle(.plain)
+
+            Button {
+                AriaSupportContact.compose()
+            } label: {
+                HStack(spacing: 14) {
+                    Image(systemName: "envelope")
+                        .font(.system(size: 22, weight: .regular))
+                        .foregroundStyle(LibraryPalette.accent)
+                        .frame(width: 30)
+
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(AriaStrings.text("Contact Support"))
+                            .font(.system(size: 18, weight: .semibold))
+                            .foregroundStyle(LibraryPalette.ink)
+                        Text(AriaSupportContact.address)
+                            .font(.system(size: 14.5, weight: .medium))
+                            .foregroundStyle(LibraryPalette.mutedInk)
+                    }
+
+                    Spacer(minLength: 0)
+
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(LibraryPalette.subtle)
+                }
+                .padding(.horizontal, 18)
+                .frame(width: 420, height: 72, alignment: .leading)
+                .background(Color.white, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .stroke(LibraryPalette.cardBorder, lineWidth: 1)
+                }
+            }
+            .buttonStyle(.plain)
+            .contextMenu { AriaSupportContact.copyButton }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

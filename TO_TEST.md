@@ -9,6 +9,18 @@ status is still "Needs device QA" or "Confirmed", and the Share to Aria flow, wh
 device.
 
 
+## Contact Support in Settings (December 17, iOS and Android)
+
+- [ ] **iPhone and Android phone.** Settings shows a "Contact Support" row under Open Source Licenses, with
+  support@ariascore.com under the title. Tap it: a new mail opens to support@ariascore.com, with the subject
+  "Aria <version> (<build>), iOS". On Android the subject may say just "Aria, Android". Discard the draft.
+- [ ] **iPad and Android tablet.** Same row as a card under Open Source Licenses, same mail draft.
+- [ ] **Copy.** Long-press the row: Copy Email Address puts the address on the clipboard (paste it in Notes).
+- [ ] **No mail app.** With no mail account (or Gmail disabled on Android), tapping doesn't crash and the address
+  is still readable on the row.
+- [ ] **Language.** Switch Aria to German: the row reads "Support kontaktieren".
+
+
 ## VoiceOver: spoken selection, announcements, score pages (December 17, iOS)
 
 Turn on VoiceOver (Settings → Accessibility, or triple-click the side button if set up). The spoken
