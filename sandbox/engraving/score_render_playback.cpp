@@ -60,7 +60,7 @@
 
                 mu::engraving::System* system = measure->system();
                 mu::engraving::Page* page = system ? system->page() : nullptr;
-                if (system && page && page->width() > 0.0 && page->height() > 0.0) {
+                if (system && page && page->width() > 0.0 && pageDisplayHeight(page) > 0.0) {
                     const double x = measure->pagePos().x();
                     const double y = system->pagePos().y();
                     const double width = measure->ldata()->bbox().width();
@@ -68,7 +68,7 @@
 
                     if (width > 0.0 && height > 0.0) {
                         const double pageWidth = page->width();
-                        const double pageHeight = page->height();
+                        const double pageHeight = pageDisplayHeight(page);
                         const double left = clampUnitInterval(x / pageWidth);
                         const double top = clampUnitInterval(y / pageHeight);
                         const double right = clampUnitInterval((x + width) / pageWidth);

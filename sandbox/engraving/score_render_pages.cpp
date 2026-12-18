@@ -43,12 +43,12 @@
                                          msr::render::RenderedPage& page) const
     {
         page.layoutBreakMarkers.clear();
-        if (!scorePage || scorePage->width() <= 0.0 || scorePage->height() <= 0.0) {
+        if (!scorePage || scorePage->width() <= 0.0 || pageDisplayHeight(scorePage) <= 0.0) {
             return;
         }
 
         const double pageWidth = scorePage->width();
-        const double pageHeight = scorePage->height();
+        const double pageHeight = pageDisplayHeight(scorePage);
         auto appendMarker = [&](const std::string& kind, const mu::engraving::RectF& rect) {
             if (kind.empty() || rect.width() <= 0.0 || rect.height() <= 0.0) {
                 return;
@@ -99,6 +99,62 @@
         }
     }
 
+    // The page as Aria shows it on screen: the paper, or for a page whose systems run past the
+    // paper, the paper extended down to the last staff (pageDisplayHeight).
+    muse::SizeF displayPageSizeInch(mu::engraving::Score* score, const int pageIndex) const
+    {
+        const mu::engraving::Page* scorePage = pageForIndex(score, pageIndex);
+        if (!scorePage) {
+            return muse::SizeF();
+        }
+        return muse::SizeF(scorePage->width() / mu::engraving::DPI, pageDisplayHeight(scorePage) / mu::engraving::DPI);
+    }
+
+    void paintDisplayPage(muse::draw::Painter& painter,
+                          mu::engraving::Score* score,
+                          const int pageIndex,
+                          const int deviceDpi,
+                          const bool printPageBackground) const
+    {
+        mu::engraving::rendering::IScoreRenderer::ScorePaintOptions options;
+        options.fromPage = pageIndex;
+        options.toPage = pageIndex;
+        options.deviceDpi = deviceDpi;
+        options.printPageBackground = printPageBackground;
+        options.isSetViewport = true;
+        options.isMultiPage = false;
+        options.isPrinting = true;
+
+        mu::engraving::Page* scorePage = pageForIndex(score, pageIndex);
+        const double displayHeight = pageDisplayHeight(scorePage);
+        if (!scorePage || displayHeight <= scorePage->height()) {
+            m_scoreRenderer()->paintScore(&painter, score, options);
+            return;
+        }
+
+        // paintScore clips every page to the paper, which would cut the overflowing staves off
+        // again. Paint this one page the way it does, over the taller rect and without that clip.
+        const double pageWidth = scorePage->width();
+        const mu::engraving::RectF displayRect(0.0, 0.0, pageWidth, displayHeight);
+        painter.setAntialiasing(true);
+        painter.setViewport(muse::RectF(0.0, 0.0,
+                                        std::lrint(pageWidth / mu::engraving::DPI * deviceDpi),
+                                        std::lrint(displayHeight / mu::engraving::DPI * deviceDpi)));
+        painter.setWindow(mu::engraving::RectF(0.0, 0.0, std::lrint(pageWidth), std::lrint(displayHeight)));
+
+        mu::engraving::MScore::pdfPrinting = true;
+        const bool wasPrinting = score->printing();
+        score->setPrinting(true);
+
+        if (printPageBackground) {
+            painter.fillRect(displayRect, muse::Color::WHITE);
+        }
+        const std::vector<mu::engraving::EngravingItem*> elements = scorePage->items(displayRect);
+        mu::engraving::rendering::score::Paint::paintItems(painter, elements, options);
+
+        score->setPrinting(wasPrinting);
+    }
+
     bool renderPage(const int pageIndex,
                     const int dpi,
                     msr::render::RenderedPage& page,
@@ -131,16 +187,7 @@
                   << " activeScore=\"" << corruptionScoreLabel(score) << "\""
                   << std::endl;
 
-        mu::engraving::rendering::IScoreRenderer::ScorePaintOptions options;
-        options.fromPage = pageIndex;
-        options.toPage = pageIndex;
-        options.deviceDpi = dpi;
-        options.printPageBackground = false;
-        options.isSetViewport = true;
-        options.isMultiPage = false;
-        options.isPrinting = true;
-
-        const muse::SizeF pageSizeInch = m_scoreRenderer()->pageSizeInch(score, options);
+        const muse::SizeF pageSizeInch = displayPageSizeInch(score, pageIndex);
         const int width = std::lrint(pageSizeInch.width() * dpi);
         const int height = std::lrint(pageSizeInch.height() * dpi);
         if (width <= 0 || height <= 0) {
@@ -166,7 +213,7 @@
             image.fill(Qt::white);
 
             muse::draw::Painter painter(&image, "score_render_core");
-            m_scoreRenderer()->paintScore(&painter, score, options);
+            paintDisplayPage(painter, score, pageIndex, dpi, false);
 
             QByteArray pngData;
             QBuffer buffer(&pngData);
@@ -209,16 +256,7 @@
             return false;
         }
 
-        mu::engraving::rendering::IScoreRenderer::ScorePaintOptions options;
-        options.fromPage = pageIndex;
-        options.toPage = pageIndex;
-        options.deviceDpi = mu::engraving::DPI;
-        options.printPageBackground = true;
-        options.isSetViewport = true;
-        options.isMultiPage = false;
-        options.isPrinting = true;
-
-        const muse::SizeF pageSizeInch = m_scoreRenderer()->pageSizeInch(score, options);
+        const muse::SizeF pageSizeInch = displayPageSizeInch(score, pageIndex);
         if (pageSizeInch.width() <= 0.0 || pageSizeInch.height() <= 0.0) {
             errorMessage = "The render core produced an invalid PDF page size.";
             return false;
@@ -246,8 +284,7 @@
             return false;
         }
 
-        options.deviceDpi = pdfWriter.logicalDpiX();
-        m_scoreRenderer()->paintScore(&painter, score, options);
+        paintDisplayPage(painter, score, pageIndex, pdfWriter.logicalDpiX(), true);
         painter.endDraw();
 
         output.assign(pdfBytes.constData(), pdfBytes.constData() + pdfBytes.size());

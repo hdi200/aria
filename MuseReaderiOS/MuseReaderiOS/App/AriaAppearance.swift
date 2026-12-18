@@ -77,9 +77,19 @@ enum AriaAppearance {
 
 /// Applies the appearance setting to a root view, on iOS and Android.
 struct AriaAppearanceRoot<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        AriaAppearanceApplier(content: AnyView(content))
+    }
+}
+
+/// The setting lives in this non-generic view: Skip's Android bridge mistypes an
+/// @AppStorage inside a generic view (it generates State support code for it).
+struct AriaAppearanceApplier: View {
     @AppStorage(AriaAppearance.preferenceKey) var storedPreference = AriaAppearancePreference.light.rawValue
     @Environment(\.colorScheme) var systemColorScheme
-    @ViewBuilder let content: Content
+    let content: AnyView
 
     private var preference: AriaAppearancePreference {
         AriaAppearancePreference(rawValue: storedPreference) ?? .light

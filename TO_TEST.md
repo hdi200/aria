@@ -9,6 +9,34 @@ status is still "Needs device QA" or "Confirmed", and the Share to Aria flow, wh
 device.
 
 
+## Video export Share on iPad (December 18, iOS; BUG-065)
+
+Export a video, wait for Video ready, then tap Share.
+
+- [ ] **iPadOS 17** (the reported version; a device or the iOS 17 simulator): the share popup opens, pointing at Share.
+  Save Video saves it to Photos.
+- [ ] **iPadOS 18+ and iPhone:** Share opens the share sheet as before; Share all (when one export makes several videos) sends them all.
+- [ ] **Double tap** Share quickly: one share sheet, no warning or freeze. Dismiss it and tap Share again: it reopens.
+
+
+## Big orchestral scores: staves past the bottom of the page (December 18, iOS and Android; BUG-064)
+
+Make a score whose systems are taller than the page: a Symphony Orchestra or Concert Band template, then Layout → Page
+Settings → Staff size 1.75 mm or more.
+
+- [ ] **View mode.** Every page shows all staves down to the lowest (Contrabasses), none cut in half. Page Turn,
+  Continuous Scroll and the two-page spread. A page that would be cut off is drawn taller and still fits the screen.
+- [ ] **Edit mode.** Scroll down to the lowest staves; tap a rest there: the selection and the ⋯ button sit on it. Enter
+  notes on the piano and with Note Entry taps on those staves; they land on the staff tapped.
+- [ ] **Page changes size.** Change Staff size so the system fits the page, then back: the page shrinks to the paper and
+  grows again, the selection stays on its note, nothing is cut off or offset.
+- [ ] **Playback.** Play: the cursor covers the whole system, down to the lowest staff.
+- [ ] **Exports unchanged.** Export PDF and PNG: pages are the normal paper size (cut off at the bottom, as desktop
+  MuseScore prints). Open the saved file in desktop MuseScore 4.7.8: same page size and staff size as set in Aria.
+- [ ] **Pencil annotations** on a taller page stay where drawn after closing and reopening the score.
+- [ ] **Normal scores** look exactly as before.
+
+
 ## Experimental dark mode (December 18, iOS and Android)
 
 Settings → Appearance (Experimental): Light (default), Dark, Auto. Dark turns the chrome dark and inverts the score

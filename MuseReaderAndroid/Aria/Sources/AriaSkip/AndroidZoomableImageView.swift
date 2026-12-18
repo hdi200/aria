@@ -304,7 +304,11 @@ struct ZoomableImageView: View {
     private func pageContent(size: CGSize) -> some View {
         // Experimental dark mode inverts the page on screen only (hue kept, so blue stays
         // blue); the bitmap, saved files and exports are unchanged.
+        #if os(Android)
         let darkensPage = AriaAppearance.isDark
+        #else
+        let darkensPage = false
+        #endif
         ZStack(alignment: .topLeading) {
             darkensPage ? Color.black : Color.white
             if let pageImage = pageImage ?? (isRasterVisible ? carriedPicture.picture(for: pdfData ?? imageData) : nil) {

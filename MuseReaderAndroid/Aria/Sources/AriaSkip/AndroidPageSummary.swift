@@ -20,7 +20,8 @@ struct AndroidPageSummary: View {
     let next: @MainActor () -> Void
     let previous: @MainActor () -> Void
 
-    @State private var holder = AndroidPageSummaryHolder()
+    // Internal, not private: Skip can't bridge a private @State.
+    @State var holder = AndroidPageSummaryHolder()
 
     var body: some View {
         let modifier = holder.modifier(

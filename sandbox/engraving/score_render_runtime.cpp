@@ -1478,13 +1478,41 @@ mu::engraving::Page* pageForIndex(mu::engraving::Score* score, const int pageInd
     return score->pages().at(static_cast<size_t>(pageIndex));
 }
 
+// A system with more staves than fit on the paper (a large orchestra at a big staff size)
+// runs off the bottom of the page. Desktop MuseScore draws that overflow past the paper on
+// screen and cuts it off only when printing. Aria shows such a page taller on screen, down to
+// the last staff, so every staff can be seen, scrolled to and tapped. Every page position sent
+// to the app is a fraction of this height (paintDisplayPage draws the page this tall). PDF,
+// image and print exports and saved files keep the paper size, as on desktop.
+double pageDisplayHeight(const mu::engraving::Page* scorePage)
+{
+    if (!scorePage) {
+        return 0.0;
+    }
+
+    const double paperHeight = scorePage->height();
+    double contentBottom = 0.0;
+    for (const mu::engraving::System* system : scorePage->systems()) {
+        if (system) {
+            contentBottom = std::max(contentBottom, system->y() + system->height());
+        }
+    }
+    if (contentBottom <= paperHeight) {
+        return paperHeight;
+    }
+
+    // Room below the last staff for its dynamics, lyrics and bass line, like the paper's own
+    // bottom margin.
+    return std::ceil(contentBottom + std::max(scorePage->bm(), scorePage->spatium() * 6.0));
+}
+
 mu::engraving::PointF pointForNormalizedPagePosition(const mu::engraving::Page* page,
                                                      const double normalizedX,
                                                      const double normalizedY)
 {
     const double clampedX = clampUnitInterval(normalizedX);
     const double clampedY = clampUnitInterval(normalizedY);
-    return mu::engraving::PointF(page->width() * clampedX, page->height() * clampedY);
+    return mu::engraving::PointF(page->width() * clampedX, pageDisplayHeight(page) * clampedY);
 }
 
 // MuseScore's point lookups (Score::getPosition, Score::putNote) take canvas coordinates,
@@ -4269,7 +4297,7 @@ void appendHighlightRect(msr::render::ScoreSelectionState& selectionState,
                          mu::engraving::RectF rect,
                          const double spatium)
 {
-    if (!page || page->width() <= 0.0 || page->height() <= 0.0) {
+    if (!page || page->width() <= 0.0 || pageDisplayHeight(page) <= 0.0) {
         return;
     }
 
@@ -4279,9 +4307,9 @@ void appendHighlightRect(msr::render::ScoreSelectionState& selectionState,
     }
 
     const double left = clampUnitInterval(rect.left() / page->width());
-    const double top = clampUnitInterval(rect.top() / page->height());
+    const double top = clampUnitInterval(rect.top() / pageDisplayHeight(page));
     const double right = clampUnitInterval(rect.right() / page->width());
-    const double bottom = clampUnitInterval(rect.bottom() / page->height());
+    const double bottom = clampUnitInterval(rect.bottom() / pageDisplayHeight(page));
     if (right <= left || bottom <= top) {
         return;
     }
@@ -4421,7 +4449,7 @@ bool selectionOverlayCropRect(const mu::engraving::Page* page,
                               const std::vector<const mu::engraving::EngravingItem*>& items,
                               mu::engraving::RectF& cropRect)
 {
-    if (!page || items.empty() || page->width() <= 0.0 || page->height() <= 0.0) {
+    if (!page || items.empty() || page->width() <= 0.0 || pageDisplayHeight(page) <= 0.0) {
         return false;
     }
 
@@ -4444,7 +4472,7 @@ bool selectionOverlayCropRect(const mu::engraving::Page* page,
 
     const double padding = std::max(page->spatium() * 0.6, 2.0);
     cropRect.adjust(-padding, -padding, padding, padding);
-    cropRect = cropRect.intersected(mu::engraving::RectF(0.0, 0.0, page->width(), page->height()));
+    cropRect = cropRect.intersected(mu::engraving::RectF(0.0, 0.0, page->width(), pageDisplayHeight(page)));
     return cropRect.width() > 0.0 && cropRect.height() > 0.0;
 }
 
@@ -4503,12 +4531,12 @@ void renderSelectionOverlayPdf(msr::render::ScoreSelectionState& selectionState,
                                const std::vector<const mu::engraving::EngravingItem*>& items)
 {
     selectionState.overlayPdfData.clear();
-    if (!page || page->width() <= 0.0 || page->height() <= 0.0) {
+    if (!page || page->width() <= 0.0 || pageDisplayHeight(page) <= 0.0) {
         return;
     }
 
     const double widthInches = page->width() / mu::engraving::DPI;
-    const double heightInches = page->height() / mu::engraving::DPI;
+    const double heightInches = pageDisplayHeight(page) / mu::engraving::DPI;
     if (widthInches <= 0.0 || heightInches <= 0.0) {
         return;
     }
@@ -4534,8 +4562,8 @@ void renderSelectionOverlayPdf(msr::render::ScoreSelectionState& selectionState,
     }
 
     painter.setAntialiasing(true);
-    painter.setViewport(muse::RectF(0.0, 0.0, page->width(), page->height()));
-    painter.setWindow(mu::engraving::RectF(0.0, 0.0, page->width(), page->height()));
+    painter.setViewport(muse::RectF(0.0, 0.0, page->width(), pageDisplayHeight(page)));
+    painter.setWindow(mu::engraving::RectF(0.0, 0.0, page->width(), pageDisplayHeight(page)));
     painter.setClipRect(cropRect);
     paintSelectionOverlayItems(painter, items);
     painter.endDraw();
@@ -4549,7 +4577,7 @@ void renderSelectionOverlay(msr::render::ScoreSelectionState& selectionState,
 {
     selectionState.overlayPngData.clear();
     selectionState.overlayPdfData.clear();
-    if (!page || page->width() <= 0.0 || page->height() <= 0.0) {
+    if (!page || page->width() <= 0.0 || pageDisplayHeight(page) <= 0.0) {
         return;
     }
 
@@ -4559,9 +4587,9 @@ void renderSelectionOverlay(msr::render::ScoreSelectionState& selectionState,
     }
 
     selectionState.overlayNormalizedX = clampUnitInterval(cropRect.left() / page->width());
-    selectionState.overlayNormalizedY = clampUnitInterval(cropRect.top() / page->height());
+    selectionState.overlayNormalizedY = clampUnitInterval(cropRect.top() / pageDisplayHeight(page));
     selectionState.overlayNormalizedWidth = clampUnitInterval(cropRect.width() / page->width());
-    selectionState.overlayNormalizedHeight = clampUnitInterval(cropRect.height() / page->height());
+    selectionState.overlayNormalizedHeight = clampUnitInterval(cropRect.height() / pageDisplayHeight(page));
 #if defined(Q_OS_ANDROID)
     // Android displays the selection PDF. Avoid painting/encoding an unused crop;
     // preserve the existing PNG fallback when PDF generation produces no data.
@@ -4580,7 +4608,7 @@ bool renderNoteEntryPreviewOverlay(msr::render::NoteEntryPreviewState& previewSt
                                    mu::engraving::Score* score,
                                    const mu::engraving::ShadowNote& shadowNote)
 {
-    if (!page || !score || !score->renderer() || !shadowNote.visible() || !shadowNote.isValid() || page->width() <= 0.0 || page->height() <= 0.0) {
+    if (!page || !score || !score->renderer() || !shadowNote.visible() || !shadowNote.isValid() || page->width() <= 0.0 || pageDisplayHeight(page) <= 0.0) {
         return false;
     }
 
@@ -4594,7 +4622,7 @@ bool renderNoteEntryPreviewOverlay(msr::render::NoteEntryPreviewState& previewSt
 
     const double padding = std::max(page->spatium() * 0.8, 2.0);
     cropRect.adjust(-padding, -padding, padding, padding);
-    cropRect = cropRect.intersected(mu::engraving::RectF(0.0, 0.0, page->width(), page->height()));
+    cropRect = cropRect.intersected(mu::engraving::RectF(0.0, 0.0, page->width(), pageDisplayHeight(page)));
     if (cropRect.width() <= 0.0 || cropRect.height() <= 0.0) {
         return false;
     }
@@ -4627,9 +4655,9 @@ bool renderNoteEntryPreviewOverlay(msr::render::NoteEntryPreviewState& previewSt
     previewState.hasPreview = true;
     previewState.pageIndex = page->pageNumber();
     previewState.overlayNormalizedX = clampUnitInterval(cropRect.left() / page->width());
-    previewState.overlayNormalizedY = clampUnitInterval(cropRect.top() / page->height());
+    previewState.overlayNormalizedY = clampUnitInterval(cropRect.top() / pageDisplayHeight(page));
     previewState.overlayNormalizedWidth = clampUnitInterval(cropRect.width() / page->width());
-    previewState.overlayNormalizedHeight = clampUnitInterval(cropRect.height() / page->height());
+    previewState.overlayNormalizedHeight = clampUnitInterval(cropRect.height() / pageDisplayHeight(page));
     previewState.overlayPixelWidth = width;
     previewState.overlayPixelHeight = height;
     previewState.overlayPngData.assign(pngData.begin(), pngData.end());
@@ -4771,7 +4799,7 @@ msr::render::ScoreSelectionState makeSelectionStateWithoutScreenReaderText(const
 
         mu::engraving::System* system = rangeStart->system();
         mu::engraving::Page* page = system ? system->page() : nullptr;
-        if (!page || page->width() <= 0.0 || page->height() <= 0.0) {
+        if (!page || page->width() <= 0.0 || pageDisplayHeight(page) <= 0.0) {
             return selectionState;
         }
 
@@ -4801,14 +4829,14 @@ msr::render::ScoreSelectionState makeSelectionStateWithoutScreenReaderText(const
         auto appendSystemRect = [&]() {
             mu::engraving::Page* systemPage = activeSystem ? activeSystem->page() : nullptr;
             if (!hasSystemRect || !systemPage || systemRect.width() <= 0.0 || systemRect.height() <= 0.0
-                || systemPage->width() <= 0.0 || systemPage->height() <= 0.0) {
+                || systemPage->width() <= 0.0 || pageDisplayHeight(systemPage) <= 0.0) {
                 return;
             }
             const msr::render::NormalizedSelectionRect normalizedRect {
                 systemRect.left() / systemPage->width(),
-                systemRect.top() / systemPage->height(),
+                systemRect.top() / pageDisplayHeight(systemPage),
                 systemRect.width() / systemPage->width(),
-                systemRect.height() / systemPage->height()
+                systemRect.height() / pageDisplayHeight(systemPage)
             };
             if (systemPage == page) {
                 selectionState.highlightRects.push_back(normalizedRect);
@@ -4920,9 +4948,9 @@ msr::render::ScoreSelectionState makeSelectionStateWithoutScreenReaderText(const
         selectionState.normalizedHeight = primaryRect.normalizedHeight;
         if (actionRect.width() > 0.0 && actionRect.height() > 0.0) {
             selectionState.actionNormalizedX = actionRect.left() / page->width();
-            selectionState.actionNormalizedY = actionRect.top() / page->height();
+            selectionState.actionNormalizedY = actionRect.top() / pageDisplayHeight(page);
             selectionState.actionNormalizedWidth = actionRect.width() / page->width();
-            selectionState.actionNormalizedHeight = actionRect.height() / page->height();
+            selectionState.actionNormalizedHeight = actionRect.height() / pageDisplayHeight(page);
         } else {
             selectionState.actionNormalizedX = primaryRect.normalizedX;
             selectionState.actionNormalizedY = primaryRect.normalizedY;
@@ -4956,7 +4984,7 @@ msr::render::ScoreSelectionState makeSelectionStateWithoutScreenReaderText(const
     mu::engraving::Spanner* expressionSpanner = expressionSpannerForItem(selectedItem);
 
     mu::engraving::Page* page = pageForItem(score, displayItem);
-    if (!page || page->width() <= 0.0 || page->height() <= 0.0) {
+    if (!page || page->width() <= 0.0 || pageDisplayHeight(page) <= 0.0) {
         return selectionState;
     }
 
@@ -4974,7 +5002,7 @@ msr::render::ScoreSelectionState makeSelectionStateWithoutScreenReaderText(const
         }
     }
     const double pageWidth = page->width();
-    const double pageHeight = page->height();
+    const double pageHeight = pageDisplayHeight(page);
     const bool noteLikeSelection = selectedItem->isNote() || selectedItem->isChord();
     const bool editableTextSelection = isEditableTextItem(selectedItem)
         && !instrumentNameSelection
@@ -5316,16 +5344,16 @@ msr::render::ScoreSelectionState makeSelectionStateWithoutScreenReaderText(const
                 continue;
             }
             mu::engraving::Page* itemPage = pageForItem(score, item);
-            if (!itemPage || itemPage->width() <= 0.0 || itemPage->height() <= 0.0) {
+            if (!itemPage || itemPage->width() <= 0.0 || pageDisplayHeight(itemPage) <= 0.0) {
                 continue;
             }
             if (itemPage != page) {
                 const mu::engraving::RectF rect = paddedSelectionRect(item->pageBoundingRect(), itemPage->spatium());
                 selectionState.otherPageHighlightRects.push_back({ static_cast<int>(itemPage->pageNumber()), {
                     rect.left() / itemPage->width(),
-                    rect.top() / itemPage->height(),
+                    rect.top() / pageDisplayHeight(itemPage),
                     rect.width() / itemPage->width(),
-                    rect.height() / itemPage->height()
+                    rect.height() / pageDisplayHeight(itemPage)
                 } });
             } else if (mu::engraving::Note* listNote = item->isNote() ? mu::engraving::toNote(item) : nullptr) {
                 appendNoteHighlightRects(selectionState, page, listNote);
