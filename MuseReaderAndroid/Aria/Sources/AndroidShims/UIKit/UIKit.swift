@@ -61,6 +61,12 @@ public final class UIScreen: @unchecked Sendable {
         let density: Double = (try? ariaDevice?.scale()) ?? 1
         return CGFloat(density)
     }
+
+    /// Android only: the system's text size setting, which Compose applies to every font.
+    public var fontScale: CGFloat {
+        let scale: Double = (try? ariaDevice?.fontScale()) ?? 1
+        return CGFloat(scale)
+    }
 }
 
 public struct UIEdgeInsets: Equatable, Sendable {

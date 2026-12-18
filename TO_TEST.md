@@ -648,6 +648,12 @@ Checked on the Tab S7-sized emulator; these need the real Samsung tablet (One UI
 - [ ] **ScoreScanner:** Photos → Share → ScoreScanner opens its New Scan sheet with the page; a PDF
   from Files does the same. (Picture passed in the simulator.)
 
+## Tablet top bar with parts (December 18, iOS and Android; BUG-070)
+
+- [ ] **Small Android tablet, upright, and an iPad mini, upright.** Open a score that has parts. Parts, Play, Share and Edit
+  don't overlap in View or Edit mode, and the Parts button still opens its panel.
+- [ ] **Larger tablets and iPads** look as before: playback centered, "Parts" spelled out.
+
 ## Open Source Licenses
 
 - [ ] **License texts (iOS and Android).** Settings → Open Source Licenses: open the GPL, "Code inside Qt" (the longest)

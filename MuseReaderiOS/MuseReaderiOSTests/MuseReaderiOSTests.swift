@@ -1278,6 +1278,46 @@ struct MuseReaderiOSTests {
     }
 
     @Test
+    func tabletHeaderKeepsPlaybackClearOfTheRightHandButtons() {
+        func layout(_ width: CGFloat, annotate: Bool = true, hasParts: Bool = true,
+                    partsLabel: CGFloat = 38, editLabel: CGFloat = 38) -> ScoreReaderTabletHeaderLayoutPolicy {
+            ScoreReaderTabletHeaderLayoutPolicy(
+                availableWidth: width, hasParts: hasParts, showsAnnotate: annotate, supportsEditing: true,
+                partsLabelWidth: partsLabel, editLabelWidth: editLabel, clockWidth: 68, timeWidth: 68)
+        }
+
+        // Full-screen iPads from 810 pt look as before.
+        for width: CGFloat in [810, 820, 834, 1_024, 1_112, 1_180, 1_194, 1_366] {
+            let iPad = layout(width)
+            #expect(iPad.centersPlayback)
+            #expect(iPad.partsShowsIconOnly == false)
+            #expect(iPad.usesCondensedPlayback == (width < 900))
+            #expect(iPad.condensedPlaybackShowsTime == false)
+            #expect(iPad.leadingWidth == (width < 1_180 ? 220 : 340))
+        }
+
+        // While viewing, an upright iPad mini and a 960 dp tablet on its side drop the word "Parts"; at 900 dp playback
+        // also gets smaller but keeps its time.
+        #expect(layout(744).partsShowsIconOnly)
+        #expect(layout(744).centersPlayback)
+        #expect(layout(744, annotate: false).partsShowsIconOnly == false)
+        #expect(layout(960).partsShowsIconOnly)
+        #expect(layout(960).usesCondensedPlayback == false)
+        #expect(layout(900).condensedPlaybackShowsTime)
+
+        // Small Android tablets: playback moves left of the buttons, and back when Edit hides Annotate.
+        #expect(layout(600).partsShowsIconOnly)
+        #expect(layout(600).centersPlayback == false)
+        #expect(layout(600).leadingWidth == 156)
+        #expect(layout(600, annotate: false).centersPlayback)
+        #expect(layout(600, annotate: false).partsShowsIconOnly)
+
+        // Longer translations are counted.
+        #expect(layout(820, partsLabel: 62, editLabel: 78).partsShowsIconOnly)
+        #expect(layout(820, hasParts: false).partsShowsIconOnly == false)
+    }
+
+    @Test
     func phoneHeaderMovesPlaybackLeftOnlyWhenPartsWouldOverlapIt() {
         let withoutParts = ScoreReaderPhoneHeaderLayoutPolicy(
             availableWidth: 390,

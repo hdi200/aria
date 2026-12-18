@@ -19,6 +19,77 @@ struct ScoreReaderHeaderLayoutPolicy: Equatable {
     }
 }
 
+/// What the tablet header shows so its three islands never overlap: the back button on the left,
+/// playback in the middle, and Parts, Annotate, Share and Edit on the right.
+struct ScoreReaderTabletHeaderLayoutPolicy: Equatable {
+    let partsShowsIconOnly: Bool
+    /// Decided as if Annotate is showing, so playback keeps its size when Edit hides it.
+    let usesCondensedPlayback: Bool
+    let condensedPlaybackShowsTime: Bool
+    /// False when centered playback would touch the right-hand buttons: it then sits just left of them.
+    let centersPlayback: Bool
+    /// The room for the back button and title beside playback.
+    let leadingWidth: CGFloat
+
+    /// `clockWidth` is the playback time at 11 pt. `timeWidth` is the text shown there now, which can be
+    /// longer for a moment ("Preparing part…").
+    init(
+        availableWidth: CGFloat,
+        hasParts: Bool,
+        showsAnnotate: Bool,
+        supportsEditing: Bool,
+        partsLabelWidth: CGFloat,
+        editLabelWidth: CGFloat,
+        clockWidth: CGFloat,
+        timeWidth: CGFloat
+    ) {
+        let header = ScoreReaderHeaderLayoutPolicy(availableWidth: availableWidth)
+        let isCompact = header.usesCompactTabletControls
+        let contentWidth = max(availableWidth - (isCompact ? 20 : 36), 0)
+        let spacing: CGFloat = 12
+        let minimumIslandSpacing: CGFloat = 8
+
+        func trailingWidth(partsIconOnly: Bool, annotate: Bool) -> CGFloat {
+            var width: CGFloat = 54
+            if hasParts { width += spacing + (partsIconOnly ? 56 : max(76, partsLabelWidth + 23) + 16) }
+            if annotate { width += spacing + 54 }
+            if supportsEditing { width += spacing + max(72, editLabelWidth + 24) + 10 }
+            return width
+        }
+        func playbackWidth(condensed: Bool, time: CGFloat?) -> CGFloat {
+            if condensed { return 126 + (time.map { 4 + $0 * 10 / 11 } ?? 0) }
+            return (isCompact ? 248 : 258) + (time ?? 0) * (isCompact ? 1 : 13.0 / 11)
+        }
+        func fits(_ playback: CGFloat, _ trailing: CGFloat) -> Bool {
+            (contentWidth + playback) / 2 + minimumIslandSpacing <= contentWidth - trailing
+        }
+
+        // Richest first: full playback, then small playback with the time, then without it. Parts
+        // can always give up its word to make room.
+        let styles: [(condensed: Bool, time: Bool)] = header.usesCondensedTabletPlayback
+            ? [(true, false)] : [(false, true), (true, true), (true, false)]
+        let style = styles.first {
+            fits(playbackWidth(condensed: $0.condensed, time: $0.time ? clockWidth : nil),
+                 trailingWidth(partsIconOnly: true, annotate: true))
+        } ?? (condensed: true, time: false)
+
+        usesCondensedPlayback = style.condensed
+        condensedPlaybackShowsTime = style.condensed && style.time
+        let iconOnly = hasParts && !fits(
+            playbackWidth(condensed: style.condensed, time: style.time ? clockWidth : nil),
+            trailingWidth(partsIconOnly: false, annotate: showsAnnotate))
+        partsShowsIconOnly = iconOnly
+
+        let playback = playbackWidth(condensed: style.condensed, time: style.time ? timeWidth : nil)
+        let trailing = trailingWidth(partsIconOnly: iconOnly, annotate: showsAnnotate)
+        centersPlayback = fits(playback, trailing)
+        // Off center, the title takes all the room there is, which puts playback right beside the buttons.
+        leadingWidth = centersPlayback
+            ? min(isCompact ? 220 : 340, (contentWidth - playback) / 2 - minimumIslandSpacing)
+            : max(contentWidth - playback - trailing - minimumIslandSpacing * 2, 64)
+    }
+}
+
 struct ScoreReaderPhoneHeaderLayoutPolicy: Equatable {
     let playbackHorizontalOffset: CGFloat
     /// The Edit button shows a pencil instead of its word when the word would push playback into the back button.
@@ -56,12 +127,18 @@ struct ScoreReaderPhoneHeaderLayoutPolicy: Equatable {
 
     /// Width of the phone header's Edit word (13 pt semibold).
     static func editLabelWidth(_ label: String) -> CGFloat {
+        labelWidth(label, fontSize: 13)
+    }
+
+    /// Width of a semibold label; an estimate on Android.
+    static func labelWidth(_ label: String, fontSize: CGFloat) -> CGFloat {
         #if !os(Android)
-        let font = UIFont.systemFont(ofSize: 13, weight: .semibold)
+        let font = UIFont.systemFont(ofSize: fontSize, weight: .semibold)
         return ceil((label as NSString).size(withAttributes: [.font: font]).width)
         #else
+        let shownSize = fontSize * UIScreen.main.fontScale
         return label.unicodeScalars.reduce(CGFloat(0)) { width, scalar in
-            width + (scalar.value >= 0x2E80 ? 13 : 7.2)
+            width + (scalar.value >= 0x2E80 ? shownSize : shownSize * 7.2 / 13)
         }
         #endif
     }
@@ -170,7 +247,7 @@ struct ScoreReaderChromeBar: View {
                         isCompactHeader: isCompactHeader,
                         isPhoneLandscape: isPhoneLandscape,
                         isTightPhoneLandscape: isTightPhoneLandscape,
-                        usesCondensedTabletPlayback: tabletLayout.usesCondensedTabletPlayback
+                        availableWidth: proxy.size.width
                     )
                         .padding(.horizontal, isPhoneLandscape ? 10 : (isCompactHeader ? 10 : 18))
                         .padding(.top, 10)
@@ -190,7 +267,7 @@ struct ScoreReaderChromeBar: View {
         isCompactHeader: Bool,
         isPhoneLandscape: Bool,
         isTightPhoneLandscape: Bool,
-        usesCondensedTabletPlayback: Bool
+        availableWidth: CGFloat
     ) -> some View {
         Group {
             if isPhoneLandscape {
@@ -201,7 +278,7 @@ struct ScoreReaderChromeBar: View {
             } else {
                 tabletStyleFloatingIslandHeader(
                     isCompactHeader: isCompactHeader,
-                    usesCondensedPlayback: usesCondensedTabletPlayback
+                    layout: tabletHeaderLayout(availableWidth: availableWidth)
                 )
             }
         }
@@ -259,71 +336,123 @@ struct ScoreReaderChromeBar: View {
         }
     }
 
+    private func tabletHeaderLayout(availableWidth: CGFloat) -> ScoreReaderTabletHeaderLayoutPolicy {
+        let speed = abs(practiceSpeed - 1) > 0.001 ? " · \(ScoreReaderPracticePanel.percent(practiceSpeed))" : ""
+        let clock = "\(playbackState.durationLabel) / \(playbackState.durationLabel)\(speed)"
+        return ScoreReaderTabletHeaderLayoutPolicy(
+            availableWidth: availableWidth,
+            hasParts: parts.count > 1,
+            showsAnnotate: supportsAnnotations,
+            supportsEditing: supportsEditing,
+            partsLabelWidth: ScoreReaderPhoneHeaderLayoutPolicy.labelWidth(AriaStrings.text("Parts"), fontSize: 14),
+            editLabelWidth: max(
+                ScoreReaderPhoneHeaderLayoutPolicy.labelWidth(AriaStrings.text("Edit"), fontSize: 14),
+                ScoreReaderPhoneHeaderLayoutPolicy.labelWidth(AriaStrings.text("Done"), fontSize: 14)
+            ),
+            clockWidth: ScoreReaderPhoneHeaderLayoutPolicy.labelWidth(clock, fontSize: 11),
+            timeWidth: ScoreReaderPhoneHeaderLayoutPolicy.labelWidth(playbackPreparationMessage ?? clock, fontSize: 11)
+        )
+    }
+
+    @ViewBuilder
     private func tabletStyleFloatingIslandHeader(
         isCompactHeader: Bool,
-        usesCondensedPlayback: Bool
+        layout: ScoreReaderTabletHeaderLayoutPolicy
     ) -> some View {
-        ZStack {
-            HStack {
-                floatingIsland(horizontalPadding: 10) {
-                    Button(action: closeAction) {
-                        HStack(spacing: 10) {
-                            Image(systemName: "chevron.left")
-                                .font(.system(size: 20, weight: .semibold))
-                            Text(scoreTitle)
-                                .font(.system(size: 16, weight: .semibold))
-                                .lineLimit(1)
-                                .truncationMode(.tail)
-                                .layoutPriority(1)
-                        }
-                        .scoreReaderChromeTapTarget(minWidth: 44)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(AriaStrings.text("Back"))
+        if layout.centersPlayback || !supportsPlayback {
+            ZStack {
+                HStack {
+                    tabletBackIsland
+                        .frame(maxWidth: layout.leadingWidth, alignment: .leading)
+
+                    Spacer(minLength: 0)
                 }
-                .frame(maxWidth: isCompactHeader ? 220 : 340, alignment: .leading)
+
+                if supportsPlayback {
+                    tabletPlaybackIsland(isCompactHeader: isCompactHeader, layout: layout)
+                }
+
+                HStack(spacing: 12) {
+                    Spacer(minLength: 0)
+                    tabletTrailingIslands(layout: layout)
+                }
+            }
+        } else {
+            // Too narrow to center playback: one row, with a long title cut short. The title's width
+            // is exact because Skip's HStack doesn't shrink it to make room for the rest.
+            HStack(spacing: 8) {
+                tabletBackIsland
+                    .frame(width: layout.leadingWidth, alignment: .leading)
+
+                tabletPlaybackIsland(isCompactHeader: isCompactHeader, layout: layout)
 
                 Spacer(minLength: 0)
-            }
 
-            if supportsPlayback {
-                floatingIsland(horizontalPadding: usesCondensedPlayback ? 10 : 14) {
-                    if usesCondensedPlayback {
-                        compactPlaybackControls(showsElapsedTime: false)
-                    } else {
-                        playbackIslandControls(isCompactHeader: isCompactHeader)
-                    }
+                HStack(spacing: 12) {
+                    tabletTrailingIslands(layout: layout)
                 }
                 .fixedSize(horizontal: true, vertical: false)
             }
+        }
+    }
 
-            HStack(spacing: 12) {
-                Spacer(minLength: 0)
-
-                if parts.count > 1 {
-                    floatingIsland(horizontalPadding: 8) {
-                        partsIslandButton()
-                    }
-                    .naturalWidthOnAndroid()
+    private var tabletBackIsland: some View {
+        floatingIsland(horizontalPadding: 10) {
+            Button(action: closeAction) {
+                HStack(spacing: 10) {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 20, weight: .semibold))
+                    Text(scoreTitle)
+                        .font(.system(size: 16, weight: .semibold))
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                        .layoutPriority(1)
                 }
-
-                if supportsAnnotations {
-                    annotationModeIslandButton
-                        .naturalWidthOnAndroid()
-                }
-
-                floatingIsland(horizontalPadding: 5) {
-                    exportIslandButton(fontSize: 21, minWidth: 44)
-                }
-                .naturalWidthOnAndroid()
-
-                if supportsEditing {
-                    floatingIsland(horizontalPadding: 5) {
-                        editModeIslandButton(iconOnly: false)
-                    }
-                    .naturalWidthOnAndroid()
-                }
+                .scoreReaderChromeTapTarget(minWidth: 44)
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel(AriaStrings.text("Back"))
+        }
+    }
+
+    private func tabletPlaybackIsland(
+        isCompactHeader: Bool,
+        layout: ScoreReaderTabletHeaderLayoutPolicy
+    ) -> some View {
+        floatingIsland(horizontalPadding: layout.usesCondensedPlayback ? 10 : 14) {
+            if layout.usesCondensedPlayback {
+                compactPlaybackControls(showsElapsedTime: layout.condensedPlaybackShowsTime)
+            } else {
+                playbackIslandControls(isCompactHeader: isCompactHeader)
+            }
+        }
+        .fixedSize(horizontal: true, vertical: false)
+    }
+
+    @ViewBuilder
+    private func tabletTrailingIslands(layout: ScoreReaderTabletHeaderLayoutPolicy) -> some View {
+        if parts.count > 1 {
+            floatingIsland(horizontalPadding: 8) {
+                partsIslandButton(iconOnly: layout.partsShowsIconOnly)
+            }
+            .naturalWidthOnAndroid()
+        }
+
+        if supportsAnnotations {
+            annotationModeIslandButton
+                .naturalWidthOnAndroid()
+        }
+
+        floatingIsland(horizontalPadding: 5) {
+            exportIslandButton(fontSize: 21, minWidth: 44)
+        }
+        .naturalWidthOnAndroid()
+
+        if supportsEditing {
+            floatingIsland(horizontalPadding: 5) {
+                editModeIslandButton(iconOnly: false)
+            }
+            .naturalWidthOnAndroid()
         }
     }
 

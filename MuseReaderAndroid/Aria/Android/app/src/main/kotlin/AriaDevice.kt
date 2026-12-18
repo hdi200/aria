@@ -18,6 +18,9 @@ class AriaDevice {
 
     fun scale(): Double = resources.displayMetrics.density.toDouble()
 
+    /// Android's text size setting: 1 is the default, 1.3 is 30% larger.
+    fun fontScale(): Double = resources.configuration.fontScale.toDouble()
+
     /// When the app was first installed on this device (ms since 1970).
     fun firstInstallTime(): Long {
         val context = ProcessInfo.processInfo.androidContext
