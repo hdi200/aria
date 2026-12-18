@@ -1,13 +1,16 @@
 # Handoff: next iOS and Android release (December 18, 2026)
 
-The owner asked for new iPhone/iPad and Android builds and for both store releases to be prepared with
-everything below. Not started: no version bump, no store notes, no build, nothing uploaded. Ask the owner
-before any upload or App Store Connect / Play Console action, and before pushing.
+**Status, December 18, 3 AM: both submitted.** iOS 7.10.0 (30) is waiting for App Review (automatic release
+after approval). Android 1.7.0 (45) is submitted to Google Play (full rollout, goes live after review).
+Record: `promo/release-7.10.0-30/README.md`. Version bump: b0c046215b. Commits and the Android tag are not pushed; ask the owner first.
 
-## Live now
+Store notes are the previous ones plus an accessibility line and a full-scores line (the owner's choice).
 
-- iOS 7.9.3 (29), sent December 16 (`promo/release-7.9.3-29/README.md`).
-- Android 1.6.4 (44), sent for review December 16 (`promo/release-android-1.6.4-44/README.md`).
+## Live before this release
+
+- iOS 7.9.2 (28). 7.9.3 (29) was uploaded December 16 but never submitted, so 7.10.0 replaces it and is the
+  first iOS version with the engine crash guards (BUG-059, BUG-060, BUG-061).
+- Android 1.6.4 (44), live.
 
 ## What the next release adds (commits after 4638ab2503)
 
@@ -25,8 +28,8 @@ before any upload or App Store Connect / Play Console action, and before pushing
 
 - **BUG-064:** iPad Pro 13 and iPhone 17 Pro simulators, Android Medium_Tablet emulator (debug build, engine
   rebuilt): every staff shows in view and edit mode, edit mode scrolls to the bottom staff, taps and note entry
-  land there. The saved file stays A4, format 4.70. Native tests and round trip were **not** run (the owner
-  skipped them; the writer is untouched). Exports not checked by eye.
+  land there. The saved file stays A4, format 4.70. Run before the release: native tests 9/10 (the known
+  `Dynamic_Strings` stale check) and round trip 890/892 (`lyrics-15`/`lyrics-16`), both as before. Exports not checked by eye.
 - **Dark mode / TalkBack:** iOS checked earlier; the Android debug build now builds and runs (light mode looked
   normal). Dark mode and TalkBack themselves not checked on Android.
 - **BUG-065:** not reproduced (no iPadOS 17 simulator); iOS typecheck passes.
