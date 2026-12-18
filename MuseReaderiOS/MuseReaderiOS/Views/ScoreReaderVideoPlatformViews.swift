@@ -10,13 +10,56 @@ import SwiftUI
 import UIKit
 import AVKit
 
-/// Shares the finished videos.
+/// Shares the finished videos. The system share sheet is presented from UIKit, anchored to
+/// the button on iPad: SwiftUI's ShareLink silently did nothing in this sheet on iPadOS 17.
 struct ScoreReaderVideoShareLink<Label: View>: View {
     let items: [URL]
     @ViewBuilder let label: () -> Label
+    @State private var anchor = ScoreReaderVideoShareAnchor()
 
     var body: some View {
-        ShareLink(items: items, label: label)
+        Button {
+            anchor.share(items)
+        } label: {
+            label()
+        }
+        .background(ScoreReaderVideoShareAnchorView(anchor: anchor))
+    }
+}
+
+/// The share button's UIKit view: the share sheet's iPad popover points at it.
+final class ScoreReaderVideoShareAnchor {
+    weak var view: UIView?
+
+    func share(_ items: [URL]) {
+        guard !items.isEmpty, let view, var presenter = view.window?.rootViewController else { return }
+        while let presented = presenter.presentedViewController, !presented.isBeingDismissed {
+            presenter = presented
+        }
+        // A second tap while the share sheet is opening or open does nothing.
+        guard !(presenter is UIActivityViewController) else { return }
+        let controller = UIActivityViewController(activityItems: items, applicationActivities: nil)
+        if let popover = controller.popoverPresentationController {
+            popover.sourceView = view
+            popover.sourceRect = view.bounds
+        }
+        presenter.present(controller, animated: true)
+    }
+}
+
+struct ScoreReaderVideoShareAnchorView: UIViewRepresentable {
+    let anchor: ScoreReaderVideoShareAnchor
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.isUserInteractionEnabled = false
+        view.backgroundColor = .clear
+        anchor.view = view
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) {
+        anchor.view = view
     }
 }
 

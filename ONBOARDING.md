@@ -29,6 +29,7 @@ of duplicating it, and keep iOS and Android the same.
 | [MuseReaderAndroid/IOS_CHANGES.md](MuseReaderAndroid/IOS_CHANGES.md) | Log of every shared/iOS change, with iOS test steps |
 | [MuseReaderiOS/PlaybackArchitectureNotes.md](MuseReaderiOS/PlaybackArchitectureNotes.md) | How playback and the audio engine fit together |
 | [MuseReaderiOS/VIDEO_EXPORT_HANDOFF.md](MuseReaderiOS/VIDEO_EXPORT_HANDOFF.md) | Video export design and checks |
+| [HANDOFF-RELEASE-DEC18.md](HANDOFF-RELEASE-DEC18.md) | The next iOS/Android release: what's in it, how it was checked, steps, open issues |
 
 ## Repository map
 
