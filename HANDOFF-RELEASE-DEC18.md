@@ -1,5 +1,10 @@
 # Handoff: next iOS and Android release (December 18, 2026)
 
+**Update, December 19, 2:12 AM: 7.10.2 / 1.7.2.** Version bump 8683e6bd6d: entering notes with VoiceOver and TalkBack
+(IOS-075) and the piano spelling fix (BUG-072). iOS 7.10.1 (31) was taken out of review and replaced by 7.10.2 (32), now
+waiting for App Review (automatic release after approval). Android 1.7.2 (47) is uploaded to Google Play (full rollout);
+the owner sends it for review. Store notes can't contain ♯: App Store Connect refuses it. Record: `promo/release-7.10.2-32/`.
+
 **Update, December 18, 11:07 PM: 7.10.1 / 1.7.1.** Version bump 5cd8604c82: the tablet top bar fix (BUG-070) and the
 full license texts. Android 1.7.1 (46) is live on Google Play (full rollout). iOS 7.10.0 (30) is live, and iOS 7.10.1
 (31) is submitted and waiting for App Review (automatic release after approval). Record: `promo/release-7.10.1-31/`.
