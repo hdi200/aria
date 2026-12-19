@@ -1,11 +1,8 @@
 # Handoff: next iOS and Android release (December 18, 2026)
 
-**Update, December 18, 5:50 PM: 7.10.1 / 1.7.1.** Version bump 5cd8604c82: the tablet top bar fix (BUG-070) and the
-full license texts. Android 1.7.1 (46) is submitted to Google Play (full rollout; 1.7.0 went live earlier today).
-iOS 7.10.1 (31) is uploaded, processed and has its export compliance answer, but is **not submitted**: 7.10.0 (30)
-was already in review, and the owner chose to let it finish. When 7.10.0 is approved: create version 7.10.1 in App
-Store Connect, put in What's New in 12 languages, attach build 31, submit. The notes and record are in
-`promo/release-7.10.1-31/`.
+**Update, December 18, 11:07 PM: 7.10.1 / 1.7.1.** Version bump 5cd8604c82: the tablet top bar fix (BUG-070) and the
+full license texts. Android 1.7.1 (46) is live on Google Play (full rollout). iOS 7.10.0 (30) is live, and iOS 7.10.1
+(31) is submitted and waiting for App Review (automatic release after approval). Record: `promo/release-7.10.1-31/`.
 
 **December 18, 3 AM: both submitted.** iOS 7.10.0 (30) is waiting for App Review (automatic release
 after approval). Android 1.7.0 (45) is submitted to Google Play (full rollout, goes live after review).

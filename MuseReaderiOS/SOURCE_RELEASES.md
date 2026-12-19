@@ -34,8 +34,8 @@ commit was not written down.
 | `ios-7.9.0-26` | 7.9.0 (26) | 2026-12-09 | `2fba69e1c9` | recorded |
 | `ios-7.9.1-27` | 7.9.1 (27) | 2026-12-10 | `e89b748108` | recorded |
 | `ios-7.9.2-28` | 7.9.2 (28) | 2026-12-12 | `95fc8c0d11` | recorded |
-| `ios-7.10.0-30` | 7.10.0 (30) | In review December 18, 2026 | `b0c046215b` | recorded |
-| `ios-7.10.1-31` | 7.10.1 (31) | Uploaded December 18, 2026, not submitted yet | `5cd8604c82` | recorded |
+| `ios-7.10.0-30` | 7.10.0 (30) | Live December 18, 2026 | `b0c046215b` | recorded |
+| `ios-7.10.1-31` | 7.10.1 (31) | In review December 18, 2026 | `5cd8604c82` | recorded |
 
 ## For every release
 
