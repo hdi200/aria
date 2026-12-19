@@ -4777,7 +4777,7 @@
     }
 
     bool setSelectionMIDIPitch(const int midiPitch,
-                               const bool preferFlats,
+                               const bool /*preferFlats*/,
                                msr::render::ScoreEditState& output,
                                std::string& errorMessage)
     {
@@ -4808,7 +4808,7 @@
         // A valid written MIDI pitch can transpose outside 0...127; -1 is
         // NoteVal's rest sentinel, so reject it before any rest replacement.
         if (!mu::engraving::pitchIsValid(midiPitch) || !mu::engraving::pitchIsValid(noteValue.pitch)
-            || !normalizeNoteValueTpcs(noteValue, staff, selectedChordRestItem->tick(), preferFlats)) {
+            || !normalizeNoteValueTpcs(noteValue, staff, selectedChordRestItem->tick())) {
             score->endCmd(true);
             errorMessage = "MuseReader could not resolve that MIDI pitch for the current selection.";
             return false;

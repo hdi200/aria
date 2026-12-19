@@ -3,8 +3,22 @@ package aria.skip
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -13,20 +27,35 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.abs
@@ -44,15 +73,32 @@ internal class PianoState(val enabled: Boolean, val follows: Boolean, val flats:
 /**
  * The note panel's piano, on phones and tablets: one drawing instead of a view per key. Its rules
  * are ScoreReaderWidePitchKeyboard's: `fewest` to `most` white keys, each about `keyWidth` dp.
+ *
+ * `words` are ScoreReaderNoteEntrySurface's kotlinPianoWords, for screen readers. One drawing has nothing for them to land
+ * on, so while one runs an invisible, named button lies over each key; with TalkBack, buttons over
+ * the piano also move it by an octave, and it no longer moves by itself.
  */
 internal class AriaPiano(state: PianoState, private val fewest: Int, private val most: Int, private val keyWidth: Int,
-                         sharpText: Float, private val tap: (Int) -> Unit) {
+                         sharpText: Float, private val words: List<String>, private val tap: (Int) -> Unit) {
     var state by mutableStateOf(state)
     private val blackKeyText = TextStyle(fontSize = sharpText.sp, fontWeight = FontWeight.Bold, color = Color.White)
 
     @Composable
     fun Keys(modifier: Modifier) {
         val keys = remember { Position() }
+        val reader = rememberScreenReader()
+        keys.stays = reader.talkBack
+        Column(modifier, Arrangement.spacedBy(4.dp)) {
+            if (reader.talkBack) OctaveButtons(keys)
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                Drawing(keys, Modifier.fillMaxSize())
+                if (reader.running) KeyButtons(keys)
+            }
+        }
+    }
+
+    @Composable
+    private fun Drawing(keys: Position, modifier: Modifier) {
         val measurer = rememberTextMeasurer()
         val scope = rememberCoroutineScope()
         Canvas(modifier.clipToBounds().pointerInput(Unit) {
@@ -113,7 +159,7 @@ internal class AriaPiano(state: PianoState, private val fewest: Int, private val
                 }
             }
             val width = minOf(white * 0.58f, 34.dp.toPx())
-            val height = 62.dp.toPx()
+            val height = keys.blackHeight(size.height / density).dp.toPx()
             val corner = 4.dp.toPx()
             for (i in 0..count) {
                 val pitch = keys.pitch(first + i) + 1
@@ -131,6 +177,80 @@ internal class AriaPiano(state: PianoState, private val fewest: Int, private val
         }
     }
 
+    /** An invisible button over each visible key, named "C4" or "F sharp 4" and read from low to high. */
+    @Composable
+    private fun KeyButtons(keys: Position) = BoxWithConstraints(Modifier.fillMaxSize().clipToBounds().semantics { isTraversalGroup = true }) {
+        val s = state
+        val count = keys.count(maxWidth.value)
+        keys.follow(s, count)
+        keys.tick
+        val first = keys.first(count)
+        val white = maxWidth / count
+        val black = minOf(white * 0.58f, 34.dp)
+        for (i in 0 until count) KeyButton(keys, s, keys.pitch(first + i), white * i, white, maxHeight)
+        // Over the white ones, so touching a black key finds it.
+        for (i in 0 until count - 1) {
+            val low = keys.pitch(first + i)
+            if (keys.pitch(first + i + 1) == low + 2) {
+                KeyButton(keys, s, low + 1, white * (i + 1) - black / 2, black, keys.blackHeight(maxHeight.value).dp)
+            }
+        }
+    }
+
+    @Composable
+    private fun KeyButton(keys: Position, s: PianoState, pitch: Int, x: Dp, width: Dp, height: Dp) {
+        Box(Modifier.offset(x).size(width, height).semantics {
+            contentDescription = spoken(pitch, s.flats)
+            role = Role.Button
+            traversalIndex = pitch.toFloat()
+            // Only when it is: a button with `selected = false` is read as "not checked".
+            if (if (s.chord.isNotEmpty()) pitch in s.chord else s.midi == pitch) selected = true
+            if (s.enabled) onClick { tap(pitch); true } else disabled()
+            customActions = listOf(CustomAccessibilityAction(words[0]) { move(keys, 1) }, CustomAccessibilityAction(words[1]) { move(keys, -1) })
+        })
+    }
+
+    /** Dragging the piano sideways is a TalkBack swipe, so these move it instead. */
+    @Composable
+    private fun OctaveButtons(keys: Position) = BoxWithConstraints(Modifier.fillMaxWidth().height(24.dp)) {
+        val count = keys.count(maxWidth.value)
+        keys.follow(state, count)
+        keys.tick
+        Row(Modifier.fillMaxSize(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+            OctaveButton(AriaIcons.left, words[1], keys.canMove(-1, count)) { move(keys, -1) }
+            BasicText(range(keys, count), style = rangeText, maxLines = 1)
+            OctaveButton(AriaIcons.right, words[0], keys.canMove(1, count)) { move(keys, 1) }
+        }
+    }
+
+    @Composable
+    private fun OctaveButton(icon: ImageVector, label: String, enabled: Boolean, tap: () -> Unit) {
+        Box(Modifier.alpha(if (enabled) 1f else 0.35f).size(56.dp, 24.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.08f))
+            .clickable(enabled, role = Role.Button, onClick = tap).semantics { contentDescription = label }, Alignment.Center) {
+            Icon(icon, 13, Color.Black.copy(alpha = 0.72f))
+        }
+    }
+
+    private fun move(keys: Position, octaves: Int): Boolean {
+        keys.move(octaves)
+        AriaAccessibility().announce(range(keys, keys.shown), false)
+        return true
+    }
+
+    /** "F4 to F5" */
+    private fun range(keys: Position, count: Int): String {
+        val first = keys.first(count)
+        return words[2].replace("{0}", spoken(keys.pitch(first), state.flats)).replace("{1}", spoken(keys.pitch(first + count - 1), state.flats))
+    }
+
+    /** "C4", "F sharp 4": the accidental as a word, as speech engines read ♯ and ♭ unevenly. */
+    private fun spoken(pitch: Int, flats: Boolean): String {
+        val name = (if (flats) flatNames else sharpNames)[pitch % 12]
+        val octave = "${pitch / 12 - 1}"
+        if (name.length == 1) return name + octave
+        return words[if (flats) 4 else 3].replace("{0}", name.take(1)).replace("{1}", octave)
+    }
+
     private inner class Position {
         private var locked: Int? = null
         var offset = 0
@@ -138,7 +258,10 @@ internal class AriaPiano(state: PianoState, private val fewest: Int, private val
         var tick by mutableIntStateOf(0)
         var settle: Job? = null
         private var seen: Pair<Int?, Boolean>? = null
-        private var shown = fewest
+        var shown = fewest
+            private set
+        /** TalkBack is on: the piano moves only when asked, so no other key slides under its cursor. */
+        var stays = false
 
         fun count(width: Float) = (width / keyWidth).toInt().coerceIn(fewest, most).also { shown = it }
         fun pitch(index: Int) = Math.floorDiv(index, 7) * 12 + naturals[Math.floorMod(index, 7)]
@@ -152,12 +275,24 @@ internal class AriaPiano(state: PianoState, private val fewest: Int, private val
             if (now == seen) return
             seen = now
             val midi = s.midi ?: return
-            if (!s.follows) return
+            if (!s.follows || stays && (locked != null || offset != 0)) return
             if (locked == null || midi !in pitch(first(count))..pitch(first(count) + count - 1)) {
                 locked = pitch(clamp(index(midi) - count / 2, count))
                 offset = 0
             }
         }
+
+        fun canMove(octaves: Int, count: Int) = first(count).let { clamp(it + octaves, count) != it }
+
+        fun move(octaves: Int) {
+            settle?.cancel()
+            translation = 0f
+            offset = clamp(first(shown) + octaves * 7, shown) - index(locked ?: 48)
+            tick++
+        }
+
+        /** In dp: shorter under the octave buttons, where the keys are. */
+        fun blackHeight(height: Float) = if (stays) minOf(62f, height * 0.62f) else 62f
 
         fun drag(moved: Float, start: Int, white: Float) {
             val keys = (moved / white).toInt()
@@ -174,7 +309,7 @@ internal class AriaPiano(state: PianoState, private val fewest: Int, private val
             val x = at.x + white
             val first = first(shown) - 1
             if (x < 0 || x > white * (shown + 2)) return null
-            if (at.y <= 72 * density) {
+            if (at.y <= (blackHeight(height / density) + 10) * density) {
                 val reach = maxOf(minOf(white * 0.58f, 34 * density), minOf(white * 0.72f, 44 * density)) / 2
                 for (i in shown downTo 0) {
                     val low = pitch(first + i)
@@ -190,6 +325,7 @@ internal class AriaPiano(state: PianoState, private val fewest: Int, private val
         val steps = intArrayOf(0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6)
         val sharpNames = listOf("C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B")
         val flatNames = listOf("C", "D♭", "D", "E♭", "E", "F", "G♭", "G", "A♭", "A", "B♭", "B")
+        val rangeText = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color.Black.copy(alpha = 0.72f))
         val keyText = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Medium, color = Color.Black.copy(alpha = 0.78f))
         val blackShadow = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = 0x4D000000 }
     }

@@ -582,6 +582,9 @@ struct ScoreReaderSideAccidentalButton: View {
 
 struct ScoreReaderPitchNudgePair: View {
     let title: String
+    /// Screen reader names: the arrows look the same in both pairs.
+    let upLabel: String
+    let downLabel: String
     let isEnabled: Bool
     let upAction: () -> Void
     let downAction: () -> Void
@@ -596,13 +599,13 @@ struct ScoreReaderPitchNudgePair: View {
                 .minimumScaleFactor(0.7)
 
             VStack(spacing: 0) {
-                nudgeButton(systemImage: "arrowtriangle.up.fill", action: upAction)
+                nudgeButton(systemImage: "arrowtriangle.up.fill", label: upLabel, action: upAction)
 
                 Rectangle()
                     .fill(AriaColor.ink.opacity(0.08))
                     .frame(height: 0.75)
 
-                nudgeButton(systemImage: "arrowtriangle.down.fill", action: downAction)
+                nudgeButton(systemImage: "arrowtriangle.down.fill", label: downLabel, action: downAction)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(AriaColor.panel.opacity(0.7), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
@@ -617,7 +620,7 @@ struct ScoreReaderPitchNudgePair: View {
         .opacity(isEnabled ? 1 : 0.35)
     }
 
-    private func nudgeButton(systemImage: String, action: @escaping () -> Void) -> some View {
+    private func nudgeButton(systemImage: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             ZStack {
                 Rectangle()
@@ -631,6 +634,7 @@ struct ScoreReaderPitchNudgePair: View {
             .frame(maxWidth: .infinity, minHeight: 52, maxHeight: .infinity)
             .contentShape(Rectangle())
         }
+        .accessibilityLabel(label)
     }
 }
 

@@ -678,15 +678,10 @@ bool validateMasterHarmonyRetainedBeforeSave(mu::engraving::MasterScore* masterS
     return true;
 }
 
-mu::engraving::Prefer keyboardPitchPreference(const bool preferFlats)
-{
-    return preferFlats ? mu::engraving::Prefer::FLATS : mu::engraving::Prefer::SHARPS;
-}
-
+// Fills in a missing spelling as Note::setNval does, so a changed note is spelled like an entered one (BUG-072).
 bool normalizeNoteValueTpcs(mu::engraving::NoteVal& noteValue,
                             const mu::engraving::Staff* staff,
-                            const mu::engraving::Fraction& tick,
-                            const bool preferFlats)
+                            const mu::engraving::Fraction& tick)
 {
     if (!staff || !mu::engraving::pitchIsValid(noteValue.pitch)) {
         return false;
@@ -695,7 +690,7 @@ bool normalizeNoteValueTpcs(mu::engraving::NoteVal& noteValue,
     const mu::engraving::Interval transpose = staff->transpose(tick);
     if (!mu::engraving::tpcIsValid(noteValue.tpc1)) {
         if (!mu::engraving::tpcIsValid(noteValue.tpc2)) {
-            noteValue.tpc1 = mu::engraving::pitch2tpc(noteValue.pitch, staff->concertKey(tick), keyboardPitchPreference(preferFlats));
+            noteValue.tpc1 = mu::engraving::pitch2tpc(noteValue.pitch, staff->concertKey(tick), mu::engraving::Prefer::NEAREST);
         } else if (transpose.isZero()) {
             noteValue.tpc1 = noteValue.tpc2;
         } else {

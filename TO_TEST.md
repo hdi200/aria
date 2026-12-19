@@ -70,6 +70,47 @@ pages on screen only: black paper, white notes, colored marks keep their hue.
 - [ ] **Language.** Switch Aria to German: the row reads "Support kontaktieren".
 
 
+## VoiceOver: piano keys (December 18, iOS; IOS-075)
+
+In Edit, select a note on a pitched staff so the piano shows, then turn on VoiceOver.
+
+- [ ] **Keys.** Slide a finger over the piano, then swipe right from its first key: each key is read from low to high,
+  black keys included ("C4", "C sharp 4", "D4"). Only keys that are fully or mostly on screen are read.
+- [ ] **Entering notes.** Turn on note entry and double-tap a key: that note goes in, and VoiceOver says the new note once,
+  with no key name talking over it. Do the same with a black key, and with chord entry on (a second double-tap on the
+  same key takes the note out).
+- [ ] **Changing a note.** With note entry off and a note selected, double-tap a key: the note changes and is spoken.
+- [ ] **Piano octave up / down.** The buttons above the keys move the piano an octave and say the range ("F4 to F5"). At
+  the lowest and highest keys the button is dimmed. On a key, swiping up or down offers the same two actions.
+- [ ] **iPad arrows beside the piano** say "Half Step Up", "Half Step Down", "Octave Up" and "Octave Down"; these move the
+  selected note, not the piano.
+- [ ] **The piano stays put.** Use Select Next to reach a much higher note: the keys don't move until you move them.
+- [ ] **Size.** The octave buttons fit on iPhone upright and sideways, and on iPad, without covering anything.
+- [ ] **Voice Control** (VoiceOver off): "Show names" shows the note names; "Tap F sharp 4" and "Tap G flat 4" press the key.
+- [ ] **Another language.** In German, for example, the key names and octave buttons are translated and read well.
+- [ ] **Without VoiceOver.** No octave buttons above the keys. Tapping white and black keys, dragging the piano sideways and
+  following the selected note work as before.
+
+## Piano keys in Select mode: note spelling (December 19, iOS and Android; BUG-072)
+
+- [ ] **G major, Select on:** select a note and press F on the piano: it becomes F♮, not E♯. Undo, then press the black key
+  between A and B: B♭, the same as in Note mode.
+- [ ] **D major, Select on:** press C: C♮, not B♯.
+
+## TalkBack: piano keys (December 19, Android; IOS-075)
+
+The same as the VoiceOver piano section above, with TalkBack.
+
+- [x] **Keys, entering notes, octave buttons, staying put** (phone and tablet emulators, TalkBack, debug build). Keys read
+  from low to high with the black ones; double-tap enters the note. On the phone, where TalkBack's speech could be read
+  on screen, the new note is spoken in full, also for the first key pressed from Select.
+- [x] **Without TalkBack** (phone and tablet emulators): no octave buttons, the piano at its usual size.
+- [ ] **A real phone,** with sound: the new note is spoken once and the note's own sound doesn't drown it.
+- [ ] **Actions on a key:** TalkBack's actions menu offers Piano octave up and Piano octave down, and they work.
+- [ ] **Chords:** with Build chord on, double-tap adds a note and a second double-tap on the same key removes it.
+- [ ] **Another language,** for example German: key names and octave buttons are translated.
+- [x] **Dragging and tapping** without TalkBack (phone emulator): the piano scrolls and settles, and keys enter notes.
+
 ## VoiceOver: spoken selection, announcements, score pages (December 17, iOS)
 
 Turn on VoiceOver (Settings → Accessibility, or triple-click the side button if set up). The spoken

@@ -3544,6 +3544,72 @@ void testKeyboardRejectsOutOfRangeTransposedPitch(const std::filesystem::path& r
     expect(music(before) == music(saveSnapshot(*session, root, "keyboard-boundary-undone")), "Keyboard undo changed the original rest");
 }
 
+// A note's saved pitch and spelling: tpc, and tpc2 on a transposing instrument.
+std::string noteSpelling(const std::string& xml, const size_t start)
+{
+    expect(start != std::string::npos, "The saved score has no note");
+    const std::string note = xml.substr(start, xml.find("</Note>", start) - start);
+    std::string result;
+    for (const std::string tag : { "pitch", "tpc", "tpc2" }) {
+        std::smatch match;
+        if (std::regex_search(note, match, std::regex("<" + tag + ">(-?\\d+)</" + tag + ">"))) {
+            result += tag + " " + match[1].str() + " ";
+        }
+    }
+    return result;
+}
+
+// Changing a selected note from the piano spells it as entering that key does, which is
+// MuseScore's own spelling. It preferred sharps on top of the key: F in G major became E sharp (BUG-072).
+void testKeyboardSpellsSelectedNoteAsNoteInput(const std::filesystem::path& root)
+{
+    const std::string instrument = "<instrumentId>strings.violin</instrumentId>";
+    std::string wrong;
+    for (const bool transposing : { false, true }) {
+        for (int key = -7; key <= 7; ++key) {
+            std::string xml = scoreXml(key, { { 62, 16 }, { 62, 16 } }, 2);
+            if (transposing) {
+                xml.replace(xml.find(instrument), instrument.size(),
+                            instrument + "<transposeDiatonic>-1</transposeDiatonic><transposeChromatic>-2</transposeChromatic>");
+            }
+            const std::string name = "keyboard-spelling-" + std::to_string(key + 7) + (transposing ? "-transposing" : "");
+            auto session = openSession(root, name, xml);
+            std::string error;
+            int pages = 0;
+            expect(session->setConcertPitchEnabled(false, pages, error), "Could not enable written pitch: " + error);
+            const int sounding = transposing ? 60 : 62;
+            const auto items = scanScore(*session, { sounding }, 1);
+            const LocatedItem note = noteWithPitch(items, sounding);
+            const auto rests = restsByX(items);
+            expect(!rests.empty(), "The spelling fixture has no rest");
+            for (int pitch = 60; pitch < 72; ++pitch) {
+                // Entered at a rest after the notes, so it is the last note.
+                auto state = enableQuarterNoteEntry(*session, rests.front());
+                expect(session->insertMIDIPitchAtCursor(pitch, false, false, state, error), "Could not enter the key: " + error);
+                const std::string enteredXml = saveSnapshot(*session, root, name + "-entered");
+                const std::string entered = noteSpelling(enteredXml, enteredXml.rfind("<Note>"));
+                expect(session->setNoteInputEnabled(false, state, error), "Could not stop note input: " + error);
+                expect(session->undo(state, error), "Could not undo the entered key: " + error);
+                for (const bool preferFlats : { false, true }) {
+                    selectAt(*session, note);
+                    expect(session->setSelectionMIDIPitch(pitch, preferFlats, state, error), "Could not change the note: " + error);
+                    const std::string changedXml = saveSnapshot(*session, root, name + "-changed");
+                    const std::string changed = noteSpelling(changedXml, changedXml.find("<Note>"));
+                    expect(session->undo(state, error), "Could not undo the changed note: " + error);
+                    if (changed != entered) {
+                        wrong += "\n  " + name + " key " + std::to_string(pitch) + (preferFlats ? " flats" : " sharps")
+                                 + ": changed to " + changed + "but entered as " + entered;
+                    }
+                }
+                if (!transposing && key == 1 && pitch == 65) {
+                    expect(entered.find("tpc 13 ") != std::string::npos, "F entered in G major is not F natural: " + entered);
+                }
+            }
+        }
+    }
+    expect(wrong.empty(), "Select mode and note input spell keys differently:" + wrong);
+}
+
 void testNoteEntryDoesNotCastRestToChord(const std::filesystem::path& root)
 {
     // Initialize the headless runtime before creating an engine-only control.
@@ -3889,6 +3955,7 @@ int main()
     passed &= runTest("deleting grace note articulations removes each once", [&] { testDeletingGraceArticulationsRemovesEachOnce(testDirectory.path); });
     passed &= runTest("undoing a time signature change leaves no guitar bend copies", [&] { testTimeSignatureUndoLeavesNoGuitarBendCopies(testDirectory.path); });
     passed &= runTest("keyboard rejects out-of-range transposed pitch", [&] { testKeyboardRejectsOutOfRangeTransposedPitch(testDirectory.path); });
+    passed &= runTest("piano spells a selected note as note input does", [&] { testKeyboardSpellsSelectedNoteAsNoteInput(testDirectory.path); });
     passed &= runTest("note entry does not cast a rest to chord", [&] { testNoteEntryDoesNotCastRestToChord(testDirectory.path); });
     passed &= runTest("score details keep an opening text frame", [&] { testScoreDetailsKeepOpeningTextFrame(testDirectory.path); });
     passed &= runTest("MusicXML let-ring ties never acquire an incoming backlink", [&] { testMusicXmlLetRingIsNotAnIncomingTie(testDirectory.path, true); });

@@ -147,7 +147,7 @@ class AriaTabletTop(labels: String, state: String, private val send: (String) ->
         val color = if (on) modeBlue else ink78
         Row(Modifier.height(34.dp).alpha(if (enabled) 1f else 0.42f).clip(mode)
             .then(if (on) Modifier.background(Color(0.88f, 0.94f, 1f)).border(0.8.dp, blue.copy(alpha = 0.28f), mode) else Modifier)
-            .clickable(enabled, role = Role.Tab, onClick = tap).semantics { this.selected = on }.padding(horizontal = if (tight) 6.dp else 11.dp),
+            .clickable(enabled, role = Role.Tab, onClick = tap).quietlySelected(on).padding(horizontal = if (tight) 6.dp else 11.dp),
             Arrangement.spacedBy(if (tight) 4.dp else 7.dp), Alignment.CenterVertically) {
             Box(Modifier.size(22.dp), Alignment.Center) {
                 if (icon != null) Icon(icon, 17, if (on) color else icon78)
@@ -372,7 +372,7 @@ private val tupletText = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Sem
 class AriaTabletKeys(labels: String, state: String, private val send: (String) -> String) : ContentComposer {
     private val titles = labels.split("\t")
     private var nudges by mutableStateOf(bit(state.substringBefore('\t'), 3))
-    private val piano = AriaPiano(read(state), 14, 22, 48, 9f) { send("key\t$it") }
+    private val piano = AriaPiano(read(state), 14, 22, 48, 9f, titles.drop(6)) { send("key\t$it") }
 
     private fun read(line: String): PianoState {
         val (flags, pitchClass, midi, chord) = line.split("\t")
@@ -387,14 +387,14 @@ class AriaTabletKeys(labels: String, state: String, private val send: (String) -
     @Composable
     override fun Compose(context: ComposeContext) {
         Row(context.modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 18.dp), Arrangement.spacedBy(18.dp), Alignment.Bottom) {
-            Nudges(titles[0], "half")
+            Nudges(titles[0], titles[2], titles[3], "half")
             piano.Keys(Modifier.weight(1f).height(92.dp))
-            Nudges(titles[1], "octave")
+            Nudges(titles[1], titles[4], titles[5], "octave")
         }
     }
 
     @Composable
-    private fun Nudges(title: String, event: String) {
+    private fun Nudges(title: String, upLabel: String, downLabel: String, event: String) {
         Column(Modifier.size(74.dp, 122.dp).alpha(if (nudges) 1f else 0.35f), Arrangement.spacedBy(5.dp), Alignment.CenterHorizontally) {
             Fitted(title.uppercase(), nudgeText)
             Column(Modifier.weight(1f).fillMaxWidth().clip(box).background(Color.White.copy(alpha = 0.7f))
@@ -402,7 +402,7 @@ class AriaTabletKeys(labels: String, state: String, private val send: (String) -
                 for (up in listOf(true, false)) {
                     if (!up) Box(Modifier.fillMaxWidth().height(0.75.dp).background(Color.Black.copy(alpha = 0.08f)))
                     Box(Modifier.weight(1f).fillMaxWidth().clickable(nudges, role = Role.Button) { send("$event\t${if (up) 1 else -1}") }
-                        .semantics { contentDescription = "$title ${if (up) "+" else "−"}" }, Alignment.Center) {
+                        .semantics { contentDescription = if (up) upLabel else downLabel }, Alignment.Center) {
                         Box(Modifier.size(32.dp).background(Color.Black.copy(alpha = 0.045f), CircleShape), Alignment.Center) {
                             Icon(if (up) AriaIcons.triangleUp else AriaIcons.triangleDown, 20, Color.Black.copy(alpha = 0.55f))
                         }

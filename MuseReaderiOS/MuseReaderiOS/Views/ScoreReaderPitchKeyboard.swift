@@ -10,6 +10,9 @@ struct ScoreReaderWidePitchKeyboard: View {
     @State var naturalKeyOffset = 0
     @State var dragTranslation: CGFloat = 0
     @State var dragStartNaturalKeyOffset: Int?
+    #if !os(Android)
+    @Environment(\.accessibilityVoiceOverEnabled) var isVoiceOverEnabled
+    #endif
 
     let useFlats: Bool
     let activePitchClass: Int?
@@ -27,9 +30,24 @@ struct ScoreReaderWidePitchKeyboard: View {
     private let maxMIDIPitch = 108
     private let defaultStartMIDIPitch = 48
     private let maximumBlackKeyWidth: CGFloat = 34
+    private let blackKeyHeight: CGFloat = 62
     private let blackKeyTouchHeight: CGFloat = 72
 
     var body: some View {
+        #if os(Android)
+        keyboard
+        #else
+        VStack(spacing: 4) {
+            if isVoiceOverEnabled {
+                visibleOctaveControls
+            }
+            keyboard
+        }
+        #endif
+    }
+
+    @ViewBuilder
+    private var keyboard: some View {
         #if os(Android) && ARIA_PHONE_AUDIT
         let _ = AndroidPhoneAuditGeometry.evaluate("keyboard")
         #endif
@@ -59,6 +77,7 @@ struct ScoreReaderWidePitchKeyboard: View {
             #endif
             let whiteWidth = geometry.size.width / CGFloat(max(visibleNaturalKeyCount, 1))
             let blackWidth = min(whiteWidth * 0.58, maximumBlackKeyWidth)
+            let blackHeight = drawnBlackKeyHeight(keyboardHeight: keyHeight)
             let leadingBufferOffset = -whiteWidth
             #if os(Android)
             let blackKeyTranslation = leadingBufferOffset + dragTranslation
@@ -82,8 +101,14 @@ struct ScoreReaderWidePitchKeyboard: View {
                 }
                 #else
                 HStack(spacing: 0) {
-                    ForEach(Array(renderedKeys.enumerated()), id: \.offset) { _, key in
-                        naturalKeyView(key, width: whiteWidth, height: keyHeight)
+                    ForEach(Array(renderedKeys.enumerated()), id: \.offset) { index, key in
+                        // The first and last keys are overscan, outside the visible piano.
+                        accessibleKey(
+                            naturalKeyView(key, width: whiteWidth, height: keyHeight),
+                            midiPitch: key.midiPitch,
+                            isVisible: !key.isPlaceholder && index > 0 && index < renderedKeys.count - 1,
+                            visibleNaturalKeyCount: visibleNaturalKeyCount
+                        )
                     }
                 }
                 #endif
@@ -92,20 +117,18 @@ struct ScoreReaderWidePitchKeyboard: View {
                     #if os(Android) && ARIA_PHONE_AUDIT
                     let _ = AndroidInteractionTrace.focusedPoint("keyboard_black_begin")
                     #endif
-                    ZStack(alignment: .bottom) {
-                        RoundedRectangle(cornerRadius: 4, style: .continuous)
-                            .fill(isActive(midiPitch: key.midiPitch) ? Color(red: 0.12, green: 0.34, blue: 0.78) : Color(red: 0.08, green: 0.09, blue: 0.10))
-                            .ariaShapeShadow(opacity: 0.30, radius: 2, y: 1, cornerRadius: 4)
-
-                        if isActive(midiPitch: key.midiPitch), hasExactActiveMIDIPitch {
-                            Text(label(forMIDIPitch: key.midiPitch))
-                                .font(.system(size: activeAccidentalLabelFontSize, weight: .bold))
-                                .foregroundStyle(.white)
-                                .padding(.bottom, 5)
-                        }
-                    }
-                    .frame(width: blackWidth, height: 62)
+                    #if os(Android)
+                    blackKeyView(key, width: blackWidth, height: blackHeight)
+                        .offset(x: whiteWidth * CGFloat(key.leftNaturalIndex + 1) - (blackWidth / 2) + blackKeyTranslation)
+                    #else
+                    accessibleKey(
+                        blackKeyView(key, width: blackWidth, height: blackHeight),
+                        midiPitch: key.midiPitch,
+                        isVisible: key.leftNaturalIndex > 0 && key.leftNaturalIndex < renderedKeys.count - 2,
+                        visibleNaturalKeyCount: visibleNaturalKeyCount
+                    )
                     .offset(x: whiteWidth * CGFloat(key.leftNaturalIndex + 1) - (blackWidth / 2) + blackKeyTranslation)
+                    #endif
                     #if os(Android) && ARIA_PHONE_AUDIT
                     let _ = AndroidInteractionTrace.focusedPoint("keyboard_black_end")
                     #endif
@@ -118,6 +141,10 @@ struct ScoreReaderWidePitchKeyboard: View {
             .frame(width: geometry.size.width, height: geometry.size.height, alignment: .topLeading)
             .clipped()
             .contentShape(Rectangle())
+            #if !os(Android)
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(AriaStrings.text("Piano keyboard"))
+            #endif
             .gesture(keyboardGesture(geometry: geometry, naturalKeys: renderedKeys, blackKeys: blackKeys, whiteWidth: whiteWidth, blackWidth: blackWidth, visibleNaturalKeyCount: visibleNaturalKeyCount))
             #if os(Android) && ARIA_PHONE_AUDIT
             .background(AndroidPhoneAuditKeyboardProbe(frame: geometry.frame(in: .global),
@@ -125,13 +152,13 @@ struct ScoreReaderWidePitchKeyboard: View {
                 translation: leadingBufferOffset + dragTranslation))
             #endif
             .onChangeCompatible(of: activeMIDIPitch) { newValue in
-                guard followsActiveMIDIPitch else {
+                guard followsActiveMIDIPitch, !staysInPlace else {
                     return
                 }
                 updateLockedRange(for: newValue, visibleNaturalKeyCount: visibleNaturalKeyCount)
             }
             .onChangeCompatible(of: followsActiveMIDIPitch) { newValue in
-                guard newValue else {
+                guard newValue, !staysInPlace else {
                     return
                 }
                 updateLockedRange(for: activeMIDIPitch, visibleNaturalKeyCount: visibleNaturalKeyCount)
@@ -171,6 +198,184 @@ struct ScoreReaderWidePitchKeyboard: View {
                 .frame(width: 1)
         }
     }
+
+    private func blackKeyView(_ key: PianoBlackKey, width: CGFloat, height: CGFloat) -> some View {
+        ZStack(alignment: .bottom) {
+            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                .fill(isActive(midiPitch: key.midiPitch) ? Color(red: 0.12, green: 0.34, blue: 0.78) : Color(red: 0.08, green: 0.09, blue: 0.10))
+                .ariaShapeShadow(opacity: 0.30, radius: 2, y: 1, cornerRadius: 4)
+
+            if isActive(midiPitch: key.midiPitch), hasExactActiveMIDIPitch {
+                Text(label(forMIDIPitch: key.midiPitch))
+                    .font(.system(size: activeAccidentalLabelFontSize, weight: .bold))
+                    .foregroundStyle(.white)
+                    .padding(.bottom, 5)
+            }
+        }
+        .frame(width: width, height: height)
+    }
+
+    /// Full height, except under the octave buttons VoiceOver users get, where the keys are shorter.
+    private func drawnBlackKeyHeight(keyboardHeight: CGFloat) -> CGFloat {
+        #if os(Android)
+        return blackKeyHeight
+        #else
+        return isVoiceOverEnabled ? min(blackKeyHeight, keyboardHeight * 0.62) : blackKeyHeight
+        #endif
+    }
+
+    /// With VoiceOver on, the piano moves only when asked: following the selected note would put
+    /// another key under VoiceOver's cursor. It still centers on the first note it is given.
+    private var staysInPlace: Bool {
+        #if os(Android)
+        return false
+        #else
+        return isVoiceOverEnabled && (lockedStartMIDIPitch != nil || naturalKeyOffset != 0)
+        #endif
+    }
+
+    #if !os(Android)
+    // MARK: VoiceOver and Voice Control
+
+    /// The keys are drawn, and one gesture over all of them reads touches, so each needs its own
+    /// name and press action. They read from low to high, black keys included.
+    private func accessibleKey(
+        _ content: some View,
+        midiPitch: Int,
+        isVisible: Bool,
+        visibleNaturalKeyCount: Int
+    ) -> some View {
+        content
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(spokenName(forMIDIPitch: midiPitch, useFlats: useFlats))
+            .accessibilityInputLabels(voiceControlNames(forMIDIPitch: midiPitch))
+            .accessibilityAddTraits(
+                hasExactActiveMIDIPitch && isActive(midiPitch: midiPitch) ? [.isButton, .isSelected] : .isButton
+            )
+            .accessibilityAction {
+                guard isEnabled else {
+                    return
+                }
+                action(PianoKeyboardKey(midiPitch: midiPitch, pitchClass: normalizedPitchClass(midiPitch)))
+            }
+            .accessibilityAction(named: Text(AriaStrings.text("Piano octave up"))) {
+                moveVisibleOctave(by: 1, visibleNaturalKeyCount: visibleNaturalKeyCount)
+            }
+            .accessibilityAction(named: Text(AriaStrings.text("Piano octave down"))) {
+                moveVisibleOctave(by: -1, visibleNaturalKeyCount: visibleNaturalKeyCount)
+            }
+            .accessibilitySortPriority(Double(-midiPitch))
+            .accessibilityHidden(!isVisible)
+            .disabled(!isEnabled)
+    }
+
+    /// Dragging the piano sideways is a VoiceOver swipe, so these move it instead.
+    private var visibleOctaveControls: some View {
+        GeometryReader { geometry in
+            let visibleNaturalKeyCount = visibleNaturalKeyCountForWidth(geometry.size.width)
+            let startIndex = startNaturalIndex(visibleNaturalKeyCount: visibleNaturalKeyCount)
+            HStack(spacing: 8) {
+                visibleOctaveButton(
+                    systemImage: "chevron.left",
+                    title: AriaStrings.text("Piano octave down"),
+                    canMove: startIndex > minNaturalIndex
+                ) {
+                    moveVisibleOctave(by: -1, visibleNaturalKeyCount: visibleNaturalKeyCount)
+                }
+                Text(visibleRangeName(visibleNaturalKeyCount: visibleNaturalKeyCount))
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(AriaColor.ink.opacity(0.72))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(maxWidth: .infinity)
+                visibleOctaveButton(
+                    systemImage: "chevron.right",
+                    title: AriaStrings.text("Piano octave up"),
+                    canMove: startIndex < maxStartNaturalIndex(visibleNaturalKeyCount: visibleNaturalKeyCount)
+                ) {
+                    moveVisibleOctave(by: 1, visibleNaturalKeyCount: visibleNaturalKeyCount)
+                }
+            }
+        }
+        .frame(height: 24)
+    }
+
+    private func visibleOctaveButton(
+        systemImage: String,
+        title: String,
+        canMove: Bool,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(AriaColor.ink.opacity(0.72))
+                .frame(width: 56, height: 24)
+                .background(AriaColor.ink.opacity(0.08), in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .disabled(!canMove)
+        .opacity(canMove ? 1 : 0.35)
+    }
+
+    private func moveVisibleOctave(by octaves: Int, visibleNaturalKeyCount: Int) {
+        let baseNaturalIndex = naturalIndex(forMIDIPitch: lockedStartMIDIPitch ?? defaultStartMIDIPitch)
+        let targetStartIndex = clampedStartNaturalIndex(
+            startNaturalIndex(visibleNaturalKeyCount: visibleNaturalKeyCount) + octaves * 7,
+            visibleNaturalKeyCount: visibleNaturalKeyCount
+        )
+        dragTranslation = 0
+        dragStartNaturalKeyOffset = nil
+        naturalKeyOffset = targetStartIndex - baseNaturalIndex
+        AriaAccessibilityAnnouncer.announce(
+            rangeName(startNaturalIndex: targetStartIndex, visibleNaturalKeyCount: visibleNaturalKeyCount)
+        )
+    }
+
+    private func visibleRangeName(visibleNaturalKeyCount: Int) -> String {
+        rangeName(
+            startNaturalIndex: startNaturalIndex(visibleNaturalKeyCount: visibleNaturalKeyCount),
+            visibleNaturalKeyCount: visibleNaturalKeyCount
+        )
+    }
+
+    /// "C4 to C5". Takes the start, because state just set isn't readable back in the same action.
+    private func rangeName(startNaturalIndex: Int, visibleNaturalKeyCount: Int) -> String {
+        let start = naturalMIDIPitch(forNaturalIndex: startNaturalIndex)
+        let end = naturalMIDIPitch(forNaturalIndex: startNaturalIndex + visibleNaturalKeyCount - 1)
+        return AriaStrings.text("{0} to {1}", spokenName(forMIDIPitch: start, useFlats: useFlats), spokenName(forMIDIPitch: end, useFlats: useFlats))
+    }
+
+    /// "C4", "F sharp 4": the accidental as a word, since speech engines read ♯ and ♭ unevenly.
+    private func spokenName(forMIDIPitch midiPitch: Int, useFlats: Bool, includesOctave: Bool = true) -> String {
+        let label = Self.label(for: normalizedPitchClass(midiPitch), useFlats: useFlats)
+        let letter = String(label.prefix(1))
+        let octaveName = includesOctave ? String(octave(forMIDIPitch: midiPitch)) : ""
+        guard label.count > 1 else {
+            return letter + octaveName
+        }
+        let name = useFlats
+            ? AriaStrings.text("{0} flat {1}", letter, octaveName)
+            : AriaStrings.text("{0} sharp {1}", letter, octaveName)
+        return name.trimmingCharacters(in: .whitespaces)
+    }
+
+    /// What Voice Control users can say after "Tap": the key's name first, then without its
+    /// octave, then the other spelling of a black key.
+    private func voiceControlNames(forMIDIPitch midiPitch: Int) -> [String] {
+        var names: [String] = []
+        for flats in [useFlats, !useFlats] {
+            for includesOctave in [true, false] {
+                let name = spokenName(forMIDIPitch: midiPitch, useFlats: flats, includesOctave: includesOctave)
+                if !names.contains(name) {
+                    names.append(name)
+                }
+            }
+        }
+        return names
+    }
+    #endif
 
     private func visibleNaturalKeyCountForWidth(_ width: CGFloat) -> Int {
         guard width > 0 else {
@@ -356,7 +561,8 @@ struct ScoreReaderWidePitchKeyboard: View {
             return nil
         }
 
-        if point.y <= blackKeyTouchHeight {
+        // Below the black keys, by the same margin as at full height.
+        if point.y <= drawnBlackKeyHeight(keyboardHeight: height) + (blackKeyTouchHeight - blackKeyHeight) {
             let blackTouchWidth = max(blackWidth, min(whiteWidth * 0.72, 44))
             for blackKey in blackKeys.reversed() {
                 let centerX = whiteWidth * CGFloat(blackKey.leftNaturalIndex + 1)

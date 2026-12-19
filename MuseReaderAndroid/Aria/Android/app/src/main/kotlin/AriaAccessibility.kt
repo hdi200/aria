@@ -4,11 +4,16 @@ import android.os.Build
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityManager
 import androidx.annotation.Keep
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
@@ -65,6 +70,38 @@ class AriaAccessibility {
             manager.sendAccessibilityEvent(event)
         }
     }
+}
+
+/// `running`: an accessibility service is on, perhaps Voice Access. `talkBack`: one that explores by touch.
+internal data class ScreenReader(val running: Boolean, val talkBack: Boolean)
+
+@Composable
+internal fun rememberScreenReader(): ScreenReader {
+    val context = LocalContext.current
+    val manager = remember(context) { context.getSystemService(AccessibilityManager::class.java) }
+    fun now() = ScreenReader(manager?.isEnabled == true, manager?.isEnabled == true && manager.isTouchExplorationEnabled)
+    var reader by remember(manager) { mutableStateOf(now()) }
+    DisposableEffect(manager) {
+        val running = AccessibilityManager.AccessibilityStateChangeListener { reader = now() }
+        val touch = AccessibilityManager.TouchExplorationStateChangeListener { reader = now() }
+        manager?.addAccessibilityStateChangeListener(running)
+        manager?.addTouchExplorationStateChangeListener(touch)
+        reader = now()
+        onDispose {
+            manager?.removeAccessibilityStateChangeListener(running)
+            manager?.removeTouchExplorationStateChangeListener(touch)
+        }
+    }
+    return reader
+}
+
+/// "Selected" on the Edit tool that is on, like `selected = on`, but as a state: Compose announces
+/// a tab that becomes selected, which cut off the new note's name when a piano key or drum pad
+/// switched Select to Note.
+@Composable
+internal fun Modifier.quietlySelected(on: Boolean): Modifier {
+    val word = stringResource(androidx.compose.ui.R.string.selected)
+    return semantics { if (on) stateDescription = word }
 }
 
 /// The score pages' one TalkBack element (`pageAccessibilitySummary` in ScoreReaderView.swift):

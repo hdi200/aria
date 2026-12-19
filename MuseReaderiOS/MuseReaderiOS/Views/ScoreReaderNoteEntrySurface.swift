@@ -136,6 +136,7 @@ struct ScoreReaderNoteEntrySurface: View {
             "Hide more note options", "Sharp", "Flat", "Natural", "Build chord", "Single note entry", "Tie",
             "Rest entry", "Note entry", "Tuplet", "Delete selection"].map { AriaStrings.text($0) }
             + [AriaStrings.text("V{0}", "{0}"), AriaStrings.text("Voice {0}", "{0}"), AriaStrings.text("Voice")]]
+        lines.append(["P"] + kotlinPianoWords)
         lines += ScoreNoteDuration.toolbarDurations.map { ["D", "\($0.rawValue)", $0.bravuraTextGlyph, $0.noteEntryTitle] }
         lines += ScoreReaderTupletPreset.allCases.map { ["T", "\($0.count)", $0.title] }
         lines += portraitKeyboardToolbar.moreNotesItems.map { item in
@@ -143,6 +144,12 @@ struct ScoreReaderNoteEntrySurface: View {
                 + item.menu.flatMap { [$0.key, $0.title] }
         }
         return lines.map { $0.joined(separator: "\t") }.joined(separator: "\n")
+    }
+
+    /// What the Kotlin piano says to screen readers, in the order AriaPiano.kt reads them.
+    private var kotlinPianoWords: [String] {
+        [AriaStrings.text("Piano octave up"), AriaStrings.text("Piano octave down"), AriaStrings.text("{0} to {1}", "{0}", "{1}"),
+         AriaStrings.text("{0} sharp {1}", "{0}", "{1}"), AriaStrings.text("{0} flat {1}", "{0}", "{1}")]
     }
 
     private func kotlinPanelEvent(_ event: [String]) {
@@ -223,7 +230,8 @@ struct ScoreReaderNoteEntrySurface: View {
             activePitchClass.map(String.init) ?? "", activeMIDIPitch.map(String.init) ?? "",
             activeChordMIDIPitches.map(String.init).joined(separator: ",")]
         let composer = view.composer(state: state.joined(separator: "\t"), labels: {
-            [AriaStrings.text("Half step"), AriaStrings.text("Octave")].joined(separator: "\t")
+            (["Half step", "Octave", "Half Step Up", "Half Step Down", "Octave Up", "Octave Down"].map { AriaStrings.text($0) }
+                + kotlinPianoWords).joined(separator: "\t")
         }, event: kotlinPanelEvent)
         return ComposeView { composer }
     }
@@ -502,6 +510,8 @@ struct ScoreReaderNoteEntrySurface: View {
         HStack(alignment: .bottom, spacing: 0) {
             ScoreReaderPitchNudgePair(
                 title: AriaStrings.text("Half step"),
+                upLabel: AriaStrings.text("Half Step Up"),
+                downLabel: AriaStrings.text("Half Step Down"),
                 isEnabled: pitchEditEnabled && !isBusy,
                 upAction: { semitoneShiftAction(1) },
                 downAction: { semitoneShiftAction(-1) }
@@ -525,6 +535,8 @@ struct ScoreReaderNoteEntrySurface: View {
 
             ScoreReaderPitchNudgePair(
                 title: AriaStrings.text("Octave"),
+                upLabel: AriaStrings.text("Octave Up"),
+                downLabel: AriaStrings.text("Octave Down"),
                 isEnabled: pitchEditEnabled && !isBusy,
                 upAction: { octaveShiftAction(1) },
                 downAction: { octaveShiftAction(-1) }

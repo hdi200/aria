@@ -105,7 +105,7 @@ class AriaNotePanel(labels: String, state: String, private val send: (String) ->
         Tool(f[1], f[2], f[3], f[4].toFloat(), f[5].toFloat(), f.drop(6).chunked(2).filter { it.size == 2 }.map { it[0] to it[1] })
     }
     private var state by mutableStateOf(PanelState(state))
-    private val piano = AriaPiano(this.state.piano, 7, 8, 42, 7f) { send("key\t$it") }
+    private val piano = AriaPiano(this.state.piano, 7, 8, 42, 7f, lines.first { it[0] == "P" }.drop(1)) { send("key\t$it") }
 
     fun update(line: String) { state = PanelState(line); piano.state = state.piano }
 
@@ -313,7 +313,7 @@ class AriaModeBar(labels: String, state: String, private val send: (String) -> S
         val color = if (on) accent else ink82
         Column(Modifier.weight(1f).height(62.dp).alpha(if (enabled) 1f else 0.42f).clip(cell)
             .then(if (on) Modifier.background(Color(0.88f, 0.94f, 1f)).border(0.75.dp, blue.copy(alpha = 0.28f), cell) else Modifier)
-            .clickable(enabled, role = Role.Tab, onClick = tap).semantics { this.selected = on },
+            .clickable(enabled, role = Role.Tab, onClick = tap).quietlySelected(on),
             Arrangement.spacedBy(3.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
             Box(Modifier.size(24.dp), Alignment.Center) {
                 if (icon != null) Icon(icon, 18, color)
