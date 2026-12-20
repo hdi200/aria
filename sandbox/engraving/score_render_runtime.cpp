@@ -5460,7 +5460,11 @@ void appendMeasureIfInputCursorReachedEnd(mu::engraving::Score* score)
         return;
     }
 
-    score->appendMeasures(1);
+    // Score::appendMeasures() would clear the selection. The apps show and play the note an edit
+    // leaves selected, so the note that fills the last bar has to stay selected (BUG-076).
+    mu::engraving::Score::InsertMeasureOptions options;
+    options.needDeselectAll = false;
+    score->insertMeasure(mu::engraving::ElementType::MEASURE, nullptr, options);
     inputState.moveToNextInputPos();
 }
 

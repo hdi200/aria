@@ -2985,8 +2985,9 @@
         }
 
         if (chord) {
-            score->nextInputPos(chord, false);
-            appendMeasureIfInputCursorReachedEnd(score);
+            // Not Score::nextInputPos(): it makes the last bar look like the end of the score, so
+            // chords entered there skipped beats and added extra bars.
+            continueNoteInputAfterChord(score, chord);
         }
 
         output = makeEditState(score);
