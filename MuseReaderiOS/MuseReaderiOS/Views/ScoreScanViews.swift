@@ -523,6 +523,30 @@ struct ScoreScanProgressSheet: View {
     #endif
 
     var body: some View {
+        sizedPanel
+            .frame(maxWidth: .infinity, alignment: .top)
+            .background(LibraryPalette.background.ignoresSafeArea())
+            .presentationDragIndicator(.hidden)
+            .modifier(ScoreScanSheetSizing())
+            .interactiveDismissDisabled(true)
+    }
+
+    @ViewBuilder
+    private var sizedPanel: some View {
+        #if os(Android)
+        // The sheet is sized to the panel's natural height, like the metronome/parts panels and the
+        // beta notice. The scroll view keeps that height independent of the sheet: without it, a
+        // sheet a few dp short squeezes the Cancel button, the panel measures shorter, and the sheet
+        // jumps up and down (BUG-075).
+        ScrollView(.vertical, showsIndicators: false) {
+            panel.popoverPanelScrollContent()
+        }
+        #else
+        panel
+        #endif
+    }
+
+    private var panel: some View {
         VStack(alignment: .leading, spacing: 0) {
             header
                 .padding(.bottom, 18)
@@ -548,14 +572,6 @@ struct ScoreScanProgressSheet: View {
         .padding(.horizontal, 24)
         .padding(.top, 24)
         .padding(.bottom, 20)
-        // Android: size the sheet to this content's natural height, like the metronome/parts
-        // panels and the beta notice. Measuring the whole sheet makes it jitter up and down.
-        .popoverPanelScrollContent()
-        .frame(maxWidth: .infinity, alignment: .top)
-        .background(LibraryPalette.background.ignoresSafeArea())
-        .presentationDragIndicator(.hidden)
-        .modifier(ScoreScanSheetSizing())
-        .interactiveDismissDisabled(true)
     }
 
     private var isFailed: Bool {
