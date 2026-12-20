@@ -86,6 +86,16 @@ final class ScoreAnnotationOverlayView: UIView {
         isOpaque = false
         isUserInteractionEnabled = false
         contentMode = .redraw
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: ScoreAnnotationOverlayView, _) in
+            view.applyPaper()
+        }
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(applyPaper), name: AriaScorePaper.didChangeNotification, object: nil)
+    }
+
+    /// Black ink is drawn light on black paper (Settings > Score Paper).
+    @objc private func applyPaper() {
+        setNeedsDisplay()
     }
 
     @available(*, unavailable)
@@ -230,6 +240,7 @@ final class ScoreAnnotationOverlayView: UIView {
             )
         }
         let lineWidth = max(CGFloat(width) * bounds.width, 0.5)
+        let color = color.drawn(on: AriaScorePaper.style(for: traitCollection))
         let uiColor = UIColor(
             red: CGFloat(color.red),
             green: CGFloat(color.green),

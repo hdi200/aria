@@ -18,6 +18,8 @@ struct AndroidScoreAnnotationLayer: View {
     let previewPoints: [CGPoint]
     /// How far the selected strokes are being moved (normalized).
     let selectionTranslation: CGPoint
+    /// The paper under the ink: black ink is drawn light on black paper.
+    let paper: ScorePaperStyle
 
     /// iOS composites highlighters at this alpha in one layer, so overlaps don't darken.
     static let highlighterAlpha = 0.30
@@ -96,6 +98,7 @@ struct AndroidScoreAnnotationLayer: View {
     private func strokeView(points: [CGPoint], color: ScoreAnnotationRGBA, alpha: Double, width: Double,
                             translation: CGPoint) -> some View {
         let lineWidth = max(width * pageSize.width, 0.5)
+        let color = color.drawn(on: paper)
         let swiftUIColor = Color(red: color.red, green: color.green, blue: color.blue).opacity(alpha)
         return path(for: points, translation: translation)
             .stroke(swiftUIColor, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))

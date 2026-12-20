@@ -6,8 +6,8 @@ import UIKit
 /// Experimental dark mode: Light (the default), Dark, or Auto (follows the system).
 ///
 /// Dark mode is display-only. Score files, PDF, image and video exports are never
-/// darkened: the page is drawn normally by the engine and inverted only on screen
-/// (`ScorePageContentView` on iOS, `AndroidZoomableImageView` on Android).
+/// darkened. The paper scores are shown on is a setting of its own (`AriaScorePaper`),
+/// which by default matches this one: black paper in dark mode.
 enum AriaAppearancePreference: String, CaseIterable, Identifiable {
     case light
     case dark
@@ -156,11 +156,14 @@ enum AriaColor {
     static var readerBackground: Color {
         dynamic(light: Color(red: 0.965, green: 0.965, blue: 0.955), dark: Color(red: 0.12, green: 0.12, blue: 0.13))
     }
-    /// The page paper: white, or black when dark mode inverts the page.
-    static var paper: Color { dynamic(light: .white, dark: .black) }
+    /// The page paper, from Settings > Score Paper.
+    static var paper: Color {
+        dynamic(light: AriaScorePaper.style(darkInterface: false).color,
+                dark: AriaScorePaper.style(darkInterface: true).color)
+    }
 }
 
-/// Hue-preserving page inversion for dark mode: paper turns black, notes and staff lines
+/// Hue-preserving page inversion for black paper: paper turns black, notes and staff lines
 /// turn white, and colored marks keep their hue (blue stays blue) with their lightness
 /// flipped. Display only; never used for exports.
 enum ScorePageDarkening {

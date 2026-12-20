@@ -1322,19 +1322,17 @@ final class ScorePageContentView: UIView {
     private let imageView = UIImageView()
     private let pdfView = ScorePagePDFTileView()
     private var currentImageData: Data?
-    /// Whether the shown page image was darkened (experimental dark mode, display only).
-    private var imageIsDarkened = false
-
-    private var darkensPage: Bool {
-        traitCollection.userInterfaceStyle == .dark
-    }
+    /// The paper the shown page image was drawn on (Settings > Score Paper, display only).
+    private var imagePaper = ScorePaperStyle.white
 
     override init(frame: CGRect) {
         super.init(frame: frame)
         backgroundColor = .clear
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: ScorePageContentView, _) in
-            view.applyAppearance()
+            view.applyPaper()
         }
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(applyPaper), name: AriaScorePaper.didChangeNotification, object: nil)
 
         imageView.contentMode = .scaleAspectFit
         imageView.backgroundColor = .clear
@@ -1356,13 +1354,12 @@ final class ScorePageContentView: UIView {
     }
 
     func configure(imageData: Data?, pdfData: Data?, contentSize: CGSize, usesRasterDisplay: Bool) {
-        if currentImageData != imageData {
+        let paper = AriaScorePaper.style(for: traitCollection)
+        if currentImageData != imageData || imagePaper != paper {
             currentImageData = imageData
-            updatePageImage()
-        } else if imageIsDarkened != darkensPage {
-            updatePageImage()
+            updatePageImage(on: paper)
         }
-        pdfView.setDarkened(darkensPage)
+        pdfView.setPaper(paper)
         let validContentSize = CGSize(
             width: max(contentSize.width, 1),
             height: max(contentSize.height, 1)
@@ -1393,18 +1390,18 @@ final class ScorePageContentView: UIView {
         }
     }
 
-    private func updatePageImage() {
-        let darkened = darkensPage
+    private func updatePageImage(on paper: ScorePaperStyle) {
         let image = currentImageData.flatMap(UIImage.init(data:))
-        imageView.image = darkened ? image.map(ScorePageDarkening.darkened) : image
-        imageIsDarkened = darkened
+        imageView.image = image.map { ScorePageTinting.image($0, on: paper) }
+        imagePaper = paper
     }
 
-    private func applyAppearance() {
-        if imageIsDarkened != darkensPage {
-            updatePageImage()
+    @objc private func applyPaper() {
+        let paper = AriaScorePaper.style(for: traitCollection)
+        if imagePaper != paper {
+            updatePageImage(on: paper)
         }
-        pdfView.setDarkened(darkensPage)
+        pdfView.setPaper(paper)
     }
 }
 
@@ -1418,21 +1415,21 @@ nonisolated private final class TiledPDFPageSource: @unchecked Sendable {
         let document: CGPDFDocument
         let page: CGPDFPage
         let contentSize: CGSize
-        let isDarkened: Bool
+        let paper: ScorePaperStyle
     }
 
     private let lock = NSLock()
     private var document: CGPDFDocument?
     private var page: CGPDFPage?
     private var contentSize = CGSize(width: 1, height: 1)
-    private var isDarkened = false
+    private var paper = ScorePaperStyle.white
 
     /// Returns true when the value changed.
-    func setDarkened(_ darkened: Bool) -> Bool {
+    func setPaper(_ newPaper: ScorePaperStyle) -> Bool {
         lock.lock()
         defer { lock.unlock() }
-        guard isDarkened != darkened else { return false }
-        isDarkened = darkened
+        guard paper != newPaper else { return false }
+        paper = newPaper
         return true
     }
 
@@ -1461,7 +1458,7 @@ nonisolated private final class TiledPDFPageSource: @unchecked Sendable {
         guard let document, let page else {
             return nil
         }
-        return Snapshot(document: document, page: page, contentSize: contentSize, isDarkened: isDarkened)
+        return Snapshot(document: document, page: page, contentSize: contentSize, paper: paper)
     }
 }
 
@@ -1513,10 +1510,10 @@ final class ScorePagePDFTileView: UIView {
         layer.setNeedsDisplay()
     }
 
-    /// Experimental dark mode: tiles draw the page inverted (display only).
-    func setDarkened(_ darkened: Bool) {
-        guard pdfSource.setDarkened(darkened) else { return }
-        backgroundColor = darkened ? .black : .white
+    /// Tiles draw the page tinted, or inverted for black paper (display only).
+    func setPaper(_ paper: ScorePaperStyle) {
+        guard pdfSource.setPaper(paper) else { return }
+        backgroundColor = paper.uiColor
         setNeedsDisplay()
     }
 
@@ -1587,13 +1584,14 @@ final class ScorePagePDFTileView: UIView {
             context.drawPDFPage(pdfPage)
             context.restoreGState()
         }
-        if snapshot.isDarkened {
+        if snapshot.paper.isDark {
             // Draw the tile offscreen, then darken it as one image: the hue pass then sees
             // each finished pixel, so colored marks keep their hue.
             ScorePageDarkening.darkenedTile(rect: rect, scale: abs(context.ctm.a), draw: drawPage)
                 .draw(in: rect)
         } else {
             drawPage(context)
+            ScorePageTinting.tintDrawnContent(in: context, rect: rect, paper: snapshot.paper)
         }
         context.restoreGState()
         withExtendedLifetime(snapshot.document) {}
@@ -1629,9 +1627,9 @@ final class ScoreOverlayPDFView: UIView {
         fatalError("init(coder:) has not been implemented")
     }
 
-    /// Experimental dark mode: the overlay is drawn lightened (display only).
-    func setDarkened(_ darkened: Bool) {
-        guard pdfSource.setDarkened(darkened) else { return }
+    /// On black paper the overlay is drawn lightened (display only).
+    func setPaper(_ paper: ScorePaperStyle) {
+        guard pdfSource.setPaper(paper) else { return }
         setNeedsDisplay()
     }
 
@@ -1693,7 +1691,7 @@ final class ScoreOverlayPDFView: UIView {
         }
         context.saveGState()
         context.clear(rect)
-        if snapshot.isDarkened {
+        if snapshot.paper.isDark {
             ScorePageDarkening.lightenedOverlayTile(rect: rect, scale: abs(context.ctm.a), draw: drawOverlay)
                 .draw(in: rect)
         } else {
@@ -1707,8 +1705,12 @@ final class ScoreOverlayPDFView: UIView {
 final class ScorePageZoomContainerView: UIView {
     override init(frame: CGRect) {
         super.init(frame: frame)
-        // The page's paper: black when experimental dark mode inverts the page.
-        backgroundColor = UIColor { $0.userInterfaceStyle == .dark ? .black : .white }
+        applyPaper()
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: ScorePageZoomContainerView, _) in
+            view.applyPaper()
+        }
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(applyPaper), name: AriaScorePaper.didChangeNotification, object: nil)
         layer.cornerRadius = 4
         layer.shadowColor = UIColor.black.cgColor
         layer.shadowOpacity = 0.15
@@ -1727,6 +1729,10 @@ final class ScorePageZoomContainerView: UIView {
         } else {
             layer.shadowPath = nil
         }
+    }
+
+    @objc private func applyPaper() {
+        backgroundColor = AriaScorePaper.style(for: traitCollection).uiColor
     }
 
     func setShowsPageBoundary(_ showsPageBoundary: Bool) {
@@ -1918,7 +1924,7 @@ final class ScorePageOverlayView: UIView {
             }
 
             selectionImageView.image = overlayImage(selection?.overlayImageData.flatMap(UIImage.init(data:)))
-            selectionPDFView.setDarkened(overlaysAreLightened)
+            selectionPDFView.setPaper(paper)
             _ = selectionPDFView.configure(pdfData: selection?.overlayPDFData)
             applyOverlayState()
         }
@@ -2048,8 +2054,10 @@ final class ScorePageOverlayView: UIView {
 
         isUserInteractionEnabled = true
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: ScorePageOverlayView, _) in
-            view.applyAppearance()
+            view.applyPaper()
         }
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(applyPaper), name: AriaScorePaper.didChangeNotification, object: nil)
 
         playbackContainer.isHidden = true
         // A flat tint with square corners: a border covered fret numbers and notes at the
@@ -2889,20 +2897,20 @@ final class ScorePageOverlayView: UIView {
         }
     }
 
-    /// Experimental dark mode: the selection and note preview are lightened so their blue
-    /// reads on the inverted (black) page. Display only.
-    private var overlaysAreLightened: Bool {
-        traitCollection.userInterfaceStyle == .dark
+    private var paper: ScorePaperStyle {
+        AriaScorePaper.style(for: traitCollection)
     }
 
+    /// On black paper the selection and note preview are lightened so their blue reads on
+    /// the inverted page. Display only.
     private func overlayImage(_ image: UIImage?) -> UIImage? {
-        guard overlaysAreLightened, let image else { return image }
+        guard paper.isDark, let image else { return image }
         return ScorePageDarkening.lightenedOverlay(image)
     }
 
-    private func applyAppearance() {
+    @objc private func applyPaper() {
         selectionImageView.image = overlayImage(selection?.overlayImageData.flatMap(UIImage.init(data:)))
-        selectionPDFView.setDarkened(overlaysAreLightened)
+        selectionPDFView.setPaper(paper)
         updateNoteEntryPreviewImage()
     }
 

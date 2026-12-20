@@ -302,20 +302,20 @@ struct ZoomableImageView: View {
 
     @ViewBuilder
     private func pageContent(size: CGSize) -> some View {
-        // Experimental dark mode inverts the page on screen only (hue kept, so blue stays
-        // blue); the bitmap, saved files and exports are unchanged.
+        // Settings > Score Paper tints the page on screen only, or inverts it for black paper
+        // (hue kept, so blue stays blue); the bitmap, saved files and exports are unchanged.
         #if os(Android)
-        let darkensPage = AriaAppearance.isDark
+        let paper = AriaScorePaper.currentStyle
         #else
-        let darkensPage = false
+        let paper = ScorePaperStyle.white
         #endif
         ZStack(alignment: .topLeading) {
-            darkensPage ? Color.black : Color.white
+            paper.color
             if let pageImage = pageImage ?? (isRasterVisible ? carriedPicture.picture(for: pdfData ?? imageData) : nil) {
                 Image(uiImage: pageImage)
                     .resizable()
                     .frame(width: size.width, height: size.height)
-                    .darkModePageInversion(darkensPage)
+                    .shown(on: paper)
                     #if ARIA_PHONE_AUDIT
                     .background(AndroidPhoneAuditVisualProbe(image: pageImage, kind: "note"))
                     #endif
@@ -346,7 +346,8 @@ struct ZoomableImageView: View {
                 previewColor: annotationColor.rgba,
                 previewWidth: annotationTool.lineWidth(forPaletteWidth: annotationWidth),
                 previewPoints: annotationPreviewPoints,
-                selectionTranslation: annotationSelectionTranslation
+                selectionTranslation: annotationSelectionTranslation,
+                paper: paper
             )
         }
         // The page's outline shadow only: a `.shadow` here composed and blurred the whole
@@ -1130,13 +1131,16 @@ struct AndroidPageRect<Content: View>: View {
 }
 
 private extension View {
-    /// Hue-preserving inversion for dark mode: invert, then turn the hue back by 180°.
+    /// The white page on `paper`. Black paper: invert, then turn the hue back by 180°.
+    /// Light paper: multiply by its color, so black notes stay black.
     @ViewBuilder
-    func darkModePageInversion(_ enabled: Bool) -> some View {
-        if enabled {
+    func shown(on paper: ScorePaperStyle) -> some View {
+        if paper.isDark {
             colorInvert().hueRotation(.degrees(180))
-        } else {
+        } else if paper.isPlainWhite {
             self
+        } else {
+            colorMultiply(paper.color)
         }
     }
 }

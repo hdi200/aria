@@ -11,6 +11,7 @@ Views/ScoreReaderPitchKeyboard.swift
 
 App/AppResources.swift
 App/AriaAppearance.swift
+App/AriaScorePaper.swift
 App/AriaAccessibilityAnnouncer.swift
 App/AppUpdateChecker.swift
 App/AriaStrings.swift

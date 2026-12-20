@@ -2401,6 +2401,8 @@ struct PhoneSettingsContent: View {
 
             LibraryAppearanceSetting()
 
+            LibraryScorePaperSetting()
+
             if accessStatus.showsMonetizationUI {
                 LibraryAccessSettingsCard(
                     status: accessStatus,
@@ -2962,6 +2964,9 @@ struct LibrarySettingsContent: View {
                 .frame(maxWidth: 420)
 
             LibraryAppearanceSetting()
+                .frame(maxWidth: 420)
+
+            LibraryScorePaperSetting()
                 .frame(maxWidth: 420)
 
             if accessStatus.showsMonetizationUI {
