@@ -6,6 +6,7 @@
 #include <ctime>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <iostream>
 #include <iterator>
 #include <map>
@@ -1710,6 +1711,106 @@ void testRestEntryAdvances(const std::filesystem::path& root)
     const size_t quarters = countOccurrences(xml, "<durationType>quarter</durationType>");
     expect(quarters == 4, "Three rest presses left " + std::to_string(quarters)
            + " quarter rests in the bar (4 when each press advances)");
+}
+
+// The apps play the note an edit leaves selected, so the note that fills the last bar must stay
+// selected when the next bar is added for the cursor. Adding that bar used to clear the
+// selection, and the note went in silently (BUG-076).
+void testNoteThatFillsTheLastBarStaysSelected(const std::filesystem::path& root)
+{
+    using Session = msr::render::ScoreRenderSession;
+    using State = msr::render::ScoreEditState;
+    struct Entry {
+        std::string name;
+        std::function<bool(Session&, int, State&, std::string&)> enter;
+        size_t notesPerEntry = 1;
+    };
+    // Entry starts in bar 2, with quarter notes.
+    const auto isAtBeat = [](const State& state, const int index) {
+        return state.selection.screenReaderText.find("Measure: " + std::to_string(2 + index / 4)
+                                                     + "; Beat: " + std::to_string(1 + index % 4)) != std::string::npos;
+    };
+    const std::vector<Entry> entries {
+        { "exact piano key", [](Session& session, const int pitch, State& state, std::string& error) {
+            return session.insertMIDIPitchAtCursor(pitch, false, false, state, error);
+        } },
+        { "note name", [](Session& session, const int pitch, State& state, std::string& error) {
+            return session.insertPitchAtCursor(pitch % 12, false, false, state, error);
+        } },
+        { "single MIDI note", [](Session& session, const int pitch, State& state, std::string& error) {
+            return session.insertMIDIChordAtCursor({ pitch }, false, state, error);
+        } },
+        { "MIDI chord", [](Session& session, const int pitch, State& state, std::string& error) {
+            return session.insertMIDIChordAtCursor({ pitch - 4, pitch }, false, state, error);
+        }, 2 },
+    };
+
+    for (const Entry& entry : entries) {
+        // One bar of notes, then one empty bar, which is the last.
+        auto session = openSession(root, "last-bar", scoreXml(0, { { 60, 14 } }, 1));
+        const auto rests = restsByX(scanScore(*session, { 60 }, 1));
+        State state = enableQuarterNoteEntry(*session, rests.front());
+        std::string error;
+        // Fills the last bar, then the bar added after it, and starts one more.
+        const std::vector<int> pitches { 72, 74, 76, 77, 79, 77, 76, 74, 72 };
+        for (size_t index = 0; index < pitches.size(); ++index) {
+            const std::string context = entry.name + ", note " + std::to_string(index + 1);
+            expect(entry.enter(*session, pitches[index], state, error), context + " failed: " + error);
+            expect(state.selection.isNote, context + " was not left selected");
+            expect(state.selection.midiPitch % 12 == pitches[index] % 12,
+                   context + " left MIDI " + std::to_string(state.selection.midiPitch) + " selected");
+            expect(isAtBeat(state, static_cast<int>(index)), context + " is at: " + state.selection.screenReaderText);
+        }
+        const std::string xml = saveSnapshot(*session, root, "last-bar-" + std::to_string(&entry - entries.data()));
+        expect(countOccurrences(xml, "<Note>") == 1 + pitches.size() * entry.notesPerEntry,
+               entry.name + ": wrong number of notes");
+        expect(countOccurrences(xml, "<Measure>") == 4,
+               entry.name + ": expected 4 bars, got " + std::to_string(countOccurrences(xml, "<Measure>")));
+    }
+
+    // Undoing the note that filled the bar takes the added bar away too, and entry carries on there.
+    auto session = openSession(root, "last-bar-undo", scoreXml(0, { { 60, 14 } }, 1));
+    State state = enableQuarterNoteEntry(*session, restsByX(scanScore(*session, { 60 }, 1)).front());
+    std::string error;
+    for (const int pitch : { 72, 74, 76, 77 }) {
+        expect(session->insertMIDIPitchAtCursor(pitch, false, false, state, error), "Entry before undo failed: " + error);
+    }
+    expect(session->undo(state, error), "Undo failed: " + error);
+    std::string xml = saveSnapshot(*session, root, "last-bar-undone");
+    expect(countOccurrences(xml, "<Measure>") == 2 && countOccurrences(xml, "<Note>") == 4,
+           "Undo should take back the fourth note and the bar added after it");
+    expect(session->redo(state, error), "Redo failed: " + error);
+    xml = saveSnapshot(*session, root, "last-bar-redone");
+    expect(countOccurrences(xml, "<Measure>") == 3 && countOccurrences(xml, "<Note>") == 5,
+           "Redo should bring the fourth note and its bar back");
+
+    // A rest that fills the last bar also stays selected, as in earlier bars, and is still a rest.
+    auto restSession = openSession(root, "last-bar-rest", scoreXml(0, { { 60, 14 } }, 1));
+    state = enableQuarterNoteEntry(*restSession, restsByX(scanScore(*restSession, { 60 }, 1)).front());
+    for (int press = 0; press < 5; ++press) {
+        expect(restSession->enterRestAtCursor(state, error), "Entering a rest failed: " + error);
+        expect(state.selection.isRest && isAtBeat(state, press),
+               "Rest " + std::to_string(press + 1) + " was not left selected: " + state.selection.screenReaderText);
+    }
+
+    // Drums: the selection also tells the apps which kit to play the tapped drum with.
+    auto drumSession = openSession(root, "last-bar-drums", scoreXml(0, { { 60, 14 } }, 1));
+    const auto parts = drumSession->partInfoList();
+    expect(drumSession->replacePartInstrument(parts.front().partId, "drumset", state, error), "Drum set failed: " + error);
+    expect(drumSession->selectAdjacentElement(true, state, error), "Selecting in the drum part failed: " + error);
+    for (int step = 0; step < 8 && !(state.selection.isRest && state.selection.tick == 1920); ++step) {
+        expect(drumSession->selectAdjacentElement(true, state, error), "Reaching the last drum bar failed: " + error);
+    }
+    expect(drumSession->setNoteInputEnabled(true, state, error), "Drum note input failed: " + error);
+    expect(drumSession->applyDuration(4, state, error), "Drum duration failed: " + error);
+    for (int hit = 0; hit < 5; ++hit) {
+        const std::string context = "Drum hit " + std::to_string(hit + 1);
+        // Hi-hat and kick: two voices on one beat.
+        expect(drumSession->insertDrumNotesAtCursor({ 42, 36 }, false, state, error), context + " failed: " + error);
+        expect(state.selection.isNote && isAtBeat(state, hit),
+               context + " was not left selected: " + state.selection.screenReaderText);
+        expect(state.selection.playbackBank == 128, context + " lost its drum kit sound");
+    }
 }
 
 // Half-step and octave buttons change the note only; note input stays where it was.
@@ -4003,6 +4104,8 @@ int main()
     passed &= runTest("tempo text preserves native playback and undo", [&] { testTempoTextKeepsNativePlaybackAndUndo(testDirectory.path); });
     passed &= runTest("transpose to key stays inside the selection", [&] { testTransposeToKeyStaysInsideTheSelection(testDirectory.path); });
     passed &= runTest("rest entry advances the input position", [&] { testRestEntryAdvances(testDirectory.path); });
+    passed &= runTest("the note that fills the last bar stays selected",
+                      [&] { testNoteThatFillsTheLastBarStaysSelected(testDirectory.path); });
     passed &= runTest("pitch nudges keep the input position", [&] { testPitchNudgesKeepTheInputPosition(testDirectory.path); });
     passed &= runTest("transposing part of a bar keeps the rest of the bar",
                       [&] { testTransposingPartOfABarKeepsTheRestOfTheBar(testDirectory.path); });

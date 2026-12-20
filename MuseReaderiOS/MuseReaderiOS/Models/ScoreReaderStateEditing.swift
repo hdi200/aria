@@ -675,6 +675,9 @@ extension ScoreReaderState {
                         self?.pendingAccidentalKind = nil
                         self?.pendingPreferFlats = false
                         self?.applyEditingState(newState)
+                        // This tap left note entry by selecting something, so it sounds like any
+                        // other selecting tap.
+                        self?.auditionTappedSelection(in: newState)
                     }
                 } else {
                     self?.hasContinuousNoteInputCursor = false

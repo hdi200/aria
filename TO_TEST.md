@@ -9,6 +9,19 @@ status is still "Needs device QA" or "Confirmed", and the Share to Aria flow, wh
 device.
 
 
+## Every entered and tapped note sounds (December 20, iOS and Android; BUG-076)
+
+Each note should sound once, never twice.
+
+- [ ] **Last bar.** New score with one 4/4 bar. With the piano, enter eight quarter notes: all eight sound, including the
+  4th and 8th, and one empty bar is added each time the last one fills up.
+- [ ] **Last bar, other ways.** The same by tapping the staff in Note Entry, with a chord (Chord on), with a MIDI keyboard
+  if there is one, and on a drum staff with the drum pad (the last hit sounds like a drum, not a piano).
+- [ ] **First tap after entry.** Enter a few notes on the piano, then tap an earlier note on the page: it sounds on the first
+  tap, and Select turns on as before. Tap another note: it sounds too.
+- [ ] **As before.** Rests are silent, also in the last bar. Undo after the note that filled the bar removes the note and the
+  added bar. While the score plays, tapping a note stays silent.
+
 ## Scan progress sheet (December 20, Android; BUG-075)
 
 Passed on a rented Xiaomi 14 (debug build, December 20): a 3-page scan, large text, and a failed scan.
