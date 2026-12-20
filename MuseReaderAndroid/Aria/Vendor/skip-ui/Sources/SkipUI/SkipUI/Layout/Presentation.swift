@@ -1364,11 +1364,18 @@ final class PresentationModifier: SideEffectModifier {
         self.presentation = presentation
         self.action = { context in
             // Clear environment state that should not transfer to presentations
+            // ARIA PATCH: a presentation gets its own expansion, with no parent. Otherwise a sheet's full-width
+            // content tells the button that opened it to stretch: Parts and Share moved across the reader's
+            // top bar once their menus had been opened. See AriaFlexibleExpansion.kt
+            let expansion = remember { AriaFlexibleExpansion(contentWidthMax: mutableStateOf<Float?>(nil), contentHeightMax: mutableStateOf<Float?>(nil)) }
             // SKIP INSERT: val providedNavigator = LocalNavigator provides if (providesNavigation) LocalNavigator.current else null
             CompositionLocalProvider(providedNavigator) {
                 EnvironmentValues.shared.setValues {
                     $0.set_animation(nil)
                     $0.set_searchableState(nil)
+                    $0.set_ariaFlexibleExpansion(expansion)
+                    $0.set_flexibleWidth(expansion.flexibleWidth)
+                    $0.set_flexibleHeight(expansion.flexibleHeight)
                     return ComposeResult.ok
                 } in: {
                     presentation(context.content())
