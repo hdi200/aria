@@ -9,6 +9,23 @@ status is still "Needs device QA" or "Confirmed", and the Share to Aria flow, wh
 device.
 
 
+## Scan progress sheet (December 20, Android; BUG-075)
+
+Passed on a rented Xiaomi 14 (debug build, December 20): a 3-page scan, large text, and a failed scan.
+
+- [ ] **Release build, any phone:** scan a PDF of several pages. The sheet stays still from start to end.
+- [ ] **German:** the same, and Cancel can be reached.
+- [ ] **iPhone and iPad:** one scan; the sheet looks as before.
+
+## Voice button in Select on tablets (December 20, iOS and Android; IOS-077)
+
+Passed on the Android emulator at tablet sizes (December 20) with a hi-hat note, upright and sideways.
+
+- [ ] **iPad:** in Edit, with Select on, tap a note. The voice button beside Undo shows the note's voice.
+  Pick Voice 2: the note moves to voice 2 and stays selected. Undo puts it back.
+- [ ] **Drums:** the same with a hi-hat or bass drum note.
+- [ ] **Layout:** nothing overlaps in portrait or landscape, or at a small tablet's width. Repeats, Text and the other tools don't show the button.
+
 ## Video export Share on iPad (December 18, iOS; BUG-065)
 
 Export a video, wait for Video ready, then tap Share.
@@ -35,6 +52,25 @@ Settings → Staff size 1.75 mm or more.
   MuseScore prints). Open the saved file in desktop MuseScore 4.7.8: same page size and staff size as set in Aria.
 - [ ] **Pencil annotations** on a taller page stay where drawn after closing and reopening the score.
 - [ ] **Normal scores** look exactly as before.
+
+
+## Score Paper (December 20, iOS and Android; IOS-076)
+
+Settings → Score Paper, under Appearance. Changes how score pages look on screen only.
+
+- [ ] **Default.** On an existing install it says Match Appearance, and scores look as before in Light and in Dark.
+- [ ] **Colors.** Choose Cream, Sepia and Gray in turn and open a score: the paper has that color to the page edges and
+  around the page in view mode, notes stay black. Zoom in: no white tiles or flashes (iPad).
+- [ ] **Apart from dark mode.** Appearance Dark with Cream: dark menus, cream pages, black notes. Appearance Light with
+  Black: light menus, black pages, white notes.
+- [ ] **Editing.** On Cream and on Black: tap a note, select a range, enter notes, play. Selection, note preview and
+  playback bar are readable (on Android the selection stays the darker blue on Black).
+- [ ] **Custom.** Two sliders appear under the row; the circle follows them. At full Strength, notes are easy to read in
+  every color. Close and reopen Aria: the color is kept.
+- [ ] **Annotations.** Draw with the black pen on Black paper: the ink shows light. Switch to White: it is black again.
+- [ ] **Files unchanged.** With Sepia, export PDF, PNG and a video, and save the score: all black on white, also in
+  desktop MuseScore.
+- [ ] **Layout.** The row and sliders fit on a small phone, in German, and with large text.
 
 
 ## Experimental dark mode (December 18, iOS and Android)
