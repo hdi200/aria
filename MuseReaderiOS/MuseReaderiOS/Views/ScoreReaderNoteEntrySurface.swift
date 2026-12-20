@@ -1230,9 +1230,15 @@ struct ScoreReaderNoteEntrySurface: View {
         .frame(width: 70, alignment: .trailing)
     }
 
+    /// Note Entry picks the voice to enter in; Select moves the selected note to another voice.
+    /// AriaTabletPanel.kt has the same rule.
+    private var showsVoiceSelector: Bool {
+        selectedToolCategory == .notes || selectedToolCategory == .select
+    }
+
     private var voiceSelector: some View {
         Group {
-            if selectedToolCategory == .notes {
+            if showsVoiceSelector {
                 ScoreReaderVoiceSelector(
                     currentVoice: editingState.currentVoice,
                     isEnabled: !isBusy,
@@ -1243,11 +1249,11 @@ struct ScoreReaderNoteEntrySurface: View {
     }
 
     private var toolbarFallbackControlsWidth: CGFloat {
-        selectedToolCategory == .notes ? 520 : 440
+        showsVoiceSelector ? 520 : 440
     }
 
     private var topMenuSideSlotWidth: CGFloat {
-        selectedToolCategory == .notes ? 152 : 126
+        showsVoiceSelector ? 152 : 126
     }
 
     private var isCompactPhoneLayout: Bool {

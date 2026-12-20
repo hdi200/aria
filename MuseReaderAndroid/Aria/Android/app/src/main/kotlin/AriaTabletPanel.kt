@@ -65,7 +65,7 @@ import skip.ui.ContentComposer
 
 private fun bit(line: String, index: Int) = line.toInt() shr index and 1 == 1
 
-/** Undo and redo, the voice (Note Entry only), the modes, previous and next, delete. */
+/** Undo and redo, the voice (Note Entry and Select), the modes, previous and next, delete. */
 @Keep
 class AriaTabletTop(labels: String, state: String, private val send: (String) -> String) : ContentComposer {
     private val text = labels.split("\t").map { it.replace('\u001F', '\n') }
@@ -76,10 +76,12 @@ class AriaTabletTop(labels: String, state: String, private val send: (String) ->
     @Composable
     override fun Compose(context: ComposeContext) {
         val (flags, voice, active, enabled) = state
+        // Note Entry picks the voice to enter in; Select moves the selected note to another voice.
+        val showsVoice = active == "notes" || active == "select"
         // Under 1000 dp the buttons sit closer and the modes take what is left between them.
         val tight = LocalConfiguration.current.screenWidthDp < 1000
         val left: @Composable () -> Unit = {
-            if (active == "notes") Voice(voice.toInt(), bit(flags, 4))
+            if (showsVoice) Voice(voice.toInt(), bit(flags, 4))
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Tap(AriaIcons.undo, text[0], bit(flags, 0), "undo")
                 Tap(AriaIcons.redo, text[1], bit(flags, 1), "redo")
@@ -99,7 +101,7 @@ class AriaTabletTop(labels: String, state: String, private val send: (String) ->
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) { right() }
             }
         } else {
-            val side = if (active == "notes") 152.dp else 126.dp
+            val side = if (showsVoice) 152.dp else 126.dp
             Row(context.modifier.fillMaxWidth().padding(horizontal = 24.dp),
                 Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
                 Row(Modifier.width(side), Arrangement.spacedBy(8.dp, Alignment.End), Alignment.CenterVertically) { left() }
