@@ -1,5 +1,15 @@
 # Handoff: Aria scanning release
 
+## ScannerCore 0.1.32 — December 20, 2026
+
+ScoreScanner **0.1.32** (`2f43f8a`) reads drum-only pages (BUG-077). Aria pins it on iOS and Android, with the notices, legal
+screen and `OPEN_SOURCE_COMPLIANCE.md` to match. No public API change. **The tag must be on GitHub before either app ships**
+(the legal screen links to it); see `HANDOFF-RELEASE-DEC18.md` for whether it has been pushed. What changed and what is
+still open: the December 20 handoff at the top of ScoreScanner's `ONBOARDING.md`. Until the tag is pushed, builds can only
+resolve it from a local clone (git's `url.<clone>.insteadOf`, set for that build only).
+
+The scan progress sheet no longer jumps on Android (BUG-075, f94b6d031d).
+
 ## ScannerCore 0.1.26 — November 21, 2026, night
 
 ScoreScanner tagged **0.1.26** (`28b7315`, pushed). Aria `3d4a8bbe00` pins it on iOS and Android, with the

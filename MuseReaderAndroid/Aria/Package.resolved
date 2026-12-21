@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/hdi200/ScoreScanner.git",
       "state" : {
-        "revision" : "80c3c50001fb64d1a02f934a8b3600854f5860ca",
-        "version" : "0.1.31"
+        "revision" : "2f43f8ad050bd40c169573d349f0c96be6c97390",
+        "version" : "0.1.32"
       }
     },
     {

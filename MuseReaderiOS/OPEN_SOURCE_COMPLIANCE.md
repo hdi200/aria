@@ -83,6 +83,9 @@ were updated to the new ones.
   signature is printed, so an overfull bar is cut and marked "check bar" instead of getting a meter like 1024/4; bar
   repeat signs and multi-bar rests count as the bars they stand for; concert-pitch band scores are told from
   transposed ones), with notices and legal links to match. Build again before shipping.
+- December 20: source pins **0.1.32** (`2f43f8ad050bd40c169573d349f0c96be6c97390`; drum-only pages are read, with the
+  percussion clef, x noteheads and drum sounds), with notices and legal links to match. The tag has to be pushed before
+  either app ships. Build again before shipping.
 - [x] Both apps pin public ScannerCore **0.1.23**, revision `d14c2a2dbbda5c1e4aad98c1ba20dc51be5b5ce0`; anonymous tag resolution verified.
 - [x] Normal remote package resolution succeeds for both platforms; no local scanner override.
 - [x] ScannerCore unit tests: **167 tests in 19 suites pass**.

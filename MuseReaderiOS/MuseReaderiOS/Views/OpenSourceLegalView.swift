@@ -128,8 +128,8 @@ struct OpenSourceLegalView: View {
                     }
 
                     LegalSection(title: "Score Scanning") {
-                        LegalNoticeRow(name: "ScoreScanner / ScannerCore 0.1.31", detail: "GPLv3, copyright 2026 Jack Gruber", document: .scanner)
-                        LegalLink(title: "Scanner source code", address: "https://github.com/hdi200/ScoreScanner/tree/0.1.31")
+                        LegalNoticeRow(name: "ScoreScanner / ScannerCore 0.1.32", detail: "GPLv3, copyright 2026 Jack Gruber", document: .scanner)
+                        LegalLink(title: "Scanner source code", address: "https://github.com/hdi200/ScoreScanner/tree/0.1.32")
                         Text("Scan reads printed music with copisteria by KobiMusic, and chord names and page text with PaddleOCR PP-OCRv6 models (one fine-tuned on chord symbols), run with ONNX Runtime.")
                         LegalNoticeRow(name: "copisteria and copista-2m", detail: "Apache License 2.0, copyright 2026 KobiMusic", document: .copisteria)
                         LegalLink(title: "github.com/kobimusic/copisteria", address: "https://github.com/kobimusic/copisteria")
