@@ -1,5 +1,9 @@
 # Handoff: drum pad entry (branch `percussion-entry`)
 
+> **Finished (checked December 21, 2026).** The `percussion-entry` branch is merged into `main` and pushed, and the
+> drum pad shipped (Android since 1.5.2, iOS by 7.10.0). The `../MuseScore-percussion` worktree no longer exists.
+> Later drum work: BUG-077 (drum-only scans) and IOS-077 (voice button), in iOS 7.11.0 and Android 1.8.0.
+
 Do not commit this file (it has local paths).
 
 ## Where things are

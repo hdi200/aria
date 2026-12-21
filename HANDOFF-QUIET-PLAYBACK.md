@@ -1,5 +1,9 @@
 # Handoff: quiet playback on Android tablets (BUG-055)
 
+> **Out of date (checked December 21, 2026).** The fix is committed (`a4d463a599`, December 8), pushed and shipped
+> in Android 1.6.4 and later. Only the device listening check is left: BUG-055 is "Needs device QA" in
+> `MuseReaderiOS/FEATURE_REQUESTS_AND_BUGS.md`. The rental recipe below is still useful.
+
 December 8, 2026. Branch `engine-4.7.8`, **uncommitted**. Don't touch the untracked
 `HANDOFF-L10N-SHOTS/` folder; it belongs to other work.
 

@@ -1,5 +1,9 @@
 # Handoff: engine crash fixes from the random-edit stress test (November 25, 2026)
 
+> **Finished (checked December 21, 2026).** Every fix below, including mmrest-25 (BUG-045), is committed, pushed
+> and shipped: Android since 1.5.2, iOS by 7.10.0. The engine rebuilds it asked for were done for those releases.
+> Nothing is left here; the file can be deleted.
+
 Untracked working note. Paths are repo-relative.
 
 **November 26: all fixes below are committed in `fdaf930583`.** Rechecked before committing: layout

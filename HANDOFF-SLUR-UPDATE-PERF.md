@@ -1,5 +1,10 @@
 # Handoff: slur crash, Play symbols, update prompt, Android speed
 
+> **Out of date (checked December 21, 2026).** "Nothing is pushed" no longer holds: everything here was pushed
+> after the December 16 history cleanup, and 1.6.4 shipped. BUG-059 is fixed and in every release since iOS 7.10.0
+> and Android 1.6.4. For the current release state see `HANDOFF-RELEASE-DEC18.md`; for Android speed work,
+> `MuseReaderAndroid/PERFORMANCE_HANDOFF.md`.
+
 ## Status, December 14, 2026 (second session)
 
 Everything below is committed on `engine-4.7.8`, and `main` is fast-forwarded to it. Nothing is

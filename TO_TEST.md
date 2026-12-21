@@ -155,49 +155,6 @@ Settings → Staff size 1.75 mm or more.
 - [ ] **Normal scores** look exactly as before.
 
 
-## Score Paper (December 20, iOS and Android; IOS-076)
-
-Settings → Score Paper, under Appearance. Changes how score pages look on screen only.
-
-- [ ] **Default.** On an existing install it says White, and pages are white in Light and in Dark. The list is White,
-  Off-White, Cream, Sepia, Gray, Black, Match Appearance, Custom; Match Appearance gives black pages in Dark, as before.
-- [ ] **Colors.** Choose Cream, Sepia and Gray in turn and open a score: the paper has that color to the page edges and
-  around the page in view mode, notes stay black. Zoom in: no white tiles or flashes (iPad).
-- [ ] **Apart from dark mode.** Appearance Dark with Cream: dark menus, cream pages, black notes. Appearance Light with
-  Black: light menus, black pages, white notes.
-- [ ] **Editing.** On Cream and on Black: tap a note, select a range, enter notes, play. Selection, note preview and
-  playback bar are readable (on Android the selection stays the darker blue on Black).
-- [ ] **Custom.** Two sliders appear under the row; the circle follows them. At full Strength, notes are easy to read in
-  every color. Close and reopen Aria: the color is kept.
-- [ ] **Annotations.** Draw with the black pen on Black paper: the ink shows light. Switch to White: it is black again.
-- [ ] **Files unchanged.** With Sepia, export PDF, PNG and a video, and save the score: all black on white, also in
-  desktop MuseScore.
-- [ ] **Layout.** The row and sliders fit on a small phone, in German, and with large text.
-- [ ] **Piano keys (iOS).** In Dark, open note entry on an iPhone: the tops of the white keys are square, with no
-  rounded gaps between them.
-
-
-## Experimental dark mode (December 18, iOS and Android)
-
-Settings → Appearance (Experimental): Light (default), Dark, Auto. Dark turns the chrome dark and inverts the score
-pages on screen only: black paper, white notes, colored marks keep their hue.
-
-- [ ] **Default.** On an existing install, Settings shows Appearance: Light, and nothing looks different from before,
-  even with the phone in system Dark Mode.
-- [ ] **Dark.** Choose Dark: Library, Settings, setlists and New Score turn dark at once, with readable text.
-- [ ] **Reading.** Open a score: pages are black with white notes and staff lines; zoom in (iPad PDF tiles stay sharp
-  and dark, no white tiles flashing). Page Turn, Continuous Scroll and the two-page spread all look the same.
-- [ ] **Selection and playback.** In Edit, tap a note: the selection is blue, not orange. Select a range: the blue box
-  reads. Play: the yellow playback bar and cursor are visible on the black page.
-- [ ] **Edit panels.** Note entry panel, palettes, chord entry, text editing, Parts, Mixer, Export sheet: text and icons
-  readable, selected buttons highlighted. Android's Kotlin note panel, tablet panel and piano stay light (known).
-- [ ] **Files unchanged.** In Dark, edit and save a score, then export PDF, PNG and a video: all are black on white.
-  Open the saved .mscz in desktop MuseScore 4.7.8: it looks as before (no colors changed).
-- [ ] **Auto.** Choose Auto, then switch the system between Light and Dark (Control Center): Aria follows, including an
-  open score. On Android an open score's chrome may update only after the next redraw (known).
-- [ ] **Back to Light.** Choose Light: everything is as before, including share sheets and the document picker.
-
-
 ## Contact Support in Settings (December 17, iOS and Android)
 
 - [ ] **iPhone and Android phone.** Settings shows a "Contact Support" row under Open Source Licenses, with
@@ -513,7 +470,7 @@ Swift-only; no engine rebuild needed.
 ## What's New for December 22 (notice version 9): dark mode and Score Paper
 
 To force it on a test install, set `UpdateNotice.seenVersion` to 8 and `UpdateNotice.v9.isExistingInstall` to true in
-the app's defaults (add `UpdateNotice.v9.showsLanguages`, `.showsPercussion` and `.showsScanner` true for those pages),
+the app's defaults (add `UpdateNotice.v9.showsPercussion` and `UpdateNotice.v9.showsScanner` true for those pages),
 then open a score.
 
 - [ ] **iPhone and iPad:** page 1 is the dark mode page: NEW · DARK MODE badge, "Easier on the eyes.", the three papers
