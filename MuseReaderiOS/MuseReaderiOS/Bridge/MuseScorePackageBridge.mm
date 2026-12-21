@@ -93,13 +93,58 @@ NSString * _Nullable PreferredScorePath(NSArray<NSString *> *paths)
     return firstScore;
 }
 
+// container.xml is XML, so an attribute value has its entities escaped: an MXL named
+// "Salt & Pepper" lists full-path="Salt &amp; Pepper.musicxml". Decode the value back to
+// the zip entry name.
+// Keep in step with xmlAttributeValueDecoded in MuseReaderAndroid's MuseScorePackageBridge.swift.
+NSString *XMLAttributeValueDecoded(NSString *value)
+{
+    if ([value rangeOfString:@"&"].location == NSNotFound) {
+        return value;
+    }
+
+    NSRegularExpression *entity = [NSRegularExpression regularExpressionWithPattern:@"&(amp|lt|gt|quot|apos|#[0-9]+|#[xX][0-9A-Fa-f]+);" options:0 error:nil];
+    NSMutableString *result = [value mutableCopy];
+    NSArray<NSTextCheckingResult *> *matches = [entity matchesInString:value options:0 range:NSMakeRange(0, value.length)];
+    for (NSTextCheckingResult *match in matches.reverseObjectEnumerator) {
+        NSString *name = [value substringWithRange:[match rangeAtIndex:1]];
+        NSString *replacement = nil;
+        if ([name isEqualToString:@"amp"]) {
+            replacement = @"&";
+        } else if ([name isEqualToString:@"lt"]) {
+            replacement = @"<";
+        } else if ([name isEqualToString:@"gt"]) {
+            replacement = @">";
+        } else if ([name isEqualToString:@"quot"]) {
+            replacement = @"\"";
+        } else if ([name isEqualToString:@"apos"]) {
+            replacement = @"'";
+        } else {
+            BOOL isHex = name.length > 1 && ([name characterAtIndex:1] == 'x' || [name characterAtIndex:1] == 'X');
+            NSString *digits = [name substringFromIndex:isHex ? 2 : 1];
+            unsigned long long scalar = strtoull(digits.UTF8String, nullptr, isHex ? 16 : 10);
+            if (scalar > 0 && scalar <= 0x10FFFF && (scalar < 0xD800 || scalar > 0xDFFF)) {
+                UTF32Char character = static_cast<UTF32Char>(scalar);
+                replacement = [[NSString alloc] initWithBytes:&character length:sizeof(character) encoding:NSUTF32LittleEndianStringEncoding];
+            }
+        }
+        if (replacement) {
+            [result replaceCharactersInRange:match.range withString:replacement];
+        }
+    }
+    return result;
+}
+
 NSString * _Nullable RootScorePathFromContainer(NSString *containerXML, BOOL includeMusicXML)
 {
-    NSRegularExpression *expression = [NSRegularExpression regularExpressionWithPattern:@"full-path=\"([^\"]+)\"" options:0 error:nil];
+    NSRegularExpression *expression = [NSRegularExpression regularExpressionWithPattern:@"full-path\\s*=\\s*(?:\"([^\"]+)\"|'([^']+)')" options:0 error:nil];
     NSMutableArray<NSString *> *rootFilePaths = [NSMutableArray array];
     for (NSTextCheckingResult *match in [expression matchesInString:containerXML options:0 range:NSMakeRange(0, containerXML.length)]) {
-        if (match.numberOfRanges >= 2 && [match rangeAtIndex:1].location != NSNotFound) {
-            [rootFilePaths addObject:[containerXML substringWithRange:[match rangeAtIndex:1]]];
+        for (NSUInteger group = 1; group < match.numberOfRanges; ++group) {
+            if ([match rangeAtIndex:group].location != NSNotFound) {
+                [rootFilePaths addObject:XMLAttributeValueDecoded([containerXML substringWithRange:[match rangeAtIndex:group]])];
+                break;
+            }
         }
     }
 
@@ -127,6 +172,33 @@ BOOL IsMusicXMLPathExtension(NSString *pathExtension)
 BOOL IsMusicXMLDocument(NSString *xml)
 {
     return FirstCaptureGroup(@"<\\s*(score-partwise|score-timewise)\\b", xml) != nil;
+}
+
+// The score inside an MSCZ, found the way the engine finds it (MscReader::readScoreFile
+// in src/engraving/infrastructure/mscreader.cpp): the .mscx named after the .mscz, else
+// the first .mscx at the top of the zip, in zip order. container.xml isn't used, so the
+// library shows the score the engine opens, and a file name with "&" needs no decoding
+// (BUG-082). Keep in step with mainScorePathInMSCZ in MuseReaderAndroid's
+// MuseScorePackageBridge.swift.
+NSString * _Nullable MainScorePathInMSCZ(const std::vector<std::string>& zipEntries, NSURL *url)
+{
+    NSString *mainFileName = url.URLByDeletingPathExtension.lastPathComponent;
+    mainFileName = [(mainFileName.length > 0 ? mainFileName : @"score") stringByAppendingString:@".mscx"];
+
+    NSString *firstTopLevelScore = nil;
+    for (const std::string& entry : zipEntries) {
+        NSString *name = [NSString stringWithUTF8String:entry.c_str()];
+        if (!name) {
+            continue;
+        }
+        if ([name isEqualToString:mainFileName]) {
+            return name;
+        }
+        if (!firstTopLevelScore && ![name containsString:@"/"] && [name.pathExtension.lowercaseString isEqualToString:@"mscx"]) {
+            firstTopLevelScore = name;
+        }
+    }
+    return firstTopLevelScore;
 }
 
 NSString * _Nullable RootScorePathFromEntries(NSArray<NSString *> *entries, BOOL includeMusicXML)
@@ -345,12 +417,20 @@ NSData * _Nullable ThumbnailDataFromAssets(NSArray<MSRPreviewAsset *> *previewAs
     }
 
     NSArray<NSString *> *entries = SortedEntries(archive.entryNames());
-    NSData *containerData = DataForEntry(archive, MSRContainerPath, nil);
-    NSString *containerXML = StringFromUTF8Data(containerData);
-
-    NSString *rootScorePath = containerXML ? RootScorePathFromContainer(containerXML, isMXL) : nil;
-    if (!rootScorePath) {
-        rootScorePath = RootScorePathFromEntries(entries, isMXL);
+    NSString *rootScorePath = nil;
+    if (isMSCZ) {
+        rootScorePath = MainScorePathInMSCZ(archive.entryNames(), url);
+    } else {
+        NSData *containerData = DataForEntry(archive, MSRContainerPath, nil);
+        NSString *containerXML = StringFromUTF8Data(containerData);
+        rootScorePath = containerXML ? RootScorePathFromContainer(containerXML, YES) : nil;
+        if (rootScorePath && ![entries containsObject:rootScorePath]) {
+            // A container that names a file the zip doesn't hold: look for the score instead.
+            rootScorePath = nil;
+        }
+        if (!rootScorePath) {
+            rootScorePath = RootScorePathFromEntries(entries, YES);
+        }
     }
 
     if (!rootScorePath) {

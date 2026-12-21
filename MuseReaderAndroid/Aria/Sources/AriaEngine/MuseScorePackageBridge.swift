@@ -61,16 +61,53 @@ private func preferredScorePath(_ paths: [String]) -> String? {
     return scores.first { !$0.hasPrefix("Excerpts/") } ?? scores.first
 }
 
+// container.xml is XML, so an attribute value has its entities escaped: an MXL named
+// "Salt & Pepper" lists full-path="Salt &amp; Pepper.musicxml". Decode the value back to
+// the zip entry name.
+// Keep in step with XMLAttributeValueDecoded in the iOS MuseScorePackageBridge.mm.
+private func xmlAttributeValueDecoded(_ value: String) -> String {
+    guard value.contains("&"),
+          let entity = try? NSRegularExpression(pattern: "&(amp|lt|gt|quot|apos|#[0-9]+|#[xX][0-9A-Fa-f]+);") else {
+        return value
+    }
+    var result = value
+    let matches = entity.matches(in: value, options: [], range: NSRange(value.startIndex..<value.endIndex, in: value))
+    for match in matches.reversed() {
+        guard let whole = Range(match.range, in: result), let nameRange = Range(match.range(at: 1), in: value) else {
+            continue
+        }
+        let name = String(value[nameRange])
+        let replacement: String?
+        switch name {
+        case "amp": replacement = "&"
+        case "lt": replacement = "<"
+        case "gt": replacement = ">"
+        case "quot": replacement = "\""
+        case "apos": replacement = "'"
+        default:
+            let isHex = name.hasPrefix("#x") || name.hasPrefix("#X")
+            let digits = name.dropFirst(isHex ? 2 : 1)
+            replacement = UInt32(digits, radix: isHex ? 16 : 10).flatMap(Unicode.Scalar.init).map { String(Character($0)) }
+        }
+        if let replacement {
+            result.replaceSubrange(whole, with: replacement)
+        }
+    }
+    return result
+}
+
 private func rootScorePathFromContainer(_ containerXML: String, includeMusicXML: Bool) -> String? {
-    guard let expression = try? NSRegularExpression(pattern: "full-path=\"([^\"]+)\"") else {
+    guard let expression = try? NSRegularExpression(pattern: "full-path\\s*=\\s*(?:\"([^\"]+)\"|'([^']+)')") else {
         return nil
     }
     let fullRange = NSRange(containerXML.startIndex..<containerXML.endIndex, in: containerXML)
     let rootFilePaths = expression.matches(in: containerXML, options: [], range: fullRange).compactMap { match -> String? in
-        guard match.numberOfRanges >= 2, let range = Range(match.range(at: 1), in: containerXML) else {
-            return nil
+        for group in 1..<match.numberOfRanges {
+            if let range = Range(match.range(at: group), in: containerXML) {
+                return xmlAttributeValueDecoded(String(containerXML[range]))
+            }
         }
-        return String(containerXML[range])
+        return nil
     }
     if let scorePath = preferredScorePath(rootFilePaths) {
         return scorePath
@@ -79,6 +116,20 @@ private func rootScorePathFromContainer(_ containerXML: String, includeMusicXML:
         return rootFilePaths.first { isMusicXMLPathExtension(pathExtension($0)) }
     }
     return nil
+}
+
+// The score inside an MSCZ, found the way the engine finds it (MscReader::readScoreFile
+// in src/engraving/infrastructure/mscreader.cpp): the .mscx named after the .mscz, else
+// the first .mscx at the top of the zip, in zip order. container.xml isn't used, so the
+// library shows the score the engine opens, and a file name with "&" needs no decoding
+// (BUG-082). Keep in step with MainScorePathInMSCZ in the iOS MuseScorePackageBridge.mm.
+private func mainScorePathInMSCZ(_ zipEntries: [String], url: URL) -> String? {
+    let baseName = url.deletingPathExtension().lastPathComponent
+    let mainFileName = (baseName.isEmpty ? "score" : baseName) + ".mscx"
+    if zipEntries.contains(mainFileName) {
+        return mainFileName
+    }
+    return zipEntries.first { !$0.contains("/") && pathExtension($0) == "mscx" }
 }
 
 private func rootScorePathFromEntries(_ entries: [String], includeMusicXML: Bool) -> String? {
@@ -176,11 +227,19 @@ open class MuseScorePackageBridge: NSObject, @unchecked Sendable {
             return makeData(output)
         }
 
-        let entries = localizedCaseInsensitiveSorted(archive.entryNames().map { makeString($0) })
-        let containerXML = stringFromUTF8Data(try? dataForEntry(containerPath))
-
-        guard let rootScorePath = containerXML.flatMap({ rootScorePathFromContainer($0, includeMusicXML: isMXL) })
-            ?? rootScorePathFromEntries(entries, includeMusicXML: isMXL) else {
+        let zipEntries = archive.entryNames().map { makeString($0) }
+        let entries = localizedCaseInsensitiveSorted(zipEntries)
+        let scorePath: String?
+        if isMSCZ {
+            scorePath = mainScorePathInMSCZ(zipEntries, url: url)
+        } else {
+            // A container that names a file the zip doesn't hold: look for the score instead.
+            let containerXML = stringFromUTF8Data(try? dataForEntry(containerPath))
+            let containerRootPath = containerXML.flatMap { rootScorePathFromContainer($0, includeMusicXML: true) }
+                .flatMap { entries.contains($0) ? $0 : nil }
+            scorePath = containerRootPath ?? rootScorePathFromEntries(entries, includeMusicXML: true)
+        }
+        guard let rootScorePath = scorePath else {
             throw bridgeError(.missingScoreFile, isMXL
                 ? "The MXL package does not contain a root MusicXML score."
                 : "The MSCZ package does not contain a root MSCX score.")
