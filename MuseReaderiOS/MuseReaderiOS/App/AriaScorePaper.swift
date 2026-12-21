@@ -9,14 +9,15 @@ import UIKit
 /// Display only: the engine draws every page black on white, and the page views tint or
 /// invert it on screen. Saved scores, PDF, image and video exports never see it.
 enum AriaScorePaperChoice: String, CaseIterable, Identifiable {
-    /// White in light, black in dark.
-    case matchAppearance
+    // Settings lists them in this order. White is the default (IOS-076).
     case white
     case offWhite
     case cream
     case sepia
     case gray
     case black
+    /// White in light, black in dark.
+    case matchAppearance
     case custom
 
     var id: String { rawValue }
@@ -84,7 +85,7 @@ enum AriaScorePaper {
     static let defaultCustomStrength = 0.5
 
     static var choice: AriaScorePaperChoice {
-        AriaScorePaperChoice(rawValue: UserDefaults.standard.string(forKey: choiceKey) ?? "") ?? .matchAppearance
+        AriaScorePaperChoice(rawValue: UserDefaults.standard.string(forKey: choiceKey) ?? "") ?? .white
     }
 
     /// The paper to show now, when the app itself is light or dark.
@@ -177,13 +178,13 @@ enum ScorePageTinting {
 /// Settings row: Score Paper, with two sliders under it for a custom color. Styled like
 /// `LibraryAppearanceSetting`.
 struct LibraryScorePaperSetting: View {
-    @AppStorage(AriaScorePaper.choiceKey) var storedChoice = AriaScorePaperChoice.matchAppearance.rawValue
+    @AppStorage(AriaScorePaper.choiceKey) var storedChoice = AriaScorePaperChoice.white.rawValue
     @AppStorage(AriaScorePaper.customHueKey) var customHue = AriaScorePaper.defaultCustomHue
     @AppStorage(AriaScorePaper.customStrengthKey) var customStrength = AriaScorePaper.defaultCustomStrength
     @Environment(\.colorScheme) var colorScheme
 
     private var choice: AriaScorePaperChoice {
-        AriaScorePaperChoice(rawValue: storedChoice) ?? .matchAppearance
+        AriaScorePaperChoice(rawValue: storedChoice) ?? .white
     }
 
     private var style: ScorePaperStyle {

@@ -223,6 +223,10 @@ struct SetlistShareSheet: View {
 
         let sharedScores = scores
         let setlistName = setlist.name
+        let setlistViewKeys = Dictionary(
+            sharedScores.compactMap { score in setlist.viewKey(for: score).map { (score.id, $0) } },
+            uniquingKeysWith: { first, _ in first }
+        )
         let selectedFormat = format
         let combinesPDFs = combinesPDFPages
         preparedScoreCount = 0
@@ -236,6 +240,7 @@ struct SetlistShareSheet: View {
                     scores: sharedScores,
                     format: selectedFormat,
                     combinesPDFPages: combinesPDFs,
+                    setlistViewKeys: setlistViewKeys,
                     model: model,
                     progress: { completedScoreCount in
                         preparedScoreCount = completedScoreCount

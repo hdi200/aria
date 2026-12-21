@@ -25,6 +25,7 @@ enum SetlistShareExporter {
         scores: [ReaderRecentDocument],
         format: ScoreReaderExportFormat,
         combinesPDFPages: Bool,
+        setlistViewKeys: [ReaderRecentDocument.ID: Int] = [:],
         model: MuseReaderAppModel,
         progress: (Int) -> Void
     ) async throws -> SetlistSharePreparation {
@@ -49,7 +50,7 @@ enum SetlistShareExporter {
                 let baseName = uniqueFileBaseName(for: score, usedBaseNames: &usedBaseNames)
                 switch format {
                 case .pdf:
-                    let pdfData = try await pdfData(for: score, model: model)
+                    let pdfData = try await pdfData(for: score, setlistViewKey: setlistViewKeys[score.id], model: model)
                     if combinesPDFPages {
                         combinedPDFDocuments.append((title: score.primaryTitle, data: pdfData))
                     } else {
@@ -67,7 +68,7 @@ enum SetlistShareExporter {
                         )
                     )
                 case .musicXML:
-                    let musicXMLData = try await musicXMLData(for: score, model: model)
+                    let musicXMLData = try await musicXMLData(for: score, setlistViewKey: setlistViewKeys[score.id], model: model)
                     shareURLs.append(
                         try write(musicXMLData, to: exportDirectory, baseName: baseName, format: format)
                     )
@@ -120,13 +121,45 @@ enum SetlistShareExporter {
         return try await model.loadReaderSession(for: score)
     }
 
+    /// Exports in the key the tune opens in within the setlist (its setlist key,
+    /// else its library key, IOS-078), then puts the session back to the written
+    /// key: a preloaded session may be shown in the reader next. The score file
+    /// is never changed; .mscz shares are always the file itself.
+    private static func withSetlistViewKey<T>(
+        _ setlistViewKey: Int?,
+        session: ScoreSession,
+        liveRenderSession: LiveScoreRenderSession,
+        _ export: () async throws -> T
+    ) async throws -> T {
+        let viewKey = setlistViewKey ?? ScoreReaderRememberedStateStore().state(for: session.id).viewTransposeKey
+        guard let viewKey,
+              ScoreTransposeTargetKey(coreKey: viewKey) != nil,
+              viewKey != (await liveRenderSession.scoreStartKey())
+        else {
+            return try await export()
+        }
+
+        _ = try await liveRenderSession.setViewTransposeKey(viewKey)
+        do {
+            let result = try await export()
+            _ = try? await liveRenderSession.clearViewTranspose()
+            return result
+        } catch {
+            _ = try? await liveRenderSession.clearViewTranspose()
+            throw error
+        }
+    }
+
     private static func pdfData(
         for score: ReaderRecentDocument,
+        setlistViewKey: Int?,
         model: MuseReaderAppModel
     ) async throws -> Data {
         let session = try await openSession(for: score, model: model)
         if let liveRenderSession = session.liveRenderSession {
-            return try await liveRenderSession.pdfData()
+            return try await withSetlistViewKey(setlistViewKey, session: session, liveRenderSession: liveRenderSession) {
+                try await liveRenderSession.pdfData()
+            }
         }
 
         return try pdfData(fromPreviewPages: session.previewPages, scoreTitle: score.primaryTitle)
@@ -155,6 +188,7 @@ enum SetlistShareExporter {
 
     private static func musicXMLData(
         for score: ReaderRecentDocument,
+        setlistViewKey: Int?,
         model: MuseReaderAppModel
     ) async throws -> Data {
         let session = try await openSession(for: score, model: model)
@@ -162,7 +196,9 @@ enum SetlistShareExporter {
             throw ScoreReaderExportError.unsupportedFormat("MusicXML")
         }
 
-        return try await liveRenderSession.musicXMLData()
+        return try await withSetlistViewKey(setlistViewKey, session: session, liveRenderSession: liveRenderSession) {
+            try await liveRenderSession.musicXMLData()
+        }
     }
 
     private static func writeMuseScoreCopy(

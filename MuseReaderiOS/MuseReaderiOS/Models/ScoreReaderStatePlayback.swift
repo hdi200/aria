@@ -406,12 +406,7 @@ extension ScoreReaderState {
         let oldSpeed = appliedPracticeSpeed
         appliedPracticeSpeed = speed
         // A loop keeps its bars: its times scale with the speed.
-        let loop = playbackLoopRange.map { range in
-            ScorePlaybackLoopRange(pageIndex: range.pageIndex, startMeasureIndex: range.startMeasureIndex,
-                endMeasureIndex: range.endMeasureIndex, normalizedRects: range.normalizedRects,
-                startTimeSeconds: range.startTimeSeconds * oldSpeed / speed,
-                endTimeSeconds: range.endTimeSeconds * oldSpeed / speed)
-        }
+        let loop = playbackLoopRange.map { $0.scalingTimes(by: oldSpeed / speed) }
         let loopWasActive = playbackLoopIsActive
         invalidatePlaybackAfterScoreMutation(startWarmup: warmUp)
         playbackLoopRange = loop
@@ -466,12 +461,7 @@ extension ScoreReaderState {
             let scale = appliedPracticeSpeed / pass.speed
             appliedPracticeSpeed = pass.speed
             practiceSpeed = pass.speed
-            playbackLoopRange = playbackLoopRange.map { range in
-                ScorePlaybackLoopRange(pageIndex: range.pageIndex, startMeasureIndex: range.startMeasureIndex,
-                    endMeasureIndex: range.endMeasureIndex, normalizedRects: range.normalizedRects,
-                    startTimeSeconds: range.startTimeSeconds * scale,
-                    endTimeSeconds: range.endTimeSeconds * scale)
-            }
+            playbackLoopRange = playbackLoopRange.map { $0.scalingTimes(by: scale) }
             playbackMeasureRegions = playbackMeasureRegions.map { region in
                 ScorePlaybackMeasureRegion(measureEID: region.measureEID, measureIndex: region.measureIndex,
                     pageIndex: region.pageIndex, startTimeSeconds: region.startTimeSeconds * scale,
@@ -925,12 +915,32 @@ extension ScoreReaderState {
             normalizedRect: activeRegion.normalizedRect,
             progress: playbackProgress
         )
+        followPlaybackLoopWrap(at: followPositionSeconds, activeRegion: activeRegion)
 
         if playbackState.status == .playing,
            shouldFollowPlayback,
            activeRegion.pageIndex != selectedPageIndex
         {
             updateSelection(to: activeRegion.pageIndex)
+        }
+    }
+
+    /// A loop over several pages (IOS-079): pages turn forward with the music as usual, and
+    /// at each jump back to the first bar the reader follows again, even after scrolling
+    /// away, so it returns to the start page. The start page stays loaded for that jump.
+    private func followPlaybackLoopWrap(at positionSeconds: TimeInterval, activeRegion: ScorePlaybackMeasureRegion) {
+        guard playbackLoopIsActive, playbackState.status == .playing, let range = playbackLoopRange else {
+            playbackLoopLastFollowPosition = nil
+            return
+        }
+
+        if let lastPosition = playbackLoopLastFollowPosition, positionSeconds + 0.25 < lastPosition {
+            playbackFollowIsSuspended = false
+        }
+        playbackLoopLastFollowPosition = positionSeconds
+
+        if range.startPageIndex != range.endPageIndex, activeRegion.pageIndex != range.startPageIndex {
+            prefetchPage(range.startPageIndex)
         }
     }
 
@@ -1111,23 +1121,22 @@ extension ScoreReaderState {
         playbackLoopIsActive = false
     }
 
-    private func playbackLoopRange(
+    /// The loop from one bar to another, on the same page or on different pages (IOS-079).
+    /// It plays from the first bar's first time through to the last bar's next time through,
+    /// so a loop over a repeat follows the timeline as playback does.
+    func playbackLoopRange(
         from firstRegion: ScorePlaybackMeasureRegion,
         through secondRegion: ScorePlaybackMeasureRegion
     ) -> ScorePlaybackLoopRange? {
-        guard firstRegion.pageIndex == secondRegion.pageIndex else {
-            return nil
-        }
-
         let lowerMeasureIndex = min(firstRegion.measureIndex, secondRegion.measureIndex)
         let upperMeasureIndex = max(firstRegion.measureIndex, secondRegion.measureIndex)
-        let pageRegions = playbackMeasureRegions.filter {
-            $0.pageIndex == firstRegion.pageIndex
-                && (lowerMeasureIndex...upperMeasureIndex).contains($0.measureIndex)
+        let rangeRegions = playbackMeasureRegions.filter {
+            (lowerMeasureIndex...upperMeasureIndex).contains($0.measureIndex)
         }
 
+        // One outline per bar: a bar's first region on the page it is drawn on.
         var visualRegionByMeasureIndex: [Int: ScorePlaybackMeasureRegion] = [:]
-        for region in pageRegions where visualRegionByMeasureIndex[region.measureIndex] == nil {
+        for region in rangeRegions where visualRegionByMeasureIndex[region.measureIndex] == nil {
             visualRegionByMeasureIndex[region.measureIndex] = region
         }
         let visualRegions = visualRegionByMeasureIndex.values.sorted {
@@ -1135,10 +1144,10 @@ extension ScoreReaderState {
         }
 
         guard
-            let timelineStart = pageRegions
+            let timelineStart = rangeRegions
                 .filter({ $0.measureIndex == lowerMeasureIndex })
                 .min(by: { $0.startTimeSeconds < $1.startTimeSeconds }),
-            let timelineEnd = pageRegions
+            let timelineEnd = rangeRegions
                 .filter({
                     $0.measureIndex == upperMeasureIndex
                         && $0.startTimeSeconds >= timelineStart.startTimeSeconds
@@ -1151,16 +1160,90 @@ extension ScoreReaderState {
         }
 
         return ScorePlaybackLoopRange(
-            pageIndex: firstRegion.pageIndex,
             startMeasureIndex: lowerMeasureIndex,
             endMeasureIndex: upperMeasureIndex,
-            normalizedRects: visualRegions.map(\.normalizedRect),
+            pageRects: visualRegions.map {
+                ScorePlaybackLoopRange.PageRect(
+                    pageIndex: $0.pageIndex,
+                    measureIndex: $0.measureIndex,
+                    normalizedRect: $0.normalizedRect
+                )
+            },
             startTimeSeconds: timelineStart.startTimeSeconds,
             endTimeSeconds: timelineEnd.endTimeSeconds
         )
     }
 
+    // MARK: - Extending a View-mode loop (IOS-079)
+
+    /// Whether the Extend tag shows: on a held bar or a loop that isn't playing.
+    var canExtendPlaybackLoop: Bool {
+        !isExtendingPlaybackLoop
+            && !playbackLoopIsActive
+            && playbackState.status != .playing
+            && (playbackLoopRange != nil || playFromHereTarget != nil)
+    }
+
+    /// Extend: the next tap on a bar, on any page, becomes the loop's last bar, as Extend
+    /// Selection does in Edit. A held bar becomes a one-bar loop to extend from.
+    func beginExtendingPlaybackLoop() {
+        guard canExtendPlaybackLoop else {
+            return
+        }
+
+        if playbackLoopRange == nil, let target = playFromHereTarget {
+            let heldRegion = playbackMeasureRegions.first {
+                $0.measureIndex == target.measureIndex
+                    && $0.pageIndex == target.pageIndex
+                    && $0.startTimeSeconds == target.startTimeSeconds
+            }
+            playbackLoopRange = heldRegion.flatMap { playbackLoopRange(from: $0, through: $0) }
+        }
+        guard playbackLoopRange != nil else {
+            return
+        }
+
+        playFromHereTarget = nil
+        pendingPlaybackSelectionStartPoint = nil
+        pendingPlaybackSelectionEndPoint = nil
+        pendingPlaybackSelectionPageIndex = nil
+        isExtendingPlaybackLoop = true
+    }
+
+    func cancelExtendingPlaybackLoop() {
+        isExtendingPlaybackLoop = false
+    }
+
+    /// Sets the loop's last bar to the bar at `point`. A bar before the loop's first bar
+    /// becomes its first bar instead. Returns false, still waiting, if no bar is there.
+    @discardableResult
+    func extendPlaybackLoop(toNormalizedPoint point: CGPoint, pageIndex: Int) -> Bool {
+        guard
+            isExtendingPlaybackLoop,
+            let range = playbackLoopRange,
+            let tappedRegion = playbackRegion(atNormalizedPoint: point, pageIndex: pageIndex)
+        else {
+            return false
+        }
+
+        let keptMeasureIndex = tappedRegion.measureIndex < range.startMeasureIndex
+            ? range.endMeasureIndex
+            : range.startMeasureIndex
+        guard
+            let keptRegion = playbackMeasureRegions.first(where: { $0.measureIndex == keptMeasureIndex }),
+            let extendedRange = playbackLoopRange(from: keptRegion, through: tappedRegion)
+        else {
+            return false
+        }
+
+        playbackLoopRange = extendedRange
+        playbackLoopIsActive = false
+        isExtendingPlaybackLoop = false
+        return true
+    }
+
     func dismissPlayFromHere() {
+        isExtendingPlaybackLoop = false
         playFromHereTarget = nil
         pendingPlaybackSelectionStartPoint = nil
         pendingPlaybackSelectionEndPoint = nil
@@ -1179,10 +1262,22 @@ extension ScoreReaderState {
         playbackController?.clearLoopRange()
         playbackLoopIsActive = false
         playbackLoopRange = nil
+        isExtendingPlaybackLoop = false
         playFromHereTarget = nil
         pendingPlaybackSelectionStartPoint = nil
         pendingPlaybackSelectionEndPoint = nil
         pendingPlaybackSelectionPageIndex = nil
+    }
+
+    /// The bar drawn under `point` on this page, with no fallback to the nearest bar.
+    func playbackRegion(containing point: CGPoint, pageIndex: Int) -> ScorePlaybackMeasureRegion? {
+        let x = Double(point.x)
+        let y = Double(point.y)
+        return playbackMeasureRegions.first {
+            $0.pageIndex == pageIndex
+                && x >= $0.normalizedRect.x && x <= $0.normalizedRect.x + $0.normalizedRect.width
+                && y >= $0.normalizedRect.y && y <= $0.normalizedRect.y + $0.normalizedRect.height
+        }
     }
 
     /// The measure containing `point`. A press landing in the gap between
@@ -1280,10 +1375,13 @@ extension ScoreReaderState {
         }
 
         playbackLoopRange = ScorePlaybackLoopRange(
-            pageIndex: target.pageIndex,
             startMeasureIndex: target.measureIndex,
             endMeasureIndex: target.measureIndex,
-            normalizedRects: [target.normalizedRect],
+            pageRects: [ScorePlaybackLoopRange.PageRect(
+                pageIndex: target.pageIndex,
+                measureIndex: target.measureIndex,
+                normalizedRect: target.normalizedRect
+            )],
             startTimeSeconds: target.startTimeSeconds,
             endTimeSeconds: playbackMeasureRegions
                 .first(where: {

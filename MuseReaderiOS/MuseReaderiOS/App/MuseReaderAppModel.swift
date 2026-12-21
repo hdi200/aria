@@ -497,6 +497,23 @@ final class MuseReaderAppModel {
         }
 
         if setlistFolders[index].scoreKeys.count != oldCount {
+            setlistFolders[index].pruneViewKeys()
+            setlistStore.save(setlistFolders)
+        }
+    }
+
+    /// The key a tune opens in within a setlist (IOS-078); nil = its library key.
+    func setlistViewKey(for score: ReaderRecentDocument, in setlistID: UUID) -> Int? {
+        setlistFolders.first(where: { $0.id == setlistID })?.viewKey(for: score)
+    }
+
+    /// Sets (or with nil resets to the library key) a tune's key in one setlist.
+    /// Stored in setlists.json only; the score file is never changed.
+    func setSetlistViewKey(_ viewKey: Int?, for score: ReaderRecentDocument, in setlistID: UUID) {
+        guard let index = setlistFolders.firstIndex(where: { $0.id == setlistID }) else {
+            return
+        }
+        if setlistFolders[index].setViewKey(viewKey, for: score) {
             setlistStore.save(setlistFolders)
         }
     }
@@ -1468,6 +1485,7 @@ final class MuseReaderAppModel {
         for index in setlistFolders.indices {
             let oldCount = setlistFolders[index].scoreKeys.count
             setlistFolders[index].scoreKeys.removeAll { $0 == key || $0 == score.fileReference || $0 == score.libraryRelativePath }
+            setlistFolders[index].pruneViewKeys()
             changed = changed || oldCount != setlistFolders[index].scoreKeys.count
         }
         if changed {
@@ -1483,6 +1501,7 @@ final class MuseReaderAppModel {
         for index in setlistFolders.indices {
             let oldCount = setlistFolders[index].scoreKeys.count
             setlistFolders[index].scoreKeys.removeAll { !validKeys.contains($0) }
+            setlistFolders[index].pruneViewKeys()
             changed = changed || oldCount != setlistFolders[index].scoreKeys.count
         }
         if changed {
@@ -1787,6 +1806,18 @@ final class MuseReaderAppModel {
                 changed = true
             }
             setlistFolders[index].scoreKeys = updatedKeys
+            // A renamed or replaced score keeps its setlist key (IOS-078).
+            if let viewKeys = setlistFolders[index].viewKeys {
+                var movedViewKeys: [String: Int] = [:]
+                for (key, viewKey) in viewKeys {
+                    let updatedKey = oldKeys.contains(key) ? newKey : key
+                    if movedViewKeys[updatedKey] == nil || updatedKey == key {
+                        movedViewKeys[updatedKey] = viewKey
+                    }
+                }
+                setlistFolders[index].viewKeys = movedViewKeys
+                setlistFolders[index].pruneViewKeys()
+            }
         }
 
         if changed {

@@ -373,16 +373,56 @@ struct ScoreTempoRamp: Sendable, Equatable {
 /// A view-mode measure range selected for repeated playback. The timing comes
 /// from MuseScore's expanded playback timeline, while the rectangles keep the
 /// selection attached to the rendered score page.
+/// A View-mode loop. It may run over several pages (IOS-079): each bar's outline is kept
+/// with its page, and playback loops the time span whatever pages it covers.
 struct ScorePlaybackLoopRange: Sendable, Equatable {
-    let pageIndex: Int
+    struct PageRect: Sendable, Equatable {
+        let pageIndex: Int
+        let measureIndex: Int
+        let normalizedRect: ScoreNormalizedRect
+    }
+
     let startMeasureIndex: Int
     let endMeasureIndex: Int
-    let normalizedRects: [ScoreNormalizedRect]
+    /// One outline per bar, in bar order.
+    let pageRects: [PageRect]
     let startTimeSeconds: TimeInterval
     let endTimeSeconds: TimeInterval
 
+    var startPageIndex: Int {
+        pageRects.first?.pageIndex ?? 0
+    }
+
+    var endPageIndex: Int {
+        pageRects.last?.pageIndex ?? startPageIndex
+    }
+
     var measureCount: Int {
-        normalizedRects.count
+        pageRects.count
+    }
+
+    func contains(pageIndex: Int) -> Bool {
+        pageRects.contains { $0.pageIndex == pageIndex }
+    }
+
+    func normalizedRects(onPage pageIndex: Int) -> [ScoreNormalizedRect] {
+        pageRects.filter { $0.pageIndex == pageIndex }.map(\.normalizedRect)
+    }
+
+    /// The last bar's outline, where the Extend tag sits.
+    var lastPageRect: PageRect? {
+        pageRects.last
+    }
+
+    /// The same bars at another practice speed: their times scale, the bars stay.
+    func scalingTimes(by factor: Double) -> ScorePlaybackLoopRange {
+        ScorePlaybackLoopRange(
+            startMeasureIndex: startMeasureIndex,
+            endMeasureIndex: endMeasureIndex,
+            pageRects: pageRects,
+            startTimeSeconds: startTimeSeconds * factor,
+            endTimeSeconds: endTimeSeconds * factor
+        )
     }
 }
 

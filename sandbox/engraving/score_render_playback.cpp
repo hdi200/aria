@@ -371,7 +371,10 @@
 
     bool musicXMLData(std::vector<std::uint8_t>& output, std::string& errorMessage) const
     {
-        mu::engraving::Score* score = activeScore();
+        // Like pdfData: a temporary viewing key (a setlist key, IOS-078) exports
+        // its transposed copy; the source score is never changed. The reader's
+        // export resets the part first, which drops the viewing key.
+        mu::engraving::Score* score = presentationScore();
         if (!score) {
             errorMessage = "MusicXML export is unavailable because the score session is closed.";
             return false;

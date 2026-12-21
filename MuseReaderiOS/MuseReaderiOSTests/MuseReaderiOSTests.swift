@@ -29,8 +29,9 @@ struct MuseReaderiOSTests {
         #expect(UpdateNoticeStore.isExistingInstall(originalPurchaseDate: beforeRelease))
         #expect(!UpdateNoticeStore.isExistingInstall(originalPurchaseDate: atRelease))
         #expect(!UpdateNoticeStore.isExistingInstall(originalPurchaseDate: afterRelease))
-        // December 8, 2026, 12:00 AM Eastern (EST, UTC-5): installs on December 7 or earlier see it.
-        #expect(UpdateNoticeStore.releaseDate == ISO8601DateFormatter().date(from: "2026-12-08T05:00:00Z"))
+        // December 21, 2026, 12:00 AM Eastern (EST, UTC-5): installs on December 20 or earlier see it.
+        #expect(UpdateNoticeStore.releaseDate == ISO8601DateFormatter().date(from: "2026-12-22T05:00:00Z"))
+        #expect(UpdateNoticeStore.languageReleaseDate == ISO8601DateFormatter().date(from: "2026-12-08T05:00:00Z"))
         #expect(UpdateNoticeStore.percussionReleaseDate == ISO8601DateFormatter().date(from: "2026-11-27T05:00:00Z"))
         #expect(UpdateNoticeStore.scannerReleaseDate == ISO8601DateFormatter().date(from: "2026-11-18T05:00:00Z"))
     }
@@ -42,6 +43,15 @@ struct MuseReaderiOSTests {
         #expect(UpdateNoticeStore.missedPercussionNotice(originalPurchaseDate: early, seenVersion: 6))
         #expect(!UpdateNoticeStore.missedPercussionNotice(originalPurchaseDate: early, seenVersion: 7))
         #expect(!UpdateNoticeStore.missedPercussionNotice(originalPurchaseDate: late, seenVersion: 0))
+    }
+
+    @Test
+    func updateNoticeAddsLanguagesOnlyForMissedNotice() {
+        let early = UpdateNoticeStore.languageReleaseDate.addingTimeInterval(-1)
+        let late = UpdateNoticeStore.languageReleaseDate
+        #expect(UpdateNoticeStore.missedLanguageNotice(originalPurchaseDate: early, seenVersion: 7))
+        #expect(!UpdateNoticeStore.missedLanguageNotice(originalPurchaseDate: early, seenVersion: 8))
+        #expect(!UpdateNoticeStore.missedLanguageNotice(originalPurchaseDate: late, seenVersion: 0))
     }
 
     @Test
@@ -381,6 +391,43 @@ struct MuseReaderiOSTests {
         store.save([retained])
 
         #expect(store.load() == [retained])
+    }
+
+    @Test
+    func setlistViewKeysFollowEntriesAndDecodeOldSetlists() throws {
+        let first = testRecentDocument(
+            id: "first",
+            title: "First",
+            libraryRelativePath: "Scores/First.mscz"
+        )
+        let second = testRecentDocument(
+            id: "second",
+            title: "Second",
+            libraryRelativePath: "Scores/Second.mscz"
+        )
+        // A legacy entry (absolute path) still takes a setlist key.
+        var setlist = LibrarySetlistFolder(name: "Sunday gig", scoreKeys: [first.fileReference, second.setlistKey])
+        #expect(setlist.setViewKey(1, for: first))
+        #expect(!setlist.setViewKey(1, for: first))
+        #expect(setlist.viewKey(for: first) == 1)
+        #expect(setlist.viewKey(for: second) == nil)
+
+        // Reordering moves the entry to its canonical key, and its key with it.
+        #expect(setlist.reorderScores(using: [second.id, first.id], from: [first, second]))
+        #expect(setlist.viewKeys == [first.setlistKey: 1])
+
+        // Removing a score drops its key; resetting the last key clears the field.
+        setlist.scoreKeys.removeAll { $0 == second.setlistKey }
+        setlist.pruneViewKeys()
+        #expect(setlist.viewKeys == [first.setlistKey: 1])
+        #expect(setlist.setViewKey(nil, for: first))
+        #expect(setlist.viewKeys == nil)
+
+        // setlists.json written before IOS-078 has no viewKeys.
+        let oldJSON = #"[{"id":"6A1C0E6E-3C8B-4C7B-9A57-2B1B2B7F1D10","name":"Old","scoreKeys":["a"]}]"#
+        let decoded = try JSONDecoder().decode([LibrarySetlistFolder].self, from: Data(oldJSON.utf8))
+        #expect(decoded.first?.scoreKeys == ["a"])
+        #expect(decoded.first?.viewKeys == nil)
     }
 
     @Test
@@ -923,6 +970,57 @@ struct MuseReaderiOSTests {
 
         #expect(inspection.embeddedPreviews.first?.path == "thumbnail.png")
         #expect(inspection.document.previewImageData == thumbnailData)
+    }
+
+    @Test
+    func opensMSCZWithAmpersandInRootFileName() throws {
+        // Desktop MuseScore names the inner file after the score and escapes it in container.xml.
+        let scoreXML = """
+        <museScore version="4.70">
+          <Score>
+            <metaTag name="workTitle">Salt &amp; Pepper</metaTag>
+            <Part><trackName>Piano</trackName></Part>
+          </Score>
+        </museScore>
+        """
+        let containerXML = """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <container>
+          <rootfiles>
+            <rootfile full-path="score_style.mss"/>
+            <rootfile full-path="Salt &amp; Pepper.mscx"/>
+          </rootfiles>
+        </container>
+        """
+        let zipData = makeStoredZip(entries: [
+            ("META-INF/container.xml", Data(containerXML.utf8)),
+            ("score_style.mss", Data("<museScore version=\"4.70\"/>".utf8)),
+            ("Salt & Pepper.mscx", Data(scoreXML.utf8))
+        ])
+        let url = try writeTemporaryFile(named: "Salt & Pepper.mscz", data: zipData)
+        let document = try MuseScoreDocumentService().inspectDocument(at: url)
+
+        #expect(document.rootFilePath == "Salt & Pepper.mscx")
+        #expect(document.title == "Salt & Pepper")
+    }
+
+    @Test
+    func opensRenamedMSCZLikeTheEngine() throws {
+        // A duplicated or renamed score keeps its old inner name; like MuseScore, take the
+        // first .mscx at the top of the zip, never a part under Excerpts/.
+        func scoreXML(_ title: String) -> Data {
+            Data("<museScore version=\"4.70\"><Score><metaTag name=\"workTitle\">\(title)</metaTag></Score></museScore>".utf8)
+        }
+        let zipData = makeStoredZip(entries: [
+            ("META-INF/container.xml", Data(#"<container><rootfiles><rootfile full-path="Excerpts/Flute/Flute.mscx"/></rootfiles></container>"#.utf8)),
+            ("Excerpts/Flute/Flute.mscx", scoreXML("Flute part")),
+            ("Tom & Jerry.mscx", scoreXML("Tom &amp; Jerry"))
+        ])
+        let url = try writeTemporaryFile(named: "Tom & Jerry 2.mscz", data: zipData)
+        let document = try MuseScoreDocumentService().inspectDocument(at: url)
+
+        #expect(document.rootFilePath == "Tom & Jerry.mscx")
+        #expect(document.title == "Tom & Jerry")
     }
 
     @Test

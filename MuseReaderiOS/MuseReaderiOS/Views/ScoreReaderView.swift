@@ -17,7 +17,24 @@ struct ScoreReaderSetlistNavigation {
     let previousScoreTitle: String?
     let nextScoreTitle: String?
     let positionLabel: String
+    /// IOS-078: the setlist's name, this tune's key in it (nil = its library key),
+    /// and where a key picked here is stored. The score file is never changed.
+    let setlistName: String
+    let viewKey: Int?
+    let setViewKey: @MainActor (Int?) -> Void
+    /// BUG-083: controls the player hid stay hidden on the next tune. Each tune gets a new
+    /// reader, which would otherwise start with them showing.
+    let controlsHidden: Bool
+    let setControlsHidden: @MainActor (Bool) -> Void
     let transition: @MainActor (ScoreReaderSequenceDirection, ScoreReaderReadingStyle) async -> Bool
+}
+
+/// What the key picker needs to show and reset a setlist's own key (IOS-078).
+struct ScoreReaderSetlistKeyContext {
+    let setlistName: String
+    let hasSetlistKey: Bool
+    let libraryKey: ScoreTransposeTargetKey
+    let useLibraryKey: () -> Void
 }
 
 struct ScoreReaderPageSwipePolicy {
@@ -53,7 +70,18 @@ struct ScoreReaderViewKeyControl: View {
     let currentKey: ScoreTransposeTargetKey
     let originalKey: ScoreTransposeTargetKey
     let isBusy: Bool
+    let setlistKeyContext: ScoreReaderSetlistKeyContext?
     let selectKey: (ScoreTransposeTargetKey) -> Void
+
+    private var showsSetlistKey: Bool {
+        setlistKeyContext?.hasSetlistKey == true
+    }
+
+    private var accessibilityLabelText: String {
+        showsSetlistKey
+            ? AriaStrings.text("Viewing key, {0}, set for this setlist", String(describing: currentKey.title))
+            : AriaStrings.text("Viewing key, {0}", String(describing: currentKey.title))
+    }
 
     private var chipLabel: some View {
         HStack(spacing: 7) {
@@ -61,7 +89,8 @@ struct ScoreReaderViewKeyControl: View {
                 ProgressView()
                     .controlSize(.small)
             } else {
-                Image(systemName: "music.note")
+                // A list mark: this tune has its own key in this setlist.
+                Image(systemName: showsSetlistKey ? "music.note.list" : "music.note")
             }
             Text(currentKey.compactTitle)
                 .font(.system(size: 13, weight: .semibold))
@@ -81,6 +110,17 @@ struct ScoreReaderViewKeyControl: View {
         #if os(Android)
         // Android: a dropdown menu from the chip, as Android pickers do (iOS: a popover list).
         Menu {
+            if let setlistKeyContext, setlistKeyContext.hasSetlistKey {
+                Button {
+                    setlistKeyContext.useLibraryKey()
+                } label: {
+                    Label(
+                        AriaStrings.text("Use Library Key ({0})", String(describing: setlistKeyContext.libraryKey.compactTitle)),
+                        systemImage: "arrow.uturn.backward"
+                    )
+                }
+                Divider()
+            }
             ForEach(ScoreTransposeTargetKey.allCases, id: \.self) { key in
                 Button {
                     selectKey(key)
@@ -97,7 +137,7 @@ struct ScoreReaderViewKeyControl: View {
             chipLabel
         }
         .disabled(isBusy)
-        .accessibilityLabel(AriaStrings.text("Viewing key, {0}", String(describing: currentKey.title)))
+        .accessibilityLabel(accessibilityLabelText)
         .accessibilityHint(AriaStrings.text("Choose a temporary key for this score view"))
         #else
         Button {
@@ -107,12 +147,13 @@ struct ScoreReaderViewKeyControl: View {
         }
         .buttonStyle(.plain)
         .disabled(isBusy)
-        .accessibilityLabel(AriaStrings.text("Viewing key, {0}", String(describing: currentKey.title)))
+        .accessibilityLabel(accessibilityLabelText)
         .accessibilityHint(AriaStrings.text("Choose a temporary key for this score view"))
         .popover(isPresented: $isKeyPickerPresented, attachmentAnchor: .rect(.bounds), arrowEdge: .bottom) {
             ScoreReaderViewKeyPicker(
                 currentKey: currentKey,
                 originalKey: originalKey,
+                setlistKeyContext: setlistKeyContext,
                 selectKey: selectKey
             )
             .presentationCompactPopoverWhenAvailable()
@@ -126,13 +167,21 @@ struct ScoreReaderViewKeyPicker: View {
 
     let currentKey: ScoreTransposeTargetKey
     let originalKey: ScoreTransposeTargetKey
+    let setlistKeyContext: ScoreReaderSetlistKeyContext?
     let selectKey: (ScoreTransposeTargetKey) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10) {
-                Text(AriaStrings.text("Viewing Key"))
-                    .font(.system(size: 16, weight: .semibold))
+                Group {
+                    if let setlistKeyContext {
+                        Text(AriaStrings.text("Key in {0}", setlistKeyContext.setlistName))
+                    } else {
+                        Text(AriaStrings.text("Viewing Key"))
+                    }
+                }
+                .font(.system(size: 16, weight: .semibold))
+                .lineLimit(1)
 
                 Spacer(minLength: 8)
 
@@ -144,6 +193,26 @@ struct ScoreReaderViewKeyPicker: View {
             .frame(height: 46)
 
             Divider()
+
+            if let setlistKeyContext, setlistKeyContext.hasSetlistKey {
+                Button {
+                    setlistKeyContext.useLibraryKey()
+                    dismiss()
+                } label: {
+                    Label(
+                        AriaStrings.text("Use Library Key ({0})", String(describing: setlistKeyContext.libraryKey.compactTitle)),
+                        systemImage: "arrow.uturn.backward"
+                    )
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Color.accentColor)
+                    .padding(.horizontal, 14)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+
+                Divider()
+            }
 
             ScrollViewReader { proxy in
                 ScrollView(.vertical, showsIndicators: true) {
@@ -260,6 +329,9 @@ struct ScoreReaderView: View {
 
     let session: ScoreSession
     private let initialRememberedState: ScoreReaderRememberedState
+    /// In a setlist: the score's library key, kept as it is while the setlist has its own (IOS-078).
+    private let setlistLibraryViewKey: Int?
+    @State var setlistViewKey: Int?
 
     #if os(Android)
     // Skip keeps only @State (the first object); see OwnedState.
@@ -321,6 +393,8 @@ struct ScoreReaderView: View {
     @State var selectedPartID = "full-score"
     @State var isTempoEditorPresented = false
     @State var isTempoRampPresented = false
+    /// The hold that set an extended loop's last bar; the rest of that hold is ignored.
+    @State var loopExtensionPressStart: CGPoint?
     @State var isTimeSignaturePresented = false
     @State var isKeySignaturePresented = false
     @State var isScoreSetupPresented = false
@@ -388,11 +462,21 @@ struct ScoreReaderView: View {
             rememberedState.selectedPartID = "full-score"
             rememberedState.viewTransposeKey = nil
         }
+        // A setlist opens each tune in its setlist key, else its library key (IOS-078).
+        let libraryViewKey = setlistNavigation == nil
+            ? nil
+            : ScoreReaderRememberedStateStore().state(for: session.id).viewTransposeKey
+        if let setlistNavigation, initialInteractionMode == .view {
+            rememberedState.viewTransposeKey = setlistNavigation.viewKey ?? libraryViewKey
+        }
+        self.setlistLibraryViewKey = libraryViewKey
+        _setlistViewKey = State(initialValue: setlistNavigation?.viewKey)
         if let initialReadingStyle {
             rememberedState.readingStyle = initialReadingStyle
         }
         self.initialRememberedState = rememberedState
         self.setlistNavigation = setlistNavigation
+        _isChromeVisible = State(initialValue: !(setlistNavigation?.controlsHidden ?? false))
         self.readerReadyAction = readerReadyAction
         _zoomScale = State(
             initialValue: initialInteractionMode == .view
@@ -640,6 +724,14 @@ struct ScoreReaderView: View {
                             ScoreReaderExtendSelectionBanner {
                                 readerState.isExtendingSelection = false
                             }
+                            .padding(.top, isPhoneInterface ? 72 : 84)
+                            .transition(.opacity)
+                        } else if readerState.isExtendingPlaybackLoop && readerState.interactionMode == .view {
+                            ScoreReaderExtendSelectionBanner(
+                                title: AriaStrings.text("Extend loop: tap the last bar"),
+                                tint: ScoreReaderPlaybackLoopOverlay.accent,
+                                cancelAction: readerState.cancelExtendingPlaybackLoop
+                            )
                             .padding(.top, isPhoneInterface ? 72 : 84)
                             .transition(.opacity)
                         }
@@ -1200,8 +1292,10 @@ struct ScoreReaderView: View {
             }
             saveRememberedReaderState()
         }
-        .onChangeCompatible(of: readerState.playbackState.status) { status in
-            if status != .playing {
+        .onChangeCompatible(of: readerState.playbackState.status) { oldStatus, status in
+            // Not when a score that just opened gets its playback ready (unavailable to
+            // stopped): that brought hidden controls back on each setlist tune (BUG-083).
+            if status != .playing, oldStatus != .unavailable {
                 isChromeVisible = true
             }
         }
@@ -1224,7 +1318,8 @@ struct ScoreReaderView: View {
         readerLifecycleBody
         .scoreReaderSheet(isPresented: $isUpdateNoticePresented) {
             UpdateNoticeSheet(showsPercussionFeature: updateNoticeStore.showsPercussionFeature,
-                              showsScannerFeature: updateNoticeStore.showsScannerFeature, openLibraryAction: {
+                              showsScannerFeature: updateNoticeStore.showsScannerFeature,
+                              showsLanguageFeature: updateNoticeStore.showsLanguageFeature, openLibraryAction: {
                 isUpdateNoticePresented = false
                 closeReader()
             })
@@ -1996,12 +2091,44 @@ struct ScoreReaderView: View {
     }
 
     private func viewKeyControl(_ viewKey: ScoreTransposeTargetKey) -> some View {
-        ScoreReaderViewKeyControl(
+        let originalKey = readerState.viewTransposeSourceKey ?? viewKey
+        return ScoreReaderViewKeyControl(
             currentKey: viewKey,
-            originalKey: readerState.viewTransposeSourceKey ?? viewKey,
+            originalKey: originalKey,
             isBusy: readerState.isViewTransposeActionInFlight,
-            selectKey: readerState.setTemporaryViewKey
+            setlistKeyContext: setlistKeyContext(originalKey: originalKey),
+            selectKey: selectViewKey
         )
+    }
+
+    private func setlistKeyContext(originalKey: ScoreTransposeTargetKey) -> ScoreReaderSetlistKeyContext? {
+        guard let setlistNavigation else {
+            return nil
+        }
+        let libraryKey = setlistLibraryViewKey.flatMap { ScoreTransposeTargetKey(coreKey: $0) } ?? originalKey
+        return ScoreReaderSetlistKeyContext(
+            setlistName: setlistNavigation.setlistName,
+            hasSetlistKey: setlistViewKey != nil,
+            libraryKey: libraryKey,
+            useLibraryKey: {
+                readerState.setTemporaryViewKey(libraryKey) { _ in
+                    setlistViewKey = nil
+                    setlistNavigation.setViewKey(nil)
+                }
+            }
+        )
+    }
+
+    /// In a setlist a picked key is stored for this tune in that setlist only (IOS-078).
+    private func selectViewKey(_ key: ScoreTransposeTargetKey) {
+        guard let setlistNavigation else {
+            readerState.setTemporaryViewKey(key)
+            return
+        }
+        readerState.setTemporaryViewKey(key) { appliedKey in
+            setlistViewKey = appliedKey.coreKey
+            setlistNavigation.setViewKey(appliedKey.coreKey)
+        }
     }
 
     /// Half folded like a book, the bottom row splits at the fold: the two-page switch under
@@ -2432,6 +2559,10 @@ struct ScoreReaderView: View {
             changeSelectedEnharmonicSpellingAction: readerState.changeSelectedEnharmonicSpelling,
             addExpressionAction: readerState.addExpression,
             tapAction: { normalizedPoint, inputKind in
+                if readerState.isExtendingPlaybackLoop, !editingEnabled {
+                    handleLoopExtensionTap(normalizedPoint, pageIndex: pageIndex, isPageTurn: isPageTurn)
+                    return
+                }
                 readerState.dismissPlayFromHere()
                 if editingEnabled {
                     clearSelectionCommandMenu()
@@ -2496,9 +2627,13 @@ struct ScoreReaderView: View {
             togglePlaybackLoopAction: readerState.toggleSelectedPlaybackLoop,
             tempoRampAction: { isTempoRampPresented = true },
             tempoRampStatus: readerState.tempoRamp?.statusText,
+            loopPresentation: loopPresentation(for: pageIndex),
             manualScrollAction: {
                 readerState.suspendPlaybackFollow()
-                readerState.dismissPlayFromHere()
+                // Scrolling to another page is how a loop is extended in Scroll view.
+                if !readerState.isExtendingPlaybackLoop {
+                    readerState.dismissPlayFromHere()
+                }
             },
             annotationConfiguration: annotationConfiguration(for: pageIndex)
         )
@@ -3044,9 +3179,12 @@ struct ScoreReaderView: View {
                 zoomScale: Double(min(max(zoomScale, ScoreReaderZoomLimits.minimumScale), 3.0)),
                 readingStyle: readingStyle,
                 playbackFollowEnabled: readerState.playbackFollowEnabled,
-                viewTransposeKey: readerState.viewTransposeKey != readerState.viewTransposeSourceKey
-                    ? readerState.viewTransposeKey?.coreKey
-                    : nil
+                // In a setlist the key belongs to the setlist; the library key stays.
+                viewTransposeKey: setlistNavigation != nil
+                    ? setlistLibraryViewKey
+                    : readerState.viewTransposeKey != readerState.viewTransposeSourceKey
+                        ? readerState.viewTransposeKey?.coreKey
+                        : nil
             ),
             for: session.id
         )
@@ -3074,6 +3212,52 @@ struct ScoreReaderView: View {
         }
     }
 
+    /// How this page shows the View-mode loop (IOS-079): its own bars, the loop's buttons on
+    /// one page only (hidden while extending), and the Extend tag on the last bar.
+    private func loopPresentation(for pageIndex: Int) -> ScoreReaderLoopPagePresentation {
+        var presentation = ScoreReaderLoopPagePresentation()
+        if let range = readerState.playbackLoopRange {
+            presentation.normalizedRects = range.normalizedRects(onPage: pageIndex)
+            presentation.showsControls = !readerState.isExtendingPlaybackLoop
+                && readerState.playbackLoopControlsPageIndex(for: range) == pageIndex
+        }
+        if readerState.interactionMode == .view, readerState.canExtendPlaybackLoop {
+            if let lastBar = readerState.playbackLoopRange?.lastPageRect {
+                presentation.extendTagRect = lastBar.pageIndex == pageIndex ? lastBar.normalizedRect : nil
+            } else if let target = readerState.playFromHereTarget, target.pageIndex == pageIndex {
+                presentation.extendTagRect = target.normalizedRect
+            }
+            presentation.extendAction = readerState.beginExtendingPlaybackLoop
+        }
+        return presentation
+    }
+
+    /// While a loop is being extended, a tap on a bar sets the loop's last bar. Page turns
+    /// still work: a tap at the side of the page that isn't on a bar (the margin, or between
+    /// systems) turns it, and so do swipes and pedals. Elsewhere the nearest bar is taken.
+    private func handleLoopExtensionTap(_ normalizedPoint: CGPoint, pageIndex: Int, isPageTurn: Bool) {
+        if readerState.playbackRegion(containing: normalizedPoint, pageIndex: pageIndex) == nil, isPageTurn {
+            let turnsBack: Bool
+            let turnsForward: Bool
+            if usesTwoPageSpread {
+                turnsBack = pageIndex == twoPageSpreadStartIndex && normalizedPoint.x <= 0.20
+                turnsForward = pageIndex == twoPageSpreadEndIndex && normalizedPoint.x >= 0.80
+            } else {
+                turnsBack = normalizedPoint.x <= 0.20
+                turnsForward = normalizedPoint.x >= 0.80
+            }
+            if turnsBack {
+                showPreviousPage()
+                return
+            }
+            if turnsForward {
+                showNextPage()
+                return
+            }
+        }
+        readerState.extendPlaybackLoop(toNormalizedPoint: normalizedPoint, pageIndex: pageIndex)
+    }
+
     private func presentViewModePlaybackSelection(
         from startPoint: CGPoint,
         through endPoint: CGPoint,
@@ -3086,6 +3270,18 @@ struct ScoreReaderView: View {
             !isTransitioningScore,
             !isPreparingExport
         else {
+            return
+        }
+
+        // A hold while extending a loop sets its last bar, like a tap (it works on bars at
+        // the page edge, where a tap turns the page). The rest of that hold is ignored.
+        if loopExtensionPressStart == startPoint {
+            return
+        }
+        loopExtensionPressStart = nil
+        if readerState.isExtendingPlaybackLoop {
+            loopExtensionPressStart = startPoint
+            readerState.extendPlaybackLoop(toNormalizedPoint: startPoint, pageIndex: pageIndex)
             return
         }
 
@@ -3423,6 +3619,8 @@ struct ScoreReaderView: View {
         }
 
         saveRememberedReaderState()
+        // Before stopping playback, which shows the controls.
+        setlistNavigation.setControlsHidden(!isChromeVisible)
         readerState.stopPlayback()
         isTransitioningScore = true
 

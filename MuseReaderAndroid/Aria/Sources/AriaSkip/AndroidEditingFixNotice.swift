@@ -28,7 +28,8 @@ struct AndroidEditingFixNoticeStore {
     /// `narrowSide` is the screen's shorter side in dp: its portrait width, where the edit
     /// page is as wide as the screen. Tablets are well over the limit.
     static func wasAffected(installDate: Date, narrowSide: CGFloat) -> Bool {
-        installDate < UpdateNoticeStore.releaseDate
+        // The fix shipped in the November 27 release (the percussion notice's date).
+        installDate < UpdateNoticeStore.percussionReleaseDate
             && narrowSide > 0
             && narrowSide * a4HeightPerWidth < oldMinimumPageHeight
     }

@@ -2089,7 +2089,8 @@ struct PhoneScoreList: View {
                     addToFolderAction: { addToFolderAction(score) },
                     removeFromFolderAction: { folder in
                         removeFromFolderAction(score, folder)
-                    }
+                    },
+                    setlistKeyTitle: activeFolder?.viewKeyTitle(for: score)
                 )
 
                 if index < scores.count - 1 {
@@ -2137,10 +2138,40 @@ struct PhoneScoreGrid: View {
                     addToFolderAction: { addToFolderAction(score) },
                     removeFromFolderAction: activeFolder.map { folder in
                         { removeFromFolderAction(score, folder) }
-                    }
+                    },
+                    setlistKeyTitle: activeFolder?.viewKeyTitle(for: score)
                 )
             }
         }
+    }
+}
+
+extension LibrarySetlistFolder {
+    /// The badge text for a tune with its own key in this setlist (IOS-078).
+    func viewKeyTitle(for score: ReaderRecentDocument) -> String? {
+        viewKey(for: score).flatMap { ScoreTransposeTargetKey(coreKey: $0) }?.compactTitle
+    }
+}
+
+/// Marks a tune that opens in its own key in this setlist (IOS-078).
+struct SetlistKeyBadge: View {
+    let title: String
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Image(systemName: "music.note.list")
+                .font(.system(size: 10, weight: .semibold))
+            Text(title)
+                .font(.system(size: 11, weight: .semibold))
+                .lineLimit(1)
+                .fixedSize()
+        }
+        .foregroundStyle(Color.accentColor)
+        .padding(.horizontal, 7)
+        .padding(.vertical, 3)
+        .background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(AriaStrings.text("Setlist key, {0}", title))
     }
 }
 
@@ -2153,6 +2184,7 @@ struct PhoneScoreListRow: View {
     let activeFolder: LibrarySetlistFolder?
     let addToFolderAction: () -> Void
     let removeFromFolderAction: (LibrarySetlistFolder) -> Void
+    var setlistKeyTitle: String? = nil
 
     var body: some View {
         Button(action: openAction) {
@@ -2170,6 +2202,10 @@ struct PhoneScoreListRow: View {
                 }
 
                 Spacer(minLength: 0)
+
+                if let setlistKeyTitle {
+                    SetlistKeyBadge(title: setlistKeyTitle)
+                }
 
                 Text(score.format.rawValue.uppercased())
                     .font(.system(size: 11, weight: .semibold))
@@ -2633,7 +2669,8 @@ struct LibraryDashboardView: View {
                         duplicateAction: duplicateAction,
                         removeFromSetlistAction: activeSetlist.map { setlist in
                             { score in removeFromSetlistAction(score, setlist) }
-                        }
+                        },
+                        activeSetlist: activeSetlist
                     )
                     .padding(34)
                 } else {
@@ -2648,7 +2685,8 @@ struct LibraryDashboardView: View {
                                 duplicateAction: { duplicateAction(score) },
                                 removeFromFolderAction: activeSetlist.map { setlist in
                                     { removeFromSetlistAction(score, setlist) }
-                                }
+                                },
+                                setlistKeyTitle: activeSetlist?.viewKeyTitle(for: score)
                             )
                         }
                     }
@@ -2858,6 +2896,7 @@ struct LibraryScoreList: View {
     let deleteAction: (ReaderRecentDocument) -> Void
     let duplicateAction: (ReaderRecentDocument) -> Void
     let removeFromSetlistAction: ((ReaderRecentDocument) -> Void)?
+    var activeSetlist: LibrarySetlistFolder? = nil
 
     var body: some View {
         AriaLazyVStack(spacing: 0) {
@@ -2870,7 +2909,8 @@ struct LibraryScoreList: View {
                     duplicateAction: { duplicateAction(score) },
                     removeFromSetlistAction: removeFromSetlistAction.map { action in
                         { action(score) }
-                    }
+                    },
+                    setlistKeyTitle: activeSetlist?.viewKeyTitle(for: score)
                 )
 
                 if index < scores.count - 1 {
@@ -2897,6 +2937,7 @@ struct LibraryScoreListRow: View {
     let deleteAction: () -> Void
     let duplicateAction: () -> Void
     let removeFromSetlistAction: (() -> Void)?
+    var setlistKeyTitle: String? = nil
 
     var body: some View {
         Button(action: openAction) {
@@ -2914,6 +2955,10 @@ struct LibraryScoreListRow: View {
                 }
 
                 Spacer(minLength: 0)
+
+                if let setlistKeyTitle {
+                    SetlistKeyBadge(title: setlistKeyTitle)
+                }
 
                 Text(score.format.rawValue.uppercased())
                     .font(.system(size: 11, weight: .semibold))
@@ -3524,6 +3569,7 @@ struct LibraryScoreCard: View {
     let duplicateAction: () -> Void
     let addToFolderAction: (() -> Void)?
     let removeFromFolderAction: (() -> Void)?
+    let setlistKeyTitle: String?
 
     @State var isInfoPresented = false
 
@@ -3535,8 +3581,10 @@ struct LibraryScoreCard: View {
         deleteAction: @escaping () -> Void,
         duplicateAction: @escaping () -> Void,
         addToFolderAction: (() -> Void)? = nil,
-        removeFromFolderAction: (() -> Void)? = nil
+        removeFromFolderAction: (() -> Void)? = nil,
+        setlistKeyTitle: String? = nil
     ) {
+        self.setlistKeyTitle = setlistKeyTitle
         self.score = score
         self.paletteIndex = paletteIndex
         self.openAction = openAction
@@ -3576,6 +3624,10 @@ struct LibraryScoreCard: View {
                         }
 
                         Spacer(minLength: 0)
+
+                        if let setlistKeyTitle {
+                            SetlistKeyBadge(title: setlistKeyTitle)
+                        }
                     }
                     .padding(.horizontal, 4)
                 }
@@ -3995,6 +4047,7 @@ struct SetlistScoreReaderHost: View {
     @State var currentIndex: Int
     @State var initialPageIndex = 0
     @State var readingStyleOverride: ScoreReaderReadingStyle?
+    @State var controlsHidden = false
     @State var transitionErrorMessage: String?
     @State var failedTransition: FailedTransition?
     @State var retryLoadingTitle: String?
@@ -4066,10 +4119,22 @@ struct SetlistScoreReaderHost: View {
         let previousTitle = score(at: currentIndex - 1)?.primaryTitle
         let nextTitle = score(at: currentIndex + 1)?.primaryTitle
         let nextPosition = min(currentIndex + 2, sequence.scores.count)
+        let currentScore = score(at: currentIndex)
         return ScoreReaderSetlistNavigation(
             previousScoreTitle: previousTitle,
             nextScoreTitle: nextTitle,
             positionLabel: AriaStrings.text("Score {0} of {1}", nextPosition.formatted(), sequence.scores.count.formatted()),
+            setlistName: model.setlistFolders.first(where: { $0.id == sequence.setlistID })?.name ?? "",
+            viewKey: currentScore.flatMap { model.setlistViewKey(for: $0, in: sequence.setlistID) },
+            setViewKey: { [model, sequence, currentScore] viewKey in
+                if let currentScore {
+                    model.setSetlistViewKey(viewKey, for: currentScore, in: sequence.setlistID)
+                }
+            },
+            controlsHidden: controlsHidden,
+            setControlsHidden: { hidden in
+                controlsHidden = hidden
+            },
             transition: { direction, readingStyle in
                 await transition(direction: direction, readingStyle: readingStyle)
             }

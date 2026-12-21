@@ -138,7 +138,11 @@ extension ScoreReaderState {
         }
     }
 
-    func setTemporaryViewKey(_ key: ScoreTransposeTargetKey) {
+    /// `onApplied` runs once the key is on screen (a setlist stores it then, IOS-078).
+    func setTemporaryViewKey(
+        _ key: ScoreTransposeTargetKey,
+        onApplied: (@MainActor (ScoreTransposeTargetKey) -> Void)? = nil
+    ) {
         guard
             interactionMode == .view,
             let sourceKey = viewTransposeSourceKey,
@@ -150,6 +154,7 @@ extension ScoreReaderState {
         }
 
         guard key != viewTransposeKey else {
+            onApplied?(key)
             return
         }
 
@@ -172,6 +177,7 @@ extension ScoreReaderState {
                 }
                 self.viewTransposeKey = key
                 self.refreshAfterViewTranspose(pageCount: updatedPageCount)
+                onApplied?(key)
             } catch {
                 self?.viewTransposeErrorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
             }
@@ -287,6 +293,7 @@ extension ScoreReaderState {
         playFromHereTarget = nil
         playbackLoopRange = nil
         playbackLoopIsActive = false
+        isExtendingPlaybackLoop = false
         pendingPlaybackSelectionStartPoint = nil
         pendingPlaybackSelectionEndPoint = nil
         pendingPlaybackSelectionPageIndex = nil

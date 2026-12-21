@@ -191,7 +191,10 @@ struct ScoreReaderWidePitchKeyboard: View {
             }
         }
         .frame(width: width, height: height)
-        .background((!key.isPlaceholder && isActive(midiPitch: key.midiPitch)) ? Color(red: 0.88, green: 0.93, blue: 1.0) : Color.white)
+        // An explicit rectangle: inside the glass note-entry panel (iOS 26 and later) a plain color
+        // background follows the panel's rounded corners, which rounded the top of every key.
+        .background((!key.isPlaceholder && isActive(midiPitch: key.midiPitch)) ? Color(red: 0.88, green: 0.93, blue: 1.0) : Color.white,
+                    in: Rectangle())
         .overlay(alignment: .trailing) {
             Rectangle()
                 .fill(Color.black.opacity(0.18))

@@ -177,6 +177,10 @@ final class ScoreReaderState {
     var playFromHereTarget: ScorePlayFromHereTarget?
     var playbackLoopRange: ScorePlaybackLoopRange?
     var playbackLoopIsActive = false
+    /// The next tap on a bar, on any page, sets the View-mode loop's last bar (IOS-079).
+    var isExtendingPlaybackLoop = false
+    /// The playback position last followed while looping, to notice the jump back to the start.
+    @ObservationIgnored var playbackLoopLastFollowPosition: TimeInterval?
     var mixerSettings = ScoreMixerSettings()
     /// What plays while a mixer fader is still moving; nil when it matches `mixerSettings`.
     @ObservationIgnored var previewedMixerSettings: ScoreMixerSettings?
@@ -712,12 +716,22 @@ final class ScoreReaderState {
         return playFromHereTarget
     }
 
+    /// The loop, if part of it is on this page.
     func playbackLoopRange(for pageIndex: Int) -> ScorePlaybackLoopRange? {
-        guard playbackLoopRange?.pageIndex == pageIndex else {
+        guard let playbackLoopRange, playbackLoopRange.contains(pageIndex: pageIndex) else {
             return nil
         }
 
         return playbackLoopRange
+    }
+
+    /// The one page that shows the loop's buttons: the page being read, or the loop's
+    /// nearest page to it, so a loop over several pages (or a two-page spread) shows them once.
+    func playbackLoopControlsPageIndex(for range: ScorePlaybackLoopRange) -> Int {
+        if range.contains(pageIndex: selectedPageIndex) {
+            return selectedPageIndex
+        }
+        return selectedPageIndex < range.startPageIndex ? range.startPageIndex : range.endPageIndex
     }
 
     func noteEntryPreview(for pageIndex: Int) -> ScoreNoteEntryPreview? {

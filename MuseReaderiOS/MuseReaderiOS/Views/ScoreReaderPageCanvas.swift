@@ -177,6 +177,7 @@ struct ScoreReaderPageCanvas: View {
     var togglePlaybackLoopAction: () -> Void = {}
     var tempoRampAction: () -> Void = {}
     var tempoRampStatus: String? = nil
+    var loopPresentation = ScoreReaderLoopPagePresentation()
     var manualScrollAction: () -> Void = {}
     var annotationConfiguration: ScoreAnnotationPageConfiguration?
 
@@ -279,6 +280,7 @@ struct ScoreReaderPageCanvas: View {
                 togglePlaybackLoopAction: togglePlaybackLoopAction,
                 tempoRampAction: tempoRampAction,
                 tempoRampStatus: tempoRampStatus,
+                loopPresentation: loopPresentation,
                 manualScrollAction: manualScrollAction,
                 annotationConfiguration: annotationConfiguration
             )
@@ -644,6 +646,7 @@ struct ScoreReaderPageSurface: View {
     let togglePlaybackLoopAction: () -> Void
     var tempoRampAction: () -> Void = {}
     var tempoRampStatus: String? = nil
+    var loopPresentation = ScoreReaderLoopPagePresentation()
     let manualScrollAction: () -> Void
     let annotationConfiguration: ScoreAnnotationPageConfiguration?
 
@@ -766,7 +769,8 @@ struct ScoreReaderPageSurface: View {
                 loopFromHereAction: loopFromHereAction,
                 togglePlaybackLoopAction: togglePlaybackLoopAction,
                 tempoRampAction: tempoRampAction,
-                tempoRampStatus: tempoRampStatus
+                tempoRampStatus: tempoRampStatus,
+                loopPresentation: loopPresentation
             )
         }
     }
@@ -814,6 +818,7 @@ struct ScoreReaderPageViewportOverlays: View {
     let togglePlaybackLoopAction: () -> Void
     var tempoRampAction: () -> Void = {}
     var tempoRampStatus: String? = nil
+    var loopPresentation = ScoreReaderLoopPagePresentation()
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
@@ -904,7 +909,18 @@ struct ScoreReaderPageViewportOverlays: View {
                     zoomViewport: $zoomViewport,
                     toggleAction: togglePlaybackLoopAction,
                     tempoRampAction: tempoRampAction,
-                    tempoRampStatus: tempoRampStatus
+                    tempoRampStatus: tempoRampStatus,
+                    pageRects: loopPresentation.normalizedRects,
+                    showsControls: loopPresentation.showsControls
+                )
+            }
+
+            if let extendTagRect = loopPresentation.extendTagRect {
+                ScoreReaderLoopExtendTag(
+                    barRect: extendTagRect,
+                    imageSize: imageSize,
+                    zoomViewport: $zoomViewport,
+                    action: loopPresentation.extendAction
                 )
             }
         }
@@ -1219,8 +1235,12 @@ struct ScoreReaderPlaybackLoopOverlay: View {
     var tempoRampAction: () -> Void = {}
     /// The running ramp's progress ("85% · loop 4 of 7"), shown on the End pill.
     var tempoRampStatus: String? = nil
+    /// This page's part of a loop over several pages; nil draws every bar of the range.
+    var pageRects: [ScoreNormalizedRect]? = nil
+    /// Only one page shows the loop's buttons, and none while the loop is being extended.
+    var showsControls = true
 
-    private static let accent = Color(red: 0.46, green: 0.24, blue: 0.82)
+    static let accent = Color(red: 0.46, green: 0.24, blue: 0.82)
     #if os(Android)
     private static let tempoRampSymbol = "metronome"
     #else
@@ -1229,7 +1249,7 @@ struct ScoreReaderPlaybackLoopOverlay: View {
 
     var body: some View {
         GeometryReader { geometry in
-            let rects = range.normalizedRects.map {
+            let rects = (pageRects ?? range.pageRects.map(\.normalizedRect)).map {
                 coordinateSpace.rect(for: $0, in: geometry.size)
             }
             let highlightRects = mergedSystemRects(rects)
@@ -1255,7 +1275,7 @@ struct ScoreReaderPlaybackLoopOverlay: View {
                         .allowsHitTesting(false)
                 }
 
-                if !bounds.isNull {
+                if showsControls, !bounds.isNull {
                     HStack(spacing: 6) {
                         Button(action: toggleAction) {
                             Label(
@@ -1269,7 +1289,7 @@ struct ScoreReaderPlaybackLoopOverlay: View {
                             .background(Self.accent, in: Capsule())
                         }
                         .buttonStyle(.plain)
-                        .accessibilityValue(AriaStrings.count("canvas.measureCount", range.measureCount))
+                        .accessibilityValue(loopAccessibilityValue)
 
                         if !isActive {
                             Button(action: tempoRampAction) {
@@ -1337,6 +1357,83 @@ struct ScoreReaderPlaybackLoopOverlay: View {
     }
 }
 
+extension ScoreReaderPlaybackLoopOverlay {
+    /// "4 measures", with the pages when the loop runs over more than one.
+    var loopAccessibilityValue: String {
+        let measures = AriaStrings.count("canvas.measureCount", range.measureCount)
+        guard range.startPageIndex != range.endPageIndex else {
+            return measures
+        }
+        let pages = AriaStrings.text("pages {0} to {1}", String(range.startPageIndex + 1), String(range.endPageIndex + 1))
+        return "\(measures), \(pages)"
+    }
+}
+
+/// How one page shows the View-mode loop (IOS-079). A loop can run over several pages:
+/// each page outlines its own bars, one page shows the loop's buttons, and the page with
+/// the last bar shows the Extend tag.
+struct ScoreReaderLoopPagePresentation {
+    /// This page's bars of the loop; nil outlines every bar of the range (one-page loops).
+    var normalizedRects: [ScoreNormalizedRect]? = nil
+    var showsControls = true
+    /// The bar the Extend tag sits on; nil hides the tag.
+    var extendTagRect: ScoreNormalizedRect? = nil
+    var extendAction: () -> Void = {}
+}
+
+/// "Extend…" under the end of the loop's last bar, or of a held bar: tap it, then tap the
+/// last bar on any page, as Extend Selection does in Edit. Placed like the loop's
+/// buttons, through the live zoom viewport, so it stays on its bar while panning.
+struct ScoreReaderLoopExtendTag: View {
+    let barRect: ScoreNormalizedRect
+    let imageSize: CGSize?
+    @Binding var zoomViewport: ScoreReaderZoomViewport
+    let action: () -> Void
+
+    private static let tagWidth: CGFloat = 100
+    private static let tagHeight: CGFloat = 30
+
+    var body: some View {
+        GeometryReader { geometry in
+            let rect = ScoreReaderOverlayCoordinateSpace(imageSize: imageSize, viewport: zoomViewport)
+                .rect(for: barRect, in: geometry.size)
+
+            Button(action: action) {
+                Label(AriaStrings.text("Extend…"), systemImage: "arrow.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 11)
+                    .padding(.vertical, 7)
+                    .background(ScoreReaderPlaybackLoopOverlay.accent, in: Capsule())
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .frame(minWidth: 44, minHeight: 44)
+            .shadow(color: Color.black.opacity(0.18), radius: 6, y: 2)
+            .accessibilityLabel(AriaStrings.text("Extend loop"))
+            .accessibilityHint(AriaStrings.text("Then tap the loop's last bar, on any page."))
+            .position(tagPosition(for: rect, in: geometry.size))
+        }
+        .allowsHitTesting(true)
+    }
+
+    /// Under the bar's right end, clear of its system so it covers no music; above the system
+    /// when there's no room below. Kept on the page.
+    private func tagPosition(for rect: CGRect, in size: CGSize) -> CGPoint {
+        let halfWidth = Self.tagWidth / 2
+        let halfHeight = Self.tagHeight / 2
+        let gap: CGFloat = 8
+        let x = rect.maxX - halfWidth + 4
+        let below = rect.maxY + gap + halfHeight
+        let above = rect.minY - gap - halfHeight
+        let y = below + halfHeight + 4 <= size.height || above - halfHeight < 4 ? below : above
+        return CGPoint(
+            x: min(max(x, halfWidth + 4), max(size.width - halfWidth - 4, halfWidth + 4)),
+            y: min(max(y, halfHeight + 4), max(size.height - halfHeight - 4, halfHeight + 4))
+        )
+    }
+}
+
 struct ScoreReaderOverlayCoordinateSpace {
     let imageSize: CGSize?
     let viewport: ScoreReaderZoomViewport
@@ -1373,6 +1470,19 @@ struct ScoreReaderSelectionCommandAnchor: Equatable {
     var identity: String {
         let rect = selectedElement.actionRect
         return "\(selectedElement.pageIndex)-\(selectedElement.kind)-\(rect.x)-\(rect.y)-\(rect.width)-\(rect.height)"
+    }
+
+    /// A page overlay's frame in the reader's scroll view, which the "…" overlay shares.
+    /// Android has no named spaces of its own: without this the button was placed as if the
+    /// score were scrolled to the top, so it sat lower the further you scrolled (BUG-081).
+    @MainActor
+    static func overlayFrame(of geometry: GeometryProxy) -> CGRect {
+        let frame = geometry.frame(in: .named(coordinateSpaceName))
+        #if os(Android)
+        return AndroidNamedCoordinateSpaces.shared.frame(frame, in: coordinateSpaceName)
+        #else
+        return frame
+        #endif
     }
 }
 
@@ -1419,7 +1529,7 @@ struct ScoreReaderCommandAnchorSlot: View {
     }
 
     private func commandAnchor(in geometry: GeometryProxy) -> ScoreReaderSelectionCommandAnchor {
-        let frame = geometry.frame(in: .named(ScoreReaderSelectionCommandAnchor.coordinateSpaceName))
+        let frame = ScoreReaderSelectionCommandAnchor.overlayFrame(of: geometry)
         return ScoreReaderSelectionCommandAnchor(
             selectedElement: selectedElement,
             actionPosition: CGPoint(x: frame.minX + point.x, y: frame.minY + point.y),
@@ -1493,7 +1603,7 @@ struct ScoreReaderSelectedNoteRestActions: View {
     }
 
     private func commandAnchor(in geometry: GeometryProxy) -> ScoreReaderSelectionCommandAnchor {
-        let frame = geometry.frame(in: .named(ScoreReaderSelectionCommandAnchor.coordinateSpaceName))
+        let frame = ScoreReaderSelectionCommandAnchor.overlayFrame(of: geometry)
         let position = actionPosition(in: geometry.size)
         return ScoreReaderSelectionCommandAnchor(
             selectedElement: selectedElement,
@@ -1974,12 +2084,15 @@ struct ScoreReaderNoteRestCommandMenu: View {
 }
 
 /// Shown while the next tap extends the selection: scroll to any page and tap the last bar.
+/// View mode uses it, in the loop's purple, while a loop is extended (IOS-079).
 struct ScoreReaderExtendSelectionBanner: View {
+    var title = AriaStrings.text("Extend selection: tap the last bar")
+    var tint = Color(red: 0.12, green: 0.36, blue: 0.88)
     let cancelAction: () -> Void
 
     var body: some View {
         HStack(spacing: 12) {
-            Text(AriaStrings.text("Extend selection: tap the last bar"))
+            Text(title)
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(.white)
 
@@ -1990,7 +2103,7 @@ struct ScoreReaderExtendSelectionBanner: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .background(Color(red: 0.12, green: 0.36, blue: 0.88), in: Capsule())
+        .background(tint, in: Capsule())
         .ariaCapsuleShadow(opacity: 0.16, radius: 8, y: 3)
     }
 }
@@ -2180,7 +2293,7 @@ struct ScoreReaderSelectedMeasureActions: View {
     }
 
     private func commandAnchor(in geometry: GeometryProxy) -> ScoreReaderSelectionCommandAnchor {
-        let frame = geometry.frame(in: .named(ScoreReaderSelectionCommandAnchor.coordinateSpaceName))
+        let frame = ScoreReaderSelectionCommandAnchor.overlayFrame(of: geometry)
         let position = actionPosition(in: geometry.size)
         let selectionRect = actionAnchorCGRect(in: geometry.size).insetBy(dx: -10, dy: -10)
         return ScoreReaderSelectionCommandAnchor(

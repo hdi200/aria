@@ -3,11 +3,11 @@ import SwiftUI
 import UIKit
 #endif
 
-/// Experimental dark mode: Light (the default), Dark, or Auto (follows the system).
+/// Dark mode: Light, Dark, or Auto (follows the system, the default).
 ///
 /// Dark mode is display-only. Score files, PDF, image and video exports are never
 /// darkened. The paper scores are shown on is a setting of its own (`AriaScorePaper`),
-/// which by default matches this one: black paper in dark mode.
+/// white by default in both.
 enum AriaAppearancePreference: String, CaseIterable, Identifiable {
     case light
     case dark
@@ -56,7 +56,7 @@ enum AriaAppearance {
     static let preferenceKey = "Aria.Appearance"
 
     static var preference: AriaAppearancePreference {
-        AriaAppearancePreference(rawValue: UserDefaults.standard.string(forKey: preferenceKey) ?? "") ?? .light
+        AriaAppearancePreference(rawValue: UserDefaults.standard.string(forKey: preferenceKey) ?? "") ?? .auto
     }
 
     #if os(Android)
@@ -87,12 +87,12 @@ struct AriaAppearanceRoot<Content: View>: View {
 /// The setting lives in this non-generic view: Skip's Android bridge mistypes an
 /// @AppStorage inside a generic view (it generates State support code for it).
 struct AriaAppearanceApplier: View {
-    @AppStorage(AriaAppearance.preferenceKey) var storedPreference = AriaAppearancePreference.light.rawValue
+    @AppStorage(AriaAppearance.preferenceKey) var storedPreference = AriaAppearancePreference.auto.rawValue
     @Environment(\.colorScheme) var systemColorScheme
     let content: AnyView
 
     private var preference: AriaAppearancePreference {
-        AriaAppearancePreference(rawValue: storedPreference) ?? .light
+        AriaAppearancePreference(rawValue: storedPreference) ?? .auto
     }
 
     var body: some View {
@@ -252,13 +252,13 @@ enum ScorePageDarkening {
     #endif
 }
 
-/// Settings row: Appearance (Experimental), Light / Dark / Auto. Styled like
+/// Settings row: Appearance, Light / Dark / Auto. Styled like
 /// `LibraryLanguageSetting`.
 struct LibraryAppearanceSetting: View {
-    @AppStorage(AriaAppearance.preferenceKey) var storedPreference = AriaAppearancePreference.light.rawValue
+    @AppStorage(AriaAppearance.preferenceKey) var storedPreference = AriaAppearancePreference.auto.rawValue
 
     private var selection: AriaAppearancePreference {
-        AriaAppearancePreference(rawValue: storedPreference) ?? .light
+        AriaAppearancePreference(rawValue: storedPreference) ?? .auto
     }
 
     var body: some View {
@@ -282,17 +282,9 @@ struct LibraryAppearanceSetting: View {
                     .frame(width: 30)
 
                 VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 6) {
-                        Text(AriaStrings.text("Appearance"))
-                            .font(.system(size: 17, weight: .semibold))
-                            .foregroundStyle(LibraryPalette.ink)
-                        Text(AriaStrings.text("Experimental"))
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(LibraryPalette.accent)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(LibraryPalette.accentSoft, in: Capsule())
-                    }
+                    Text(AriaStrings.text("Appearance"))
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(LibraryPalette.ink)
                     Text(selection.title)
                         .font(.system(size: 14, weight: .medium))
                         .foregroundStyle(LibraryPalette.mutedInk)
@@ -312,7 +304,7 @@ struct LibraryAppearanceSetting: View {
             }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(AriaStrings.text("Appearance") + ", " + AriaStrings.text("Experimental"))
+        .accessibilityLabel(AriaStrings.text("Appearance"))
         .accessibilityValue(selection.title)
         .accessibilityHint(AriaStrings.text("Dark mode is display only: saved scores and exports stay black on white."))
     }

@@ -9,6 +9,86 @@ status is still "Needs device QA" or "Confirmed", and the Share to Aria flow, wh
 device.
 
 
+## Loops across pages (December 20, iOS and Android; IOS-079)
+
+Use a score of three or more pages, in View mode, with follow playback on. Check on a phone and on a tablet, and in
+two-page view.
+
+- [ ] **Extend from a held bar.** Hold a bar near the end of page 1: Play from here and Loop measure show as before, and
+  "Extend…" sits at the end of the bar. Tap it: the purple "Extend loop: tap the last bar" banner shows and the bar
+  stays outlined. Turn to page 2 (tap the right side beside the music, or swipe) and tap a bar: the loop is outlined on
+  both pages, Loop range · Tempo ramp shows once, and "Extend…" sits on the new last bar.
+- [ ] **Extend a dragged range.** Drag over two bars, tap "Extend…", and tap a bar two pages on: every bar in between
+  is outlined, on each page. Tap a bar before the loop's first bar instead: that bar becomes the first.
+- [ ] **Edge bars and cancel.** While extending, hold the last bar of a system at the page's right edge: it becomes the
+  last bar (a tap there would turn the page). Cancel on the banner leaves the loop as it was.
+- [ ] **Playback.** Tap Loop range on a loop over pages 1–2 (and over 1–3): it plays from the first bar (with count-in
+  if on), the page turns forward, and at each repeat it goes straight back to page 1 with no blank page. Scroll away
+  while it plays: it follows again at the next repeat. End loop stops it.
+- [ ] **Two-page view and Duo book pose.** A loop over pages 2–3 in a 2–3 spread doesn't turn; one over 2–5 turns by
+  spreads and comes back.
+- [ ] **Tempo Ramp.** Start a ramp on a two-page loop: the speed steps up at each repeat and the pages turn as above.
+- [ ] **Hidden while playing.** "Extend…" doesn't show while the loop or the score plays.
+- [ ] **VoiceOver / TalkBack.** "Extend loop" is read as a button with its hint; the loop button reads its bars and
+  pages ("6 measures, pages 1 to 2").
+- [ ] **As before.** A loop on one page, Loop measure, and Play from here work as before; tapping the music still
+  clears a loop that isn't playing.
+
+
+## Setlist keys (December 20, iOS and Android; IOS-078)
+
+Use a tune whose library key you have set (say Bb) and put it in two setlists, "Sunday gig" and "Other".
+
+- [ ] **Own key.** Open it from "Sunday gig" and pick G: the key button shows a list mark. Close, reopen from "Sunday gig":
+  it opens in G. Open it from the library and from "Other": both still open in Bb.
+- [ ] **Library key by default.** In "Other" (no setlist key) it opens in Bb. Change the key in the library to A: "Other"
+  now opens in A, "Sunday gig" still in G.
+- [ ] **Reset.** In "Sunday gig", open the key picker: its title is "Key in Sunday gig" and the first row is "Use Library
+  Key (A)". Tap it: the score shows A, the list mark goes, and the tune follows the library key again.
+- [ ] **Original key.** In a setlist, pick the score's original key while the library key differs: it sticks for that
+  setlist.
+- [ ] **Badge.** The setlist's list and grid (phone and tablet) show "G" with a list mark on that tune only.
+- [ ] **Paging through.** Swipe to the next and previous tune in the setlist (including the preloaded next one): each opens
+  in its setlist key, or its library key.
+- [ ] **Edit.** Switch to Edit in a setlist key, edit, save, close: the file is saved in its written key and opens unchanged
+  in desktop MuseScore 4.7.x; back in View the setlist key returns.
+- [ ] **Rename and replace.** Rename the score, and replace it (import a file over it): the setlist key stays. Remove the
+  tune from the setlist and add it back: no key. Reorder the setlist: keys stay with their tunes.
+- [ ] **Share.** Share "Sunday gig" as PDF (single and combined) and as MusicXML: the tune is in G, tunes without a key in
+  their library key. Share as .mscz: the original file. Then open the tune from the setlist: it shows G, not doubled.
+  (MusicXML needs the new engine build.)
+- [ ] **Old setlists.** After updating from the App Store build, existing setlists and their order are all there.
+- [ ] **Android.** The key button's dropdown shows "Use Library Key (…)" above the keys when the setlist has its own key.
+
+
+## Hidden controls stay hidden across a setlist (December 20, iOS and Android; BUG-083)
+
+- [ ] **Next and previous.** Open a setlist, tap the score to hide the controls, then turn past the last page to the next
+  tune and back: the controls stay hidden. Tap the score: they come back, and then stay showing on the next tune.
+- [ ] **During playback.** Hide the controls while a tune plays, then go to the next tune: playback stops and the next
+  tune opens with the controls still hidden.
+- [ ] **As before.** Opening a setlist or a single score shows the controls. Pausing or stopping playback still shows them.
+
+## Scores with "&" in the name open (December 20, iOS and Android; BUG-082)
+
+- [ ] **From desktop.** Save a score in desktop MuseScore as "Salt & Pepper.mscz" and import it (Files, Open In, share):
+  it shows in the library with its title and opens.
+- [ ] **New score.** Create a new score titled "Tom & Jerry": it opens, and after editing, closing and reopening it still
+  opens. Duplicate it: the copy opens too.
+- [ ] **Edit Info.** Change a score's title to "Salt & Pepper" in Edit Info: it saves, shows the new title, and reopens.
+- [ ] **Setlists and folders.** Put the score in a setlist and a folder whose names have "&", and open it from there.
+- [ ] **As before.** Ordinary scores, .mxl files and the "Salt & Pepper" score after a round trip still open in desktop
+  MuseScore 4.7.x.
+
+## Selection's … button next to the selection (December 20, Android; BUG-081)
+
+- [ ] **Scrolled page.** In Edit on a tablet, scroll halfway down a page and tap a note, then a bar: the blue … sits just
+  above the selection's right end, not far below it.
+- [ ] **While scrolling.** With a bar selected, scroll up and down slowly: the … moves with the bar and stays beside it.
+- [ ] **Second page and Extend Selection.** Same on page 2, and after Extend Selection across a page turn. Also on a phone,
+  held upright and sideways, and with the tablet sideways.
+- [ ] **iOS unchanged.** On an iPad, the … still sits beside a selection on a scrolled page.
+
 ## Every entered and tapped note sounds (December 20, iOS and Android; BUG-076)
 
 Each note should sound once, never twice.
@@ -21,6 +101,14 @@ Each note should sound once, never twice.
   tap, and Select turns on as before. Tap another note: it sounds too.
 - [ ] **As before.** Rests are silent, also in the last bar. Undo after the note that filled the bar removes the note and the
   added bar. While the score plays, tapping a note stays silent.
+
+## Scanning drum charts (December 20, iOS and Android; BUG-077)
+
+- [ ] **Drum-only page.** Scan or import a printed drum chart: it opens on a percussion staff from bar 1, with x hi-hats and
+  cymbals. Bars with a % sign may still come out empty (BUG-079).
+- [ ] **Sounds.** Play it: bass drum, snare and hi-hat sound as themselves. Also play the drum part of a scanned big band
+  score; small round cue notes above the staff play as open hi-hat, which is a guess.
+- [ ] **Not drums.** Scan a lead sheet: still a treble staff with its chords.
 
 ## Scan progress sheet (December 20, Android; BUG-075)
 
@@ -71,7 +159,8 @@ Settings → Staff size 1.75 mm or more.
 
 Settings → Score Paper, under Appearance. Changes how score pages look on screen only.
 
-- [ ] **Default.** On an existing install it says Match Appearance, and scores look as before in Light and in Dark.
+- [ ] **Default.** On an existing install it says White, and pages are white in Light and in Dark. The list is White,
+  Off-White, Cream, Sepia, Gray, Black, Match Appearance, Custom; Match Appearance gives black pages in Dark, as before.
 - [ ] **Colors.** Choose Cream, Sepia and Gray in turn and open a score: the paper has that color to the page edges and
   around the page in view mode, notes stay black. Zoom in: no white tiles or flashes (iPad).
 - [ ] **Apart from dark mode.** Appearance Dark with Cream: dark menus, cream pages, black notes. Appearance Light with
@@ -84,6 +173,8 @@ Settings → Score Paper, under Appearance. Changes how score pages look on scre
 - [ ] **Files unchanged.** With Sepia, export PDF, PNG and a video, and save the score: all black on white, also in
   desktop MuseScore.
 - [ ] **Layout.** The row and sliders fit on a small phone, in German, and with large text.
+- [ ] **Piano keys (iOS).** In Dark, open note entry on an iPhone: the tops of the white keys are square, with no
+  rounded gaps between them.
 
 
 ## Experimental dark mode (December 18, iOS and Android)
@@ -405,6 +496,34 @@ Swift-only; no engine rebuild needed.
 - [ ] **iPhone in landscape:** same check on the shorter landscape toolbar.
 - [ ] **Bar menu still works:** the menu that pops up by the selected bar still offers Copy, Cut, Paste, Add Measure, Add Multiple Measures…, Convert to / Edit Pickup Measure (first bar), Delete Measure and Clear Measure, and each one works.
 - [ ] **Android phone and tablet:** the Repeats tools for a selected bar show no "…" either.
+
+## Loop Extend… tag under the bar (December 20, iOS and Android; IOS-079)
+
+- [ ] **Placement:** in View, hold a bar: Extend… sits just under that bar's system at its right end, covering no
+  music. On a loop, it's under the loop's last bar.
+- [ ] **Bottom of the page:** hold a bar in the page's last system: the tag goes above that system instead.
+- [ ] **Android:** the Appearance menu shows a sun for Light and a moon for Dark, not warning triangles.
+
+## What's New for December 22 (notice version 9): dark mode and Score Paper
+
+To force it on a test install, set `UpdateNotice.seenVersion` to 8 and `UpdateNotice.v9.isExistingInstall` to true in
+the app's defaults (add `UpdateNotice.v9.showsLanguages`, `.showsPercussion` and `.showsScanner` true for those pages),
+then open a score.
+
+- [ ] **iPhone and iPad:** page 1 is the dark mode page: NEW · DARK MODE badge, "Easier on the eyes.", the three papers
+  (white, cream, black, labelled) in a dark frame, and the three icons (half circle, palette, document) with their
+  labels, fitting without clipping in portrait and landscape, in Light and in Dark.
+- [ ] **Missed pages:** with `showsLanguages` true the languages page follows (anyone who missed December 8), then
+  percussion and scanning when those are true. With all false only the dark mode page and the list show.
+- [ ] **Also in this update:** Loops across pages, Setlist keys and (iPad and Android tablets only) Voice button on
+  tablets, then Fixes: Silent notes, Scores with & in the name, Scanning drum charts. Android adds Edit menu
+  placement, Top bar and Scan progress.
+- [ ] **Languages:** German, Japanese and Russian: translated, and the headline, paper labels and icon labels don't
+  clip.
+- [ ] **Android phone and tablet:** the page fits above Next on a 780-dp-tall Galaxy (compact layout); the contrast and
+  palette icons draw (no missing-icon warning). Settings → Appearance also shows its half-circle icon now.
+- [ ] **Audience:** an install made on or after December 22, 12:00 AM Eastern doesn't see it. Android's one-time
+  edit-fix message still goes only to installs from before November 27.
 
 ## What's New for December 8 (notice version 8)
 
