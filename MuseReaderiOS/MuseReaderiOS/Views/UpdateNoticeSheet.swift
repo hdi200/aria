@@ -18,11 +18,6 @@ struct UpdateNoticeStore {
     // time on the device).
     static let releaseDate = Date(timeIntervalSince1970: 1_797_915_600)
 
-    /// The languages release (version 8, December 8, 2026 12:00 AM Eastern). Customers
-    /// who had the app before then but never saw that notice still get its languages page.
-    static let languageVersion = 8
-    static let languageReleaseDate = Date(timeIntervalSince1970: 1_796_706_000)
-
     /// The percussion release (version 7, November 27, 2026 12:00 AM Eastern). Customers
     /// who had the app before then but never saw that notice still get its percussion page.
     static let percussionVersion = 7
@@ -43,9 +38,6 @@ struct UpdateNoticeStore {
     private var scannerKey: String {
         "UpdateNotice.v\(Self.currentVersion).showsScanner"
     }
-    private var languageKey: String {
-        "UpdateNotice.v\(Self.currentVersion).showsLanguages"
-    }
     private let userDefaults: UserDefaults
 
     init(userDefaults: UserDefaults = .standard) {
@@ -64,10 +56,6 @@ struct UpdateNoticeStore {
         seenVersion < scannerVersion && originalPurchaseDate < scannerReleaseDate
     }
 
-    static func missedLanguageNotice(originalPurchaseDate: Date, seenVersion: Int) -> Bool {
-        seenVersion < languageVersion && originalPurchaseDate < languageReleaseDate
-    }
-
     /// Whether this notice also shows the percussion page, decided with the audience.
     var showsPercussionFeature: Bool {
         userDefaults.bool(forKey: percussionKey)
@@ -76,11 +64,6 @@ struct UpdateNoticeStore {
     /// Whether this notice also shows the scanning page, decided with the audience.
     var showsScannerFeature: Bool {
         userDefaults.bool(forKey: scannerKey)
-    }
-
-    /// Whether this notice also shows the languages page, decided with the audience.
-    var showsLanguageFeature: Bool {
-        userDefaults.bool(forKey: languageKey)
     }
 
     /// A missing or unverified App Store transaction is left unresolved so a later
@@ -114,10 +97,6 @@ struct UpdateNoticeStore {
             Self.missedScannerNotice(originalPurchaseDate: originalPurchaseDate, seenVersion: seenVersion),
             forKey: scannerKey
         )
-        userDefaults.set(
-            Self.missedLanguageNotice(originalPurchaseDate: originalPurchaseDate, seenVersion: seenVersion),
-            forKey: languageKey
-        )
         userDefaults.set(isExistingInstall, forKey: audienceKey)
         return isExistingInstall
     }
@@ -145,8 +124,6 @@ struct UpdateNoticeSheet: View {
     var showsPercussionFeature = false
     /// Adds the scanning page for customers who never saw the scanning release's notice.
     var showsScannerFeature = false
-    /// Adds the languages page for customers who never saw the languages release's notice.
-    var showsLanguageFeature = false
     var openLibraryAction: (() -> Void)? = nil
 
     /// iOS's system blue. Android's accent colour is the Material theme's slate.
@@ -172,7 +149,6 @@ struct UpdateNoticeSheet: View {
         var fixes: [Item] = []
         var isScannerFeature = false
         var isDrumFeature = false
-        var isLanguageFeature = false
         var isAppearanceFeature = false
     }
 
@@ -187,7 +163,7 @@ struct UpdateNoticeSheet: View {
     }
 
     // Android shows only the SF Symbols Skip maps to Material icons (anything else is a "missing icon" warning):
-    // generate-symbols.py lists them; every symbol below and on the language, percussion and
+    // generate-symbols.py lists them; every symbol below and on the percussion and
     // scanning pages is on it.
     private static var fixes: [Item] {
         let shared = [
@@ -261,15 +237,6 @@ struct UpdateNoticeSheet: View {
                 isAppearanceFeature: true
             ),
         ]
-        if showsLanguageFeature {
-            pages.append(Page(
-                clip: nil,
-                systemImage: "globe",
-                title: AriaStrings.text("12 languages"),
-                message: "",
-                isLanguageFeature: true
-            ))
-        }
         if showsPercussionFeature {
             pages.append(Page(
                 clip: nil,
@@ -387,15 +354,6 @@ struct UpdateNoticeSheet: View {
                 let isCompact = Self.usesCompactDrumFeature(pageHeight: geometry.size.height)
                 ScrollView {
                     AppearanceUpdateFeature(contentWidth: max(1, geometry.size.width - 48), isCompact: isCompact)
-                        .padding(.horizontal, 24)
-                        .padding(.vertical, isCompact ? 10 : 20)
-                }
-            }
-        } else if page.isLanguageFeature {
-            GeometryReader { geometry in
-                let isCompact = Self.usesCompactDrumFeature(pageHeight: geometry.size.height)
-                ScrollView {
-                    LanguageUpdateFeature(contentWidth: max(1, geometry.size.width - 48), isCompact: isCompact)
                         .padding(.horizontal, 24)
                         .padding(.vertical, isCompact ? 10 : 20)
                 }
@@ -956,127 +914,6 @@ struct AppearanceUpdateStaff: Shape {
                                     width: stemWidth, height: gap * 3.2))
             }
         }
-    }
-}
-
-/// The languages page: every interface language by its own name, the one in use highlighted.
-struct LanguageUpdateFeature: View {
-    var contentWidth: CGFloat = 342
-    /// Tighter spacing and headline for short screens (see usesCompactDrumFeature).
-    var isCompact = false
-    /// The language the interface is in; highlighted among the others.
-    var currentLanguage = AriaStrings.resolvedLanguage
-    private let blue = Color(red: 0.0, green: 0.478, blue: 1.0)
-
-    /// Language codes, three to a row.
-    private static var rows: [[String]] {
-        let codes = AriaStrings.languages
-        return stride(from: 0, to: codes.count, by: 3).map { Array(codes[$0..<min($0 + 3, codes.count)]) }
-    }
-
-    /// The language's own name, without the region ("Español (España)" fits as "Español").
-    private static func name(_ code: String) -> String {
-        let name = AriaStrings.languageOptions.first { $0.code == code }?.name ?? code
-        return name.components(separatedBy: " (").first ?? name
-    }
-
-    var body: some View {
-        VStack(spacing: isCompact ? 6 : 8) {
-            Text(AriaStrings.text("NEW · 12 LANGUAGES"))
-                .font(.system(size: 11, weight: .bold))
-                .tracking(1.5)
-                .foregroundStyle(blue)
-                .padding(.horizontal, 13)
-                .padding(.vertical, 7)
-                .background(blue.opacity(0.08), in: Capsule())
-
-            VStack(spacing: isCompact ? 8 : 12) {
-                Text(AriaStrings.text("Aria speaks\nyour language."))
-                    .font(.system(size: isCompact ? 30 : 36, weight: .bold))
-                    .tracking(-1.1)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                Text(AriaStrings.text("Every screen, from your library to the editor, now comes in 12 languages, with MuseScore's own names for instruments and music terms."))
-                    .font(.system(size: 16))
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            illustration
-                .padding(.vertical, isCompact ? 4 : 10)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(AriaStrings.text("Aria's 12 languages, with the one you're using highlighted"))
-
-            Divider()
-
-            HStack(alignment: .top, spacing: 8) {
-                benefit(AriaStrings.text("12 languages"), symbol: "globe")
-                benefit(AriaStrings.text("MuseScore's\nmusic terms"), symbol: "music.note")
-                benefit(AriaStrings.text("Change it\nin Settings"), symbol: "slider.horizontal.3")
-            }
-            .padding(.vertical, 3)
-
-            Divider()
-
-            Text(AriaStrings.text("Aria follows your device's language. To pick another, open Settings in your library and choose Language."))
-                .font(.system(size: 12))
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity)
-    }
-
-    private var illustration: some View {
-        let width = min(contentWidth, 480)
-        let spacing: CGFloat = 6
-        let chipWidth = (width - 20 - spacing * 2) / 3
-        let chipHeight: CGFloat = isCompact ? 32 : 36
-        return VStack(spacing: spacing) {
-            ForEach(Self.rows.indices, id: \.self) { row in
-                HStack(spacing: spacing) {
-                    ForEach(Self.rows[row], id: \.self) { code in
-                        let isCurrent = code == currentLanguage
-                        Text(Self.name(code))
-                            .font(.system(size: 14, weight: isCurrent ? .semibold : .medium))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                            .foregroundStyle(isCurrent ? Color.white : Color.primary)
-                            .padding(.horizontal, 6)
-                            .frame(width: chipWidth, height: chipHeight)
-                            .background(isCurrent ? blue : Color.white,
-                                        in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                    .stroke(isCurrent ? blue : Color.black.opacity(0.08), lineWidth: 1)
-                            }
-                    }
-                }
-            }
-        }
-        .padding(isCompact ? 8 : 10)
-        .background(Color.black.opacity(0.04), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .frame(maxWidth: .infinity)
-    }
-
-    private func benefit(_ title: String, symbol: String) -> some View {
-        VStack(spacing: isCompact ? 4 : 8) {
-            Image(systemName: symbol)
-                .font(.system(size: 22, weight: .medium))
-                .foregroundStyle(blue)
-                .frame(height: isCompact ? 22 : 26)
-                .accessibilityHidden(true)
-            Text(title)
-                .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(minHeight: 28, alignment: .top)
-        }
-        .frame(maxWidth: .infinity)
     }
 }
 

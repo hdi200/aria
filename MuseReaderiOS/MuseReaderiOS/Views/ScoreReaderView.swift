@@ -1319,7 +1319,7 @@ struct ScoreReaderView: View {
         .scoreReaderSheet(isPresented: $isUpdateNoticePresented) {
             UpdateNoticeSheet(showsPercussionFeature: updateNoticeStore.showsPercussionFeature,
                               showsScannerFeature: updateNoticeStore.showsScannerFeature,
-                              showsLanguageFeature: updateNoticeStore.showsLanguageFeature, openLibraryAction: {
+                              openLibraryAction: {
                 isUpdateNoticePresented = false
                 closeReader()
             })
@@ -4257,7 +4257,13 @@ struct ScoreReaderView: View {
     private func noteInputModeFromToolbar() {
         pencilAutoNoteEntryAllowed = ScoreReaderToolModePolicy.allowsAutomaticPencilNoteEntry(after: .chooseNoteInput)
         readerState.noteInputWasActivatedByPencil = false
+        #if os(Android)
+        // Android has no Pencil to tell note taps from selection taps, so a tap on the score
+        // selects (a bar, a note), and notes go in at the cursor from the keyboard.
+        readerState.setNoteInputEnabled(true, acceptsDirectTaps: false)
+        #else
         readerState.setNoteInputEnabled(true, acceptsDirectTaps: true)
+        #endif
         exitTextEntryFocusIfNeeded()
     }
 

@@ -497,6 +497,12 @@ Swift-only; no engine rebuild needed.
 - [ ] **Bar menu still works:** the menu that pops up by the selected bar still offers Copy, Cut, Paste, Add Measure, Add Multiple Measures…, Convert to / Edit Pickup Measure (first bar), Delete Measure and Clear Measure, and each one works.
 - [ ] **Android phone and tablet:** the Repeats tools for a selected bar show no "…" either.
 
+## Android: a tap in Note Entry selects (December 21)
+
+- [ ] **Android phone and tablet:** in Edit, tap Note, then tap a bar on the score: the bar is selected, no note is
+  added, and the panel goes back to Select. Notes still go in from the piano at the cursor.
+- [ ] **iOS unchanged:** after choosing Note Entry, a finger tap still places a note, and the Pencil works as before.
+
 ## Loop Extend… tag under the bar (December 20, iOS and Android; IOS-079)
 
 - [ ] **Placement:** in View, hold a bar: Extend… sits just under that bar's system at its right end, covering no
@@ -513,8 +519,9 @@ then open a score.
 - [ ] **iPhone and iPad:** page 1 is the dark mode page: NEW · DARK MODE badge, "Easier on the eyes.", the three papers
   (white, cream, black, labelled) in a dark frame, and the three icons (half circle, palette, document) with their
   labels, fitting without clipping in portrait and landscape, in Light and in Dark.
-- [ ] **Missed pages:** with `showsLanguages` true the languages page follows (anyone who missed December 8), then
-  percussion and scanning when those are true. With all false only the dark mode page and the list show.
+- [ ] **Missed pages:** with `showsPercussion` and `showsScanner` true, the percussion and scanning pages follow.
+  With both false only the dark mode page and the list show. There's no languages page any more, even for anyone who
+  missed the December 8 notice.
 - [ ] **Also in this update:** Loops across pages, Setlist keys and (iPad and Android tablets only) Voice button on
   tablets, then Fixes: Silent notes, Scores with & in the name, Scanning drum charts. Android adds Edit menu
   placement, Top bar and Scan progress.
