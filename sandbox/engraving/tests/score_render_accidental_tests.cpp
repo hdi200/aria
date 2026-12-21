@@ -3695,7 +3695,16 @@ void testKeyboardSpellsSelectedNoteAsNoteInput(const std::filesystem::path& root
                     selectAt(*session, note);
                     expect(session->setSelectionMIDIPitch(pitch, preferFlats, state, error), "Could not change the note: " + error);
                     const std::string changedXml = saveSnapshot(*session, root, name + "-changed");
-                    const std::string changed = noteSpelling(changedXml, changedXml.find("<Note>"));
+                    // Both fixture notes start as this D and hit testing may select either, so read the one
+                    // that changed (if neither did, the key was D itself).
+                    const std::string original = noteSpelling(enteredXml, enteredXml.find("<Note>"));
+                    std::string changed = original;
+                    for (size_t at = changedXml.find("<Note>"); at != std::string::npos; at = changedXml.find("<Note>", at + 1)) {
+                        if (noteSpelling(changedXml, at) != original) {
+                            changed = noteSpelling(changedXml, at);
+                            break;
+                        }
+                    }
                     expect(session->undo(state, error), "Could not undo the changed note: " + error);
                     if (changed != entered) {
                         wrong += "\n  " + name + " key " + std::to_string(pitch) + (preferFlats ? " flats" : " sharps")
