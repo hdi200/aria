@@ -215,3 +215,14 @@ skip-ui identity.
   top. Scrolling after the list appears drew page 1 for a frame or more before the jump, so Aria's
   score flashed page 1 at every Edit tap. Only read when the list is created. The bridged call is
   in skip-fuse-ui's `Containers/ScrollView.swift`.
+
+## Named coordinate spaces (`Sources/SkipUI/SkipUI/Layout/GeometryProxy.swift`, `GeometryReader.swift`, `View/AdditionalViewModifiers.swift`, `Skip/GeometryReaderState.kt`)
+
+- `ARIA PATCH`: `frame(in: .named(_))` gives the reader's unclipped origin in the root
+  (`positionInRoot()`) instead of zero. Skip has no named spaces, so the selection's "…" button
+  in Edit was placed as if the score were scrolled to the top: the further you scrolled, the
+  lower it sat, and it stayed put while you scrolled (BUG-081). `frame(in: .global)` is no help
+  there: it is `boundsInRoot()`, which a scroll view clips. Aria's `coordinateSpace(name:)` shim
+  (`AndroidSwiftUIShims.swift`) records the named view's own root origin
+  (`AndroidNamedCoordinateSpaces`), and the reader subtracts it, which gives what iOS gives.
+  Only content that reads the origin is recomposed when it moves.

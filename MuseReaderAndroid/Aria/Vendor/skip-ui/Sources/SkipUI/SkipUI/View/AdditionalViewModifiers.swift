@@ -51,6 +51,7 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
@@ -1027,7 +1028,7 @@ extension View {
 
             var updatedContext = context
             updatedContext.modifier = context.modifier.onGloballyPositioned {
-                geometry.update(size: $0.size, frame: $0.boundsInRoot())
+                geometry.update(size: $0.size, frame: $0.boundsInRoot(), origin: $0.positionInRoot())
             }
             renderable.Render(context: updatedContext)
         })

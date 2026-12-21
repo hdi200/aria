@@ -11,6 +11,7 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 #endif
 
@@ -28,7 +29,7 @@ public struct GeometryReader : View, Renderable {
         let geometry = remember { GeometryReaderState() }
         UpdateGeometryReaderSafeArea(geometry)
         Box(modifier: context.modifier.fillSize().onGloballyPositioned {
-            geometry.update(size: $0.size, frame: $0.boundsInRoot())
+            geometry.update(size: $0.size, frame: $0.boundsInRoot(), origin: $0.positionInRoot())
         }) {
             if geometry.isPositioned {
                 // Constructing the proxy must not read its frame or safe area. The content decides

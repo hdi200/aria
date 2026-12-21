@@ -7,6 +7,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.structuralEqualityPolicy
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.IntSize
 
@@ -18,21 +19,24 @@ import androidx.compose.ui.unit.IntSize
  */
 @Stable
 internal class GeometryReaderState {
-    private data class Layout(val size: IntSize, val frame: Rect)
+    // ARIA PATCH: `origin` is the unclipped top-left in the root; `frame` is clipped by scroll viewports.
+    private data class Layout(val size: IntSize, val frame: Rect, val origin: Offset)
     private val layout = mutableStateOf<Layout?>(null)
     private val positioned = derivedStateOf(structuralEqualityPolicy()) { layout.value != null }
     private val size = derivedStateOf(structuralEqualityPolicy()) { layout.value?.size ?: IntSize.Zero }
     private val frame = derivedStateOf(structuralEqualityPolicy()) { layout.value?.frame ?: Rect.Zero }
+    private val origin = derivedStateOf(structuralEqualityPolicy()) { layout.value?.origin ?: Offset.Zero }
     private val insets = mutableStateOf(GeometryReaderInsets())
 
     val isPositioned: Boolean get() = positioned.value
     val sizePx: IntSize get() = size.value
     val globalFramePx: Rect get() = frame.value
+    val rootOriginPx: Offset get() = origin.value
     val insetsPx: GeometryReaderInsets get() = insets.value
 
     /** Measured size remains valid even when an ancestor clips the global bounding rectangle. */
-    fun update(size: IntSize, frame: Rect) {
-        layout.value = Layout(size, frame)
+    fun update(size: IntSize, frame: Rect, origin: Offset = frame.topLeft) {
+        layout.value = Layout(size, frame, origin)
     }
 
     /** Compare inset distances, while other safe-area consumers retain their absolute bounds. */

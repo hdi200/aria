@@ -109,6 +109,15 @@ public struct GeometryProxy {
             return with(density) {
                 CGRect(x: Double(globalFramePx.left.toDp().value), y: Double(globalFramePx.top.toDp().value), width: Double(globalFramePx.width.toDp().value), height: Double(globalFramePx.height.toDp().value))
             }
+        } else if !coordinateSpace.coordinateSpace.isLocal {
+            // ARIA PATCH: a named space reads the unclipped origin in the root, which keeps moving
+            // while a scroll view clips the global frame. Callers subtract the named view's own
+            // root origin (Aria's `coordinateSpace(name:)` shim records it).
+            let origin = geometry?.rootOriginPx ?? fixedGlobalFramePx.topLeft
+            let size = self.size
+            return with(density) {
+                CGRect(x: Double(origin.x.toDp().value), y: Double(origin.y.toDp().value), width: size.width, height: size.height)
+            }
         } else {
             return CGRect(origin: .zero, size: size)
         }

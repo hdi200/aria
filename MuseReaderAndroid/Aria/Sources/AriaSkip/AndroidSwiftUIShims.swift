@@ -383,9 +383,20 @@ extension View {
         offset(y: -baselineOffset)
     }
 
-    /// Named coordinate spaces: positions are read in the global space instead.
+    /// Named coordinate spaces: Skip has none, so this records where the named view sits in the
+    /// root (`AndroidNamedCoordinateSpaces`), and a reader subtracts it from its own
+    /// `frame(in: .named(name))`, which the patched skip-ui gives in root coordinates.
     func coordinateSpace(name: some Hashable) -> some View {
-        self
+        let key = AnyHashable(name)
+        return background {
+            GeometryReader { proxy in
+                Color.clear
+                    .onChange(of: proxy.frame(in: .named(key)).origin, initial: true) { _, origin in
+                        AndroidNamedCoordinateSpaces.shared.setOrigin(origin, for: key)
+                    }
+            }
+            .allowsHitTesting(false)
+        }
     }
 
     /// Places the inset content above or below the view instead of over its safe area.
